@@ -9,8 +9,8 @@ The **3-Agent AI System** coordinates emergency response operations for Authorit
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Frontend Component**: [AuthorityDashboard.tsx](file:///x:/downloads/resqnet/src/dashboard/components/AuthorityDashboard.tsx)
-- **Header Component**: [Header.tsx](file:///x:/downloads/resqnet/src/dashboard/components/Header.tsx)
+- **Frontend Component**: [AuthorityDashboard.tsx](./src/dashboard/components/AuthorityDashboard.tsx)
+- **Header Component**: [Header.tsx](./src/dashboard/components/Header.tsx)
 - **API Endpoint**: `POST /api/ai/multiagent-run`
 - **AI Model**: Google Gemini (`gemini-2.5-flash`)
 - **Telemetry Ingest**: Open-Meteo Weather API + Open-Meteo Flood API + Supabase Reports DB
