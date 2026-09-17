@@ -21,7 +21,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
 }) => {
   if (!recommendation) {
     return (
-      <div className="bg-[#0e1017] border border-white/10 p-6 rounded-lg shadow-xl text-center font-mono">
+      <div className="bg-[#11171e] border border-white/10 p-6 rounded-lg shadow-xl text-center font-mono">
         <ShieldAlert className="w-8 h-8 text-neutral-600 mx-auto mb-2" />
         <p className="text-xs text-neutral-400">Awaiting 3-Agent AI Recommendation Output...</p>
       </div>
@@ -32,7 +32,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
   const capturedSiteName = activeReport?.locationName || recommendation.targetZoneName;
 
   return (
-    <div className="bg-[#0e1017] border border-cyan-500/30 p-5 rounded-lg shadow-2xl relative overflow-hidden space-y-4">
+    <div className="bg-[#11171e] border border-cyan-500/30 p-5 rounded-lg shadow-2xl relative overflow-hidden space-y-4">
       <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/5 rounded-full blur-2xl pointer-events-none" />
 
       {/* Header Badge & Target Zone */}
@@ -54,7 +54,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
 
       {/* Captured Incident Site from Citizen Reports Panel */}
       {activeReport ? (
-        <div className="bg-[#05070a] border border-amber-500/40 p-3.5 rounded-lg relative">
+        <div className="bg-[#0b0f14] border border-amber-500/40 p-3.5 rounded-lg relative">
           <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-amber-400">
               <Camera className="w-3.5 h-3.5 text-amber-400" />
@@ -111,7 +111,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
               <select
                 value={activeReport.id}
                 onChange={(e) => onSelectReport(e.target.value)}
-                className="bg-[#0e1017] text-cyan-300 border border-cyan-500/40 rounded px-2 py-1 text-xs focus:outline-none focus:border-cyan-400 font-mono w-full max-w-[280px]"
+                className="bg-[#11171e] text-cyan-300 border border-cyan-500/40 rounded px-2 py-1 text-xs focus:outline-none focus:border-cyan-400 font-mono w-full max-w-[280px]"
               >
                 {reports.map((rep) => (
                   <option key={rep.id} value={rep.id}>
@@ -123,7 +123,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
           )}
         </div>
       ) : (
-        <div className="bg-[#05070a] border border-white/10 p-3 rounded text-xs text-neutral-400 font-mono flex items-center gap-2">
+        <div className="bg-[#0b0f14] border border-white/10 p-3 rounded text-xs text-neutral-400 font-mono flex items-center gap-2">
           <MapPin className="w-4 h-4 text-cyan-400" />
           <span>Incident Location: <strong className="text-white">{capturedSiteName}</strong></span>
         </div>
@@ -139,7 +139,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
 
       {/* Recommended Fleet Allocation */}
       {recommendation.recommendedResources && recommendation.recommendedResources.length > 0 && (
-        <div className="bg-[#07080c] border border-white/10 p-3 rounded font-mono">
+        <div className="bg-[#0b0f14] border border-white/10 p-3 rounded font-mono">
           <span className="text-[10px] text-neutral-400 uppercase font-bold block mb-2">Recommended Fleet Units</span>
           <div className="grid grid-cols-2 gap-2">
             {recommendation.recommendedResources.map((res, i) => (
@@ -163,7 +163,7 @@ export const MasterRecommendationCard: React.FC<MasterRecommendationCardProps> =
           className={`flex items-center gap-2 px-5 py-2 rounded text-xs font-mono font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
             isDispatched
               ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 cursor-default'
-              : 'bg-cyan-500 hover:bg-cyan-400 text-black border border-cyan-400 shadow-[0_0_15px_rgba(0,240,255,0.3)]'
+              : 'bg-brand hover:bg-brand-deep text-black border border-brand'
           }`}
         >
           {isDispatched ? (

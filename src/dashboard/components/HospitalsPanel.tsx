@@ -11,7 +11,7 @@ export default function HospitalsPanel({ hospitals }: HospitalsPanelProps) {
     <div className="space-y-6">
       
       {/* Page Header */}
-      <div className="bg-[#0e0e14] p-5 border border-white/10 flex items-center justify-between">
+      <div className="bg-[#11171e] p-5 border border-white/10 flex items-center justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-brand/10 text-brand border border-brand/20">
@@ -42,7 +42,7 @@ export default function HospitalsPanel({ hospitals }: HospitalsPanelProps) {
           const traumaCenterActive = h.hasTraumaCenter ?? h.trauma_center_active ?? true;
 
           return (
-            <div key={h.id} className="bg-[#0e0e14] border border-white/10 p-5 space-y-4 shadow-sm relative">
+            <div key={h.id} className="bg-[#11171e] border border-white/10 p-5 space-y-4 shadow-sm relative">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <h3 className="font-bold text-white text-sm font-sans">{h.name}</h3>
@@ -66,7 +66,7 @@ export default function HospitalsPanel({ hospitals }: HospitalsPanelProps) {
                   <span className="text-neutral-400">Beds Occupancy</span>
                   <span className="text-white font-bold">{occCap} / {totalCap} ({occupancyPct}%)</span>
                 </div>
-                <div className="w-full h-2 bg-[#050507] border border-white/5">
+                <div className="w-full h-2 bg-[#0b0f14] border border-white/5">
                   <div className={`h-full ${
                     occupancyPct >= 90 ? 'bg-red-500' :
                     occupancyPct >= 75 ? 'bg-yellow-500' :

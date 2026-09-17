@@ -1,7 +1,13 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
+import { randomBytes } from 'node:crypto';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'disaster-twin-chennai-jwt-secret-2026';
+const configuredJwtSecret = process.env.JWT_SECRET?.trim();
+if (process.env.NODE_ENV === 'production' && !configuredJwtSecret) {
+  throw new Error('JWT_SECRET is required when NODE_ENV=production');
+}
+
+const JWT_SECRET = configuredJwtSecret || randomBytes(32).toString('hex');
 
 export type UserRole = 'authority' | 'fire_rescue' | 'police' | 'health_hospitals' | 'citizen';
 

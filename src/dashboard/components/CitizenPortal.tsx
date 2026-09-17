@@ -138,7 +138,7 @@ const MapPinPickerModal: React.FC<MapPinPickerModalProps> = ({
 
         const pinIconHtml = `
           <div style="
-            background: #ef4444;
+            background: #d45b5b;
             color: white;
             border: 2px solid #ffffff;
             border-radius: 50%;
@@ -247,10 +247,10 @@ const MapPinPickerModal: React.FC<MapPinPickerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
-      <div className="bg-[#0e0e14] border border-white/10 rounded-none w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="bg-[#11171e] border border-white/10 rounded-none w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         
         {/* Modal Header */}
-        <div className="p-4 bg-[#050507] border-b border-white/10 flex items-center justify-between">
+        <div className="p-4 bg-[#0b0f14] border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <MapPin className="w-5 h-5 text-brand" />
             <div>
@@ -272,7 +272,7 @@ const MapPinPickerModal: React.FC<MapPinPickerModalProps> = ({
         </div>
 
         {/* Quick Presets Bar & GPS Button */}
-        <div className="p-2.5 bg-[#0e0e14] border-b border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="p-2.5 bg-[#11171e] border-b border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider mr-1">Hotspots:</span>
             {quickPresets.map((preset, idx) => (
@@ -280,7 +280,7 @@ const MapPinPickerModal: React.FC<MapPinPickerModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => handleSelectPreset(preset.coords, preset.name)}
-                className="px-2 py-1 bg-[#050507] hover:bg-brand/20 text-neutral-300 hover:text-brand border border-white/10 hover:border-brand/40 text-[10px] font-mono rounded transition-colors cursor-pointer"
+                className="px-2 py-1 bg-[#0b0f14] hover:bg-brand/20 text-neutral-300 hover:text-brand border border-white/10 hover:border-brand/40 text-[10px] font-mono rounded transition-colors cursor-pointer"
               >
                 📍 {preset.name}
               </button>
@@ -299,18 +299,18 @@ const MapPinPickerModal: React.FC<MapPinPickerModalProps> = ({
         </div>
 
         {/* Map Container */}
-        <div className="relative w-full h-[380px] bg-[#050507]">
+        <div className="relative w-full h-[380px] bg-[#0b0f14]">
           <div ref={mapContainerRef} className="w-full h-full" />
           
-          <div className="absolute top-3 left-3 z-[400] bg-[#050507]/90 text-white text-[10px] font-mono px-2.5 py-1 rounded border border-white/10 backdrop-blur-md shadow-md flex items-center gap-1.5">
+          <div className="absolute top-3 left-3 z-[400] bg-[#0b0f14]/90 text-white text-[10px] font-mono px-2.5 py-1 rounded border border-white/10 backdrop-blur-md shadow-md flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
             <span>Click or drag pin marker on map</span>
           </div>
         </div>
 
         {/* Footer info & Confirmation */}
-        <div className="p-4 bg-[#050507] border-t border-white/10 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0e0e14] p-3 border border-white/10 rounded">
+        <div className="p-4 bg-[#0b0f14] border-t border-white/10 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#11171e] p-3 border border-white/10 rounded">
             <div className="space-y-0.5">
               <span className="text-[9px] font-mono uppercase text-neutral-500 block">Selected Address / Landmark:</span>
               <div className="font-bold text-white text-xs flex items-center gap-1.5">
@@ -526,19 +526,19 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-5 text-[#e0e0e6] font-sans">
+    <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-5 text-[#e7ebef] font-sans">
       
       {/* Title Header */}
-      <div className="bg-[#050507] p-6 rounded-none border border-white/10 shadow-none flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-[#0b0f14] p-6 rounded-none border border-white/10 shadow-none flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-[0.2em] bg-brand/15 text-[#e0e0e6] border border-brand/30 flex items-center gap-1.5 w-fit mb-2">
-            <Users className="w-3.5 h-3.5 text-[#e0e0e6]" />
+          <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-[0.2em] bg-brand/15 text-[#e7ebef] border border-brand/30 flex items-center gap-1.5 w-fit mb-2">
+            <Users className="w-3.5 h-3.5 text-[#e7ebef]" />
             Citizen Emergency & Evacuation Portal
           </span>
-          <h2 className="text-2xl font-bold text-[#e0e0e6] tracking-tight font-sans">
+          <h2 className="text-2xl font-bold text-[#e7ebef] tracking-tight font-sans">
             Real-Time Safe Evacuation & Incident Reporting
           </h2>
-          <p className="text-xs text-[#888899]">
+          <p className="text-xs text-[#8995a1]">
             Get dynamic flood-aware navigation to nearby shelters, report stranded citizens or waterlogging, and receive instant AI verification status.
           </p>
         </div>
@@ -556,11 +556,11 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Column: Smart Evacuation Router (6 cols) */}
-        <div className="lg:col-span-6 bg-[#050507] rounded-none border border-white/10 p-5 shadow-none space-y-4">
+        <div className="lg:col-span-6 bg-[#0b0f14] rounded-none border border-white/10 p-5 shadow-none space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
-              <Navigation className="w-4 h-4 text-[#e0e0e6]" />
-              <h3 className="font-bold text-[#e0e0e6] text-sm uppercase tracking-wider font-sans">
+              <Navigation className="w-4 h-4 text-[#e7ebef]" />
+              <h3 className="font-bold text-[#e7ebef] text-sm uppercase tracking-wider font-sans">
                 Dynamic Flood-Aware Evacuation Router
               </h3>
             </div>
@@ -570,13 +570,13 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
           </div>
 
           {/* Location & Shelter Picker */}
-          <div className="space-y-3 bg-[#050507] p-4 rounded border border-white/5 text-xs">
+          <div className="space-y-3 bg-[#0b0f14] p-4 rounded border border-white/5 text-xs">
             <div>
               <label className="text-[#888] font-mono uppercase text-[10px] block mb-1">Select Your Starting Origin:</label>
               <select
                 value={originChoice.name}
                 onChange={(e) => handleOriginChange(e.target.value)}
-                className="w-full bg-[#0d0d12] border border-white/10 text-xs text-[#e0e0e6] font-mono font-bold rounded p-2 focus:outline-none focus:border-brand/40"
+                className="w-full bg-[#11171e] border border-white/10 text-xs text-[#e7ebef] font-mono font-bold rounded p-2 focus:outline-none focus:border-brand/40"
               >
                 {origins.map((orig, idx) => (
                   <option key={idx} value={orig.name}>
@@ -591,7 +591,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
               <select
                 value={selectedShelterId}
                 onChange={(e) => handleShelterChange(e.target.value)}
-                className="w-full bg-[#0d0d12] border border-white/10 text-xs text-[#e0e0e6] font-mono font-bold rounded p-2 focus:outline-none focus:border-brand/40"
+                className="w-full bg-[#11171e] border border-white/10 text-xs text-[#e7ebef] font-mono font-bold rounded p-2 focus:outline-none focus:border-brand/40"
               >
                 {shelters.map((shelter) => (
                   <option key={shelter.id} value={shelter.id}>
@@ -604,13 +604,13 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
 
           {/* Evacuation Route Card */}
           {evacuationRoute ? (
-            <div className="bg-[#050507] border-l-4 border-emerald-500 border-t border-b border-r border-white/5 p-4 rounded space-y-3">
+            <div className="bg-[#0b0f14] border-l-4 border-emerald-500 border-t border-b border-r border-white/5 p-4 rounded space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-mono font-bold uppercase text-brand bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
                     SAFE ROUTE GENERATED
                   </span>
-                  <h4 className="text-sm font-bold text-[#e0e0e6] mt-1">
+                  <h4 className="text-sm font-bold text-[#e7ebef] mt-1">
                     To: {evacuationRoute.destinationShelterName}
                   </h4>
                 </div>
@@ -622,9 +622,9 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 </div>
               </div>
 
-              <div className="flex justify-between text-xs font-mono bg-[#050507] p-2.5 rounded border border-white/5">
-                <span>Distance: <strong className="text-[#e0e0e6]">{evacuationRoute.distanceKm} km</strong></span>
-                <span>Est. Time: <strong className="text-[#e0e0e6]">{evacuationRoute.estimatedTimeMinutes} Mins</strong></span>
+              <div className="flex justify-between text-xs font-mono bg-[#0b0f14] p-2.5 rounded border border-white/5">
+                <span>Distance: <strong className="text-[#e7ebef]">{evacuationRoute.distanceKm} km</strong></span>
+                <span>Est. Time: <strong className="text-[#e7ebef]">{evacuationRoute.estimatedTimeMinutes} Mins</strong></span>
               </div>
 
               {/* Turn-by-Turn Steps */}
@@ -635,14 +635,14 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 </span>
                 <ol className="list-decimal list-inside text-xs text-[#ccc] space-y-1 font-mono">
                   {evacuationRoute.turnByTurnInstructions.map((step, idx) => (
-                    <li key={idx} className="bg-[#050507] p-2 rounded border border-white/5">
+                    <li key={idx} className="bg-[#0b0f14] p-2 rounded border border-white/5">
                       {step}
                     </li>
                   ))}
                 </ol>
               </div>
 
-              <div className="text-[11px] font-mono text-[#e0e0e6] bg-brand/10 p-2 rounded border border-brand/30">
+              <div className="text-[11px] font-mono text-[#e7ebef] bg-brand/10 p-2 rounded border border-brand/30">
                 <strong>Hazards Avoided:</strong> {evacuationRoute.hazardsAvoided.join(' • ')}
               </div>
 
@@ -693,11 +693,11 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
         </div>
 
         {/* Right Column: Citizen Incident Reporting Form (6 cols) */}
-        <div className="lg:col-span-6 bg-[#050507] rounded-none border border-white/10 p-5 shadow-none space-y-4">
+        <div className="lg:col-span-6 bg-[#0b0f14] rounded-none border border-white/10 p-5 shadow-none space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
-              <Camera className="w-4 h-4 text-[#e0e0e6]" />
-              <h3 className="font-bold text-[#e0e0e6] text-sm uppercase tracking-wider font-sans">
+              <Camera className="w-4 h-4 text-[#e7ebef]" />
+              <h3 className="font-bold text-[#e7ebef] text-sm uppercase tracking-wider font-sans">
                 Submit Emergency Incident Report
               </h3>
             </div>
@@ -716,7 +716,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   value={reportForm.reporterName}
                   onChange={(e) => setReportForm({ ...reportForm, reporterName: e.target.value })}
                   placeholder="e.g. Senthil Nathan"
-                  className="w-full bg-[#050507] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none focus:border-brand"
+                  className="w-full bg-[#0b0f14] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none focus:border-brand"
                 />
               </div>
               <div>
@@ -727,13 +727,13 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   value={reportForm.phone}
                   onChange={(e) => setReportForm({ ...reportForm, phone: e.target.value })}
                   placeholder="+91 98400 xxxxx"
-                  className="w-full bg-[#050507] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none focus:border-brand"
+                  className="w-full bg-[#0b0f14] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none focus:border-brand"
                 />
               </div>
             </div>
 
             {/* Location Section with GPS & Map Pin Picker */}
-            <div className="space-y-2 bg-[#0a0a0f] p-3 rounded border border-white/10">
+            <div className="space-y-2 bg-[#0b0f14] p-3 rounded border border-white/10">
               <div className="flex items-center justify-between">
                 <label className="text-[#aaa] font-mono uppercase text-[10px] font-bold block">
                   Incident Location Selection:
@@ -750,7 +750,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   type="button"
                   onClick={handleGetCurrentLocation}
                   disabled={isLocating}
-                  className="px-3 py-2 bg-[#050507] hover:bg-brand/20 text-brand border border-brand/30 hover:border-brand rounded text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                  className="px-3 py-2 bg-[#0b0f14] hover:bg-brand/20 text-brand border border-brand/30 hover:border-brand rounded text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                 >
                   <Crosshair className={`w-3.5 h-3.5 text-brand ${isLocating ? 'animate-spin' : ''}`} />
                   <span>{isLocating ? 'Locating...' : '📍 Use My Location'}</span>
@@ -759,7 +759,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowMapPicker(true)}
-                  className="px-3 py-2 bg-[#050507] hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:border-emerald-400 rounded text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  className="px-3 py-2 bg-[#0b0f14] hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:border-emerald-400 rounded text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
                 >
                   <MapPin className="w-3.5 h-3.5 text-emerald-400" />
                   <span>🗺️ Pick Pin on Map</span>
@@ -767,14 +767,14 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
               </div>
 
               {/* Selected Location Address Card (Read-only, driven by GPS or Map Pin) */}
-              <div className="bg-[#050507] p-2.5 rounded border border-white/10 space-y-1.5">
+              <div className="bg-[#0b0f14] p-2.5 rounded border border-white/10 space-y-1.5">
                 <div className="flex items-center justify-between text-[9px] font-mono text-neutral-400">
                   <span className="uppercase tracking-wider">Captured Incident Site:</span>
                   <span className="text-brand font-bold">
                     Lat: {reportForm.lat.toFixed(4)}, Lng: {reportForm.lng.toFixed(4)}
                   </span>
                 </div>
-                <div className="text-xs font-medium text-white flex items-start gap-2 bg-[#0a0a0f] p-2 rounded border border-white/5">
+                <div className="text-xs font-medium text-white flex items-start gap-2 bg-[#0b0f14] p-2 rounded border border-white/5">
                   <MapPin className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                   <span className="leading-snug">{reportForm.locationName || 'No location picked yet. Click "Use My Location" or "Pick Pin on Map".'}</span>
                 </div>
@@ -787,7 +787,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 <select
                   value={reportForm.category}
                   onChange={(e) => setReportForm({ ...reportForm, category: e.target.value as any })}
-                  className="w-full bg-[#050507] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none"
+                  className="w-full bg-[#0b0f14] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none"
                 >
                   <option value="waterlogging">🌊 Severe Waterlogging</option>
                   <option value="trapped_citizens">🆘 Trapped Inhabitants</option>
@@ -802,7 +802,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 <select
                   value={reportForm.severity}
                   onChange={(e) => setReportForm({ ...reportForm, severity: e.target.value as any })}
-                  className="w-full bg-[#050507] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none font-mono text-[#e0e0e6] font-bold"
+                  className="w-full bg-[#0b0f14] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none font-mono text-[#e7ebef] font-bold"
                 >
                   <option value="critical">CRITICAL (Immediate Life Risk)</option>
                   <option value="high">HIGH (Severe Inundation)</option>
@@ -820,7 +820,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 value={reportForm.description}
                 onChange={(e) => setReportForm({ ...reportForm, description: e.target.value })}
                 placeholder="Detail the situation, ground floor flooding depth, trapped elderly count, etc."
-                className="w-full bg-[#050507] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none focus:border-brand"
+                className="w-full bg-[#0b0f14] border border-white/10 text-[#ccc] rounded p-2 focus:outline-none focus:border-brand"
               ></textarea>
             </div>
 
@@ -836,7 +836,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
 
           {/* Submission Feedback Banner */}
           {submissionFeedback && (
-            <div className="bg-[#050507] border-l-4 border-emerald-500 border-t border-b border-r border-white/5 p-3 rounded text-xs space-y-1">
+            <div className="bg-[#0b0f14] border-l-4 border-emerald-500 border-t border-b border-r border-white/5 p-3 rounded text-xs space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-mono font-bold text-brand flex items-center gap-1">
                   <CheckCircle2 className="w-4 h-4" /> Report Verified by AI Agent
@@ -864,27 +864,27 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
       />
 
       {/* Open Relief Shelters List */}
-      <div className="bg-[#050507] rounded-none border border-white/10 p-5 shadow-none space-y-4">
-        <h3 className="font-bold text-[#e0e0e6] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
-          <Home className="w-4 h-4 text-[#e0e0e6]" />
+      <div className="bg-[#0b0f14] rounded-none border border-white/10 p-5 shadow-none space-y-4">
+        <h3 className="font-bold text-[#e7ebef] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
+          <Home className="w-4 h-4 text-[#e7ebef]" />
           Open Relief Shelters & Emergency Camps
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {shelters.map((shelter) => {
             return (
-              <div key={shelter.id} className="bg-[#050507] p-4 rounded border border-white/5 space-y-3">
+              <div key={shelter.id} className="bg-[#0b0f14] p-4 rounded border border-white/5 space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase text-brand bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
                       {shelter.status.toUpperCase()}
                     </span>
-                    <h4 className="font-bold text-[#e0e0e6] text-sm mt-1 font-sans">{shelter.name}</h4>
+                    <h4 className="font-bold text-[#e7ebef] text-sm mt-1 font-sans">{shelter.name}</h4>
                   </div>
                 </div>
 
                 <p className="text-xs text-[#aaa] flex items-center gap-1 font-sans">
-                  <MapPin className="w-3.5 h-3.5 text-[#e0e0e6]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#e7ebef]" />
                   {shelter.address}
                 </p>
 
@@ -893,14 +893,14 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                     <span>Capacity:</span>
                     <span className="font-bold text-brand">{shelter.currentOccupancy} / {shelter.totalCapacity}</span>
                   </div>
-                  <div className="w-full bg-[#050507] h-1.5 rounded overflow-hidden">
+                  <div className="w-full bg-[#0b0f14] h-1.5 rounded overflow-hidden">
                     <div className="bg-brand h-full" style={{ width: `${(shelter.currentOccupancy / shelter.totalCapacity) * 100}%` }}></div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-white/5 font-mono">
                   <span className="text-[#888]">Rations: <strong className="text-brand">{shelter.foodSuppliesDays} Days</strong></span>
-                  <span className="text-[#888]">Medical: <strong className="text-[#e0e0e6]">{shelter.medicalStaffPresent ? 'Present' : 'On Call'}</strong></span>
+                  <span className="text-[#888]">Medical: <strong className="text-[#e7ebef]">{shelter.medicalStaffPresent ? 'Present' : 'On Call'}</strong></span>
                 </div>
 
                 <a

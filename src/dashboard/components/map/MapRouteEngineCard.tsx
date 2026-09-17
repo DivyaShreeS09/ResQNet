@@ -32,7 +32,7 @@ export const MapRouteEngineCard: React.FC<MapRouteEngineCardProps> = ({
   onToggleMinimize
 }) => {
   return (
-    <div className="bg-[#0e1017]/95 backdrop-blur-md border border-white/10 rounded-lg p-3 shadow-2xl font-mono text-[11px] max-w-xs w-full">
+    <div className="bg-[#11171e]/95 backdrop-blur-md border border-white/10 rounded-lg p-3 shadow-2xl font-mono text-[11px] max-w-xs w-full">
       <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
         <div className="flex items-center gap-1.5 text-cyan-400 font-bold uppercase tracking-wider text-[11px]">
           <Navigation className="w-4 h-4" />
@@ -56,7 +56,7 @@ export const MapRouteEngineCard: React.FC<MapRouteEngineCardProps> = ({
             <select
               value={selectedShelterId}
               onChange={(e) => onSelectShelter(e.target.value)}
-              className="w-full bg-[#050507] border border-white/15 text-neutral-200 text-[11px] p-1.5 rounded focus:outline-none focus:border-cyan-500/50"
+              className="w-full bg-[#0b0f14] border border-white/15 text-neutral-200 text-[11px] p-1.5 rounded focus:outline-none focus:border-cyan-500/50"
             >
               {shelters.map((s) => (
                 <option key={s.id} value={s.id}>

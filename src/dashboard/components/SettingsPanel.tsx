@@ -11,7 +11,7 @@ export default function SettingsPanel() {
     <div className="space-y-6">
       
       {/* Page Header */}
-      <div className="bg-[#0e0e14] p-5 border border-white/10 flex items-center justify-between">
+      <div className="bg-[#11171e] p-5 border border-white/10 flex items-center justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-brand/10 text-brand border border-brand/20">
@@ -31,7 +31,7 @@ export default function SettingsPanel() {
       </div>
 
       {/* Settings Grid */}
-      <div className="bg-[#0e0e14] border border-white/10 p-5 space-y-6 shadow-sm">
+      <div className="bg-[#11171e] border border-white/10 p-5 space-y-6 shadow-sm">
         
         {/* Radar & Multi-agent loop configuration */}
         <div className="space-y-4">
@@ -67,7 +67,7 @@ export default function SettingsPanel() {
               step="0.1" 
               value={modelTemp} 
               onChange={(e) => setModelTemp(parseFloat(e.target.value))}
-              className="w-full h-1 bg-[#050507] rounded-lg appearance-none cursor-pointer accent-brand"
+              className="w-full h-1 bg-[#0b0f14] rounded-lg appearance-none cursor-pointer accent-brand"
             />
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function SettingsPanel() {
               max="10" 
               value={sseFreq} 
               onChange={(e) => setSseFreq(parseInt(e.target.value))}
-              className="w-full h-1 bg-[#050507] rounded-lg appearance-none cursor-pointer accent-brand"
+              className="w-full h-1 bg-[#0b0f14] rounded-lg appearance-none cursor-pointer accent-brand"
             />
           </div>
         </div>

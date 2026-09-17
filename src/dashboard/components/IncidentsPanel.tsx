@@ -12,7 +12,7 @@ export default function IncidentsPanel({ reports, onOpenDispatchModal }: Inciden
     <div className="space-y-6">
       
       {/* Page Header */}
-      <div className="bg-[#0e0e14] p-5 border border-white/10 flex items-center justify-between">
+      <div className="bg-[#11171e] p-5 border border-white/10 flex items-center justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-brand/10 text-brand border border-brand/20">
@@ -35,7 +35,7 @@ export default function IncidentsPanel({ reports, onOpenDispatchModal }: Inciden
       <div className="space-y-4">
         {reports.map((report) => {
           return (
-            <div key={report.id} className="bg-[#0e0e14] border border-white/10 p-5 space-y-4 shadow-sm relative">
+            <div key={report.id} className="bg-[#11171e] border border-white/10 p-5 space-y-4 shadow-sm relative">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/5">
                 <div className="flex items-center gap-2">
                   <span className={`p-1.5 rounded ${
@@ -78,7 +78,7 @@ export default function IncidentsPanel({ reports, onOpenDispatchModal }: Inciden
               </p>
 
               {/* AI Verification and Location Box */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#050507] p-3 border border-white/5 font-mono text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#0b0f14] p-3 border border-white/5 font-mono text-xs">
                 <div className="space-y-1.5">
                   <span className="text-neutral-500 block text-[9px] uppercase">Incident Location</span>
                   <div className="text-white flex items-center gap-1.5">

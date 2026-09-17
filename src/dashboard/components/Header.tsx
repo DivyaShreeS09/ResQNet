@@ -48,7 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
   activePreset = 'flood'
 }) => {
   return (
-    <header className="bg-[#050507] border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-none">
+    <header className="bg-[#0b0f14] border-b border-white/10 sticky top-0 z-40 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-none">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
         
         {/* Brand & Pilot Indicator */}
@@ -62,10 +62,10 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tighter text-[#e0e0e6] font-sans uppercase">
+                <h1 className="text-lg font-bold tracking-tighter text-[#e7ebef] font-sans uppercase">
                   RESQ<span className="text-white">NET</span>
                 </h1>
-                <span className="px-1.5 py-0.5 rounded-none text-[8px] font-mono font-bold tracking-widest uppercase bg-brand/10 text-[#e0e0e6] border border-brand/40">
+                <span className="px-1.5 py-0.5 rounded-none text-[8px] font-mono font-bold tracking-widest uppercase bg-brand/10 text-[#e7ebef] border border-brand/40">
                   COMMAND_OS
                 </span>
               </div>
@@ -81,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onTriggerSync}
               disabled={isSyncing}
-              className="p-1.5 bg-brand/10 hover:bg-brand/20 text-[#e0e0e6] border border-brand/40 rounded-none transition-all"
+              className="p-1.5 bg-brand/10 hover:bg-brand/20 text-[#e7ebef] border border-brand/40 rounded-none transition-all"
               title="Trigger AI Multi-Agent Sync"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
@@ -90,13 +90,13 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="flex items-center gap-1 bg-[#050507] p-0.5 rounded-none border border-white/10 overflow-x-auto w-full lg:w-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <nav className="flex items-center gap-1 bg-[#0b0f14] p-0.5 rounded-none border border-white/10 overflow-x-auto w-full lg:w-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           <button
             onClick={() => setActiveTab('twin_map')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'twin_map'
                 ? 'bg-brand text-black'
-                : 'text-brand hover:text-[#e0e0e6] hover:bg-brand/5'
+                : 'text-brand hover:text-[#e7ebef] hover:bg-brand/5'
             }`}
           >
             <Layers className="w-3 h-3" />
@@ -109,14 +109,14 @@ export const Header: React.FC<HeaderProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'multi_agent'
                   ? 'bg-brand text-black'
-                  : 'text-brand hover:text-[#e0e0e6] hover:bg-brand/5'
+                  : 'text-brand hover:text-[#e7ebef] hover:bg-brand/5'
               }`}
             >
               <Cpu className="w-3 h-3" />
               Authority HQ
               {alertsCount > 0 && (
                 <span className={`ml-1 px-1 py-0.2 text-[9px] font-mono font-extrabold ${
-                  activeTab === 'multi_agent' ? 'bg-[#050507] text-[#e0e0e6]' : 'bg-brand text-black'
+                  activeTab === 'multi_agent' ? 'bg-[#0b0f14] text-[#e7ebef]' : 'bg-brand text-black'
                 }`}>
                   {alertsCount}
                 </span>
@@ -130,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'simulation'
                   ? 'bg-brand text-black'
-                  : 'text-brand hover:text-[#e0e0e6] hover:bg-brand/5'
+                  : 'text-brand hover:text-[#e7ebef] hover:bg-brand/5'
               }`}
             >
               <Sliders className="w-3 h-3" />
@@ -143,7 +143,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'citizen_portal'
                 ? 'bg-brand text-black'
-                : 'text-brand hover:text-[#e0e0e6] hover:bg-brand/5'
+                : 'text-brand hover:text-[#e7ebef] hover:bg-brand/5'
             }`}
           >
             <Users className="w-3 h-3" />
@@ -156,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'analytics'
                   ? 'bg-brand text-black'
-                  : 'text-brand hover:text-[#e0e0e6] hover:bg-brand/5'
+                  : 'text-brand hover:text-[#e7ebef] hover:bg-brand/5'
               }`}
             >
               <Activity className="w-3 h-3" />
@@ -166,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Judge Demo Scenario Presets */}
-        <div className="flex items-center gap-1 bg-[#050507] p-1 rounded-none border border-white/10">
+        <div className="flex items-center gap-1 bg-[#0b0f14] p-1 rounded-none border border-white/10">
           <span className="text-[9px] uppercase font-mono font-bold text-amber-400 px-1.5 hidden xl:inline">
             JUDGE DEMO:
           </span>
@@ -214,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
           
           {/* Agency View Dropdown & JWT Security Indicator */}
-          <div className="flex items-center gap-2 bg-[#050507] px-3 py-1.5 rounded-none border border-white/10">
+          <div className="flex items-center gap-2 bg-[#0b0f14] px-3 py-1.5 rounded-none border border-white/10">
             <span className="text-[9px] uppercase font-mono tracking-widest text-brand/60 hidden xl:inline">Role (JWT):</span>
             <select
               value={agencyRole}
@@ -238,22 +238,22 @@ export const Header: React.FC<HeaderProps> = ({
                   console.warn('JWT role switch sync error:', err);
                 }
               }}
-              className="bg-transparent text-xs font-mono font-bold text-[#e0e0e6] focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-mono font-bold text-[#e7ebef] focus:outline-none cursor-pointer"
             >
-              <option value="authority" className="bg-[#0e0e14] text-[#e0e0e6]">🏛️ Disaster Mgmt HQ</option>
-              <option value="fire_rescue" className="bg-[#0e0e14] text-[#e0e0e6]">🚒 Fire & Rescue</option>
-              <option value="police" className="bg-[#0e0e14] text-[#e0e0e6]">🚓 Police Traffic</option>
-              <option value="health_hospitals" className="bg-[#0e0e14] text-[#e0e0e6]">🏥 Health & Hospitals</option>
+              <option value="authority" className="bg-[#11171e] text-[#e7ebef]">🏛️ Disaster Mgmt HQ</option>
+              <option value="fire_rescue" className="bg-[#11171e] text-[#e7ebef]">🚒 Fire & Rescue</option>
+              <option value="police" className="bg-[#11171e] text-[#e7ebef]">🚓 Police Traffic</option>
+              <option value="health_hospitals" className="bg-[#11171e] text-[#e7ebef]">🏥 Health & Hospitals</option>
             </select>
             <span className="text-[8px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.5 font-mono uppercase font-bold rounded shrink-0 hidden md:inline-block" title="JWT Token Authenticated & Role Protected">
               🔐 JWT SECURED
             </span>
           </div>
 
-          {/* Live Sync Status Badge */}
-          <div className="px-3 py-1 bg-[#050507] border border-white/10 rounded-none hidden sm:flex items-center space-x-2">
+          {/* Data source status — honest label */}
+          <div className="px-3 py-1 bg-[#0b0f14] border border-white/10 rounded-none hidden sm:flex items-center space-x-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
-            <span className="text-[10px] font-mono uppercase text-brand">AI Sync: ACTIVE</span>
+            <span className="text-[10px] font-mono uppercase text-brand">SSE: CONNECTED</span>
           </div>
 
         </div>

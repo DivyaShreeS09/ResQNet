@@ -19,7 +19,7 @@ export const MapMeasurementDrawer: React.FC<MapMeasurementDrawerProps> = ({
   const distanceKm = (totalDistanceMeters / 1000).toFixed(2);
 
   return (
-    <div className="bg-[#0b0c10]/95 backdrop-blur-md border border-white/10 p-2.5 rounded-md shadow-2xl font-mono text-[11px]">
+    <div className="bg-[#0b0f14]/95 backdrop-blur-md border border-white/10 p-2.5 rounded-md shadow-2xl font-mono text-[11px]">
       <div className="flex items-center justify-between gap-3">
         <button
           onClick={onToggleMeasuring}

@@ -1,36 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #d25f38;
-  --color-brand-deep: #a54121;
-  --color-accent: #2e8b57;
-  --color-ink: #0a0a0f;
-  --color-card: #0e0e14;
-  --color-border: #ffffff12;
-  --color-signal-critical: #ef4444;
-  --color-signal-advisory: #f59e0b;
-  --color-signal-info: #3b82f6;
+  /* Operational command-center palette */
+  --color-bg: #0b0f14;
+  --color-surface: #11171e;
+  --color-surface-2: #161d25;
+  --color-op-border: #27313b;
+  --color-text: #e7ebef;
+  --color-text-muted: #8995a1;
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Geist Mono', 'Space Grotesk', monospace;
+  --color-info: #4ea1d3;
+  --color-safe: #4f9d69;
+  --color-warning: #d49a3a;
+  --color-critical: #d45b5b;
 
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-breathe: breathe 2.5s ease-in-out infinite;
+  /* Back-compat aliases: existing components reference `brand`/`signal-*`/`ink`/`card` */
+  --color-brand: #4ea1d3;
+  --color-brand-deep: #3a80ab;
+  --color-accent: #4f9d69;
+  --color-ink: #0b0f14;
+  --color-card: #11171e;
+  --color-border: #27313b;
+  --color-signal-critical: #d45b5b;
+  --color-signal-advisory: #d49a3a;
+  --color-signal-info: #4ea1d3;
 
-  @keyframes marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
-  }
-  @keyframes breathe {
-    0%, 100% { opacity: 0.6; transform: scale(0.95); }
-    50% { opacity: 1; transform: scale(1.05); }
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', monospace;
+
+  @keyframes ping-soft {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.6); opacity: 0; }
   }
 }
 
 body {
-  background-color: #050507;
-  color: #e0e0e6;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #0b0f14;
+  color: #e7ebef;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .font-display {
@@ -94,7 +101,7 @@ body {
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(210, 95, 56, 0.4) #08080c;
+  scrollbar-color: #27313b #0b0f14;
 }
 
 /* Webkit (Chrome, Safari, Edge) */
@@ -104,29 +111,37 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #08080c;
+  background: #0b0f14;
   border-left: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(210, 95, 56, 0.35);
+  background: #27313b;
   border-radius: 3px;
-  border: 1px solid rgba(210, 95, 56, 0.4);
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(210, 95, 56, 0.75);
-  border-color: #d25f38;
-  box-shadow: 0 0 8px rgba(210, 95, 56, 0.5);
+  background: #3a4552;
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background: #d25f38;
+  background: #4ea1d3;
 }
 
 ::-webkit-scrollbar-corner {
-  background: #08080c;
+  background: #0b0f14;
+}
+
+/* Marquee ticker */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+  will-change: transform;
 }
 
 /* Hide scrollbar utility (used on tab strips, nav) */

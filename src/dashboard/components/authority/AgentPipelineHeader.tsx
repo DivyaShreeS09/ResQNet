@@ -17,7 +17,7 @@ export const AgentPipelineHeader: React.FC<AgentPipelineHeaderProps> = ({
   dischargeM3s = 1850
 }) => {
   return (
-    <div className="bg-[#0e1017] border border-white/10 p-4 rounded-lg shadow-xl mb-6">
+    <div className="bg-[#11171e] border border-white/10 p-4 rounded-lg shadow-xl mb-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: System Status Title */}
         <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export const AgentPipelineHeader: React.FC<AgentPipelineHeaderProps> = ({
               disabled={isRunning}
               className={`px-3 py-1.5 rounded uppercase font-bold text-[11px] transition-colors cursor-pointer border ${
                 lastPreset === preset
-                  ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/50 shadow-[0_0_10px_rgba(0,240,255,0.2)]'
+                  ? 'bg-brand/15 text-brand border-brand/50'
                   : 'bg-white/5 text-neutral-400 hover:text-white border-white/10 hover:border-white/20'
               }`}
             >

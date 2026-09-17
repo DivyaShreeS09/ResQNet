@@ -42,8 +42,8 @@ export const CascadingMatrixGrid: React.FC<CascadingMatrixGridProps> = ({
             onClick={() => onSelectNode(node)}
             className={`p-3 rounded-lg border transition-all cursor-pointer ${
               isSelected
-                ? 'bg-cyan-950/40 border-cyan-500/60 shadow-[0_0_15px_rgba(0,240,255,0.15)]'
-                : 'bg-[#0e1017] border-white/10 hover:border-white/20'
+                ? 'bg-brand/10 border-brand/60'
+                : 'bg-[#11171e] border-white/10 hover:border-white/20'
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-2">

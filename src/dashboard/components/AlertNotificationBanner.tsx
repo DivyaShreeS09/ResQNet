@@ -16,8 +16,8 @@ export const AlertNotificationBanner: React.FC<AlertNotificationBannerProps> = (
   if (activeAlerts.length === 0) return null;
 
   return (
-    <div className="bg-[#050507] border-b border-brand px-4 py-2 z-30 relative font-sans">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[#e0e0e6] text-xs">
+    <div className="bg-[#0b0f14] border-b border-brand px-4 py-2 z-30 relative font-sans">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[#e7ebef] text-xs">
         
         <div className="flex items-center gap-3">
           <span className="p-1 bg-brand text-black rounded-none animate-pulse shrink-0">
@@ -25,12 +25,12 @@ export const AlertNotificationBanner: React.FC<AlertNotificationBannerProps> = (
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono font-bold uppercase text-[9px] tracking-widest bg-brand/10 text-[#e0e0e6] px-2 py-0.5 rounded-none border border-brand/40">
+              <span className="font-mono font-bold uppercase text-[9px] tracking-widest bg-brand/10 text-[#e7ebef] px-2 py-0.5 rounded-none border border-brand/40">
                 CRITICAL FLASH FLOOD ALERT
               </span>
               <span className="text-[9px] text-brand font-mono">{activeAlerts[0].timestamp}</span>
             </div>
-            <p className="font-bold text-sm text-[#e0e0e6] mt-0.5 leading-tight font-sans">
+            <p className="font-bold text-sm text-[#e7ebef] mt-0.5 leading-tight font-sans">
               {activeAlerts[0].headline}
             </p>
           </div>

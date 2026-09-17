@@ -64,6 +64,18 @@ export default function DashboardOverview({
   const fullShelters = shelters.filter(s => s.status === 'near_capacity' || s.status === 'full').length;
   const capacityHospitalsCount = hospitals.filter(h => h.status === 'near_capacity' || h.status === 'full').length;
 
+  const byType = (type: typeof resources[number]['type']) => {
+    const ofType = resources.filter(r => r.type === type);
+    const deployed = ofType.filter(r => r.status === 'deployed' || r.status === 'en_route').length;
+    return { deployed, total: ofType.length, pct: ofType.length > 0 ? Math.round((deployed / ofType.length) * 100) : 0 };
+  };
+  const rescueBoats = byType('rescue_boat');
+  const ambulances = byType('ambulance');
+  const fireTrucks = byType('fire_truck');
+  const avgSuppliesPct = resources.length > 0
+    ? Math.round(resources.reduce((acc, r) => acc + (r.fuelOrSuppliesPct ?? 0), 0) / resources.length)
+    : 0;
+
   const currentRainfall = zones.length > 0
     ? Math.round(zones.reduce((acc, z) => acc + (z.rainfallRateMmHr || 0), 0) / zones.length)
     : 85;
@@ -71,21 +83,22 @@ export default function DashboardOverview({
   const rainfallRiskText = currentRainfall >= 75 ? 'Critical Risk' : currentRainfall >= 45 ? 'High Risk' : 'Moderate';
 
   return (
-    <div className="space-y-6 text-[#e0e0e6] font-sans pb-8">
+    <div className="space-y-6 text-[#e7ebef] font-sans pb-8">
       
       {/* 1. Stat Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         
         {/* Active Incidents */}
-        <div 
+        <div
           onClick={() => onNavigateToTab('incidents')}
-          className="bg-[#0e0e14] border border-white/10 hover:border-red-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
+          className="bg-[#11171e] border border-white/10 hover:border-red-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
           title="Click to view Active Incidents"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400 group-hover:text-red-400 transition-colors">Active Incidents</span>
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+              <span className="text-[8px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.5 uppercase">LIVE</span>
             </div>
             <div className="text-2xl font-bold text-white">{activeReports.length}</div>
             <div className="text-[10px] text-red-500 font-mono flex items-center gap-1">
@@ -101,13 +114,14 @@ export default function DashboardOverview({
         {/* Resources Deployed */}
         <div 
           onClick={() => onNavigateToTab('resources')}
-          className="bg-[#0e0e14] border border-white/10 hover:border-brand/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
+          className="bg-[#11171e] border border-white/10 hover:border-brand/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
           title="Click to view Fleet Operations"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400 group-hover:text-brand transition-colors">Resources Deployed</span>
               <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
+              <span className="text-[8px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.5 uppercase">LIVE</span>
             </div>
             <div className="text-2xl font-bold text-white">{deployedResources.length}</div>
             <div className="text-[10px] text-brand font-mono flex items-center gap-1">
@@ -123,13 +137,14 @@ export default function DashboardOverview({
         {/* Open Shelters */}
         <div 
           onClick={() => onNavigateToTab('shelters')}
-          className="bg-[#0e0e14] border border-white/10 hover:border-blue-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
+          className="bg-[#11171e] border border-white/10 hover:border-blue-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
           title="Click to view Emergency Shelters"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400 group-hover:text-blue-400 transition-colors">Open Shelters</span>
               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+              <span className="text-[8px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.5 uppercase">LIVE</span>
             </div>
             <div className="text-2xl font-bold text-white">{openSheltersCount}</div>
             <div className="text-[10px] text-blue-400 font-mono flex items-center gap-1">
@@ -145,13 +160,14 @@ export default function DashboardOverview({
         {/* Hospitals Online */}
         <div 
           onClick={() => onNavigateToTab('hospitals')}
-          className="bg-[#0e0e14] border border-white/10 hover:border-emerald-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
+          className="bg-[#11171e] border border-white/10 hover:border-emerald-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
           title="Click to view Emergency Hospitals"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400 group-hover:text-emerald-400 transition-colors">Hospitals Online</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="text-[8px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.5 uppercase">LIVE</span>
             </div>
             <div className="text-2xl font-bold text-white">{hospitals.length}</div>
             <div className="text-[10px] text-emerald-400 font-mono flex items-center gap-1">
@@ -165,23 +181,24 @@ export default function DashboardOverview({
         </div>
 
         {/* Rainfall (24h) */}
-        <div 
+        <div
           onClick={() => onNavigateToTab('twin_map')}
-          className="bg-[#0e0e14] border border-white/10 hover:border-purple-500/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
+          className="bg-[#11171e] border border-white/10 hover:border-brand/50 p-4 flex items-center justify-between shadow-sm cursor-pointer transition-all hover:bg-white/5 group relative overflow-hidden"
           title="Click to view Digital Twin Weather & IoT Sensors"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400 group-hover:text-purple-400 transition-colors">Rainfall (24h)</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-ping"></span>
+              <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400 group-hover:text-brand transition-colors">Rainfall (24h)</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-brand animate-ping"></span>
+              <span className="text-[8px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 uppercase">SIMULATED</span>
             </div>
             <div className="text-2xl font-bold text-white font-mono">{currentRainfall} mm</div>
-            <div className="text-[10px] text-purple-400 font-mono flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse"></span>
+            <div className="text-[10px] text-brand font-mono flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
               {rainfallRiskText}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-sm bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-sm bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:scale-110 transition-transform">
             <CloudRain className="w-5 h-5" />
           </div>
         </div>
@@ -191,19 +208,16 @@ export default function DashboardOverview({
       {/* NEW: AI Multi-Disaster Cascading Impact Banner */}
       <div 
         onClick={() => onNavigateToTab('cascading_impact')}
-        className="bg-gradient-to-r from-brand/15 via-[#0e0e18] to-purple-500/10 border border-brand/40 p-4 cursor-pointer hover:border-brand transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group shadow-lg"
+        className="bg-[#11171e] border border-white/10 hover:border-brand/50 p-4 cursor-pointer transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4 group"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-brand text-black font-extrabold flex items-center justify-center rounded-sm flex-shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 bg-brand/10 border border-brand/20 text-brand flex items-center justify-center flex-shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-white font-sans uppercase tracking-tight">
-                AI Multi-Disaster Cascading Impact Prediction & Response Optimizer
-              </span>
-              <span className="px-1.5 py-0.2 text-[8px] font-mono font-extrabold bg-brand text-black uppercase">
-                NEW FEATURE
+                Cascading Impact Prediction
               </span>
             </div>
             <p className="text-xs text-neutral-300 font-mono mt-0.5">
@@ -222,7 +236,7 @@ export default function DashboardOverview({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left Column: Live Map (2/3 width) */}
-        <div className="lg:col-span-2 bg-[#0e0e14] border border-white/10 p-5 flex flex-col h-[480px]">
+        <div className="lg:col-span-2 bg-[#11171e] border border-white/10 p-5 flex flex-col h-[480px]">
           <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-brand animate-pulse"></span>
@@ -239,7 +253,7 @@ export default function DashboardOverview({
           </div>
 
           {/* Embedded Leaflet Map */}
-          <div className="flex-1 rounded-none overflow-hidden relative border border-white/5 bg-[#050507]">
+          <div className="flex-1 rounded-none overflow-hidden relative border border-white/5 bg-[#0b0f14]">
             <DigitalTwinMap
               zones={zones}
               sensors={sensors}
@@ -258,7 +272,7 @@ export default function DashboardOverview({
         </div>
 
         {/* Right Column: Recent Incidents (1/3 width) */}
-        <div className="bg-[#0e0e14] border border-white/10 p-5 flex flex-col h-[480px]">
+        <div className="bg-[#11171e] border border-white/10 p-5 flex flex-col h-[480px]">
           <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-brand" />
@@ -280,7 +294,7 @@ export default function DashboardOverview({
               <div 
                 key={report.id} 
                 onClick={() => onSelectReport(report)}
-                className="bg-[#050507] hover:bg-white/5 p-3.5 border border-white/5 transition-colors cursor-pointer flex items-start gap-3"
+                className="bg-[#0b0f14] hover:bg-white/5 p-3.5 border border-white/5 transition-colors cursor-pointer flex items-start gap-3"
               >
                 <div className={`p-2 rounded ${
                   report.severity === 'critical' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
@@ -319,13 +333,14 @@ export default function DashboardOverview({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* AI Situation Summary */}
-        <div className="bg-[#0e0e14] border border-white/10 p-5 flex flex-col justify-between space-y-4">
+        <div className="bg-[#11171e] border border-white/10 p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2 border-b border-white/10 pb-3">
               <Sparkles className="w-4 h-4 text-brand" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-sans">
                 AI Situation Summary
               </h3>
+              <span className="text-[8px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1 py-0.5 uppercase ml-auto">DEMO</span>
             </div>
             <p className="text-xs text-neutral-400 leading-relaxed font-sans">
               Flash flood risk remains critical in Velachery and surrounding low-lying areas. Radars show continuous cloud density over the Adyar corridor, likely increasing water logging and drainage backup over the next 2 hours. Automated coordination loops have triggered alert warnings and rerouted emergency transit lines.
@@ -341,7 +356,7 @@ export default function DashboardOverview({
         </div>
 
         {/* Resource Overview Progress Bars */}
-        <div className="bg-[#0e0e14] border border-white/10 p-5 space-y-3.5">
+        <div className="bg-[#11171e] border border-white/10 p-5 space-y-3.5">
           <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-1">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-brand" />
@@ -349,7 +364,7 @@ export default function DashboardOverview({
                 Resource Overview
               </h3>
             </div>
-            <button 
+            <button
               onClick={() => onNavigateToTab('resources')}
               className="text-[10px] font-mono text-neutral-400 hover:text-white transition-colors cursor-pointer uppercase"
             >
@@ -362,51 +377,51 @@ export default function DashboardOverview({
             {/* Rescue Boats */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#e0e0e6] font-mono">Rescue Boats</span>
-                <span className="font-bold text-white font-mono">6 / 10 Deployed</span>
+                <span className="text-[#e7ebef] font-mono">Rescue Boats</span>
+                <span className="font-bold text-white font-mono">{rescueBoats.deployed} / {rescueBoats.total} Deployed</span>
               </div>
-              <div className="w-full h-2.5 bg-[#050507] border border-white/5">
-                <div className="h-full bg-brand" style={{ width: '60%' }}></div>
+              <div className="w-full h-2.5 bg-[#0b0f14] border border-white/5">
+                <div className="h-full bg-brand" style={{ width: `${rescueBoats.pct}%` }}></div>
               </div>
             </div>
 
             {/* Ambulances */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#e0e0e6] font-mono">Ambulances</span>
-                <span className="font-bold text-white font-mono">7 / 12 Deployed</span>
+                <span className="text-[#e7ebef] font-mono">Ambulances</span>
+                <span className="font-bold text-white font-mono">{ambulances.deployed} / {ambulances.total} Deployed</span>
               </div>
-              <div className="w-full h-2.5 bg-[#050507] border border-white/5">
-                <div className="h-full bg-emerald-500" style={{ width: '58%' }}></div>
+              <div className="w-full h-2.5 bg-[#0b0f14] border border-white/5">
+                <div className="h-full bg-emerald-500" style={{ width: `${ambulances.pct}%` }}></div>
               </div>
             </div>
 
             {/* Fire Trucks */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#e0e0e6] font-mono">Fire Trucks</span>
-                <span className="font-bold text-white font-mono">4 / 8 Deployed</span>
+                <span className="text-[#e7ebef] font-mono">Fire Trucks</span>
+                <span className="font-bold text-white font-mono">{fireTrucks.deployed} / {fireTrucks.total} Deployed</span>
               </div>
-              <div className="w-full h-2.5 bg-[#050507] border border-white/5">
-                <div className="h-full bg-orange-500" style={{ width: '50%' }}></div>
+              <div className="w-full h-2.5 bg-[#0b0f14] border border-white/5">
+                <div className="h-full bg-orange-500" style={{ width: `${fireTrucks.pct}%` }}></div>
               </div>
             </div>
 
             {/* Relief Supplies */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#e0e0e6] font-mono">Relief Supplies</span>
-                <span className="font-bold text-white font-mono">60% Remaining</span>
+                <span className="text-[#e7ebef] font-mono">Relief Supplies</span>
+                <span className="font-bold text-white font-mono">{avgSuppliesPct}% Remaining</span>
               </div>
-              <div className="w-full h-2.5 bg-[#050507] border border-white/5">
-                <div className="h-full bg-purple-500" style={{ width: '60%' }}></div>
+              <div className="w-full h-2.5 bg-[#0b0f14] border border-white/5">
+                <div className="h-full bg-brand" style={{ width: `${avgSuppliesPct}%` }}></div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Timeline & 3-Agent Intelligence Stream */}
-        <div className="bg-[#0e0e14] border border-white/10 p-5 flex flex-col h-full max-h-[300px] lg:max-h-none overflow-hidden">
+        <div className="bg-[#11171e] border border-white/10 p-5 flex flex-col h-full max-h-[300px] lg:max-h-none overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-brand" />

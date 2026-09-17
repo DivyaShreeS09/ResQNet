@@ -89,7 +89,7 @@ export const AuthorityDashboard: React.FC<AuthorityDashboardProps> = ({
   }, [primaryRecommendation, activeReport]);
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-6 text-[#e0e0e6] font-sans">
+    <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-6 text-[#e7ebef] font-sans">
       {/* 3-Agent Pipeline Command Header */}
       <AgentPipelineHeader
         isRunning={isRunning || isSyncing}
@@ -110,7 +110,7 @@ export const AuthorityDashboard: React.FC<AuthorityDashboardProps> = ({
           />
 
           {/* Quick Manual Emergency Actions */}
-          <div className="bg-[#0e1017] border border-white/10 p-4 rounded-lg shadow-xl">
+          <div className="bg-[#11171e] border border-white/10 p-4 rounded-lg shadow-xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3 font-mono">
               <span className="text-xs font-bold text-white uppercase tracking-wider">
                 Emergency Fleet & Agency Broadcast Actions

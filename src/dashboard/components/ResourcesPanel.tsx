@@ -36,10 +36,10 @@ export default function ResourcesPanel({
   };
 
   return (
-    <div className="space-y-6 text-[#e0e0e6] font-sans">
+    <div className="space-y-6 text-[#e7ebef] font-sans">
       
       {/* Page Header */}
-      <div className="bg-[#0e0e14] p-5 border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-[#11171e] p-5 border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-brand/10 text-brand border border-brand/20">
@@ -77,20 +77,20 @@ export default function ResourcesPanel({
 
       {/* Fleet Summary Statistics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#0e0e14] border border-white/10 p-4 space-y-1">
+        <div className="bg-[#11171e] border border-white/10 p-4 space-y-1">
           <span className="text-[10px] uppercase font-mono text-neutral-400 block">Total Fleet Active</span>
           <div className="text-2xl font-bold text-white">{totalFleet} Units</div>
           <span className="text-[10px] font-mono text-brand block">{deployedCount} Currently Deployed</span>
         </div>
 
-        <div className="bg-[#0e0e14] border border-white/10 p-4 space-y-2">
+        <div className="bg-[#11171e] border border-white/10 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] uppercase font-mono text-neutral-400">Average Fleet Readiness</span>
             <span className={`text-xs font-mono font-bold ${
               avgSupplies >= 60 ? 'text-emerald-400' : avgSupplies >= 30 ? 'text-amber-400' : 'text-red-400'
             }`}>{avgSupplies}%</span>
           </div>
-          <div className="w-full h-2 bg-[#050507] border border-white/5 rounded-none overflow-hidden">
+          <div className="w-full h-2 bg-[#0b0f14] border border-white/5 rounded-none overflow-hidden">
             <div 
               className={`h-full transition-all duration-500 ${
                 avgSupplies >= 60 ? 'bg-emerald-500' : avgSupplies >= 30 ? 'bg-amber-500' : 'bg-red-500'
@@ -100,7 +100,7 @@ export default function ResourcesPanel({
           </div>
         </div>
 
-        <div className="bg-[#0e0e14] border border-white/10 p-4 space-y-1">
+        <div className="bg-[#11171e] border border-white/10 p-4 space-y-1">
           <span className="text-[10px] uppercase font-mono text-neutral-400 block">Low Supply Units</span>
           <div className={`text-2xl font-bold ${lowSupplyCount > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
             {lowSupplyCount} {lowSupplyCount === 1 ? 'Unit' : 'Units'}
@@ -108,7 +108,7 @@ export default function ResourcesPanel({
           <span className="text-[10px] font-mono text-neutral-400 block">Requires Fuel/Equipment Restock</span>
         </div>
 
-        <div className="bg-[#0e0e14] border border-white/10 p-4 space-y-1">
+        <div className="bg-[#11171e] border border-white/10 p-4 space-y-1">
           <span className="text-[10px] uppercase font-mono text-neutral-400 block">Operations Control</span>
           <div className="text-xs font-mono text-neutral-300 font-bold">Interactive Resource Meter</div>
           <span className="text-[10px] font-mono text-neutral-400 block">Use buttons below to consume/refill</span>
@@ -122,7 +122,7 @@ export default function ResourcesPanel({
           const isMedium = res.fuelOrSuppliesPct >= 30 && res.fuelOrSuppliesPct < 60;
 
           return (
-            <div key={res.id} className="bg-[#0e0e14] border border-white/10 p-5 space-y-4 shadow-sm relative overflow-hidden">
+            <div key={res.id} className="bg-[#11171e] border border-white/10 p-5 space-y-4 shadow-sm relative overflow-hidden">
               
               {/* Card Top Header */}
               <div className="flex items-start justify-between gap-4">
@@ -143,7 +143,7 @@ export default function ResourcesPanel({
                     
                     {/* Zone Assignment Dropdown */}
                     {zones.length > 0 && onDispatchResource ? (
-                      <div className="flex items-center gap-1 bg-[#050507] px-2 py-0.5 border border-white/10 rounded">
+                      <div className="flex items-center gap-1 bg-[#0b0f14] px-2 py-0.5 border border-white/10 rounded">
                         <span className="text-neutral-500">Zone:</span>
                         <select
                           value={res.assignedZoneId || ''}
@@ -154,9 +154,9 @@ export default function ResourcesPanel({
                           }}
                           className="bg-transparent text-brand font-mono text-[10px] focus:outline-none cursor-pointer"
                         >
-                          <option value="" className="bg-[#0e0e14] text-neutral-400">-- Unassigned --</option>
+                          <option value="" className="bg-[#11171e] text-neutral-400">-- Unassigned --</option>
                           {zones.map(z => (
-                            <option key={z.id} value={z.id} className="bg-[#0e0e14] text-white">
+                            <option key={z.id} value={z.id} className="bg-[#11171e] text-white">
                               {z.name}
                             </option>
                           ))}
@@ -182,10 +182,10 @@ export default function ResourcesPanel({
                       'bg-neutral-500/10 text-neutral-400 border-white/10'
                     }`}
                   >
-                    <option value="available" className="bg-[#0e0e14] text-emerald-400">Available</option>
-                    <option value="en_route" className="bg-[#0e0e14] text-blue-400">En Route</option>
-                    <option value="deployed" className="bg-[#0e0e14] text-brand">Deployed</option>
-                    <option value="maintenance" className="bg-[#0e0e14] text-red-400">Maintenance</option>
+                    <option value="available" className="bg-[#11171e] text-emerald-400">Available</option>
+                    <option value="en_route" className="bg-[#11171e] text-blue-400">En Route</option>
+                    <option value="deployed" className="bg-[#11171e] text-brand">Deployed</option>
+                    <option value="maintenance" className="bg-[#11171e] text-red-400">Maintenance</option>
                   </select>
                 ) : (
                   <span className={`text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
@@ -200,7 +200,7 @@ export default function ResourcesPanel({
               </div>
 
               {/* DYNAMIC FUEL / SUPPLIES PERCENTAGE METER */}
-              <div className="bg-[#050507] p-3 border border-white/5 space-y-2 rounded-none">
+              <div className="bg-[#0b0f14] p-3 border border-white/5 space-y-2 rounded-none">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <div className="flex items-center gap-1.5 text-neutral-300">
                     <Fuel className={`w-4 h-4 ${isLow ? 'text-red-400 animate-bounce' : isMedium ? 'text-amber-400' : 'text-emerald-400'}`} />
@@ -214,7 +214,7 @@ export default function ResourcesPanel({
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full h-2.5 bg-[#0e0e14] border border-white/10 rounded-none overflow-hidden relative">
+                <div className="w-full h-2.5 bg-[#11171e] border border-white/10 rounded-none overflow-hidden relative">
                   <div
                     className={`h-full transition-all duration-500 ${
                       isLow ? 'bg-red-500' : isMedium ? 'bg-amber-500' : 'bg-emerald-500'
@@ -293,7 +293,7 @@ export default function ResourcesPanel({
                 <span className="text-neutral-400 font-mono text-[10px] uppercase block">Assigned Equipment</span>
                 <div className="flex flex-wrap gap-1.5">
                   {res.equipment.map((eq, i) => (
-                    <span key={i} className="text-[9px] font-mono bg-[#050507] text-[#e0e0e6]/80 px-2 py-0.5 border border-white/5">
+                    <span key={i} className="text-[9px] font-mono bg-[#0b0f14] text-[#e7ebef]/80 px-2 py-0.5 border border-white/5">
                       {eq}
                     </span>
                   ))}

@@ -11,7 +11,7 @@ export default function SheltersPanel({ shelters }: SheltersPanelProps) {
     <div className="space-y-6">
       
       {/* Page Header */}
-      <div className="bg-[#0e0e14] p-5 border border-white/10 flex items-center justify-between">
+      <div className="bg-[#11171e] p-5 border border-white/10 flex items-center justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-brand/10 text-brand border border-brand/20">
@@ -35,7 +35,7 @@ export default function SheltersPanel({ shelters }: SheltersPanelProps) {
         {shelters.map((shelter) => {
           const occupancyPct = Math.round((shelter.currentOccupancy / shelter.totalCapacity) * 100);
           return (
-            <div key={shelter.id} className="bg-[#0e0e14] border border-white/10 p-5 space-y-4 shadow-sm">
+            <div key={shelter.id} className="bg-[#11171e] border border-white/10 p-5 space-y-4 shadow-sm">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <h3 className="font-bold text-white text-sm font-sans">{shelter.name}</h3>
@@ -60,7 +60,7 @@ export default function SheltersPanel({ shelters }: SheltersPanelProps) {
                   <span className="text-neutral-400">Occupancy</span>
                   <span className="text-white font-bold">{shelter.currentOccupancy} / {shelter.totalCapacity} ({occupancyPct}%)</span>
                 </div>
-                <div className="w-full h-2 bg-[#050507] border border-white/5">
+                <div className="w-full h-2 bg-[#0b0f14] border border-white/5">
                   <div className={`h-full ${
                     occupancyPct >= 95 ? 'bg-red-500' :
                     occupancyPct >= 80 ? 'bg-yellow-500' :
@@ -71,11 +71,11 @@ export default function SheltersPanel({ shelters }: SheltersPanelProps) {
 
               {/* Supplies & Power grids */}
               <div className="grid grid-cols-3 gap-4 pt-2 border-t border-white/5 text-xs font-mono text-center">
-                <div className="bg-[#050507] border border-white/5 p-2 rounded">
+                <div className="bg-[#0b0f14] border border-white/5 p-2 rounded">
                   <span className="text-neutral-400 block text-[9px] uppercase">Food Supply</span>
                   <span className="font-bold text-white">{shelter.foodSuppliesDays} Days</span>
                 </div>
-                <div className="bg-[#050507] border border-white/5 p-2 rounded">
+                <div className="bg-[#0b0f14] border border-white/5 p-2 rounded">
                   <span className="text-neutral-400 block text-[9px] uppercase">Medical Staff</span>
                   <span className="font-bold text-white flex items-center justify-center gap-1">
                     {shelter.medicalStaffPresent ? (
@@ -86,7 +86,7 @@ export default function SheltersPanel({ shelters }: SheltersPanelProps) {
                     {shelter.medicalStaffPresent ? 'Yes' : 'No'}
                   </span>
                 </div>
-                <div className="bg-[#050507] border border-white/5 p-2 rounded">
+                <div className="bg-[#0b0f14] border border-white/5 p-2 rounded">
                   <span className="text-neutral-400 block text-[9px] uppercase">Power Grid</span>
                   <span className="font-bold text-white flex items-center justify-center gap-1">
                     {shelter.powerBackup ? (

@@ -301,19 +301,19 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
   const getNodeColor = (status: AssetStatus) => {
     switch (status) {
-      case 'OPERATIONAL': return '#10b981';
-      case 'AT_RISK': return '#f59e0b';
-      case 'DISRUPTED': return '#f97316';
-      case 'CRITICAL': return '#ef4444';
-      case 'FAILED': return '#dc2626';
+      case 'OPERATIONAL': return '#4f9d69';
+      case 'AT_RISK': return '#d49a3a';
+      case 'DISRUPTED': return '#d49a3a';
+      case 'CRITICAL': return '#d45b5b';
+      case 'FAILED': return '#b84848';
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#050507] text-[#e0e0e6] font-sans overflow-y-auto no-scrollbar pb-12">
+    <div className="flex flex-col h-full bg-[#0b0f14] text-[#e7ebef] font-sans overflow-y-auto no-scrollbar pb-12">
       
       {/* 1. Header & Scrubber Control Bar */}
-      <div className="bg-[#0e0e14] border-b border-white/10 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-20 shadow-xl">
+      <div className="bg-[#11171e] border-b border-white/10 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-20 shadow-xl">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-brand/20 border border-brand/40 flex items-center justify-center rounded-sm">
             <Zap className="w-5 h-5 text-brand animate-pulse" />
@@ -338,7 +338,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
           <select
             value={whatIfParams.activeDisasterType}
             onChange={(e) => handleCalculateSimulation({ ...whatIfParams, activeDisasterType: e.target.value as any })}
-            className="bg-[#14141e] border border-white/10 text-xs font-mono text-white px-3 py-1.5 focus:outline-none focus:border-brand"
+            className="bg-[#161d25] border border-white/10 text-xs font-mono text-white px-3 py-1.5 focus:outline-none focus:border-brand"
           >
             <option value="flood">🌊 Flood & Urban Inundation</option>
             <option value="cyclone">🌀 Cyclone & Storm Surge</option>
@@ -359,7 +359,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
           <button
             onClick={() => setActiveTab('whatif')}
             className={`px-3 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5 transition-all ${
-              activeTab === 'whatif' ? 'bg-brand text-black' : 'bg-[#14141e] text-neutral-300 border border-white/10 hover:border-white/30'
+              activeTab === 'whatif' ? 'bg-brand text-black' : 'bg-[#161d25] text-neutral-300 border border-white/10 hover:border-white/30'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -368,7 +368,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
           <button
             onClick={() => setShowExportModal(true)}
-            className="px-3 py-1.5 text-xs font-mono font-bold bg-[#14141e] text-neutral-300 border border-white/10 hover:border-brand/40 hover:text-white flex items-center gap-1.5"
+            className="px-3 py-1.5 text-xs font-mono font-bold bg-[#161d25] text-neutral-300 border border-white/10 hover:border-brand/40 hover:text-white flex items-center gap-1.5"
           >
             <FileText className="w-3.5 h-3.5 text-brand" />
             <span>Export Report</span>
@@ -377,7 +377,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
       </div>
 
       {/* 2. Timeline Scrubber & Forecast Player */}
-      <div className="bg-[#0a0a0f] border-b border-white/10 px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#0b0f14] border-b border-white/10 px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
         
         {/* Playback Controls */}
         <div className="flex items-center gap-3">
@@ -391,7 +391,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
           <button
             onClick={() => { setIsPlaying(false); setTimeIndex(0); }}
-            className="p-1.5 text-neutral-400 hover:text-white border border-white/10 bg-[#12121a]"
+            className="p-1.5 text-neutral-400 hover:text-white border border-white/10 bg-[#161d25]"
             title="Reset to Live Current"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -417,7 +417,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                 className={`flex-1 min-w-[70px] py-1.5 px-2 text-center text-[10px] font-mono font-bold transition-all border ${
                   isSelected
                     ? 'bg-brand/20 border-brand text-brand'
-                    : 'bg-[#12121a] border-white/5 text-neutral-400 hover:text-white hover:border-white/20'
+                    : 'bg-[#161d25] border-white/5 text-neutral-400 hover:text-white hover:border-white/20'
                 }`}
               >
                 <div>{f.timeInterval}</div>
@@ -428,7 +428,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
         </div>
 
         {/* Current Interval Metrics Summary Pill */}
-        <div className="flex items-center gap-4 text-[11px] font-mono bg-[#12121a] px-3 py-1.5 border border-white/5 flex-shrink-0">
+        <div className="flex items-center gap-4 text-[11px] font-mono bg-[#161d25] px-3 py-1.5 border border-white/5 flex-shrink-0">
           <div>
             <span className="text-neutral-500">Flooded Area: </span>
             <span className="text-brand font-bold">{currentForecast.floodedAreaSqKm} sq km</span>
@@ -494,7 +494,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
             {/* Left Graph Visualization & Canvas Node Map */}
             <div className="lg:col-span-8 flex flex-col gap-4">
               
-              <div className="bg-[#0e0e14] border border-white/10 p-4 relative min-h-[420px] flex flex-col justify-between">
+              <div className="bg-[#11171e] border border-white/10 p-4 relative min-h-[420px] flex flex-col justify-between">
                 
                 {/* Canvas Overlay Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-white/10">
@@ -513,15 +513,15 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                 </div>
 
                 {/* SVG Interconnected Directed Graph Display */}
-                <div className="relative w-full h-[360px] bg-[#05050a] my-2 border border-white/5 rounded-sm p-4 overflow-hidden flex items-center justify-center">
+                <div className="relative w-full h-[360px] bg-[#0b0f14] my-2 border border-white/5 rounded-sm p-4 overflow-hidden flex items-center justify-center">
                   <svg className="absolute inset-0 w-full h-full pointer-events-none">
                     {/* SVG Connecting Edges */}
                     <defs>
                       <marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6" />
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ea1d3" />
                       </marker>
                       <marker id="arrow-critical" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" />
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#d45b5b" />
                       </marker>
                     </defs>
 
@@ -541,7 +541,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                             y1={`${p1.y}%`}
                             x2={`${p2.x}%`}
                             y2={`${p2.y}%`}
-                            stroke={isCritical ? '#ef4444' : '#2563eb'}
+                            stroke={isCritical ? '#d45b5b' : '#3a80ab'}
                             strokeWidth={isCritical ? '2.5' : '1.5'}
                             strokeDasharray={isCritical ? '6,4' : 'none'}
                             opacity={0.8}
@@ -567,9 +567,9 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                             left: `${pos.x}%`,
                             top: `${pos.y}%`,
                             transform: 'translate(-50%, -50%)',
-                            borderColor: isSelected ? '#38bdf8' : statusColor
+                            borderColor: isSelected ? '#4ea1d3' : statusColor
                           }}
-                          className={`absolute z-10 cursor-pointer p-2 rounded-sm border transition-all bg-[#0e0e18] shadow-lg flex items-center gap-2 hover:scale-105 ${
+                          className={`absolute z-10 cursor-pointer p-2 rounded-sm border transition-all bg-[#161d25] shadow-lg flex items-center gap-2 hover:scale-105 ${
                             isSelected ? 'ring-2 ring-brand' : ''
                           }`}
                         >
@@ -603,7 +603,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
               {/* Node Inspector Card */}
               {selectedNode && (
-                <div className="bg-[#0e0e14] border border-white/10 p-4">
+                <div className="bg-[#11171e] border border-white/10 p-4">
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2">
                       <Building2 className="w-4 h-4 text-brand" />
@@ -615,27 +615,27 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-3 text-xs font-mono">
-                    <div className="bg-[#14141e] p-2 border border-white/5">
+                    <div className="bg-[#161d25] p-2 border border-white/5">
                       <span className="text-neutral-500 text-[10px] block">Category</span>
                       <span className="text-white font-bold">{selectedNode.category}</span>
                     </div>
-                    <div className="bg-[#14141e] p-2 border border-white/5">
+                    <div className="bg-[#161d25] p-2 border border-white/5">
                       <span className="text-neutral-500 text-[10px] block">Health Status</span>
                       <span className={`font-bold ${selectedNode.healthPct < 50 ? 'text-rose-400' : 'text-emerald-400'}`}>
                         {selectedNode.healthPct}%
                       </span>
                     </div>
-                    <div className="bg-[#14141e] p-2 border border-white/5">
+                    <div className="bg-[#161d25] p-2 border border-white/5">
                       <span className="text-neutral-500 text-[10px] block">Failure Prob.</span>
                       <span className="text-amber-400 font-bold">{selectedNode.failureProbability}%</span>
                     </div>
-                    <div className="bg-[#14141e] p-2 border border-white/5">
+                    <div className="bg-[#161d25] p-2 border border-white/5">
                       <span className="text-neutral-500 text-[10px] block">Capacity / Load</span>
                       <span className="text-white font-bold text-[10px]">{selectedNode.currentLoad}</span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-neutral-300 font-sans leading-relaxed bg-[#0a0a0f] p-2.5 border border-white/5">
+                  <p className="text-xs text-neutral-300 font-sans leading-relaxed bg-[#0b0f14] p-2.5 border border-white/5">
                     {selectedNode.description}
                   </p>
                 </div>
@@ -645,7 +645,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
             {/* Right Live Cascading Predictions Stream */}
             <div className="lg:col-span-4 flex flex-col gap-4">
-              <div className="bg-[#0e0e14] border border-white/10 p-4 flex flex-col h-full">
+              <div className="bg-[#11171e] border border-white/10 p-4 flex flex-col h-full">
                 <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
@@ -665,7 +665,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                     return (
                       <div
                         key={pred.id}
-                        className={`bg-[#12121a] border p-3 transition-all text-xs font-sans space-y-2 ${
+                        className={`bg-[#161d25] border p-3 transition-all text-xs font-sans space-y-2 ${
                           isTriggered ? 'border-rose-500/80 shadow-md shadow-rose-950/40 bg-[#16121a]' : 'border-white/10 opacity-75'
                         }`}
                       >
@@ -687,7 +687,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                           <span className="text-rose-300">{pred.targetAssetName}</span>
                         </div>
 
-                        <p className="text-neutral-300 text-[11px] leading-relaxed bg-[#0a0a0f] p-2 border border-white/5">
+                        <p className="text-neutral-300 text-[11px] leading-relaxed bg-[#0b0f14] p-2 border border-white/5">
                           {pred.explanation}
                         </p>
 
@@ -710,7 +710,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
         {activeTab === 'strategies' && (
           <div className="space-y-6">
             
-            <div className="bg-[#0e0e14] border border-white/10 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-[#11171e] border border-white/10 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-bold text-white uppercase font-sans flex items-center gap-2">
                   <Award className="w-4 h-4 text-brand" />
@@ -737,7 +737,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                 return (
                   <div
                     key={strat.id}
-                    className={`bg-[#0e0e14] border p-5 flex flex-col justify-between transition-all relative ${
+                    className={`bg-[#11171e] border p-5 flex flex-col justify-between transition-all relative ${
                       strat.isOptimal
                         ? 'border-brand shadow-lg shadow-brand/10 bg-[#0f0f18]'
                         : 'border-white/10 hover:border-white/20'
@@ -761,7 +761,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                       </div>
 
                       {/* Multi-Metric Scores List */}
-                      <div className="bg-[#05050a] p-3 border border-white/5 space-y-2 text-xs font-mono">
+                      <div className="bg-[#0b0f14] p-3 border border-white/5 space-y-2 text-xs font-mono">
                         <div className="flex justify-between items-center">
                           <span className="text-neutral-400">Response Time:</span>
                           <span className="text-white font-bold">{strat.metrics.responseTimeMins} mins</span>
@@ -789,7 +789,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                         </span>
                         <ul className="space-y-1 text-xs text-neutral-300">
                           {strat.actions.map((act, i) => (
-                            <li key={i} className="flex items-start gap-1.5 bg-[#12121a] p-1.5 border border-white/5">
+                            <li key={i} className="flex items-start gap-1.5 bg-[#161d25] p-1.5 border border-white/5">
                               <CheckCircle2 className="w-3.5 h-3.5 text-brand flex-shrink-0 mt-0.5" />
                               <div>
                                 <strong className="text-white">{act.action}</strong>
@@ -832,7 +832,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                             ? 'bg-emerald-500 text-black cursor-default font-extrabold'
                             : strat.isOptimal
                             ? 'bg-brand hover:bg-brand/90 text-black font-extrabold'
-                            : 'bg-[#14141e] hover:bg-white/10 text-white border border-white/10'
+                            : 'bg-[#161d25] hover:bg-white/10 text-white border border-white/10'
                         }`}
                       >
                         {isApproved ? (
@@ -862,7 +862,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             
             {/* Left Controls Column */}
-            <div className="lg:col-span-5 bg-[#0e0e14] border border-white/10 p-5 space-y-5">
+            <div className="lg:col-span-5 bg-[#11171e] border border-white/10 p-5 space-y-5">
               
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
@@ -937,7 +937,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                     };
 
                     return (
-                      <label key={node.id} className="flex items-center justify-between p-2 bg-[#12121a] border border-white/5 cursor-pointer hover:border-white/20">
+                      <label key={node.id} className="flex items-center justify-between p-2 bg-[#161d25] border border-white/5 cursor-pointer hover:border-white/20">
                         <span className="truncate pr-2">
                           <strong className="text-white">{node.name}</strong>{' '}
                           <span className="text-neutral-500 text-[10px]">({node.category})</span>
@@ -965,7 +965,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                   value={whatIfParams.customNotes || ''}
                   onChange={(e) => setWhatIfParams({ ...whatIfParams, customNotes: e.target.value })}
                   placeholder="e.g., What happens if Velachery hospital generator fails at 2 AM under peak flood?"
-                  className="w-full bg-[#12121a] border border-white/10 text-xs font-mono text-white p-2.5 focus:outline-none focus:border-brand placeholder:text-neutral-600 resize-none"
+                  className="w-full bg-[#161d25] border border-white/10 text-xs font-mono text-white p-2.5 focus:outline-none focus:border-brand placeholder:text-neutral-600 resize-none"
                 />
               </div>
 
@@ -983,7 +983,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
             </div>
 
             {/* Right Comparison & Recalculated Output Column */}
-            <div className="lg:col-span-7 bg-[#0e0e14] border border-white/10 p-5 space-y-5">
+            <div className="lg:col-span-7 bg-[#11171e] border border-white/10 p-5 space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-emerald-400" />
@@ -998,7 +998,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
               {/* Delta Comparison Metric Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
-                <div className="bg-[#12121a] p-3 border border-white/5">
+                <div className="bg-[#161d25] p-3 border border-white/5">
                   <span className="text-neutral-400 text-[10px] block">Flooded Area</span>
                   <span className="text-brand text-sm font-extrabold block">{currentForecast.floodedAreaSqKm} sq km</span>
                   <span className="text-[9px] text-amber-400 mt-1 block">
@@ -1006,7 +1006,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                   </span>
                 </div>
 
-                <div className="bg-[#12121a] p-3 border border-white/5">
+                <div className="bg-[#161d25] p-3 border border-white/5">
                   <span className="text-neutral-400 text-[10px] block">Failed Assets</span>
                   <span className="text-rose-400 text-sm font-extrabold block">{currentForecast.failedAssetsCount} Nodes</span>
                   <span className="text-[9px] text-rose-300 mt-1 block">
@@ -1014,7 +1014,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                   </span>
                 </div>
 
-                <div className="bg-[#12121a] p-3 border border-white/5 col-span-2 sm:col-span-1">
+                <div className="bg-[#161d25] p-3 border border-white/5 col-span-2 sm:col-span-1">
                   <span className="text-neutral-400 text-[10px] block">At-Risk Citizens</span>
                   <span className="text-amber-400 text-sm font-extrabold block">{currentForecast.atRiskPopulation.toLocaleString()}</span>
                   <span className="text-[9px] text-neutral-400 mt-1 block">Escalated Risk Level</span>
@@ -1022,7 +1022,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
               </div>
 
               {/* Simulation Explanation Summary */}
-              <div className="bg-[#05050a] p-4 border border-white/5 space-y-2">
+              <div className="bg-[#0b0f14] p-4 border border-white/5 space-y-2">
                 <span className="text-[10px] font-mono text-brand font-bold uppercase tracking-wider block">
                   AI Cascading Impact Summary:
                 </span>
@@ -1054,7 +1054,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
         {/* TAB 4: EXPLAINABLE AI REPORT */}
         {activeTab === 'report' && (
-          <div className="bg-[#0e0e14] border border-white/10 p-6 space-y-6 max-w-4xl mx-auto">
+          <div className="bg-[#11171e] border border-white/10 p-6 space-y-6 max-w-4xl mx-auto">
             
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
@@ -1078,7 +1078,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
               </h3>
               <ul className="space-y-1.5 text-xs text-neutral-300 font-sans">
                 {explainReport.rootCauses.map((cause, i) => (
-                  <li key={i} className="flex items-start gap-2 bg-[#12121a] p-2.5 border border-white/5">
+                  <li key={i} className="flex items-start gap-2 bg-[#161d25] p-2.5 border border-white/5">
                     <Info className="w-4 h-4 text-brand flex-shrink-0 mt-0.5" />
                     <span>{cause}</span>
                   </li>
@@ -1091,7 +1091,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
               <h3 className="text-xs font-mono font-bold text-brand uppercase tracking-wider">
                 2. N-th Order Causal Chain Reaction:
               </h3>
-              <div className="bg-[#05050a] p-3 border border-white/5 text-xs font-mono text-neutral-200 leading-relaxed">
+              <div className="bg-[#0b0f14] p-3 border border-white/5 text-xs font-mono text-neutral-200 leading-relaxed">
                 {explainReport.chainReactionDescription}
               </div>
             </div>
@@ -1101,7 +1101,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
               <h3 className="text-xs font-mono font-bold text-brand uppercase tracking-wider">
                 3. Strategy Recommendation Rationale:
               </h3>
-              <p className="text-xs text-neutral-300 font-sans leading-relaxed bg-[#12121a] p-3 border border-white/5">
+              <p className="text-xs text-neutral-300 font-sans leading-relaxed bg-[#161d25] p-3 border border-white/5">
                 {explainReport.strategyRecommendationJustification}
               </p>
             </div>
@@ -1111,7 +1111,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
               <h3 className="text-xs font-mono font-bold text-brand uppercase tracking-wider">
                 4. Key Resource & Mortality Trade-off Analysis:
               </h3>
-              <p className="text-xs text-neutral-300 font-sans leading-relaxed bg-[#12121a] p-3 border border-white/5">
+              <p className="text-xs text-neutral-300 font-sans leading-relaxed bg-[#161d25] p-3 border border-white/5">
                 {explainReport.keyTradeoffAnalysis}
               </p>
             </div>
@@ -1123,7 +1123,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
               </h3>
               <ul className="space-y-1.5 text-xs text-neutral-300 font-sans">
                 {explainReport.preventativeActionItems.map((item, i) => (
-                  <li key={i} className="flex items-center gap-2 bg-[#12121a] p-2.5 border border-white/5">
+                  <li key={i} className="flex items-center gap-2 bg-[#161d25] p-2.5 border border-white/5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                     <span>{item}</span>
                   </li>
@@ -1142,7 +1142,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
           <div className="bg-[#0c0c14] border border-brand/50 max-w-5xl w-full p-6 space-y-6 shadow-2xl relative text-white">
             <button
               onClick={() => setShowInfographic(false)}
-              className="absolute top-4 right-4 text-neutral-400 hover:text-white font-mono text-sm border border-white/10 px-2 py-1 bg-[#14141e]"
+              className="absolute top-4 right-4 text-neutral-400 hover:text-white font-mono text-sm border border-white/10 px-2 py-1 bg-[#161d25]"
             >
               ✕ ESC
             </button>
@@ -1163,16 +1163,16 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
             </div>
 
             {/* Interactive Futuristic Infographic Canvas */}
-            <div className="bg-[#05050a] border border-white/10 p-5 rounded-sm relative overflow-hidden space-y-6">
+            <div className="bg-[#0b0f14] border border-white/10 p-5 rounded-sm relative overflow-hidden space-y-6">
               
               {/* Background Cyber Grid */}
-              <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(#4ea1d3_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
 
               {/* Infographic 3-Stage Pipeline Banner */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 relative z-10">
                 
                 {/* STAGE 1: Primary Trigger */}
-                <div className="bg-[#12121e] border border-amber-500/30 p-4 space-y-3 relative">
+                <div className="bg-[#161d25] border border-amber-500/30 p-4 space-y-3 relative">
                   <div className="flex items-center justify-between font-mono text-[10px]">
                     <span className="bg-amber-500/20 text-amber-400 px-2 py-0.5 font-bold uppercase border border-amber-500/30">
                       STAGE 1: PRIMARY TRIGGER
@@ -1180,7 +1180,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                     <span className="text-amber-300 font-bold">SEISMIC / METEOROLOGICAL</span>
                   </div>
 
-                  <div className="p-3 bg-[#08080f] border border-amber-500/20 flex items-center gap-3">
+                  <div className="p-3 bg-[#0b0f14] border border-amber-500/20 flex items-center gap-3">
                     <div className="w-10 h-10 bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-lg font-mono">
                       ⚡
                     </div>
@@ -1201,7 +1201,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                 </div>
 
                 {/* STAGE 2: Secondary Cascades */}
-                <div className="bg-[#12121e] border border-rose-500/30 p-4 space-y-3 relative">
+                <div className="bg-[#161d25] border border-rose-500/30 p-4 space-y-3 relative">
                   <div className="flex items-center justify-between font-mono text-[10px]">
                     <span className="bg-rose-500/20 text-rose-400 px-2 py-0.5 font-bold uppercase border border-rose-500/30">
                       STAGE 2: PREDICTION ENGINE
@@ -1209,7 +1209,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                     <span className="text-rose-300 font-bold">GNN CASCADE GRAPH</span>
                   </div>
 
-                  <div className="p-3 bg-[#08080f] border border-rose-500/20 space-y-1 font-mono text-[10px]">
+                  <div className="p-3 bg-[#0b0f14] border border-rose-500/20 space-y-1 font-mono text-[10px]">
                     <div className="text-rose-400 font-bold flex items-center justify-between">
                       <span>DAM BREACH (P: 0.89)</span>
                       <span className="text-white">T+15m</span>
@@ -1239,7 +1239,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                 </div>
 
                 {/* STAGE 3: Dynamic Response Optimization */}
-                <div className="bg-[#12121e] border border-emerald-500/30 p-4 space-y-3 relative">
+                <div className="bg-[#161d25] border border-emerald-500/30 p-4 space-y-3 relative">
                   <div className="flex items-center justify-between font-mono text-[10px]">
                     <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 font-bold uppercase border border-emerald-500/30">
                       STAGE 3: RESPONSE OPTIMIZER
@@ -1247,7 +1247,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                     <span className="text-emerald-300 font-bold">DYNAMIC DISPATCH</span>
                   </div>
 
-                  <div className="p-3 bg-[#08080f] border border-emerald-500/20 space-y-1.5 font-mono text-[10px]">
+                  <div className="p-3 bg-[#0b0f14] border border-emerald-500/20 space-y-1.5 font-mono text-[10px]">
                     <div className="flex items-center justify-between text-emerald-400">
                       <span>🚁 Aerial Supply Drones</span>
                       <span className="text-white font-bold">12 Active</span>
@@ -1280,19 +1280,19 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
                   🗺️ GIS LAYER SIMULATION & INFRASTRUCTURE TOPOLOGY MAP
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
-                  <div className="p-2 bg-[#12121c] border border-white/5">
+                  <div className="p-2 bg-[#161d25] border border-white/5">
                     <span className="text-neutral-400 block">Inundation Layer</span>
                     <span className="text-sky-400 font-bold">Chembarambakkam Basin</span>
                   </div>
-                  <div className="p-2 bg-[#12121c] border border-white/5">
+                  <div className="p-2 bg-[#161d25] border border-white/5">
                     <span className="text-neutral-400 block">Grid Dependency</span>
                     <span className="text-amber-400 font-bold">Velachery 110kV</span>
                   </div>
-                  <div className="p-2 bg-[#12121c] border border-white/5">
+                  <div className="p-2 bg-[#161d25] border border-white/5">
                     <span className="text-neutral-400 block">Corridor Bypass</span>
                     <span className="text-emerald-400 font-bold">GST Arterial Route</span>
                   </div>
-                  <div className="p-2 bg-[#12121c] border border-white/5">
+                  <div className="p-2 bg-[#161d25] border border-white/5">
                     <span className="text-neutral-400 block">Priority Safe Zone</span>
                     <span className="text-purple-400 font-bold">Anna University Shelter</span>
                   </div>
@@ -1317,7 +1317,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
       {/* Export Report Modal */}
       {showExportModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0e0e14] border border-white/20 p-6 max-w-md w-full space-y-4 shadow-2xl">
+          <div className="bg-[#11171e] border border-white/20 p-6 max-w-md w-full space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="text-sm font-bold text-white font-sans uppercase flex items-center gap-2">
                 <Download className="w-4 h-4 text-brand" />
@@ -1355,7 +1355,7 @@ export default function CascadingImpactView({ onNavigateToTab }: CascadingImpact
 
               <button
                 onClick={() => { window.print(); setShowExportModal(false); }}
-                className="w-full py-2 bg-[#14141e] hover:bg-white/10 text-white border border-white/10 font-mono text-xs uppercase flex items-center justify-center gap-2"
+                className="w-full py-2 bg-[#161d25] hover:bg-white/10 text-white border border-white/10 font-mono text-xs uppercase flex items-center justify-center gap-2"
               >
                 <FileText className="w-4 h-4 text-brand" />
                 <span>Print Executive Briefing Document</span>

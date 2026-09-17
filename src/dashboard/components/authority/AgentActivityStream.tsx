@@ -21,7 +21,7 @@ export const AgentActivityStream: React.FC<AgentActivityStreamProps> = ({ logs }
   };
 
   return (
-    <div className="bg-[#0e1017] border border-white/10 p-4 rounded-lg shadow-xl font-mono">
+    <div className="bg-[#11171e] border border-white/10 p-4 rounded-lg shadow-xl font-mono">
       <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
         <div className="flex items-center gap-2 text-white">
           <Activity className="w-4 h-4 text-cyan-400" />
@@ -41,7 +41,7 @@ export const AgentActivityStream: React.FC<AgentActivityStreamProps> = ({ logs }
           logs.map((log) => (
             <div
               key={log.id}
-              className="bg-[#07080c] border border-white/5 p-3 rounded hover:border-white/10 transition-colors"
+              className="bg-[#0b0f14] border border-white/5 p-3 rounded hover:border-white/10 transition-colors"
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2">

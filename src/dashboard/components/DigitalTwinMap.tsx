@@ -171,16 +171,18 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
   // Get tile URL for current style
   const getTileUrl = (style: 'dark' | 'voyager' | 'satellite' | 'streets') => {
+    // CARTO's basemaps.cartocdn.com now requires an API key and serves
+    // "API KEY REQUIRED" watermark tiles without one (caught in browser testing).
+    // ponytail: dark/voyager both fall back to plain OSM tiles until a CARTO key
+    // is configured; swap getTileUrl back to cartocdn once CARTO_API_KEY exists.
     switch (style) {
-      case 'dark':
-        return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
       case 'satellite':
         return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      case 'dark':
       case 'streets':
-        return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
       case 'voyager':
       default:
-        return 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+        return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     }
   };
 
@@ -206,8 +208,8 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
       // Add Basemap Tile Layer
       const tileLayer = L.tileLayer(getTileUrl(mapTileStyle), {
-        attribution: '&copy; OpenStreetMap &copy; CARTO &copy; Esri',
-        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors &copy; Esri',
+        subdomains: 'abc',
         maxZoom: 19
       }).addTo(map);
 
@@ -312,8 +314,8 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       measurePoints.forEach((pt, idx) => {
         const marker = L.circleMarker(pt, {
           radius: 5,
-          color: '#fbbf24',
-          fillColor: '#fbbf24',
+          color: '#d49a3a',
+          fillColor: '#d49a3a',
           fillOpacity: 0.9
         }).bindTooltip(`P${idx + 1}`, { permanent: true, direction: 'top' });
         measureGroup.addLayer(marker);
@@ -321,7 +323,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
       if (measurePoints.length > 1) {
         const polyline = L.polyline(measurePoints, {
-          color: '#fbbf24',
+          color: '#d49a3a',
           weight: 3,
           dashArray: '5, 5'
         });
@@ -338,7 +340,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
         const lastPt = measurePoints[measurePoints.length - 1];
         const distMarker = L.marker(lastPt, {
           icon: L.divIcon({
-            html: `<div style="background: #0d0d12; color: #fbbf24; border: 1px solid #fbbf24; padding: 2px 6px; font-size: 10px; font-family: monospace; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">📏 ${km} km</div>`,
+            html: `<div style="background: #11171e; color: #d49a3a; border: 1px solid #d49a3a; padding: 2px 6px; font-size: 10px; font-family: monospace; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">📏 ${km} km</div>`,
             className: 'dist-label',
             iconAnchor: [-10, 0]
           })
@@ -365,17 +367,17 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           .map((c: any) => [Number(c[0]), Number(c[1])]) as [number, number][];
         if (validCoords.length < 3) return;
 
-        let color = '#10b981'; // safe
-        let fillColor = '#10b981';
+        let color = '#4f9d69'; // safe
+        let fillColor = '#4f9d69';
         if (zone.priorityLevel === 'CRITICAL') {
-          color = '#ef4444';
+          color = '#d45b5b';
           fillColor = '#f87171';
         } else if (zone.priorityLevel === 'HIGH') {
-          color = '#f97316';
+          color = '#d49a3a';
           fillColor = '#fb923c';
         } else if (zone.priorityLevel === 'MEDIUM') {
           color = '#eab308';
-          fillColor = '#fde047';
+          fillColor = '#d49a3a';
         }
 
         const polygon = L.polygon(validCoords, {
@@ -442,10 +444,10 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           if (expandedCoords.length < 3) return;
 
           const opacity = Math.min(0.65, 0.2 + depth * 0.15);
-          const floodColor = depth > 2.0 ? '#0284c7' : '#0284c7';
+          const floodColor = depth > 2.0 ? '#3a80ab' : '#3a80ab';
 
           const inundationPoly = L.polygon(expandedCoords, {
-            color: '#38bdf8',
+            color: '#4ea1d3',
             weight: 1.5,
             fillColor: floodColor,
             fillOpacity: opacity
@@ -473,7 +475,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         const iconHtml = `
           <div style="
-            background: ${sensor.status === 'critical' ? '#ef4444' : sensor.status === 'warning' ? '#f97316' : '#10b981'};
+            background: ${sensor.status === 'critical' ? '#d45b5b' : sensor.status === 'warning' ? '#d49a3a' : '#4f9d69'};
             color: white;
             border: 2px solid white;
             border-radius: 50%;
@@ -531,7 +533,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
         const iconHtml = `
           <div style="
             background: #0f172a;
-            border: 2px solid #38bdf8;
+            border: 2px solid #4ea1d3;
             border-radius: 8px;
             padding: 3px 6px;
             color: white;
@@ -582,7 +584,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         const iconHtml = `
           <div style="
-            background: #0284c7;
+            background: #3a80ab;
             border: 2px solid #e0f2fe;
             border-radius: 8px;
             padding: 2px 6px;
@@ -630,8 +632,8 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         const iconHtml = `
           <div style="
-            background: #10b981;
-            border: 2px solid #a7f3d0;
+            background: #4f9d69;
+            border: 2px solid #7fb894;
             border-radius: 8px;
             padding: 2px 6px;
             color: white;
@@ -686,7 +688,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         const isCritical = rep.severity === 'critical';
         const isWarning = rep.severity === 'warning' || rep.severity === 'high';
-        const bgColor = isCritical ? '#ef4444' : isWarning ? '#f97316' : '#0284c7';
+        const bgColor = isCritical ? '#d45b5b' : isWarning ? '#d49a3a' : '#3a80ab';
 
         const iconHtml = `
           <div style="
@@ -726,7 +728,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             Reporter: <strong>${rep.reporterName || 'Anonymous'}</strong><br/>
             Location: ${rep.locationName || 'Velachery Sector'}<br/>
             Category: <span style="text-transform: capitalize;">${(rep.category || 'waterlogging').replace('_', ' ')}</span><br/>
-            AI Validation Score: <strong style="color: #10b981;">${rep.aiValidationScore || 90}% Verified</strong>
+            AI Validation Score: <strong style="color: #4f9d69;">${rep.aiValidationScore || 90}% Verified</strong>
           </div>
         `);
 
@@ -743,7 +745,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       if (validWaypoints.length > 0) {
         // LAYER A: Outer Safety Clearance Buffer (Glow Corridor)
         const bufferCorridor = L.polyline(validWaypoints, {
-          color: '#059669',
+          color: '#3d7d52',
           weight: 16,
           opacity: 0.25,
           lineCap: 'round',
@@ -752,7 +754,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         // LAYER B: Road Asphalt Casing
         const roadCasing = L.polyline(validWaypoints, {
-          color: '#022c22',
+          color: '#16241b',
           weight: 8,
           opacity: 0.85,
           lineCap: 'round',
@@ -761,7 +763,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         // LAYER C: Active Safe Vehicle Transit Lane (Neon Green)
         const activeLane = L.polyline(validWaypoints, {
-          color: '#34d399',
+          color: '#4f9d69',
           weight: 4,
           opacity: 0.95,
           lineCap: 'round',
@@ -779,7 +781,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
         const routeTooltipHtml = `
           <div style="font-family: monospace; font-size: 11px; padding: 4px;">
-            <strong style="color: #34d399;">🛣️ SAFE EMERGENCY CORRIDOR</strong><br/>
+            <strong style="color: #4f9d69;">🛣️ SAFE EMERGENCY CORRIDOR</strong><br/>
             Active Lane: <strong>Lane 1 (Elevated Passable Road)</strong><br/>
             Safety Index: <strong>${evacuationRoute.safetyScorePct}% SAFE</strong><br/>
             Distance: ${evacuationRoute.distanceKm} km • Est. Time: ${evacuationRoute.estimatedTimeMinutes} mins
@@ -802,7 +804,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
           if (badgeCoords) {
             const laneBadgeIcon = L.divIcon({
-              html: `<div style="background: #022c22; color: #34d399; border: 1px solid #34d399; padding: 2px 6px; font-size: 9px; font-family: monospace; font-weight: bold; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.6); border-radius: 2px;">🛣️ LANE 1: Clear Corridor</div>`,
+              html: `<div style="background: #16241b; color: #4f9d69; border: 1px solid #4f9d69; padding: 2px 6px; font-size: 9px; font-family: monospace; font-weight: bold; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.6); border-radius: 2px;">🛣️ LANE 1: Clear Corridor</div>`,
               className: 'lane-badge-mid',
               iconAnchor: [-10, 0]
             });
@@ -815,7 +817,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
         if (startCoords && !isNaN(startCoords[0]) && !isNaN(startCoords[1])) {
           const originHtml = `
             <div style="
-              background: #2563eb;
+              background: #3a80ab;
               color: white;
               border: 2px solid #93c5fd;
               border-radius: 50%;
@@ -851,9 +853,9 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
         if (endCoords && !isNaN(endCoords[0]) && !isNaN(endCoords[1])) {
           const shelterHtml = `
             <div style="
-              background: #059669;
+              background: #3d7d52;
               color: white;
-              border: 2px solid #a7f3d0;
+              border: 2px solid #7fb894;
               border-radius: 50%;
               width: 34px;
               height: 34px;
@@ -875,7 +877,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           const shelterMarker = L.marker(endCoords, { icon: shelterIcon });
           shelterMarker.bindTooltip(`
             <div style="font-family: sans-serif; font-size: 11px;">
-              <strong style="color: #34d399;">⛺ Target Relief Shelter</strong><br/>
+              <strong style="color: #4f9d69;">⛺ Target Relief Shelter</strong><br/>
               ${evacuationRoute.destinationShelterName}
             </div>
           `);
@@ -887,7 +889,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       const hazardSubwayCoords: [number, number] = [13.0067, 80.2117];
       const hazardHtml = `
         <div style="
-          background: #dc2626;
+          background: #b84848;
           color: white;
           border: 2px solid #fca5a5;
           border-radius: 6px;
@@ -912,9 +914,9 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       const hazardMarker = L.marker(hazardSubwayCoords, { icon: hazardIcon });
       hazardMarker.bindTooltip(`
         <div style="font-family: sans-serif; font-size: 11px;">
-          <strong style="color: #ef4444;">⛔ Guindy Railway Subway</strong><br/>
+          <strong style="color: #d45b5b;">⛔ Guindy Railway Subway</strong><br/>
           Water Level: <strong>3.2 ft (IMPASSABLE)</strong><br/>
-          <span style="color: #10b981;">AI Evacuation Engine Rerouted via Taramani Link Road</span>
+          <span style="color: #4f9d69;">AI Evacuation Engine Rerouted via Taramani Link Road</span>
         </div>
       `);
       layerGroup.addLayer(hazardMarker);
@@ -929,7 +931,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             .filter(([lat, lng]: number[]) => !isNaN(lat) && !isNaN(lng)) as [number, number][];
           if (latLngs.length >= 3) {
             const sarPolygon = L.polygon(latLngs, {
-              color: '#0284c7',
+              color: '#3a80ab',
               weight: 2,
               fillColor: '#0369a1',
               fillOpacity: 0.35,
@@ -938,7 +940,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
             sarPolygon.bindTooltip(`
               <div style="font-family: sans-serif; font-size: 11px;">
-                <strong style="color: #38bdf8;">🛰️ ESA Sentinel-1 SAR Radar Inundation</strong><br/>
+                <strong style="color: #4ea1d3;">🛰️ ESA Sentinel-1 SAR Radar Inundation</strong><br/>
                 Zone: <strong>${feat.properties?.riskZone || 'Adyar Basin'}</strong><br/>
                 Backscatter Intensity: <strong>${feat.properties?.backscatterDb ?? -18.4} dB</strong> (Water Surface)<br/>
                 Est. Inundation Depth: <strong>${feat.properties?.inundationDepthMeters ?? 1.2}m</strong><br/>
@@ -964,7 +966,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <div style="
             background: #d97706;
             color: white;
-            border: 2px solid #fef08a;
+            border: 2px solid #e8c98a;
             border-radius: 50%;
             width: 28px;
             height: 28px;
@@ -988,11 +990,11 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
         const firmsMarker = L.marker([lat, lng], { icon: firmsIcon });
         firmsMarker.bindTooltip(`
           <div style="font-family: sans-serif; font-size: 11px;">
-            <strong style="color: #f59e0b;">🔥 NASA FIRMS NRT Satellite Anomaly</strong><br/>
+            <strong style="color: #d49a3a;">🔥 NASA FIRMS NRT Satellite Anomaly</strong><br/>
             Satellite: <strong>${hs.satellite || 'VIIRS'}</strong><br/>
             Location: ${hs.locationName || 'Chennai Zone'}<br/>
             Brightness Temp: <strong>${hs.brightnessKelvin || 310} K</strong><br/>
-            Confidence Score: <strong style="color: #10b981;">${hs.confidencePct || 92}% Verified</strong>
+            Confidence Score: <strong style="color: #4f9d69;">${hs.confidencePct || 92}% Verified</strong>
           </div>
         `);
 
@@ -1024,13 +1026,13 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
   ]);
 
   return (
-    <div className="relative w-full h-full min-h-[450px] bg-[#050507] flex flex-col overflow-hidden">
+    <div className="relative w-full h-full min-h-[450px] bg-[#0b0f14] flex flex-col overflow-hidden">
       
       {/* Map Header Overlay Bar */}
       <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
         
         {/* Layer Toggles & Map Controls */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#050507] p-1.5 rounded-none border border-white/10 shadow-none backdrop-blur-md pointer-events-auto">
+        <div className="flex flex-wrap items-center gap-1.5 bg-[#0b0f14] p-1.5 rounded-none border border-white/10 shadow-none backdrop-blur-md pointer-events-auto">
           
           {/* Basemap Style Switcher */}
           <div className="flex items-center gap-1 pr-2 border-r border-white/10">
@@ -1073,7 +1075,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <div className="flex items-center gap-1.5 pr-2 border-r border-white/10">
             <button
               onClick={handleRecenterMap}
-              className="px-2 py-1 bg-[#0d0d12] hover:bg-brand/20 text-brand border border-brand/30 text-[10px] font-mono font-bold flex items-center gap-1 transition-all"
+              className="px-2 py-1 bg-[#11171e] hover:bg-brand/20 text-brand border border-brand/30 text-[10px] font-mono font-bold flex items-center gap-1 transition-all"
               title="Recenter Map View to City Core"
             >
               <Crosshair className="w-3 h-3" />
@@ -1088,7 +1090,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
               className={`px-2 py-1 text-[10px] font-mono font-bold flex items-center gap-1 border transition-all ${
                 isMeasuring 
                   ? 'bg-amber-500 text-black border-amber-400 animate-pulse' 
-                  : 'bg-[#0d0d12] text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
+                  : 'bg-[#11171e] text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
               }`}
               title="Click map points to measure real distance"
             >
@@ -1107,14 +1109,14 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           </div>
 
           <span className="text-[9px] uppercase tracking-[0.2em] font-mono text-brand/60 px-1 flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5 text-[#e0e0e6]" />
+            <Layers className="w-3.5 h-3.5 text-[#e7ebef]" />
             Layers:
           </span>
 
           <button
             onClick={() => setShowZones(!showZones)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showZones ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showZones ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             Risk Zones
@@ -1123,7 +1125,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowInundation(!showInundation)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showInundation ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showInundation ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             Flood Inundation
@@ -1132,7 +1134,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowSensors(!showSensors)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showSensors ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showSensors ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             IoT Sensors
@@ -1141,7 +1143,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowResources(!showResources)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showResources ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showResources ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             Fleet Units
@@ -1150,7 +1152,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowShelters(!showShelters)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showShelters ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showShelters ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             Shelters
@@ -1159,7 +1161,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowHospitals(!showHospitals)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showHospitals ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showHospitals ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             Hospitals
@@ -1168,7 +1170,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowReports(!showReports)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              showReports ? 'bg-brand text-black' : 'bg-[#0d0d12] text-brand/60 border border-white/5'
+              showReports ? 'bg-brand text-black' : 'bg-[#11171e] text-brand/60 border border-white/5'
             }`}
           >
             Citizen SOS
@@ -1177,7 +1179,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowSentinelSAR(!showSentinelSAR)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
-              showSentinelSAR ? 'bg-sky-600 text-white border border-sky-400' : 'bg-[#0d0d12] text-sky-400/60 border border-white/5'
+              showSentinelSAR ? 'bg-sky-600 text-white border border-sky-400' : 'bg-[#11171e] text-sky-400/60 border border-white/5'
             }`}
             title="ESA Sentinel-1 C-Band Synthetic Aperture Radar (SAR)"
           >
@@ -1187,7 +1189,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           <button
             onClick={() => setShowNASAFIRMS(!showNASAFIRMS)}
             className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
-              showNASAFIRMS ? 'bg-amber-600 text-white border border-amber-400' : 'bg-[#0d0d12] text-amber-400/60 border border-white/5'
+              showNASAFIRMS ? 'bg-amber-600 text-white border border-amber-400' : 'bg-[#11171e] text-amber-400/60 border border-white/5'
             }`}
             title="NASA FIRMS MODIS/VIIRS Satellite Detection Feed"
           >
@@ -1196,15 +1198,15 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
         </div>
 
         {/* Time Horizon Slider */}
-        <div className="flex items-center gap-1.5 bg-[#050507] p-1.5 rounded-none border border-white/10 shadow-none backdrop-blur-md pointer-events-auto">
+        <div className="flex items-center gap-1.5 bg-[#0b0f14] p-1.5 rounded-none border border-white/10 shadow-none backdrop-blur-md pointer-events-auto">
           <Clock className="w-3.5 h-3.5 text-brand ml-1" />
           <span className="text-[9px] uppercase tracking-[0.2em] font-mono text-brand/60 hidden sm:inline">Timeline:</span>
           
-          <div className="flex items-center bg-[#050507] p-0.5 rounded-none border border-white/5">
+          <div className="flex items-center bg-[#0b0f14] p-0.5 rounded-none border border-white/5">
             <button
               onClick={() => setTimeHorizon('live')}
               className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold tracking-wider transition-all cursor-pointer ${
-                timeHorizon === 'live' ? 'bg-brand text-black' : 'text-brand hover:text-[#e0e0e6]'
+                timeHorizon === 'live' ? 'bg-brand text-black' : 'text-brand hover:text-[#e7ebef]'
               }`}
             >
               NOW
@@ -1212,7 +1214,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <button
               onClick={() => setTimeHorizon('30m')}
               className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold tracking-wider transition-all cursor-pointer ${
-                timeHorizon === '30m' ? 'bg-brand text-black' : 'text-brand hover:text-[#e0e0e6]'
+                timeHorizon === '30m' ? 'bg-brand text-black' : 'text-brand hover:text-[#e7ebef]'
               }`}
             >
               +30m
@@ -1220,7 +1222,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <button
               onClick={() => setTimeHorizon('1h')}
               className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold tracking-wider transition-all cursor-pointer ${
-                timeHorizon === '1h' ? 'bg-brand text-black' : 'text-brand hover:text-[#e0e0e6]'
+                timeHorizon === '1h' ? 'bg-brand text-black' : 'text-brand hover:text-[#e7ebef]'
               }`}
             >
               +1h
@@ -1228,7 +1230,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <button
               onClick={() => setTimeHorizon('2h')}
               className={`px-3 py-1 rounded-none text-[10px] font-mono font-bold tracking-wider transition-all cursor-pointer ${
-                timeHorizon === '2h' ? 'bg-brand text-black' : 'text-brand hover:text-[#e0e0e6]'
+                timeHorizon === '2h' ? 'bg-brand text-black' : 'text-brand hover:text-[#e7ebef]'
               }`}
             >
               +2h
@@ -1242,7 +1244,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       <div ref={mapContainerRef} className="w-full h-full z-10" />
 
       {/* Floating Interactive Evacuation Route Controller */}
-      <div className={`absolute bottom-6 left-3 z-30 bg-[#08080c]/95 border border-emerald-500/30 rounded-lg shadow-2xl backdrop-blur-md text-xs text-[#e0e0e6] font-mono transition-all duration-200 max-h-[75vh] overflow-y-auto ${
+      <div className={`absolute bottom-6 left-3 z-30 bg-[#08080c]/95 border border-emerald-500/30 rounded-lg shadow-2xl backdrop-blur-md text-xs text-[#e7ebef] font-mono transition-all duration-200 max-h-[75vh] overflow-y-auto ${
         isRouteEngineMinimized ? 'w-auto p-2 min-w-[260px]' : 'w-80 md:w-96 p-3.5 space-y-3'
       }`}>
         <div className={`flex items-center justify-between ${isRouteEngineMinimized ? '' : 'border-b border-white/10 pb-2'}`}>
@@ -1304,7 +1306,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
                       onCalculateEvacuationRoute(name, coords, selectedShelterId);
                     }
                   }}
-                  className="flex-1 bg-[#101018] border border-white/10 text-xs text-[#e0e0e6] font-mono rounded p-1.5 focus:outline-none focus:border-emerald-500/50"
+                  className="flex-1 bg-[#161d25] border border-white/10 text-xs text-[#e7ebef] font-mono rounded p-1.5 focus:outline-none focus:border-emerald-500/50"
                 >
                   <option value="Velachery 100ft Road (Vijaya Nagar Junction)">📍 Velachery 100ft Road</option>
                   <option value="Guindy Railway Station Corridor">📍 Guindy Station</option>
@@ -1344,7 +1346,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
                     onCalculateEvacuationRoute(routeOriginName, routeOriginCoords, shId);
                   }
                 }}
-                className="w-full bg-[#101018] border border-white/10 text-xs text-[#e0e0e6] font-mono rounded p-1.5 focus:outline-none focus:border-emerald-500/50"
+                className="w-full bg-[#161d25] border border-white/10 text-xs text-[#e7ebef] font-mono rounded p-1.5 focus:outline-none focus:border-emerald-500/50"
               >
                 {shelters.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -1376,7 +1378,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
             {/* Active Route Summary Card */}
             {evacuationRoute && (
-              <div className="bg-[#12121a] border border-emerald-500/40 p-2.5 rounded space-y-2 animate-in fade-in">
+              <div className="bg-[#161d25] border border-emerald-500/40 p-2.5 rounded space-y-2 animate-in fade-in">
                 <div className="flex items-center justify-between border-b border-white/5 pb-1.5">
                   <div>
                     <span className="text-[9px] text-emerald-400 uppercase font-bold block font-mono">KM CORRIDOR DESTINATION:</span>
@@ -1390,7 +1392,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5 text-[10px] bg-[#09090d] p-1.5 rounded border border-white/5 font-mono">
+                <div className="grid grid-cols-2 gap-1.5 text-[10px] bg-[#0b0f14] p-1.5 rounded border border-white/5 font-mono">
                   <div className="flex justify-between text-neutral-300">
                     <span>Distance:</span>
                     <strong className="text-white">{evacuationRoute.distanceKm} km</strong>
@@ -1432,7 +1434,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
                 </button>
 
                 {showStepsDrawer && (
-                  <ol className="list-decimal list-inside text-[10px] text-neutral-300 space-y-1 bg-[#09090d] p-2 rounded max-h-36 overflow-y-auto border border-white/5 font-mono">
+                  <ol className="list-decimal list-inside text-[10px] text-neutral-300 space-y-1 bg-[#0b0f14] p-2 rounded max-h-36 overflow-y-auto border border-white/5 font-mono">
                     {evacuationRoute.turnByTurnInstructions.map((step, idx) => (
                       <li key={idx} className="pb-1 border-b border-white/5 last:border-0">{step}</li>
                     ))}
@@ -1447,7 +1449,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       {/* Image Preview Modal */}
       {imagePreviewUrl && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative max-w-3xl w-full bg-[#0d0d12] border border-white/10 rounded p-3 space-y-2">
+          <div className="relative max-w-3xl w-full bg-[#11171e] border border-white/10 rounded p-3 space-y-2">
             <div className="flex justify-between items-center border-b border-white/10 pb-2">
               <span className="text-xs font-mono font-bold text-white uppercase">Citizen Field Report Attachment</span>
               <button
@@ -1464,19 +1466,19 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
 
       {/* Selected Item Inspector Panel */}
       {selectedItem && (
-        <div className="absolute bottom-12 left-4 right-4 md:left-auto md:right-4 md:w-96 z-20 bg-[#0e0e14] border border-white/10 p-3 rounded-none shadow-none text-[#e0e0e6] animate-in slide-in-from-bottom-5">
+        <div className="absolute bottom-12 left-4 right-4 md:left-auto md:right-4 md:w-96 z-20 bg-[#11171e] border border-white/10 p-3 rounded-none shadow-none text-[#e7ebef] animate-in slide-in-from-bottom-5">
           <div className="flex items-start justify-between border-b border-white/5 pb-2.5 mb-2.5">
             <div>
-              <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-[#e0e0e6] px-1.5 py-0.5 bg-brand/10 rounded-none border border-brand/40">
+              <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-[#e7ebef] px-1.5 py-0.5 bg-brand/10 rounded-none border border-brand/40">
                 {selectedItem.type.toUpperCase()} INSPECTOR
               </span>
-              <h3 className="text-sm font-bold text-[#e0e0e6] mt-1.5 font-sans">
+              <h3 className="text-sm font-bold text-[#e7ebef] mt-1.5 font-sans">
                 {selectedItem.data.name || selectedItem.data.locationName || 'Selected Item'}
               </h3>
             </div>
             <button
               onClick={() => setSelectedItem(null)}
-              className="text-brand hover:text-[#e0e0e6] p-1 rounded-none hover:bg-brand/5 cursor-pointer"
+              className="text-brand hover:text-[#e7ebef] p-1 rounded-none hover:bg-brand/5 cursor-pointer"
             >
               ✕
             </button>
@@ -1487,23 +1489,23 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <div className="space-y-1.5 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">RISK SCORE:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.riskScore}/100</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.riskScore}/100</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">CURRENT WATER DEPTH:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.currentWaterLevelMeters} m</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.currentWaterLevelMeters} m</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">PREDICTED +1H DEPTH:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.predictedWaterLevel1h} m</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.predictedWaterLevel1h} m</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">POPULATION AT RISK:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.populationAtRisk?.toLocaleString()}</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.populationAtRisk?.toLocaleString()}</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-brand/60">LEAD TIME TO INUNDATION:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.estimatedTimeToInundationMin} MINS</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.estimatedTimeToInundationMin} MINS</span>
               </div>
             </div>
           )}
@@ -1512,19 +1514,19 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <div className="space-y-1.5 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">SENSOR ID:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.id}</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.id}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">TELEMETRY READING:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.currentValue} {selectedItem.data.unit}</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.currentValue} {selectedItem.data.unit}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">CRITICAL THRESHOLD:</span>
-                <span className="text-[#e0e0e6]">{selectedItem.data.thresholdCritical} {selectedItem.data.unit}</span>
+                <span className="text-[#e7ebef]">{selectedItem.data.thresholdCritical} {selectedItem.data.unit}</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-brand/60">STATUS:</span>
-                <span className="text-[#e0e0e6] font-bold uppercase">{selectedItem.data.batteryPct}% BAT | {selectedItem.data.signalPct}% SIG</span>
+                <span className="text-[#e7ebef] font-bold uppercase">{selectedItem.data.batteryPct}% BAT | {selectedItem.data.signalPct}% SIG</span>
               </div>
             </div>
           )}
@@ -1533,11 +1535,11 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <div className="space-y-1.5 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">FLEET UNIT:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.name}</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.name}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">STATUS:</span>
-                <span className="font-bold text-[#e0e0e6] uppercase">{selectedItem.data.status}</span>
+                <span className="font-bold text-[#e7ebef] uppercase">{selectedItem.data.status}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">CREW SIZE:</span>
@@ -1558,11 +1560,11 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">CAPACITY UTILIZATION:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.currentOccupancy} / {selectedItem.data.totalCapacity}</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.currentOccupancy} / {selectedItem.data.totalCapacity}</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-brand/60">RATIONS:</span>
-                <span className="text-[#e0e0e6] font-bold">{selectedItem.data.foodSuppliesDays} Days Supply</span>
+                <span className="text-[#e7ebef] font-bold">{selectedItem.data.foodSuppliesDays} Days Supply</span>
               </div>
             </div>
           )}
@@ -1571,11 +1573,11 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <div className="space-y-1.5 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">STATUS:</span>
-                <span className="font-bold text-[#e0e0e6] uppercase">{selectedItem.data.status}</span>
+                <span className="font-bold text-[#e7ebef] uppercase">{selectedItem.data.status}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-brand/60">CAPACITY:</span>
-                <span className="font-bold text-[#e0e0e6]">
+                <span className="font-bold text-[#e7ebef]">
                   {selectedItem.data.totalCapacity ?? selectedItem.data.total_beds ?? 0} Total Beds
                 </span>
               </div>
@@ -1591,11 +1593,11 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
             <div className="space-y-2 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-neutral-400">REPORTER:</span>
-                <span className="font-bold text-[#e0e0e6]">{selectedItem.data.reporterName || 'Anonymous Citizen'} ({selectedItem.data.phone || '108/112'})</span>
+                <span className="font-bold text-[#e7ebef]">{selectedItem.data.reporterName || 'Anonymous Citizen'} ({selectedItem.data.phone || '108/112'})</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-neutral-400">INCIDENT CATEGORY:</span>
-                <span className="font-bold text-[#e0e0e6] uppercase">{selectedItem.data.category}</span>
+                <span className="font-bold text-[#e7ebef] uppercase">{selectedItem.data.category}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/5">
                 <span className="text-neutral-400">AI CREDIBILITY SCORE:</span>
@@ -1603,7 +1605,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> {selectedItem.data.aiValidationScore || 94}% Verified
                 </span>
               </div>
-              <p className="text-[#e0e0e6] font-sans italic bg-[#0d0d12] p-2 rounded border border-white/5 text-[11px]">
+              <p className="text-[#e7ebef] font-sans italic bg-[#11171e] p-2 rounded border border-white/5 text-[11px]">
                 "{selectedItem.data.description || 'Citizen hazard report'}"
               </p>
 
@@ -1641,7 +1643,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
       )}
 
       {/* Legend Footer Bar */}
-      <div className="bg-[#050507] border-t border-white/10 px-6 h-9 flex flex-wrap items-center justify-between text-[10px] font-mono text-brand/60 z-20">
+      <div className="bg-[#0b0f14] border-t border-white/10 px-6 h-9 flex flex-wrap items-center justify-between text-[10px] font-mono text-brand/60 z-20">
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
             <span className="w-2 h-2 rounded-none bg-neutral-400"></span>
@@ -1657,7 +1659,7 @@ export const DigitalTwinMap: React.FC<DigitalTwinMapProps> = ({
           </div>
         </div>
         <div>
-          <span className="text-brand/60">COORDINATES:</span> <span className="text-[#e0e0e6]">12.9784° N, 80.2185° E</span>
+          <span className="text-brand/60">COORDINATES:</span> <span className="text-[#e7ebef]">12.9784° N, 80.2185° E</span>
         </div>
       </div>
 

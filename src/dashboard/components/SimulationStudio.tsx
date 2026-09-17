@@ -287,31 +287,31 @@ export const SimulationStudio: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-5 text-[#e0e0e6] font-sans">
+    <div className="max-w-[1400px] mx-auto px-4 py-5 space-y-5 text-[#e7ebef] font-sans">
       
       {/* Title Header */}
-      <div className="bg-[#050507] p-6 rounded-none border border-white/10 shadow-none flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-[#0b0f14] p-6 rounded-none border border-white/10 shadow-none flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-[0.2em] bg-brand/15 text-[#e0e0e6] border border-brand/30 flex items-center gap-1.5 w-fit mb-2">
-            <Sliders className="w-3.5 h-3.5 text-[#e0e0e6]" />
+          <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-[0.2em] bg-brand/15 text-[#e7ebef] border border-brand/30 flex items-center gap-1.5 w-fit mb-2">
+            <Sliders className="w-3.5 h-3.5 text-[#e7ebef]" />
             Simulation & Decision Knowledge Base Studio
           </span>
-          <h2 className="text-2xl font-bold text-[#e0e0e6] tracking-tight font-sans">
+          <h2 className="text-2xl font-bold text-[#e7ebef] tracking-tight font-sans">
             Disaster Simulation & Scenario Matching Engine
           </h2>
-          <p className="text-xs text-[#888899]">
+          <p className="text-xs text-[#8995a1]">
             Run hydrodynamic what-if simulations, match live events against historical disaster knowledge, and extract refined AI response strategies.
           </p>
         </div>
 
         {/* Sub-Tab Navigation Switch */}
-        <div className="flex items-center gap-1.5 bg-[#050507] p-1 rounded border border-white/10">
+        <div className="flex items-center gap-1.5 bg-[#0b0f14] p-1 rounded border border-white/10">
           <button
             onClick={() => setActiveSubTab('simulation')}
             className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeSubTab === 'simulation'
                 ? 'bg-brand text-black shadow-none shadow-none'
-                : 'text-[#888] hover:text-[#e0e0e6]'
+                : 'text-[#888] hover:text-[#e7ebef]'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -322,7 +322,7 @@ export const SimulationStudio: React.FC = () => {
             className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeSubTab === 'knowledge_base'
                 ? 'bg-brand text-black shadow-none shadow-none'
-                : 'text-[#888] hover:text-[#e0e0e6]'
+                : 'text-[#888] hover:text-[#e7ebef]'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
@@ -336,15 +336,15 @@ export const SimulationStudio: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left Column: Parameter Controls (5 cols) */}
-          <div className="lg:col-span-5 bg-[#050507] rounded-none border border-white/10 p-5 shadow-none space-y-5">
+          <div className="lg:col-span-5 bg-[#0b0f14] rounded-none border border-white/10 p-5 shadow-none space-y-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-bold text-[#e0e0e6] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
-                <Sliders className="w-4 h-4 text-[#e0e0e6]" />
+              <h3 className="font-bold text-[#e7ebef] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
+                <Sliders className="w-4 h-4 text-[#e7ebef]" />
                 Scenario Input Controls
               </h3>
               <button
                 onClick={handleReset}
-                className="text-[10px] text-[#888] hover:text-[#e0e0e6] font-mono uppercase underline flex items-center gap-1 cursor-pointer"
+                className="text-[10px] text-[#888] hover:text-[#e7ebef] font-mono uppercase underline flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 Reset
@@ -355,10 +355,10 @@ export const SimulationStudio: React.FC = () => {
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
                 <span className="text-[#ccc] font-semibold flex items-center gap-1.5">
-                  <CloudRain className="w-4 h-4 text-[#e0e0e6]" />
+                  <CloudRain className="w-4 h-4 text-[#e7ebef]" />
                   Rainfall Rate Intensity
                 </span>
-                <span className="font-mono font-bold text-[#e0e0e6]">{params.rainfallMmHr} mm/hr</span>
+                <span className="font-mono font-bold text-[#e7ebef]">{params.rainfallMmHr} mm/hr</span>
               </div>
               <input
                 type="range"
@@ -366,7 +366,7 @@ export const SimulationStudio: React.FC = () => {
                 max="200"
                 value={params.rainfallMmHr}
                 onChange={(e) => setParams({ ...params, rainfallMmHr: Number(e.target.value) })}
-                className="w-full accent-[#ff4e00] bg-[#050507] rounded cursor-pointer h-2"
+                className="w-full accent-[#4ea1d3] bg-[#0b0f14] rounded cursor-pointer h-2"
               />
               <div className="flex justify-between text-[10px] text-[#666] font-mono">
                 <span>20 mm/hr (Light)</span>
@@ -391,7 +391,7 @@ export const SimulationStudio: React.FC = () => {
                 step="100"
                 value={params.chembarambakkamReleaseM3s}
                 onChange={(e) => setParams({ ...params, chembarambakkamReleaseM3s: Number(e.target.value) })}
-                className="w-full accent-blue-500 bg-[#050507] rounded cursor-pointer h-2"
+                className="w-full accent-blue-500 bg-[#0b0f14] rounded cursor-pointer h-2"
               />
               <div className="flex justify-between text-[10px] text-[#666] font-mono">
                 <span>100 m³/s</span>
@@ -415,7 +415,7 @@ export const SimulationStudio: React.FC = () => {
                 max="100"
                 value={params.canalBlockagePct}
                 onChange={(e) => setParams({ ...params, canalBlockagePct: Number(e.target.value) })}
-                className="w-full accent-amber-500 bg-[#050507] rounded cursor-pointer h-2"
+                className="w-full accent-amber-500 bg-[#0b0f14] rounded cursor-pointer h-2"
               />
             </div>
 
@@ -423,7 +423,7 @@ export const SimulationStudio: React.FC = () => {
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
                 <span className="text-[#ccc] font-semibold">Simulation Duration</span>
-                <span className="font-mono font-bold text-[#e0e0e6]">{params.durationHours} Hours</span>
+                <span className="font-mono font-bold text-[#e7ebef]">{params.durationHours} Hours</span>
               </div>
               <input
                 type="range"
@@ -431,7 +431,7 @@ export const SimulationStudio: React.FC = () => {
                 max="12"
                 value={params.durationHours}
                 onChange={(e) => setParams({ ...params, durationHours: Number(e.target.value) })}
-                className="w-full accent-gray-400 bg-[#050507] rounded cursor-pointer h-2"
+                className="w-full accent-gray-400 bg-[#0b0f14] rounded cursor-pointer h-2"
               />
             </div>
 
@@ -443,7 +443,7 @@ export const SimulationStudio: React.FC = () => {
                   type="checkbox"
                   checked={params.highTideOverlap}
                   onChange={(e) => setParams({ ...params, highTideOverlap: e.target.checked })}
-                  className="w-4 h-4 accent-[#ff4e00] rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#4ea1d3] rounded cursor-pointer"
                 />
               </label>
 
@@ -452,7 +452,7 @@ export const SimulationStudio: React.FC = () => {
                 <select
                   value={params.bridgeStatus}
                   onChange={(e) => setParams({ ...params, bridgeStatus: e.target.value as any })}
-                  className="bg-[#050507] border border-white/10 text-xs font-mono font-bold text-[#e0e0e6] rounded p-1.5 focus:outline-none"
+                  className="bg-[#0b0f14] border border-white/10 text-xs font-mono font-bold text-[#e7ebef] rounded p-1.5 focus:outline-none"
                 >
                   <option value="open">Open (All Lanes Clear)</option>
                   <option value="restricted">Restricted (1 Lane Submerged)</option>
@@ -473,10 +473,10 @@ export const SimulationStudio: React.FC = () => {
           </div>
 
           {/* Right Column: AI Simulation Results (7 cols) */}
-          <div className="lg:col-span-7 bg-[#050507] rounded-none border border-white/10 p-5 shadow-none space-y-5">
+          <div className="lg:col-span-7 bg-[#0b0f14] rounded-none border border-white/10 p-5 shadow-none space-y-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-bold text-[#e0e0e6] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
-                <Cpu className="w-4 h-4 text-[#e0e0e6]" />
+              <h3 className="font-bold text-[#e7ebef] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
+                <Cpu className="w-4 h-4 text-[#e7ebef]" />
                 Simulation Forecast Output
               </h3>
               <span className="text-[10px] font-mono text-brand font-bold bg-emerald-500/15 px-2.5 py-1 rounded border border-emerald-500/30 uppercase tracking-widest">
@@ -489,23 +489,23 @@ export const SimulationStudio: React.FC = () => {
                 
                 {/* Metrics Grid */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="bg-[#050507] p-3.5 rounded border border-white/5 text-center font-mono">
+                  <div className="bg-[#0b0f14] p-3.5 rounded border border-white/5 text-center font-mono">
                     <span className="text-[10px] text-[#888] uppercase font-bold block tracking-wider">Flooded Sectors</span>
-                    <span className="text-xl font-bold text-[#e0e0e6] mt-1 block">{result.affectedZonesCount} Zones</span>
+                    <span className="text-xl font-bold text-[#e7ebef] mt-1 block">{result.affectedZonesCount} Zones</span>
                   </div>
-                  <div className="bg-[#050507] p-3.5 rounded border border-white/5 text-center font-mono">
+                  <div className="bg-[#0b0f14] p-3.5 rounded border border-white/5 text-center font-mono">
                     <span className="text-[10px] text-[#888] uppercase font-bold block tracking-wider">Submerged Area</span>
                     <span className="text-xl font-bold text-blue-400 mt-1 block">{result.predictedSubmergedAreaKm2} km²</span>
                   </div>
-                  <div className="bg-[#050507] p-3.5 rounded border border-white/5 text-center font-mono">
+                  <div className="bg-[#0b0f14] p-3.5 rounded border border-white/5 text-center font-mono">
                     <span className="text-[10px] text-[#888] uppercase font-bold block tracking-wider">Pop. Impacted</span>
                     <span className="text-xl font-bold text-amber-400 mt-1 block">{result.estimatedAffectedPeople.toLocaleString()}</span>
                   </div>
                 </div>
 
                 {/* AI Narrative */}
-                <div className="bg-[#050507] border-l-4 border-brand border-t border-b border-r border-white/5 p-4 rounded text-xs space-y-1.5 font-sans">
-                  <span className="font-mono font-bold text-[#e0e0e6] uppercase text-[10px] tracking-widest block">
+                <div className="bg-[#0b0f14] border-l-4 border-brand border-t border-b border-r border-white/5 p-4 rounded text-xs space-y-1.5 font-sans">
+                  <span className="font-mono font-bold text-[#e7ebef] uppercase text-[10px] tracking-widest block">
                     AI Hydrodynamic Rationale:
                   </span>
                   <p className="text-[#ccc] leading-relaxed font-medium">
@@ -520,8 +520,8 @@ export const SimulationStudio: React.FC = () => {
                   </h4>
                   <div className="space-y-1.5">
                     {result.criticalRoadBlocks.map((block, idx) => (
-                      <div key={idx} className="flex items-center gap-2 bg-[#050507] p-2.5 rounded border border-brand/30 text-xs text-[#e0e0e6] font-mono">
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#e0e0e6] shrink-0" />
+                      <div key={idx} className="flex items-center gap-2 bg-[#0b0f14] p-2.5 rounded border border-brand/30 text-xs text-[#e7ebef] font-mono">
+                        <AlertTriangle className="w-3.5 h-3.5 text-[#e7ebef] shrink-0" />
                         <span>{block}</span>
                       </div>
                     ))}
@@ -535,7 +535,7 @@ export const SimulationStudio: React.FC = () => {
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {result.recommendedDeployments.map((dep, idx) => (
-                      <div key={idx} className="bg-[#050507] p-2.5 rounded border border-white/5 text-xs font-mono">
+                      <div key={idx} className="bg-[#0b0f14] p-2.5 rounded border border-white/5 text-xs font-mono">
                         <span className="font-bold text-brand block">{dep.count}x {dep.type}</span>
                         <span className="text-[10px] text-[#888]">Target: {dep.zone}</span>
                       </div>
@@ -545,7 +545,7 @@ export const SimulationStudio: React.FC = () => {
 
                 {/* Hydrodynamic Inundation Risk Progress Timeline */}
                 {result.riskTimeline && result.riskTimeline.length > 0 && (
-                  <div className="space-y-2 pt-2 border-t border-[#10b98115]">
+                  <div className="space-y-2 pt-2 border-t border-[#4f9d6915]">
                     <div className="flex items-center justify-between">
                       <h4 className="text-[10px] font-mono font-bold text-[#888] uppercase tracking-widest flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-emerald-400" />
@@ -558,7 +558,7 @@ export const SimulationStudio: React.FC = () => {
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {result.riskTimeline.map((step, idx) => (
-                        <div key={idx} className="bg-[#040806] p-2.5 rounded border border-[#10b98125] font-mono text-xs space-y-1">
+                        <div key={idx} className="bg-[#040806] p-2.5 rounded border border-[#4f9d6925] font-mono text-xs space-y-1">
                           <div className="flex items-center justify-between text-[10px] font-bold text-emerald-100">
                             <span>T+{step.minute} mins</span>
                             <span className="text-amber-400">{step.floodedZones} Zones</span>
@@ -593,13 +593,13 @@ export const SimulationStudio: React.FC = () => {
         <div className="space-y-6">
           
           {/* Matcher Trigger Banner */}
-          <div className="bg-[#050507] p-5 rounded-none border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="bg-[#0b0f14] p-5 rounded-none border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-[0.2em] bg-blue-500/15 text-blue-400 border border-blue-500/30 flex items-center gap-1.5 w-fit mb-2">
                 <GitCompare className="w-3.5 h-3.5 text-blue-400" />
                 Live-to-Knowledge Base Matcher
               </span>
-              <h3 className="text-lg font-bold text-[#e0e0e6] font-sans">
+              <h3 className="text-lg font-bold text-[#e7ebef] font-sans">
                 Match Live Disaster State Against Top-K Historical Simulations
               </h3>
               <p className="text-xs text-[#aaa]">
@@ -621,7 +621,7 @@ export const SimulationStudio: React.FC = () => {
           {scenarioMatches && (
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#e0e0e6]">
+                <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#e7ebef]">
                   Top Matched Historical Disaster Scenarios:
                 </h4>
                 <span className="text-[10px] font-mono text-[#888]">
@@ -631,17 +631,17 @@ export const SimulationStudio: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {scenarioMatches.matchedScenarios.map((sim: any) => (
-                  <div key={sim.id} className="bg-[#050507] border border-white/10 p-5 rounded-none space-y-3 font-sans">
+                  <div key={sim.id} className="bg-[#0b0f14] border border-white/10 p-5 rounded-none space-y-3 font-sans">
                     <div className="flex items-start justify-between">
                       <div>
                         <span className="text-[9px] font-mono font-bold uppercase bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded border border-blue-500/30">
                           {sim.similarityPct}% HISTORICAL SIMILARITY
                         </span>
-                        <h4 className="font-bold text-[#e0e0e6] text-sm mt-1.5">{sim.historicalEvent}</h4>
+                        <h4 className="font-bold text-[#e7ebef] text-sm mt-1.5">{sim.historicalEvent}</h4>
                       </div>
                     </div>
 
-                    <div className="bg-[#050507] p-3 rounded border border-white/5 text-xs space-y-1.5 font-mono">
+                    <div className="bg-[#0b0f14] p-3 rounded border border-white/5 text-xs space-y-1.5 font-mono">
                       <span className="text-[10px] text-[#888] uppercase block font-bold">Key Pattern Matches:</span>
                       <ul className="list-disc list-inside text-[#ccc] space-y-0.5 text-[11px]">
                         {sim.keyMatches.map((km: string, idx: number) => (
@@ -651,15 +651,15 @@ export const SimulationStudio: React.FC = () => {
                     </div>
 
                     <div className="space-y-1 text-xs">
-                      <span className="text-[10px] font-mono font-bold text-[#e0e0e6] uppercase block">Retrieved Effective Strategy:</span>
-                      <p className="text-[#ccc] bg-[#050507] p-2.5 rounded border border-white/5 font-sans">
+                      <span className="text-[10px] font-mono font-bold text-[#e7ebef] uppercase block">Retrieved Effective Strategy:</span>
+                      <p className="text-[#ccc] bg-[#0b0f14] p-2.5 rounded border border-white/5 font-sans">
                         {sim.retrievedStrategy}
                       </p>
                     </div>
 
                     <div className="space-y-1 text-xs">
                       <span className="text-[10px] font-mono font-bold text-brand uppercase block">AI Refinement For Live Event:</span>
-                      <p className="text-[#ccc] bg-[#050507] p-2.5 rounded border border-emerald-500/30 font-sans">
+                      <p className="text-[#ccc] bg-[#0b0f14] p-2.5 rounded border border-emerald-500/30 font-sans">
                         {sim.aiRefinement}
                       </p>
                     </div>
@@ -671,10 +671,10 @@ export const SimulationStudio: React.FC = () => {
           )}
 
           {/* Decision Knowledge Base Repository Table */}
-          <div className="bg-[#050507] rounded-none border border-white/10 p-5 shadow-none space-y-4">
+          <div className="bg-[#0b0f14] rounded-none border border-white/10 p-5 shadow-none space-y-4">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-bold text-[#e0e0e6] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
-                <BookOpen className="w-4 h-4 text-[#e0e0e6]" />
+              <h3 className="font-bold text-[#e7ebef] text-sm uppercase tracking-wider flex items-center gap-2 font-sans">
+                <BookOpen className="w-4 h-4 text-[#e7ebef]" />
                 Decision Knowledge Base Repository
               </h3>
               <span className="text-[10px] font-mono text-[#888]">
@@ -684,7 +684,7 @@ export const SimulationStudio: React.FC = () => {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-[#ccc]">
-                <thead className="bg-[#050507] text-[#888] uppercase text-[10px] font-mono tracking-widest border-b border-white/10">
+                <thead className="bg-[#0b0f14] text-[#888] uppercase text-[10px] font-mono tracking-widest border-b border-white/10">
                   <tr>
                     <th className="p-3">Scenario ID</th>
                     <th className="p-3">Rainfall / Dam Parameters</th>
@@ -694,22 +694,22 @@ export const SimulationStudio: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#ffffff10] font-mono">
-                  <tr className="hover:bg-[#050507] transition-all">
-                    <td className="p-3 font-bold text-[#e0e0e6]">SIM-2015-12-01</td>
+                  <tr className="hover:bg-[#0b0f14] transition-all">
+                    <td className="p-3 font-bold text-[#e7ebef]">SIM-2015-12-01</td>
                     <td className="p-3 text-[#aaa]">Rain: 120mm/hr | Dam: 2200m³/s</td>
                     <td className="p-3 text-brand">Pre-evacuate Kotturpuram + Deploy 6 Boats</td>
                     <td className="p-3 font-bold text-brand">92% Score</td>
                     <td className="p-3 text-[#888] font-sans">Pre-positioning boats prior to T+30m cuts rescue delays by 42%.</td>
                   </tr>
-                  <tr className="hover:bg-[#050507] transition-all">
-                    <td className="p-3 font-bold text-[#e0e0e6]">SIM-2021-11-25</td>
+                  <tr className="hover:bg-[#0b0f14] transition-all">
+                    <td className="p-3 font-bold text-[#e7ebef]">SIM-2021-11-25</td>
                     <td className="p-3 text-[#aaa]">Rain: 85mm/hr | Silt Block: 80%</td>
                     <td className="p-3 text-brand">Station 500HP Pumps at Velachery Canal</td>
                     <td className="p-3 font-bold text-brand">88% Score</td>
                     <td className="p-3 text-[#888] font-sans">Early dewatering prevents standing water accumulation in ground floors.</td>
                   </tr>
-                  <tr className="hover:bg-[#050507] transition-all">
-                    <td className="p-3 font-bold text-[#e0e0e6]">SIM-2023-12-04</td>
+                  <tr className="hover:bg-[#0b0f14] transition-all">
+                    <td className="p-3 font-bold text-[#e7ebef]">SIM-2023-12-04</td>
                     <td className="p-3 text-[#aaa]">Rain: 140mm/hr | High Tide Overlap</td>
                     <td className="p-3 text-amber-400">Automated Barrier at Guindy Railway Subway</td>
                     <td className="p-3 font-bold text-brand">95% Score</td>

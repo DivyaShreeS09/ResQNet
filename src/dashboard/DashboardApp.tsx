@@ -202,7 +202,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
   }, []);
 
   useSSEStream({
-    onNewReport: (newReport) => setReports(prev => [newReport, ...prev]),
+    onNewReport: (newReport) => setReports(prev => prev.some(r => r.id === newReport.id) ? prev : [newReport, ...prev]),
     onNewLog: (newLog) => setAgentLogs(prev => [newLog, ...prev]),
     onNewAlert: (newAlert) => setAlerts(prev => [newAlert, ...prev])
   });
@@ -439,8 +439,8 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
   };
 
   // Citizen Report Submission
-  const handleSubmitCitizenReport = (reportData: Partial<CitizenReport>) => {
-    const newReport: CitizenReport = {
+  const handleSubmitCitizenReport = async (reportData: Partial<CitizenReport>) => {
+    const fallback: CitizenReport = {
       id: `report-${Date.now()}`,
       reporterName: reportData.reporterName || 'Anonymous Citizen',
       phone: reportData.phone || '+91 00000 00000',
@@ -458,14 +458,48 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
       status: 'verified'
     };
 
-    setReports(prev => [newReport, ...prev]);
+    let persisted: CitizenReport = fallback;
+    try {
+      const resp = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reportData)
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        const d = json.data;
+        if (d) {
+          persisted = {
+            ...fallback,
+            id: d.id,
+            reporterName: d.reporterName,
+            phone: d.phone,
+            lat: d.lat,
+            lng: d.lng,
+            locationName: d.locationName,
+            category: d.category,
+            severity: d.severity,
+            description: d.description,
+            imageUrl: d.imageUrl || fallback.imageUrl,
+            aiValidationScore: d.aiValidationScore,
+            aiValidatedCategory: d.aiValidatedCategory,
+            aiSummary: d.aiSummary
+          };
+        }
+      }
+    } catch (err) {
+      console.warn('Report persistence failed, using local-only fallback:', err);
+    }
+
+    // Guard against a duplicate add if the SSE echo for this same report arrives separately.
+    setReports(prev => prev.some(r => r.id === persisted.id) ? prev : [persisted, ...prev]);
 
     const newLog: AgentActivityLog = {
       id: `log-rep-${Date.now()}`,
       agentName: 'Citizen Intelligence Agent',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       action: 'Citizen Incident Intake & AI Verification',
-      details: `Ingested report from ${newReport.reporterName} at ${newReport.locationName}. Credibility: ${newReport.aiValidationScore}%.`,
+      details: `Ingested report from ${persisted.reporterName} at ${persisted.locationName}. Credibility: ${persisted.aiValidationScore}%.`,
       severity: 'warning'
     };
     setAgentLogs(prev => [newLog, ...prev]);
@@ -503,10 +537,10 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
   );
 
   return (
-    <div className="h-screen overflow-hidden bg-black text-[#e0e0e6] flex font-sans">
+    <div className="h-screen overflow-hidden bg-black text-[#e7ebef] flex font-sans">
       
       {/* 1. Left Sidebar Navigation Panel */}
-      <aside className="w-[240px] border-r border-white/10 bg-[#0e0e14] flex flex-col h-full z-30 select-none flex-shrink-0">
+      <aside className="w-[240px] border-r border-white/10 bg-[#11171e] flex flex-col h-full z-30 select-none flex-shrink-0">
         
         {/* Logo Section */}
         <div className="p-5 border-b border-white/10 flex items-center gap-3">
@@ -544,7 +578,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
                 </div>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className={`px-1.5 py-0.2 text-[8px] font-bold ${
-                    isActive ? 'bg-[#050507] text-[#e0e0e6]' : 'bg-brand/15 text-brand border border-brand/20'
+                    isActive ? 'bg-[#0b0f14] text-[#e7ebef]' : 'bg-brand/15 text-brand border border-brand/20'
                   }`}>
                     {item.badge}
                   </span>
@@ -575,7 +609,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
       </aside>
 
       {/* 2. Right Operations Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden bg-[#050507]">
+      <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden bg-[#0b0f14]">
         
         {/* Role Access Mode Banner */}
         {isCitizenRole ? (
@@ -593,7 +627,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
             </button>
           </div>
         ) : (
-          <div className="bg-[#0d0d12] border-b border-white/10 px-4 py-1 text-[10px] font-mono flex items-center justify-between text-brand z-50 flex-shrink-0">
+          <div className="bg-[#11171e] border-b border-white/10 px-4 py-1 text-[10px] font-mono flex items-center justify-between text-brand z-50 flex-shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               <span className="font-bold uppercase tracking-wider text-neutral-200">🏛️ Government Authority Mode:</span>
@@ -611,7 +645,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
         {/* Return to Home Switcher Ribbon */}
         <div 
           onClick={onBackToLanding}
-          className="bg-[#050507] hover:bg-white/5 text-neutral-400 hover:text-[#e0e0e6] text-[9px] font-mono uppercase tracking-wider py-1 px-4 text-center cursor-pointer transition-colors flex items-center justify-center gap-2 select-none z-40 border-b border-white/10 flex-shrink-0"
+          className="bg-[#0b0f14] hover:bg-white/5 text-neutral-400 hover:text-[#e7ebef] text-[9px] font-mono uppercase tracking-wider py-1 px-4 text-center cursor-pointer transition-colors flex items-center justify-center gap-2 select-none z-40 border-b border-white/10 flex-shrink-0"
         >
           <span>⚡ ResQNet AI Landing Page. Click to return home.</span>
         </div>
@@ -620,7 +654,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
         <AlertNotificationBanner alerts={alerts} onAcknowledge={handleAcknowledgeAlert} />
 
         {/* Top Header Bar */}
-        <header className="h-[55px] bg-[#0e0e14] border-b border-white/10 px-5 flex items-center justify-between flex-shrink-0 z-20">
+        <header className="h-[55px] bg-[#11171e] border-b border-white/10 px-5 flex items-center justify-between flex-shrink-0 z-20">
           
           {/* Active Flashing Alert Box */}
           <div className="flex items-center gap-2">
@@ -628,11 +662,11 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
               <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-red-500 px-3 py-1.5 text-[11px] font-sans font-bold">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-500 animate-pulse" />
                 <span className="uppercase tracking-wider">FLASH FLOOD ALERT</span>
-                <span className="text-[#e0e0e6] font-normal font-mono">• {activeAlert.zone}</span>
+                <span className="text-[#e7ebef] font-normal font-mono">• {activeAlert.zone}</span>
                 <span className="text-neutral-500 font-normal font-mono ml-1">{activeAlert.timestamp}</span>
               </div>
             ) : (
-              <div className="flex items-center gap-2 bg-[#050507] border border-white/5 text-neutral-400 px-3 py-1 text-xs">
+              <div className="flex items-center gap-2 bg-[#0b0f14] border border-white/5 text-neutral-400 px-3 py-1 text-xs">
                 <span>ALL SECTORS SECURE</span>
               </div>
             )}
@@ -645,7 +679,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
             <button 
               onClick={() => handleTriggerSync()}
               disabled={isSyncing}
-              className="p-1.5 border border-white/10 hover:border-brand/40 text-brand bg-[#050507] hover:bg-brand/5 cursor-pointer disabled:opacity-50"
+              className="p-1.5 border border-white/10 hover:border-brand/40 text-brand bg-[#0b0f14] hover:bg-brand/5 cursor-pointer disabled:opacity-50"
               title="Run 3 Agents Sync Loop"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
@@ -668,17 +702,17 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
               </div>
               
               {/* Dropdown details */}
-              <div className="flex items-center gap-1.5 cursor-pointer text-xs font-mono text-[#e0e0e6] select-none">
+              <div className="flex items-center gap-1.5 cursor-pointer text-xs font-mono text-[#e7ebef] select-none">
                 <select 
                   value={agencyRole} 
                   onChange={(e) => setAgencyRole(e.target.value as AgencyRole)}
                   className="bg-transparent border-none text-neutral-300 hover:text-white font-mono uppercase focus:outline-none cursor-pointer text-[10px] tracking-wide"
                 >
                   <optgroup label="🏛️ Government Authority">
-                    <option value="authority" className="bg-[#0e0e14]">Disaster Mgmt HQ (Full Access)</option>
-                    <option value="fire_rescue" className="bg-[#0e0e14]">Fire & Rescue Dept</option>
-                    <option value="police" className="bg-[#0e0e14]">Police Dept</option>
-                    <option value="health_hospitals" className="bg-[#0e0e14]">Hospitals Group</option>
+                    <option value="authority" className="bg-[#11171e]">Disaster Mgmt HQ (Full Access)</option>
+                    <option value="fire_rescue" className="bg-[#11171e]">Fire & Rescue Dept</option>
+                    <option value="police" className="bg-[#11171e]">Police Dept</option>
+                    <option value="health_hospitals" className="bg-[#11171e]">Hospitals Group</option>
                   </optgroup>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
@@ -694,7 +728,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
           
           {/* Role Access Guard Banner for Unpermitted Views */}
           {isCitizenRole && !citizenAllowedTabIds.includes(activeTab) && (
-            <div className="p-12 text-center max-w-xl mx-auto space-y-5 my-12 bg-[#0e0e14] border border-blue-500/40 rounded-none shadow-2xl">
+            <div className="p-12 text-center max-w-xl mx-auto space-y-5 my-12 bg-[#11171e] border border-blue-500/40 rounded-none shadow-2xl">
               <ShieldAlert className="w-14 h-14 text-blue-400 mx-auto animate-pulse" />
               <h2 className="text-xl font-bold text-white uppercase font-sans tracking-wide">
                 Restricted Government Command View

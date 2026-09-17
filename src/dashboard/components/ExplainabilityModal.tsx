@@ -56,20 +56,20 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
   if (!recommendation) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#050507]/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-[#050507] border border-white/10 w-full max-w-3xl rounded-none shadow-none p-6 text-[#e0e0e6] font-sans space-y-6 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#0b0f14]/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="bg-[#0b0f14] border border-white/10 w-full max-w-3xl rounded-none shadow-none p-6 text-[#e7ebef] font-sans space-y-6 max-h-[90vh] overflow-y-auto">
         
         {/* Header */}
         <div className="flex items-start justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded bg-brand/15 border border-brand/30 flex items-center justify-center text-[#e0e0e6]">
+            <div className="w-9 h-9 rounded bg-brand/15 border border-brand/30 flex items-center justify-center text-[#e7ebef]">
               <Cpu className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#e0e0e6] bg-brand/15 px-2 py-0.5 rounded border border-brand/30">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#e7ebef] bg-brand/15 px-2 py-0.5 rounded border border-brand/30">
                 EXPLAINABLE AI DECISION AUDIT
               </span>
-              <h3 className="text-lg font-bold text-[#e0e0e6] mt-1 font-sans">
+              <h3 className="text-lg font-bold text-[#e7ebef] mt-1 font-sans">
                 {recommendation.title}
               </h3>
             </div>
@@ -77,14 +77,14 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1 text-[#888] hover:text-[#e0e0e6] rounded hover:bg-[#ffffff10] cursor-pointer"
+            className="p-1 text-[#888] hover:text-[#e7ebef] rounded hover:bg-[#ffffff10] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Confidence Meter Banner */}
-        <div className="bg-[#050507] p-4 rounded border border-white/5 flex items-center justify-between font-mono">
+        <div className="bg-[#0b0f14] p-4 rounded border border-white/5 flex items-center justify-between font-mono">
           <div>
             <span className="text-xs text-[#888] font-sans">Model Confidence Score:</span>
             <div className="flex items-center gap-2 mt-0.5">
@@ -97,7 +97,7 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
 
           <div className="text-right">
             <span className="text-xs text-[#888] font-sans">Target Sector:</span>
-            <span className="text-sm font-bold text-[#e0e0e6] block">{recommendation.targetZoneName}</span>
+            <span className="text-sm font-bold text-[#e7ebef] block">{recommendation.targetZoneName}</span>
           </div>
         </div>
 
@@ -110,7 +110,7 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
 
           <div className="space-y-2 font-mono">
             {recommendation.reasoning.evidenceData.map((ev, idx) => (
-              <div key={idx} className="bg-[#050507] p-3 rounded border border-white/5 flex items-start gap-2 text-xs text-[#ccc]">
+              <div key={idx} className="bg-[#0b0f14] p-3 rounded border border-white/5 flex items-start gap-2 text-xs text-[#ccc]">
                 <CheckCircle2 className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                 <span>{ev}</span>
               </div>
@@ -119,8 +119,8 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
         </div>
 
         {/* Counterfactual "What-If Delayed" Risk */}
-        <div className="bg-[#050507] border-l-4 border-brand border-t border-b border-r border-white/5 p-4 rounded space-y-2 text-xs font-sans">
-          <h4 className="font-mono font-bold text-[#e0e0e6] uppercase text-[10px] tracking-widest flex items-center gap-2">
+        <div className="bg-[#0b0f14] border-l-4 border-brand border-t border-b border-r border-white/5 p-4 rounded space-y-2 text-xs font-sans">
+          <h4 className="font-mono font-bold text-[#e7ebef] uppercase text-[10px] tracking-widest flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" />
             Counterfactual Risk Analysis (If Action is Delayed or Omitted):
           </h4>
@@ -132,7 +132,7 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
         {/* Deep AI Causal Flow (if loaded) */}
         {loading ? (
           <div className="text-center py-4 text-[#888] text-xs flex items-center justify-center gap-2 font-mono">
-            <Cpu className="w-4 h-4 animate-spin text-[#e0e0e6]" />
+            <Cpu className="w-4 h-4 animate-spin text-[#e7ebef]" />
             Generating Deep Causal Flow & Trade-Off Matrix...
           </div>
         ) : deepExplain ? (
@@ -142,7 +142,7 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
             </h4>
             <div className="space-y-1.5 text-xs font-mono">
               {deepExplain.causalChain?.map((step: string, i: number) => (
-                <div key={i} className="bg-[#050507] p-2.5 rounded border border-white/5 text-[#ccc]">
+                <div key={i} className="bg-[#0b0f14] p-2.5 rounded border border-white/5 text-[#ccc]">
                   {step}
                 </div>
               ))}
@@ -156,7 +156,7 @@ export const ExplainabilityModal: React.FC<ExplainabilityModalProps> = ({
             onClick={() => {
               alert('AI Explainability Log exported for Government Audit & Compliance.');
             }}
-            className="flex items-center gap-1.5 text-xs text-[#888] hover:text-[#e0e0e6] cursor-pointer font-mono"
+            className="flex items-center gap-1.5 text-xs text-[#888] hover:text-[#e7ebef] cursor-pointer font-mono"
           >
             <FileText className="w-4 h-4" />
             Export Audit Compliance Log
