@@ -1,7 +1,7 @@
-# ResQNet ⚡
+# ResQNet AI ⚡
 > **Operational intelligence for urban disaster response.**
 
-ResQNet is a full-stack AI decision digital twin — a live virtual-city model that fuses real-time weather, IoT sensor telemetry, satellite radar, and citizen reports with an explainable multi-agent AI pipeline into a single command platform for predictive flood response.
+ResQNet AI is a full-stack AI decision digital twin — a live virtual-city model that fuses real-time weather, IoT sensor telemetry, satellite radar, and citizen reports with an explainable multi-agent AI pipeline into a single command platform for predictive flood response.
 
 The reference deployment targets the **Chennai Velachery–Adyar flood corridor**, one of South India's most flood-prone urban regions. A 3-agent orchestration pipeline (Google Gemini) works with real-time geospatial intelligence to assess threats, simulate cascading impacts, optimize evacuation routes, and recommend emergency resource dispatch.
 
@@ -9,7 +9,7 @@ The reference deployment targets the **Chennai Velachery–Adyar flood corridor*
 
 ## 📌 Project Metadata
 
-- **Project Name:** ResQNet
+- **Project Name:** ResQNet AI
 - **Target Region:** Chennai Velachery & Adyar Corridor (Velachery South, Guindy Railway Subway, Kotturpuram Adyar River Bank, Taramani 100ft Canal Link, Madipakkam Lake Basin)
 
 ---
@@ -23,8 +23,8 @@ Urban flooding in coastal metropolises like Chennai results in catastrophic loss
 - **Data Fragmentation:** Meteorological forecasts, citizen emergency calls, satellite imagery, and municipal resource trackers operate in isolated silos.
 - **Black-Box AI Distrust:** Emergency coordinators hesitate to trust automated AI dispatches without clear, verifiable explanations for high-stakes decisions.
 
-### 🟢 The Solution: ResQNet
-ResQNet bridges data silos and automates response planning through a real-time **Digital Twin & 3-Agent AI System**:
+### 🟢 The Solution: ResQNet AI
+ResQNet AI bridges data silos and automates response planning through a real-time **Digital Twin & 3-Agent AI System**:
 1. **Live City Simulation:** Continuously models water levels, IoT sensor streams, river discharges, and citizen reports on a Leaflet spatial map.
 2. **Autonomous Multi-Agent AI:** Uses specialized Gemini AI agents to ingest data, execute RAG historical scenario matching, formulate resource dispatch plans, and audit decision safety.
 3. **Transparent Explainable AI (XAI):** Provides human-in-the-loop coordinators with complete reasoning chains, supporting evidence, confidence scores, and alternative risk analysis before dispatch execution.
@@ -139,7 +139,7 @@ sequenceDiagram
 ## 📁 Folder Structure
 
 ```
-resqnet/
+resqnet-ai/
 ├── .agents/                      # Custom Agent Kit & System Rules
 │   ├── agent/                    # Specialist agent definitions
 │   ├── memory/                   # Cross-session MEMORY.md index
@@ -201,7 +201,7 @@ resqnet/
 ### Step 1: Clone Repository & Install Dependencies
 ```bash
 git clone 
-cd ResQNet
+cd resqnet-ai
 npm install
 ```
 

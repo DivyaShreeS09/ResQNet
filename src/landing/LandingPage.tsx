@@ -122,7 +122,7 @@ export default function LandingPage({ onLaunchDashboard }: LandingPageProps) {
               <div className="w-3 h-3 border-2 border-[#050507] rotate-45"></div>
             </div>
             <span className="text-lg font-bold tracking-tight text-white font-sans uppercase">
-              RAK<span className="text-brand">SHA</span>
+              RESQ<span className="text-brand">NET</span>
             </span>
           </a>
 
@@ -240,7 +240,7 @@ export default function LandingPage({ onLaunchDashboard }: LandingPageProps) {
 
               {/* Description */}
               <p className="mt-6 max-w-xl text-base sm:text-lg text-[#888] leading-relaxed">
-                ResQNet combines real-time weather radar, Open-Meteo flood discharge telemetry, Sentinel-1 SAR satellite feeds, and citizen SOS calls into an explainable 3-Agent AI decision engine for South Chennai disaster command.
+                ResQNet AI combines real-time weather radar, Open-Meteo flood discharge telemetry, Sentinel-1 SAR satellite feeds, and citizen SOS calls into an explainable 3-Agent AI decision engine for South Chennai disaster command.
               </p>
 
               {/* SELECT OPERATIONAL VIEW CARDS IN HERO */}
@@ -952,7 +952,7 @@ export default function LandingPage({ onLaunchDashboard }: LandingPageProps) {
             </div>
             <div>
               <p className="text-[#888] text-base leading-relaxed max-w-xl">
-                Public safety teams across government, civic, and utility services run ResQNet as their first-to-know channel—because your community shouldn't need an app, an account, or understand English to stay safe.
+                Public safety teams across government, civic, and utility services run ResQNet AI as their first-to-know channel—because your community shouldn't need an app, an account, or understand English to stay safe.
               </p>
             </div>
           </div>
@@ -1167,14 +1167,14 @@ export default function LandingPage({ onLaunchDashboard }: LandingPageProps) {
           {/* Large Watermark */}
           <div className="mt-20 select-none">
             <p aria-hidden="true" className="bg-gradient-to-b from-white/10 to-transparent bg-clip-text text-[13vw] font-bold leading-none tracking-tighter text-transparent uppercase text-left">
-              resqnet<span className="font-display italic text-brand text-[15vw] lowercase font-normal leading-[0]">.</span>
+              resqnetai<span className="font-display italic text-brand text-[15vw] lowercase font-normal leading-[0]">.</span>
             </p>
           </div>
 
           {/* Bottom Bar */}
           <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/5 py-8 text-[11px] text-[#555] sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <span>© {new Date().getFullYear()} ResQNet. All rights reserved.</span>
+              <span>© {new Date().getFullYear()} ResQNet AI. All rights reserved.</span>
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <span className="mono inline-flex items-center gap-1.5 uppercase tracking-[0.18em] text-[#aaa]">

@@ -6,7 +6,7 @@ The **Digital Twin GIS Map** provides a real-time, interactive spatial represent
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Frontend Component**: [DigitalTwinMap.tsx](src/components/DigitalTwinMap.tsx)
+- **Frontend Component**: [DigitalTwinMap.tsx](./src/components/DigitalTwinMap.tsx)
 - **Map Renderer**: Leaflet + CartoDB Dark Matter tiles (High contrast GIS theme)
 - **API Endpoints**: `GET /api/weather`, `GET /api/reports`, `GET /api/shelters`, `GET /api/resources`
 - **Database Tables**: `risk_zones`, `shelters`, `hospitals`, `reports`

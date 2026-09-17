@@ -515,7 +515,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
           </div>
           <div className="flex flex-col">
             <span className="font-bold text-white tracking-tighter text-sm font-sans uppercase">
-              RAK<span className="text-brand">SHA</span>
+              RESQ<span className="text-brand">NET</span>
             </span>
             <span className="text-[9px] text-neutral-400 uppercase font-mono tracking-wider">
               {isCitizenRole ? 'Public Citizen View' : 'AI Emergency Command'}
@@ -613,7 +613,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
           onClick={onBackToLanding}
           className="bg-[#050507] hover:bg-white/5 text-neutral-400 hover:text-[#e0e0e6] text-[9px] font-mono uppercase tracking-wider py-1 px-4 text-center cursor-pointer transition-colors flex items-center justify-center gap-2 select-none z-40 border-b border-white/10 flex-shrink-0"
         >
-          <span>⚡ ResQNet Landing Page. Click to return home.</span>
+          <span>⚡ ResQNet AI Landing Page. Click to return home.</span>
         </div>
 
         {/* Alert Notification Banner */}

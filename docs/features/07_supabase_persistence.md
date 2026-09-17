@@ -6,10 +6,10 @@ The **Supabase Cloud Database Layer** provides real-time persistent storage acro
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Backend Service**: [server.ts](server.ts)
-- **Database Script**: [supabase_schema.sql](supabase_schema.sql)
-- **Populator Script**: [scripts/populate_db.ts](scripts/populate_db.ts)
-- **Inspector Script**: [scripts/check_supabase.ts](scripts/check_supabase.ts)
+- **Backend Service**: [server.ts](./server.ts)
+- **Database Script**: [supabase_schema.sql](./supabase_schema.sql)
+- **Populator Script**: [scripts/populate_db.ts](./scripts/populate_db.ts)
+- **Inspector Script**: [scripts/check_supabase.ts](./scripts/check_supabase.ts)
 
 ---
 

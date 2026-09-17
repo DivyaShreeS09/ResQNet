@@ -6,7 +6,7 @@ The **Explainable AI (XAI) Inspector** provides transparent, evidence-backed exp
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Frontend Component**: [ExplainabilityModal.tsx](src/components/ExplainabilityModal.tsx)
+- **Frontend Component**: [ExplainabilityModal.tsx](./src/components/ExplainabilityModal.tsx)
 - **Trigger Points**: Authority Dashboard recommendation cards (`View AI Explanation` button)
 - **API Endpoint**: `POST /api/ai/explain-decision`
 

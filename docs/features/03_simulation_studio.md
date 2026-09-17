@@ -6,7 +6,7 @@ The **Simulation Studio** enables disaster commanders to run parameterized "What
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Frontend Component**: [SimulationStudio.tsx](src/components/SimulationStudio.tsx)
+- **Frontend Component**: [SimulationStudio.tsx](./src/components/SimulationStudio.tsx)
 - **API Endpoint**: `POST /api/ai/simulate`
 - **Database Table**: `simulations`
 

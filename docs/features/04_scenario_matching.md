@@ -6,7 +6,7 @@ The **Scenario Matching Engine** compares live disaster telemetry against a Deci
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Frontend Component**: [SimulationStudio.tsx](src/components/SimulationStudio.tsx) (Sub-tab: *Knowledge Base Matcher*)
+- **Frontend Component**: [SimulationStudio.tsx](./src/components/SimulationStudio.tsx) (Sub-tab: *Knowledge Base Matcher*)
 - **API Endpoint**: `POST /api/ai/scenario-match`, `GET /api/decision-knowledge`
 - **Database Table**: `decision_knowledge`
 

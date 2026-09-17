@@ -6,8 +6,8 @@ The **Real-Time Server-Sent Events (SSE) Broadcast Engine** enables instant, zer
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Backend Service**: [server.ts](server.ts) (`GET /api/events` SSE stream)
-- **Frontend Subscriber**: [App.tsx](src/App.tsx) (`EventSource('/api/events')`)
+- **Backend Service**: [server.ts](./server.ts) (`GET /api/events` SSE stream)
+- **Frontend Subscriber**: [App.tsx](./src/App.tsx) (`EventSource('/api/events')`)
 - **Event Payload Schema**:
   ```json
   {

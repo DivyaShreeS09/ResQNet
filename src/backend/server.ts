@@ -1227,7 +1227,7 @@ app.post('/api/ai/scenario-match', async (req, res) => {
     }
 
     const prompt = `
-Act as ResQNet Scenario Matching Engine (PRD/TDD Section 10).
+Act as ResQNet AI Scenario Matching Engine (PRD/TDD Section 10).
 Given live disaster conditions for Chennai (Velachery/Adyar):
 - Live Rainfall: ${liveConditions?.rainfallMmHr || 85} mm/hr
 - Dam Discharge: ${liveConditions?.damDischarge || 1500} m³/s
@@ -1408,7 +1408,7 @@ app.post('/api/ai/multiagent-run', async (req, res) => {
     console.log('======================================================\n');
 
     const multiAgentPrompt = `
-You are ResQNet 3-Agent Autonomous AI Operating System for South Chennai Disaster Command HQ.
+You are ResQNet AI 3-Agent Autonomous AI Operating System for South Chennai Disaster Command HQ.
 Scenario Preset requested: ${preset.toUpperCase()}
 
 CURRENT LIVE ENVIRONMENTAL TELEMETRY:
@@ -1646,7 +1646,7 @@ app.post('/api/ai/simulate', async (req, res) => {
     }
 
     const prompt = `
-Act as ResQNet Hydrodynamic & Disaster Simulation Engine for South Chennai (Velachery - Adyar).
+Act as ResQNet AI Hydrodynamic & Disaster Simulation Engine for South Chennai (Velachery - Adyar).
 Run a what-if simulation scenario with parameters:
 - Rainfall Rate: ${params?.rainfallMmHr || 120} mm/hr
 - Upstream Dam Discharge: ${params?.chembarambakkamReleaseM3s || 1500} m³/s
@@ -1788,7 +1788,7 @@ app.post('/api/ai/validate-report', async (req, res) => {
     }
 
     const prompt = `
-You are the Citizen Intelligence Agent for ResQNet.
+You are the Citizen Intelligence Agent for ResQNet AI.
 Analyze and validate this public emergency report:
 - Reported Location: ${locationName}
 - User Selected Category: ${category}
@@ -1888,7 +1888,7 @@ app.post('/api/ai/explain-decision', async (req, res) => {
     }
 
     const prompt = `
-Act as ResQNet Explainability Agent.
+Act as ResQNet AI Explainability Agent.
 Generate an in-depth explainable decision document for the authority recommendation:
 ${JSON.stringify(recommendation)}
 
@@ -2065,7 +2065,7 @@ app.post('/api/ai/scenario-match', async (req, res) => {
     }
 
     const prompt = `
-Act as ResQNet Hydrodynamic Scenario Matching AI Engine for Chennai Adyar-Velachery basin.
+Act as ResQNet AI Hydrodynamic Scenario Matching AI Engine for Chennai Adyar-Velachery basin.
 Given live disaster conditions:
 - Rainfall Rate: ${rain} mm/hr
 - Upstream Dam Discharge: ${discharge} m³/s
@@ -2140,7 +2140,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[ResQNet Server] Digital Twin Engine listening on http://0.0.0.0:${PORT}`);
+    console.log(`[ResQNet AI Server] Digital Twin Engine listening on http://0.0.0.0:${PORT}`);
   });
 }
 

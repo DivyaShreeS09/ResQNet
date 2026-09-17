@@ -1,6 +1,6 @@
 -- ============================================================================
--- ResQNet: AI Decision Digital Twin - Complete Supabase PostgreSQL / PostGIS Schema
--- ResQNet Version: 1.0 (TDD Section 13 Specification)
+-- ResQNet AI: AI Decision Digital Twin - Complete Supabase PostgreSQL / PostGIS Schema
+-- ResQNet AI Version: 1.0 (TDD Section 13 Specification)
 -- Pilot Area: Chennai Velachery & Adyar Corridor
 -- ============================================================================
 

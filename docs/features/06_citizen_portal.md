@@ -6,7 +6,7 @@ The **Citizen Emergency Portal** empowers residents in the Velachery/Adyar disas
 ---
 
 ## 🏗️ Architecture & Component Mapping
-- **Frontend Component**: [CitizenPortal.tsx](src/components/CitizenPortal.tsx)
+- **Frontend Component**: [CitizenPortal.tsx](./src/components/CitizenPortal.tsx)
 - **API Endpoint**: `POST /api/reports`, `GET /api/reports`, `GET /api/evacuation`
 - **Database Table**: `reports`, `shelters`, `evacuation_routes`
 
