@@ -515,7 +515,7 @@ export default function DashboardApp({ onBackToLanding, initialTab, initialRole,
           </div>
           <div className="flex flex-col">
             <span className="font-bold text-white tracking-tighter text-sm font-sans uppercase">
-              VI<span className="text-brand">GIL</span>
+              RAK<span className="text-brand">SHA</span>
             </span>
             <span className="text-[9px] text-neutral-400 uppercase font-mono tracking-wider">
               {isCitizenRole ? 'Public Citizen View' : 'AI Emergency Command'}

@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold tracking-tighter text-[#e0e0e6] font-sans uppercase">
-                  VI<span className="text-white">GIL</span>
+                  RAK<span className="text-white">SHA</span>
                 </h1>
                 <span className="px-1.5 py-0.5 rounded-none text-[8px] font-mono font-bold tracking-widest uppercase bg-brand/10 text-[#e0e0e6] border border-brand/40">
                   COMMAND_OS

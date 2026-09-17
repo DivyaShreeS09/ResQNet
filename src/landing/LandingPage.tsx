@@ -122,7 +122,7 @@ export default function LandingPage({ onLaunchDashboard }: LandingPageProps) {
               <div className="w-3 h-3 border-2 border-[#050507] rotate-45"></div>
             </div>
             <span className="text-lg font-bold tracking-tight text-white font-sans uppercase">
-              VI<span className="text-brand">GIL</span>
+              RAK<span className="text-brand">SHA</span>
             </span>
           </a>
 
