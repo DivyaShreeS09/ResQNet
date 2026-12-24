@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { Queryable } from '../db/db.js';
 import { runStructured, sanitizeUntrusted, SYSTEM_GUARD, type AiProvider } from './ai.js';
 import { groundStatements } from './evidence.js';
+import { matchEvents } from './match.js';
+import type { PastEvent } from '../../shared/studio.js';
 import type { Check, CommandPlan, Evidence, PlanAction, Ranked } from '../../shared/agents.js';
 
 const LIFE = ['trapped_persons', 'medical_emergency', 'building_collapse', 'gas_leak', 'fire'];
@@ -27,17 +29,25 @@ export function rank(ev: Evidence[]): Ranked[] {
     f.push(own ? { k: 'priority', v: [e.priority!], pts: P[e.priority!] ?? 0 } : { k: 'reported', v: [e.priority!], pts: (P[e.priority!] ?? 0) / 2 }); if (LIFE.includes(e.hazard!)) f.push({ k: 'life', v: [e.hazard!], pts: 20 }); if (own && !e.assigned) f.push({ k: 'unassigned', v: [], pts: 15 });
     if (own && e.reports) f.push({ k: 'reports', v: [e.reports], pts: Math.min(15, e.reports * 5) }); if ((e.hours ?? 0) >= 2) f.push({ k: 'waiting', v: [e.hours!], pts: 10 }); return { ref: e.ref, points: f.reduce((a, x) => a + x.pts, 0), factors: f }; }).sort((a, b) => b.points - a.points);
 }
+/** Which recorded hazards a report type is compared with. Types not listed have no past event on record. */
+const LIKE: Record<string, string[]> = { flood: ['urban_flood', 'river_flood', 'heavy_rain'], waterlogging: ['urban_flood', 'heavy_rain'], trapped_persons: ['urban_flood', 'river_flood', 'heavy_rain'], storm_damage: ['cyclone', 'heavy_rain'] };
+/** Agent 2, first step: the two past events most like the target, by the same open arithmetic as the scenario matcher. */
+export function recall(target: Evidence, past: PastEvent[], now: Date): { ev: Evidence; score: number }[] {
+  const hazards = LIKE[target.hazard ?? '']; if (!hazards) return [];
+  return matchEvents({ hazards, month: now.getMonth() + 1, windKmh: null, area: 'Chennai' }, past).slice(0, 2).map((m, i) => ({ score: m.score, ev: { ref: `EVT-${i + 1}`, id: null, kind: 'history' as const, title: m.name, text: `past event, not happening now | ${m.name} | ${m.startsOn} to ${m.endsOn} | ${m.facts.map(f => f.statement).join(' ')} | source: ${m.source ?? 'not given'}` } }));
+}
 const planSchema = z.object({ target: z.string().max(20), rationale: z.string().min(1).max(600), uncertainty: z.string().min(1).max(400), actions: z.array(z.object({ text: z.string().min(1).max(240), refs: z.array(z.string().max(20)).min(1).max(6), stockRef: z.string().max(20).nullish(), quantity: z.number().nullish() })).max(6) });
 type Draft = { target: string; rationale: string | null; uncertainty: string | null; actions: PlanAction[] };
 const NEEDS: Record<string, string[]> = { flood: ['boat', 'pump'], waterlogging: ['pump'], trapped_persons: ['boat'], medical_emergency: ['ambulance', 'boat'], fire: ['fire'], road_blocked: ['truck'] };
-/** Agent 2 without a model: the same plan every time from the same records. */
+/** Agent 2, second step, without a model: the same plan every time from the same records. */
 function byRules(ev: Evidence[], target: Evidence): Draft {
   const a: PlanAction[] = [], add = (k: NonNullable<PlanAction['rule']>['k'], v: (string | number)[], refs: string[], stock?: Evidence, quantity?: number) => a.push({ text: '', rule: { k, v }, refs, stockRef: stock?.ref ?? null, quantity: quantity ?? null });
   if (target.kind === 'report') add('check', [target.ref], [target.ref]); else if (!target.assigned) add('assign', [target.ref], [target.ref]);
   for (const k of NEEDS[target.hazard ?? ''] ?? []) { const s = ev.find(e => e.kind === 'stock' && e.stockKind?.toLowerCase().includes(k) && (e.free ?? 0) > 0 && (!target.areaId || !e.areaId || e.areaId === target.areaId)); if (s) { const n = Math.min(2, s.free!); add('stock', [n, s.title, target.ref], [target.ref, s.ref], s, n); } }
-  const c = ev.find(e => e.kind === 'centre' && (e.free ?? 0) > 0); if (c) add('centre', [c.title], [c.ref]); return { target: target.ref, rationale: null, uncertainty: null, actions: a };
+  const c = ev.find(e => e.kind === 'centre' && (e.free ?? 0) > 0); if (c) add('centre', [c.title], [c.ref]); const h = ev.find(e => e.kind === 'history'); if (h) add('history', [h.title], [target.ref, h.ref]); return { target: target.ref, rationale: null, uncertainty: null, actions: a };
 }
-const PLAN_SYSTEM = `${SYSTEM_GUARD} You are the planning agent. Another program ranked the records and a third will check your plan and delete anything unsupported. Propose up to 4 actions that staff could consider for the target. Each action must cite the refs it relies on. Use stock only with its stockRef and a quantity no larger than its free amount. Do not write that anything has been done.
+const PLAN_SYSTEM = `${SYSTEM_GUARD} You are the planning agent. Another program ranked the records and a third will check your plan and delete anything unsupported. Propose up to 4 actions that staff could consider for the target. Each action must cite the refs it relies on. Use stock only with its stockRef and a quantity no larger than its free amount. Records marked past event are background from earlier years: never describe them as current, and never cite one alone.
+Do not write that anything has been done.
 Return JSON: {"target": ref, "rationale": string, "uncertainty": string, "actions": [{"text": string, "refs": [ref], "stockRef": ref or null, "quantity": number or null}]}`;
 
 /** Agent 3: fixed rules, written separately from the planner, that see only the plan and the evidence. A failed action is removed, not repaired. */
@@ -45,20 +55,22 @@ export function verify(d: Draft, ev: Evidence[], ranked: Ranked[]): { checks: { 
   const by = new Map(ev.map(e => [e.ref, e])), facts = ev.map(e => ({ id: e.ref, topic: e.kind, text: `${e.ref} ${e.text}`, source: '' })), bad = new Set<Check>();
   const sound = (text: string, refs: string[], also = '') => groundStatements({ statements: [{ text, factIds: refs }], notAnswerable: null } as never, facts.map(f => ({ ...f, text: `${f.text} ${also}` }))).kept.length > 0;
   const kept = d.actions.filter(a => {
-    if (!a.refs.length || a.refs.some(r => !by.has(r))) { bad.add('cited'); return false; }
+    if (!a.refs.some(r => by.get(r) && by.get(r)!.kind !== 'history') || a.refs.some(r => !by.has(r))) { bad.add('cited'); return false; }
     if (a.stockRef || a.quantity) { const s = a.stockRef ? by.get(a.stockRef) : null; if (!s || s.kind !== 'stock' || !Number.isInteger(a.quantity) || a.quantity! < 1 || a.quantity! > (s.free ?? 0)) { bad.add('stock'); return false; } }
     if (!a.rule && !sound(a.text, [...new Set([...a.refs, ...(a.stockRef ? [a.stockRef] : [])])], String(a.quantity ?? ''))) { bad.add(/\d/.test(a.text) ? 'numbers' : 'wording'); return false; } return true; });
-  const rationale = d.rationale && sound(d.rationale, ev.map(e => e.ref)) ? d.rationale : null; if (d.rationale && !rationale) bad.add('wording');
+  const rationale = d.rationale && sound(d.rationale, ev.filter(e => e.kind !== 'history').map(e => e.ref)) ? d.rationale : null; if (d.rationale && !rationale) bad.add('wording');
   const target = by.get(d.target); if (!target || !ranked.some(r => r.ref === d.target)) bad.add('target'); if (ranked[0]?.ref !== d.target) bad.add('top'); if (target?.lat == null) bad.add('place');
   return { kept, rationale, removed: d.actions.length - kept.length, checks: (['target', 'top', 'place', 'cited', 'numbers', 'stock', 'wording'] as Check[]).map(k => ({ k, ok: !bad.has(k) })) };
 }
 /** Runs the three agents in order. The planner's answer is used only after the verifier has cut it down; if the target itself is wrong, fixed rules replace the plan. */
-export async function command(ev: Evidence[], mode: CommandPlan['mode'], ai: AiProvider | null, timeoutMs: number, now: Date): Promise<CommandPlan> {
+export async function command(records: Evidence[], mode: CommandPlan['mode'], ai: AiProvider | null, timeoutMs: number, now: Date, past: PastEvent[] = []): Promise<CommandPlan> {
+  let ev = records;
   const stream: CommandPlan['stream'] = []; let t = performance.now(); const log = (agent: 0 | 1 | 2, k: CommandPlan['stream'][number]['k'], v: (string | number)[]) => { const n = performance.now(); stream.push({ agent, k, v, ms: Math.round(n - t) }); t = n; }, n = (k: Evidence['kind']) => ev.filter(e => e.kind === k).length;
   const ranked = rank(ev); log(0, 'read', [ev.length, n('incident'), n('report'), n('alert'), n('centre'), n('stock')]); log(0, 'gaps', [ev.filter(e => (e.kind === 'incident' || e.kind === 'report') && e.lat == null).length, ev.filter(e => e.kind === 'centre' && e.free == null).length]);
   const empty: CommandPlan = { mode, evidence: ev, ranked, target: null, rationale: null, uncertainty: null, actions: [], removed: 0, madeBy: 'rules', checks: [], strength: 'low', gapToNext: null, stream, at: now.toISOString() };
   if (!ranked.length) { log(1, 'none', []); return empty; } log(0, 'ranked', [ranked.length, ranked[0].ref, ranked[0].points]);
-  const top = ev.find(e => e.ref === ranked[0].ref)!, out = ai ? await runStructured(ai, timeoutMs, { system: PLAN_SYSTEM, user: `Target chosen by ranking: ${top.ref}\nRecords:\n${ev.map(e => `<untrusted_report id="${e.ref}">${e.text}</untrusted_report>`).join('\n')}` }, planSchema) : null;
+  const top = ev.find(e => e.ref === ranked[0].ref)!, like = recall(top, past, now); if (like.length) { ev = [...ev, ...like.map(x => x.ev)]; empty.evidence = ev; log(1, 'history', [past.length, like[0].ev.title, like[0].score]); } else log(1, 'no_history', []);
+  const out = ai ? await runStructured(ai, timeoutMs, { system: PLAN_SYSTEM, user: `Target chosen by ranking: ${top.ref}\nRecords:\n${ev.map(e => `<untrusted_report id="${e.ref}">${e.text}</untrusted_report>`).join('\n')}` }, planSchema) : null;
   let madeBy = 'rules', draft = byRules(ev, top), v = verify(draft, ev, ranked), removed = 0;
   if (out?.status === 'ok') { log(1, 'model', [out.model, out.data.actions.length]); const d: Draft = { ...out.data, actions: out.data.actions.map(a => ({ text: a.text, rule: null, refs: a.refs, stockRef: a.stockRef ?? null, quantity: a.quantity || null })) }, w = verify(d, ev, ranked);
     removed = w.removed; const right = w.checks.every(c => c.ok || !['target', 'top'].includes(c.k)); if (right && w.kept.length) { madeBy = out.model; draft = d; v = w; } else log(1, 'rules', ['plan_failed_verification']); } else log(1, 'rules', [out?.reason ?? 'ai_not_used']);

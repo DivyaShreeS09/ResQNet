@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
 
 const csv = z.string().optional().transform(v => (v ? v.split(',').map(s => s.trim()).filter(Boolean) : []));
@@ -57,6 +59,10 @@ export interface AppConfig {
   routing: { osrmUrl?: string; timeoutMs: number };
 }
 
+/** A folder made for publication lists every file it may hold (scripts/science/publishable.mjs). One file that is not listed, or no list, and the demonstration refuses the folder. */
+function publishable(dir: string): boolean {
+  try { const ok = new Set<string>(['PUBLISHABLE.json', ...JSON.parse(fs.readFileSync(path.join(dir, 'PUBLISHABLE.json'), 'utf8')).files]); return fs.readdirSync(dir).every(f => ok.has(f)); } catch { return false; }
+}
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const e = schema.parse(env);
   const prod = e.NODE_ENV === 'production';
@@ -80,7 +86,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (cfg.ai.provider === 'gemini' && (!cfg.ai.geminiKey || !cfg.ai.geminiModel)) throw new Error('AI_PROVIDER=gemini requires GEMINI_API_KEY and GEMINI_MODEL');
   if (cfg.ai.provider === 'ollama' && (!cfg.ai.ollamaUrl || !cfg.ai.ollamaModel)) throw new Error('AI_PROVIDER=ollama requires OLLAMA_BASE_URL and OLLAMA_MODEL');
   if (cfg.demo) {   // fail closed: a public demonstration must not be able to reach government files, live sources or outside services
-    const bad = [cfg.training && 'TRAINING_MODE', env.SCIENCE_DIR && 'SCIENCE_DIR', cfg.ingestDatabaseUrl && 'INGEST_DATABASE_URL', env.INGEST_WORKER_ENABLED === 'true' && 'INGEST_WORKER_ENABLED', cfg.routing.osrmUrl && 'ROUTING_OSRM_URL', cfg.ai.provider !== 'none' && 'AI_PROVIDER'].filter(Boolean);
+    const bad = [cfg.training && 'TRAINING_MODE', env.SCIENCE_DIR && !publishable(env.SCIENCE_DIR) && 'SCIENCE_DIR', cfg.ingestDatabaseUrl && 'INGEST_DATABASE_URL', env.INGEST_WORKER_ENABLED === 'true' && 'INGEST_WORKER_ENABLED', cfg.routing.osrmUrl && 'ROUTING_OSRM_URL', cfg.ai.provider !== 'none' && 'AI_PROVIDER'].filter(Boolean);
     if (bad.length) throw new Error(`DEMO_MODE cannot be combined with ${bad.join(', ')}`);
   }
   if (prod) {

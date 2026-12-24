@@ -13,6 +13,7 @@ import path from 'node:path';
 import pg from 'pg';
 import { migrate } from './db-migrate';
 import { addPracticeData } from './practice-data.mjs';
+import { seedEvents } from './seed-events';
 
 const need = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} is required`); return v; };
 async function main() {
@@ -30,6 +31,7 @@ async function main() {
     if (!(await c.query(`SELECT 1 FROM pg_roles WHERE rolname = 'resqnet_api'`)).rowCount) await c.query('CREATE ROLE resqnet_api LOGIN NOINHERIT NOBYPASSRLS');
     await c.query(`ALTER ROLE resqnet_api PASSWORD '${pw}'`);   // checked above: letters, digits, - and _ only
     await c.query('GRANT anon, authenticated, service_role TO resqnet_api');
+    console.log(`Past events with their public sources: ${await seedEvents(c, false)}`);   // needed by scenario matching and the planning agent
     const { password, lines } = await addPracticeData(c, auth, 'DEMO');
     fs.writeFileSync(out, `ResQNet demonstration accounts. They open only made-up areas. Give them only to people you invite.\nPassword for all: ${password}\n\n${lines.join('\n')}\n`, { mode: 0o600 });
     console.log(`Ready. Practice accounts are listed in ${out}`);

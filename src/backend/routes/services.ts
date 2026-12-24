@@ -13,13 +13,14 @@ import { loadTwin } from '../services/twinData.js';
 import type { RoutePlan } from '../services/routing.js';
 import { runCascade } from '../../simulation/cascade.js';
 import { runStudio, virtualSensors } from '../../simulation/studio.js';
-import { matchEvents, matchStorms } from '../../simulation/match.js';
+import { matchEvents, matchStorms } from '../services/match.js';
 import { DRILLS } from '../../simulation/drills.js';
 import { cascadeSchema } from '../../shared/cascade.js';
 import { matchSchema, studioSchema } from '../../shared/studio.js';
 import { PRESETS } from '../../shared/agents.js';
 import { collectEvidence, command } from '../services/agents.js';
 
+const PAST_EVENTS = `SELECT e.slug, e.name, e.starts_on::text AS "startsOn", e.ends_on::text AS "endsOn", e.hazards, e.areas, e.facts, e.uncertainty, (SELECT string_agg(ref || ' ' || organisation, '; ' ORDER BY ref) FROM hazard_event_references r WHERE r.event_id = e.id) AS source FROM hazard_events e`;
 const DISCLAIMER = 'AI-generated draft for human review. Not verified, not an official instruction, not a prediction.';
 
 export function aiRoutes(d: Deps): Router {
@@ -68,8 +69,8 @@ export function aiRoutes(d: Deps): Router {
   r.post('/command', requirePermission('ai.use', d.audit), wrap(async (req, res) => {
     const b = z.object({ mode: z.enum(['live', 'drill']), preset: z.enum(PRESETS).default('normal'), useModel: z.boolean().default(true) }).strict().parse(req.body);
     if (b.mode === 'drill' && !d.config.simulationEnabled) throw new HttpError(404, 'simulation_disabled', 'Simulation is disabled on this deployment');
-    const evidence = b.mode === 'drill' ? DRILLS[b.preset] : await d.db.withContext(userCtx(req), q => collectEvidence(q, d.now()));
-    const plan = await command(evidence, b.mode, b.useModel ? d.ai : null, d.config.ai.timeoutMs, d.now());
+    const { evidence, past } = await d.db.withContext(userCtx(req), async q => ({ evidence: b.mode === 'drill' ? DRILLS[b.preset] : await collectEvidence(q, d.now()), past: (await q.query(PAST_EVENTS)).rows }));   // past events are empty for people who may not read them
+    const plan = await command(evidence, b.mode, b.useModel ? d.ai : null, d.config.ai.timeoutMs, d.now(), past);
     await d.audit.record({ actorId: req.principal!.id, action: 'ai.command_plan', outcome: 'success', requestId: req.requestId, meta: { mode: b.mode, madeBy: plan.madeBy, records: evidence.length, failedChecks: plan.checks.filter(c => !c.ok).length } });
     res.json({ success: true, aiGenerated: plan.madeBy !== 'rules', humanReviewRequired: true, official: false, isSimulation: b.mode === 'drill', disclaimer: DISCLAIMER, plan });
   }));
@@ -161,7 +162,7 @@ export function simulationRoutes(d: Deps): Router {
   r.post('/match', requirePermission('intel.read', d.audit), wrap(async (req, res) => {
     const b = matchSchema.parse(req.body);
     const { events, storms } = await d.db.withContext({ kind: 'service' }, async q => ({
-      events: (await q.query(`SELECT e.slug, e.name, e.starts_on::text AS "startsOn", e.ends_on::text AS "endsOn", e.hazards, e.areas, e.facts, e.uncertainty, (SELECT string_agg(ref || ' ' || organisation, '; ' ORDER BY ref) FROM hazard_event_references r WHERE r.event_id = e.id) AS source FROM hazard_events e`)).rows,
+      events: (await q.query(PAST_EVENTS)).rows,
       storms: (await q.query(`SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(coalesce((properties->>'windNewDelhiKt')::float, (properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(80.27, 13.08), 4326)::geography)) / 1000)::int AS "nearestKm" FROM hazard_records WHERE kind = 'cyclone_position' GROUP BY 1`)).rows }));
     res.json({ success: true, mode: 'simulation', held: { events: events.length, storms: storms.length }, events: matchEvents(b, events), storms: matchStorms(b, storms) });
   }));

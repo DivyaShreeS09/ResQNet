@@ -33,7 +33,7 @@ All of these run on the server from stored files: ground heights on a grid of ab
 | Cyclone, tsunami | Low ground joined to the sea; for a cyclone, also substations at 120 km/h or more |
 | Earthquake | Places above an intensity limit, from magnitude and distance with a general formula |
 | Wildfire | Places within a reach that grows with wind |
-| Landslide | Slopes steeper than a limit that falls as the soil gets wetter |
+| Landslide | Slopes steeper than a limit that falls as the soil gets wetter. Heights are averaged over 110 m, so short steep slopes are missed |
 
 Failures then spread along the links after a delay, such as hospital generator hours. Responses are compared by hours of service lost in 24 hours; a disrupted place counts half, and every place counts the same.
 
@@ -41,8 +41,8 @@ Failures then spread along the links after a delay, such as hospital generator h
 
 **Three agents** (`src/backend/services/agents.ts`).
 1. *Evidence* reads only what the signed-in person may see and ranks it with fixed, visible points.
-2. *Planning* is written by the local model, or by fixed rules.
-3. *Verification* is separate code. It removes actions that cite nothing, exceed the free stock or make forbidden claims. If the chosen target is wrong, the rules write the plan again.
+2. *Planning* first finds the two past events most like the incident, using the matching formula above. The plan is then written by the local model, or by fixed rules.
+3. *Verification* is separate code. It removes actions that cite nothing, rest only on a past event, exceed the free stock or make forbidden claims. If the chosen target is wrong, the rules write the plan again.
 
 A person then sets stock aside. No agent can change a record.
 

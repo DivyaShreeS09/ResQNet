@@ -64,8 +64,8 @@ export default function MapPanel() {
   useEffect(() => {   // route, ruler and scenario squares
     const g = routes.current; if (!g) return; g.clearLayers(); const step = minute ? studio?.steps.find(s => s.min === minute) : null, half = (studio?.tileDeg ?? 0) / 2;
     step?.tiles.forEach(x => L.rectangle([[x.lat - half, x.lng - half], [x.lat + half, x.lng + half]], { stroke: false, fillColor: mark(), fillOpacity: 0.12 + 0.6 * x.share }).bindTooltip(text(t('Exercise: modelled water on {0}% of this square', [Math.round(100 * x.share)]))).addTo(g));
-    drawRoute(g, plan, dark); if (ruler?.length) { L.polyline(ruler, { color: '#d9a24a', weight: 3, dashArray: '6 6' }).addTo(g); ruler.forEach(p => L.circleMarker(p, { radius: 4, color: EDGE, weight: 1, fillColor: '#d9a24a', fillOpacity: 1, interactive: false }).addTo(g)); }
-  }, [plan.from, plan.to, plan.avoid, plan.reply, plan.chosen, ruler, minute, studio, dark, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    drawRoute(g, plan, dark, Boolean(plan.aim || ruler)); if (ruler?.length) { L.polyline(ruler, { color: '#d9a24a', weight: 3, dashArray: '6 6' }).addTo(g); ruler.forEach(p => L.circleMarker(p, { radius: 4, color: EDGE, weight: 1, fillColor: '#d9a24a', fillOpacity: 1, interactive: false }).addTo(g)); }
+  }, [plan.from, plan.to, plan.avoid, plan.aim, plan.reply, plan.chosen, ruler, minute, studio, dark, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const m = map.current, o = plan.options[0]; if (m && o) m.fitBounds(L.latLngBounds(o.geometry.coordinates.map(([x, y]) => [y, x] as [number, number])), { padding: [60, 60], paddingTopLeft: matchMedia('(min-width: 1280px)').matches ? [440, 60] : [40, 40] }); }, [plan.reply]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {   // optional layers are fetched when first switched on
     const m = map.current; if (!m) return; const have = extra.current; for (const [k, l] of have) { l.remove(); have.delete(k); }

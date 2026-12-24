@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { runStructured, sanitizeUntrusted, briefSchema, type AiProvider } from '../../src/backend/services/ai';
@@ -72,6 +75,8 @@ describe('configuration safety', () => {
     const demo = { ...prod, DATABASE_URL: 'postgres://x', AUTH_ISSUER: 'https://i', AUTH_JWKS_URL: 'https://i/jwks', DEMO_MODE: 'true' };
     expect(loadConfig(demo as never).demo).toBe(true);
     for (const bad of [{ SCIENCE_DIR: '/x' }, { INGEST_DATABASE_URL: 'postgres://y' }, { INGEST_WORKER_ENABLED: 'true' }, { ROUTING_OSRM_URL: 'https://r' }, { AI_PROVIDER: 'ollama', OLLAMA_BASE_URL: 'http://o', OLLAMA_MODEL: 'm' }]) expect(() => loadConfig({ ...demo, ...bad } as never)).toThrow(/DEMO_MODE cannot/);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resqnet-pub-')); fs.writeFileSync(path.join(dir, 'PUBLISHABLE.json'), '{"files":["a.json"]}'); fs.writeFileSync(path.join(dir, 'a.json'), '{}'); expect(loadConfig({ ...demo, SCIENCE_DIR: dir } as never).demo).toBe(true);
+    fs.writeFileSync(path.join(dir, 'gauges.json'), '{}'); expect(() => loadConfig({ ...demo, SCIENCE_DIR: dir } as never)).toThrow(/SCIENCE_DIR/);   // one unlisted file is enough
   });
   it('AI provider selection requires its settings', () => {
     expect(() => loadConfig({ AI_PROVIDER: 'gemini' } as never)).toThrow();

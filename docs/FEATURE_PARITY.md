@@ -68,6 +68,9 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | Three to four response strategies with fixed scores | Each response is run through the same engine and compared by service hours saved | Improved |
 | What-if controls | Restored, plus switching a place off or protecting it | Improved |
 | Explainable report, export, print | Restored; it lists every assumption | Improved |
+| Operator notes sent with a scenario | Restored: kept with the report and with a recorded decision. They do not change the calculation, and the page says so | Improved |
+| Approve a strategy | Restored as a decision recorded in the exercise. It contacts nobody | Training |
+| Landslide and debris flow | Restored. Starts at the hills near Pammal, because the four original places are flat and no slope there can move | Training |
 | Infographic architecture | Restored | Kept |
 | People affected, casualties, money lost, confidence | **Not restored.** These figures were invented | Partly |
 
@@ -76,6 +79,9 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | Original | Release 1.0 | Now (`AuthorityPanel`) | Status |
 |---|---|---|---|
 | Three agents, activity stream, Sync Agents | One text assistant | Three separate steps: evidence, planning, verification. The local AI model plans; fixed rules check it and remove what fails. Rules plan alone if the model is off | Improved |
+| Past events recalled by the agents (one prompt that was only told to "recall") | Removed | The planning step finds the two most similar past events by an open formula and passes them on with sources. The verifier refuses any action based only on a past event | Improved |
+| Water levels and risk scores per zone, written by the model | Removed | **Not restored.** A language model cannot know them | Partly |
+| Detour written by the agents | Removed | "Plan a route" opens the route engine at the chosen incident | Improved |
 | Presets: normal, moderate, severe | Removed | Live records, or three drills with made-up records | Training |
 | Master recommendation and incident picker | Removed | Restored; every point in the ranking is shown | Improved |
 | Explainability window | Removed | Factors, what would change the result, uncertainties, evidence, export | Improved |
@@ -91,7 +97,7 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | Rain, dam release, silt, duration, tide, bridges | Sea-level drill only | All controls restored, with the drain and river assumptions open to change | Training |
 | Flooded sectors and area | Removed | Computed from terrain and drawn on the map with a time line | Training |
 | Where to place boats, crews and pumps | Removed | Suggested standby points with nearest dry fire station and hospital | Training |
-| People affected | Removed | **Not restored**: no usable population data | Partly |
+| People affected, and the hidden "population surge" factor (no control in the original) | Removed | **Not restored**: no usable population data | Partly |
 | Knowledge base and scenario matcher with invented scores | Question box only | Matches hazards, month, place and wind against recorded disasters. Each part of the score is shown with sources and facts | Improved |
 | Saved scenarios | Kept | Runs and exercise decisions are saved and listed | Improved |
 | "Effectiveness scores" and "lessons" | Removed | **Not restored** as scores. Recorded facts are shown and a person draws the lesson | Partly |
@@ -117,6 +123,8 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | ESP32 and LoRaWAN sensor design | Removed | Shown in the app and in [SENSORS.md](SENSORS.md), with an exercise that produces readings | Training; devices are blocked |
 | Weather radar, live river level | Invented | Past government readings only | Blocked |
 | Sentinel and NASA images (`backend/satelliteService`) | Separate studies | Studies kept and shown on the map | Improved; live images are blocked |
+| Traffic card in the analytics hub | Removed | **Not restored.** Its figures were invented and there is no free authorised source | Blocked |
+| Weather: OpenWeatherMap with a key, otherwise a fixed 85 mm/h | Removed | **Not restored.** Shows "Not known" until an authorised source is connected | Blocked |
 | "Average response speed-up" | Removed | **Not restored.** Nobody measured it | Partly |
 
 ## Server functions

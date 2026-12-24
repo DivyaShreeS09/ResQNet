@@ -4,7 +4,7 @@ import { command, rank, verify } from '../../src/backend/services/agents';
 import { fillLevel, pond } from '../../src/simulation/water';
 import { runCascade } from '../../src/simulation/cascade';
 import { runStudio, virtualSensors } from '../../src/simulation/studio';
-import { matchEvents, matchStorms } from '../../src/simulation/match';
+import { matchEvents, matchStorms } from '../../src/backend/services/match';
 import { DRILLS } from '../../src/simulation/drills';
 import { cascadeSchema, CONTROLS, DISASTERS, FRAMES, type CascadeInput } from '../../src/shared/cascade';
 import { STUDIO_START, type PastEvent } from '../../src/shared/studio';
@@ -42,14 +42,19 @@ describe('matching with past events', () => {
   it('a storm without a recorded wind is matched on the rest and says so', () => { const s = matchStorms({ hazards: ['cyclone'], month: 12, windKmh: 100, area: 'Chennai' }, [{ sid: '1', name: 'A', startsOn: '1990-12-01', windKt: null, nearestKm: 100 }, { sid: '2', name: 'B', startsOn: '1990-12-01', windKt: 54, nearestKm: 0 }]); expect(s.map(x => x.parts.wind)).toEqual([1, null]); });
 });
 describe('three-agent pipeline', () => {
+  const act = (text: string, refs: string[], stockRef: string | null = null, quantity: number | null = null) => ({ text, refs, stockRef, quantity });
   const at = new Date('2026-01-01T00:00:00Z'), model = (o: unknown) => ({ name: 'stub', model: 'stub-1', generateJson: async () => JSON.stringify(o) });
   it('ranks by visible points: people in danger with nobody assigned come first, and an unchecked report scores half', () => { const r = rank(DRILLS.flood); expect(r[0]).toMatchObject({ ref: 'INC-1', points: 100 }); expect(r[0].factors.map(f => f.k)).toEqual(['priority', 'life', 'unassigned', 'reports', 'waiting']); expect(r.find(x => x.ref === 'REP-1')!.factors[0]).toMatchObject({ k: 'reported', pts: 20 }); });
-  it('works without a model, passes its own checks, and never over-books stock', async () => { const p = await command(DRILLS.flood, 'drill', null, 1000, at); expect(p.madeBy).toBe('rules'); expect(p.target).toBe('INC-1'); expect(p.checks.every(c => c.ok)).toBe(true); expect(p.stream.map(s => s.agent)).toEqual([0, 0, 0, 1, 2]); for (const a of p.actions) if (a.stockRef) expect(a.quantity!).toBeLessThanOrEqual(p.evidence.find(e => e.ref === a.stockRef)!.free!); });
+  it('works without a model, passes its own checks, and never over-books stock', async () => { const p = await command(DRILLS.flood, 'drill', null, 1000, at); expect(p.madeBy).toBe('rules'); expect(p.target).toBe('INC-1'); expect(p.checks.every(c => c.ok)).toBe(true); expect(p.stream.map(s => s.agent)).toEqual([0, 0, 0, 1, 1, 2]); for (const a of p.actions) if (a.stockRef) expect(a.quantity!).toBeLessThanOrEqual(p.evidence.find(e => e.ref === a.stockRef)!.free!); });
   it('the verifier removes what the planner cannot support', async () => {
-    const act = (text: string, refs: string[], stockRef: string | null = null, quantity: number | null = null) => ({ text, refs, stockRef, quantity });
     const p = await command(DRILLS.flood, 'drill', model({ target: 'INC-1', rationale: 'Families are on upper floors.', uncertainty: 'Not checked.', actions: [act('Consider 2 inflatable boats for INC-1.', ['INC-1', 'STK-1'], 'STK-1', 2), act('Use 60 boats.', ['STK-1'], 'STK-1', 60), act('The route is safe.', ['INC-1']), act('Help 900 people.', ['INC-1']), act('Call the hospital.', ['HSP-9'])] }), 1000, at);
     expect(p.madeBy).toBe('stub-1'); expect(p.actions.map(a => a.text)).toEqual(['Consider 2 inflatable boats for INC-1.']); expect(p.removed).toBe(4); expect(p.checks.filter(c => !c.ok).map(c => c.k)).toEqual(['cited', 'numbers', 'stock', 'wording']);
   });
   it('a plan for the wrong target is thrown away and the rules take over', async () => { const p = await command(DRILLS.flood, 'drill', model({ target: 'INC-2', rationale: 'x', uncertainty: 'y', actions: [{ text: 'Check INC-2.', refs: ['INC-2'] }] }), 1000, at); expect(p.madeBy).toBe('rules'); expect(p.target).toBe('INC-1'); expect(p.stream.some(s => s.v[0] === 'plan_failed_verification')).toBe(true); });
+  it('the planning agent brings in the most similar past event, and the verifier never lets a past event stand in for a present record', async () => {
+    const past = [{ slug: 'a', name: 'TEST city flood', startsOn: '2015-11-01', endsOn: '2015-12-08', hazards: ['urban_flood', 'river_flood', 'heavy_rain'], areas: ['Chennai'], facts: [{ ref: 'R1', statement: 'It flooded 777 homes.' }], uncertainty: '', source: 'R1 TEST' }, { slug: 'b', name: 'TEST wave', startsOn: '2004-12-26', endsOn: '2004-12-26', hazards: ['tsunami'], areas: ['Chennai'], facts: [], uncertainty: '', source: null }];
+    const p = await command(DRILLS.flood, 'drill', null, 1000, new Date('2026-12-25'), past); expect(p.evidence.filter(e => e.kind === 'history').map(e => e.title)).toEqual(['TEST city flood']); expect(p.stream.find(s => s.k === 'history')!.v).toEqual([2, 'TEST city flood', 1]); expect(p.actions.at(-1)!.refs).toEqual(['INC-1', 'EVT-1']); expect(p.checks.every(c => c.ok)).toBe(true); expect(DRILLS.flood.some(e => e.kind === 'history')).toBe(false);
+    const q = await command(DRILLS.flood, 'drill', model({ target: 'INC-1', rationale: 'Water is in 777 homes.', uncertainty: 'x', actions: [act('Prepare for 777 homes.', ['EVT-1']), act('Look at the records of the earlier flood.', ['INC-1', 'EVT-1'])] }), 1000, at, past); expect(q.actions.map(a => a.text)).toEqual(['Look at the records of the earlier flood.']); expect(q.rationale).toBeNull(); expect(q.removed).toBe(1);
+  });
   it('has nothing to say when there is nothing to act on, and the verifier is independent of the ranking it is given', async () => { expect((await command([], 'live', null, 1000, at)).target).toBeNull(); expect(verify({ target: 'NOPE', rationale: null, uncertainty: null, actions: [] }, DRILLS.normal, rank(DRILLS.normal)).checks.filter(c => !c.ok).map(c => c.k)).toEqual(['target', 'top', 'place']); });
 });

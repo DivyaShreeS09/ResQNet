@@ -21,6 +21,7 @@
     "audit": "npm audit --omit=dev --audit-level=high",
     "ingest:run": "tsx scripts/ingest-run.ts",
     "evidence:seed": "tsx scripts/seed-dataset-evidence.ts",
+    "events:seed": "tsx scripts/seed-events.ts",
     "registry:seed": "tsx scripts/seed-source-registry.ts",
     "demo:setup": "tsx scripts/demo-setup.ts",
     "db:backup-drill": "node scripts/backup-drill.mjs"

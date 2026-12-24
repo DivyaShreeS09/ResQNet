@@ -32,9 +32,9 @@ export function useRoutePlan() {
 export type RoutePlan = ReturnType<typeof useRoutePlan>;
 
 /** The chosen way on top of the others, as the original layered line. */
-export function drawRoute(g: L.LayerGroup, p: RoutePlan, dark = isDark()) {
+export function drawRoute(g: L.LayerGroup, p: RoutePlan, dark = isDark(), picking = Boolean(p.aim)) {   // while a place is being picked or measured, a click on another way belongs to the map
   const line = (o: Option) => o.geometry.coordinates.map(([x, y]) => [y, x] as [number, number]), brand = dark ? '#4ea1d3' : '#17638f'; const tip = (x: string) => { const e = document.createElement('span'); e.textContent = x; return e; };
-  p.options.forEach((o, i) => { if (i !== p.chosen) L.polyline(line(o), { color: dark ? '#8995a1' : '#4a5a69', weight: 4, dashArray: '2 8' }).bindTooltip(tip(t(KIND[o.kind]))).on('click', e => { L.DomEvent.stopPropagation(e); p.choose(i); }).addTo(g); });
+  p.options.forEach((o, i) => { if (i !== p.chosen) L.polyline(line(o), { color: dark ? '#8995a1' : '#4a5a69', weight: 4, dashArray: '2 8' }).bindTooltip(tip(t(KIND[o.kind]))).on('click', e => { if (picking) return; L.DomEvent.stopPropagation(e); p.choose(i); }).addTo(g); });
   const o = p.options[p.chosen]; if (o) { L.polyline(line(o), { color: EDGE, weight: 9, opacity: 0.8 }).addTo(g); L.polyline(line(o), { color: brand, weight: 5 }).addTo(g); L.polyline(line(o), { color: '#fff', weight: 1.5, dashArray: '8 12' }).addTo(g); }
   p.avoid.forEach(x => L.circle([x.lat, x.lng], { radius: 300, color: dark ? '#ea7676' : '#a82a2a', weight: 2, dashArray: '4 4', fillOpacity: 0.2 }).bindTooltip(tip(t('You asked to avoid this circle'))).addTo(g));
   for (const [x, letter] of [[p.from, 'A'], [p.to, 'B']] as const) if (x) L.marker([x.lat, x.lng], { alt: `${letter}: ${t(x.label)}`, keyboard: false, icon: L.divIcon({ className: 'route-pin', html: letter, iconSize: [24, 24] }) }).addTo(g);

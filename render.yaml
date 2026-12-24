@@ -10,8 +10,9 @@ services:
     healthCheckPath: /api/health
     envVars:
       - { key: NODE_ENV, value: production }
-      - { key: DEMO_MODE, value: "true" }          # refuses to start together with live sources, analysis files, routing or AI
+      - { key: DEMO_MODE, value: "true" }          # refuses to start together with live sources, unlisted analysis files, outside routing or AI
       - { key: SIMULATION_ENABLED, value: "true" }
+      - { key: SCIENCE_DIR, value: /app/basemap/science }   # openly licensed satellite and climate studies from the same archive as the map
       - { key: AI_PROVIDER, value: none }
       - { key: INGEST_WORKER_ENABLED, value: "false" }
       - { key: TRUST_PROXY, value: "1" }           # one proxy in front, so request limits see the real address

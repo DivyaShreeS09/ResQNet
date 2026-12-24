@@ -1,4 +1,4 @@
-import type { Match, MatchInput, PastEvent, PastStorm, StormMatch } from '../shared/studio.js';
+import type { Match, MatchInput, PastEvent, PastStorm, StormMatch } from '../../shared/studio.js';
 
 const monthsApart = (a: number, b: number) => { const x = Math.abs(a - b) % 12; return Math.min(x, 12 - x); }, r2 = (x: number) => Math.round(x * 100) / 100;
 const season = (m: number, from: string, to = from) => { const a = +from.slice(5, 7), b = +to.slice(5, 7); let best = 6; for (let k = a; ; k = k % 12 + 1) { best = Math.min(best, monthsApart(m, k)); if (k === b) break; } return r2(1 - best / 6); };

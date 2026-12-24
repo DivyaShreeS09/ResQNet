@@ -49,10 +49,18 @@ jobs:
           npm run db:migrate
           npm run registry:seed
           npm run evidence:seed   # metadata only
+          npm run events:seed     # published facts about past disasters
+      - name: Write the invented map and pictures used in place of the real files
+        run: node tests/fixtures/invented-data.mjs "$RUNNER_TEMP/invented"
       - name: Install browser and run end-to-end tests
+        env:
+          BASEMAP_DIR: ${{ runner.temp }}/invented
+          SCIENCE_DIR: ${{ runner.temp }}/invented
+          E2E_INVENTED: '1'   # no real records and no local AI model here; the tests that need them are reported as skipped
         run: |
           npx playwright install --with-deps chromium
-          npx playwright test
+          npx playwright test --project=app --project=mobile --project=hydrology --project=operations
+          npx playwright test --project=intel_chromium --project=restored --project=restored_mobile
       - name: Upload Playwright traces on failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -21,13 +21,14 @@ const space = (page: Page, name: string) => page.getByRole('navigation', { name:
 const tab = async (page: Page, name: string) => { await space(page, name); await page.getByRole('tab', { name }).click(); };
 const painted = (page: Page) => page.evaluate(() => { let n = 0; for (const c of document.querySelectorAll<HTMLCanvasElement>('.leaflet-container canvas')) { const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; } return n; });
 
+const real = () => test.skip(!!process.env.E2E_INVENTED, 'checks real recorded values; only invented data is installed here');
 test.beforeAll(async ({}, info) => {
   const jwt = await new SignJWT({ role: 'service_role' }).setProtectedHeader({ alg: 'HS256' }).setIssuer(AUTH).setExpirationTime('5m').sign(new TextEncoder().encode(SECRET));
   email = `intel-${info.project.name}-${Date.now()}@example.invalid`;
   const r = await fetch(`${AUTH}/admin/users`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${jwt}` }, body: JSON.stringify({ email, password, email_confirm: true }) }); uid = (await r.json()).id;
   await sql('INSERT INTO profiles (id,email) VALUES ($1,$2) ON CONFLICT DO NOTHING', [uid, email]);
   // A temporary local test grant in the validation database, revoked below. The verifier must be a different person, so the row names an existing one.
-  const other = (await sql('SELECT id FROM profiles WHERE id<>$1 LIMIT 1', [uid]))[0].id;
+  const other = (await sql('SELECT id FROM profiles WHERE id<>$1 LIMIT 1', [uid]))[0]?.id ?? (await sql("INSERT INTO profiles (id, email) VALUES (gen_random_uuid(),'test-checker@example.invalid') RETURNING id"))[0].id;
   // No verified boundary is loaded, so authority roles need a temporary area. It is deleted below.
   area = (await sql(`INSERT INTO admin_areas (level, name) VALUES ('state', $1) RETURNING id`, [`TEMPORARY BROWSER TEST AREA ${email}`]))[0].id;
   await sql(`INSERT INTO user_role_assignments (user_id, role_key, area_id, status, created_by, verified_by, verified_at, verification_note) VALUES ($1,'state_authority',$3,'active',$2,$2,now(),'browser test grant, removed after the run')`, [uid, other, area]);
@@ -39,6 +40,7 @@ test.afterAll(async () => { if (area) { await sql('UPDATE reports SET area_id=NU
   if (uid) await sql(`UPDATE user_role_assignments SET status='revoked', revoked_at=now() WHERE user_id=$1 AND status<>'revoked'`, [uid]); });
 
 test('overview and events show sources, limits and no prediction claim', async ({ page }, info) => {
+  real();
   await open(page); await tab(page, 'Hazard register'); await expect(page.getByTestId('hazard-matrix').locator('tbody tr')).toHaveCount(16); await expect(page.getByTestId('intel-panel')).toContainText('makes no predictions');
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('01-overview') });
   await tab(page, 'Past events'); const card = page.getByTestId('event-card'); await expect(card).toHaveCount(1); await page.getByRole('combobox', { name: /^Event/ }).selectOption({ label: 'Chennai floods, 2015' });
@@ -47,12 +49,14 @@ test('overview and events show sources, limits and no prediction claim', async (
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('02-events'), fullPage: true });
 });
 test('record map draws real earthquakes, cyclones, tsunami heights and heat detections', async ({ page }, info) => {
+  real();
   await open(page); await tab(page, 'Hazard records'); const count = page.getByTestId('record-count'); await expect(count).toContainText('118 of 118');
   await page.getByLabel('Show').selectOption('tsunami_observation'); await expect(count).toContainText('229 of 229'); await page.getByLabel('Show').selectOption('fire_detection'); await expect(count).toContainText('5,000 of'); await expect(count).toContainText('not confirmed fires');
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('03-heat-detections'), fullPage: true });
   await page.getByLabel('Show').selectOption('cyclone_position'); await expect(page.getByLabel('Storm').locator('option')).toHaveCount(235);
 });
 test('satellite, climate and model views show real results with their limits', async ({ page }, info) => {
+  real();
   await open(page); await tab(page, 'Water from space'); const p = page.getByTestId('intel-panel'); await expect(p).toContainText('Water between buildings is mostly missed'); await expect(page.locator('.leaflet-image-layer')).toHaveCount(2, { timeout: 20_000 });
   expect(await page.locator('.leaflet-image-layer').first().evaluate(async (i: HTMLImageElement) => { await i.decode(); return i.naturalWidth; })).toBeGreaterThan(500);
   await expect(p).toContainText('Copernicus Sentinel data 2015'); if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('04-radar-2015'), fullPage: true });
@@ -66,7 +70,7 @@ test('views work from the keyboard and do not scroll sideways on a phone', async
   for (const [name] of [['Past events'], ['Hazard records'], ['Water from space'], ['Heat and rain'], ['Model study'], ['Ask the evidence']]) { await space(page, name); await page.getByRole('tab', { name }).focus(); await page.keyboard.press('Enter'); await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true'); await page.waitForTimeout(300); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(1); }
 });
 test('real local model answers with facts shown beside each sentence', async ({ page }, info) => {
-  test.skip(info.project.name !== 'intel_chromium', 'one browser is enough for the model'); test.setTimeout(180_000);
+  test.skip(info.project.name !== 'intel_chromium', 'one browser is enough for the model'); test.skip(!!process.env.E2E_INVENTED, 'no local AI model on this machine'); test.setTimeout(180_000);
   await open(page); await tab(page, 'Ask the evidence'); await page.getByRole('button', { name: 'What happened in the Chennai floods of 2015?' }).click();
   await expect(page.getByTestId('ai-answer')).toContainText('289', { timeout: 150_000 }); await expect(page.getByTestId('ai-answer')).toContainText('Source:'); await page.screenshot({ path: shot('07-assistant'), fullPage: true });
 });

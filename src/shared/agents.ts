@@ -8,14 +8,14 @@ export const CHECKS = {
 export type Check = keyof typeof CHECKS;
 export const STEPS = {
   read: 'Read {0} records: {1} incidents, {2} unread reports, {3} official alerts, {4} relief centres, {5} stock records.', gaps: '{0} records have no place on the map; {1} centres have not reported free places.', ranked: 'Ranked {0} records. Highest: {1} with {2} points.',
-  model: '{0} wrote a plan with {1} actions.', rules: 'Fixed rules wrote the plan ({0}).', passed: 'All {0} checks passed.', failed: '{0} of {1} checks failed; {2} actions were removed.', none: 'There is nothing to act on.',
+  history: 'Compared the target with {0} past events. Closest: {1} (match {2} out of 1).', no_history: 'No past event on record matches this kind of target.', model: '{0} wrote a plan with {1} actions.', rules: 'Fixed rules wrote the plan ({0}).', passed: 'All {0} checks passed.', failed: '{0} of {1} checks failed; {2} actions were removed.', none: 'There is nothing to act on.',
 } as const;
 export type Step = keyof typeof STEPS;
-export const RULE_ACTIONS = { assign: 'Assign a responsible person to {0}.', stock: 'Set aside {0} {1} for {2}.', check: 'Phone the reporter of {0} and check it.', centre: 'Ask {0} whether it can receive people.' } as const;
+export const RULE_ACTIONS = { assign: 'Assign a responsible person to {0}.', stock: 'Set aside {0} {1} for {2}.', check: 'Phone the reporter of {0} and check it.', centre: 'Ask {0} whether it can receive people.', history: 'Read what was recorded about {0} before deciding.' } as const;
 export type RuleAction = keyof typeof RULE_ACTIONS;
 export const PRESETS = ['normal', 'moderate', 'flood'] as const;
 export type Preset = typeof PRESETS[number];
-export interface Evidence { ref: string; id: string | null; kind: 'incident' | 'report' | 'alert' | 'centre' | 'stock'; title: string; text: string; hazard?: string; priority?: string; assigned?: boolean; reports?: number; hours?: number; lat?: number | null; lng?: number | null; free?: number | null; unit?: string; stockKind?: string; areaId?: string | null }
+export interface Evidence { ref: string; id: string | null; kind: 'incident' | 'report' | 'alert' | 'centre' | 'stock' | 'history'; title: string; text: string; hazard?: string; priority?: string; assigned?: boolean; reports?: number; hours?: number; lat?: number | null; lng?: number | null; free?: number | null; unit?: string; stockKind?: string; areaId?: string | null }
 export interface Ranked { ref: string; points: number; factors: { k: Factor; v: (string | number)[]; pts: number }[] }
 export interface PlanAction { text: string; rule: { k: RuleAction; v: (string | number)[] } | null; refs: string[]; stockRef: string | null; quantity: number | null }
 export interface CommandPlan {

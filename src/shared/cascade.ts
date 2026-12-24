@@ -10,7 +10,7 @@ export const CONTROLS: Record<Disaster, [Control, Control]> = {
   cyclone: [{ label: 'Sustained wind speed', unit: 'km/h', min: 60, max: 260, step: 5, start: 130 }, { label: 'Storm surge height', unit: 'm', min: 0.5, max: 10, step: 0.5, start: 2 }],
   earthquake: [{ label: 'Magnitude', unit: 'M', min: 4, max: 8, step: 0.1, start: 6.5 }, { label: 'Distance to the source', unit: 'km', min: 5, max: 200, step: 5, start: 20 }],
   wildfire: [{ label: 'Radius already burning', unit: 'm', min: 100, max: 3000, step: 100, start: 600 }, { label: 'Wind gusts', unit: 'km/h', min: 0, max: 200, step: 10, start: 40 }],
-  landslide: [{ label: 'Soil saturation', unit: '%', min: 0, max: 100, step: 5, start: 80 }, { label: 'Slope that starts to move', unit: '°', min: 5, max: 40, step: 1, start: 25 }],
+  landslide: [{ label: 'Soil saturation', unit: '%', min: 0, max: 100, step: 5, start: 80 }, { label: 'Slope that starts to move', unit: '°', min: 5, max: 40, step: 1, start: 18 }],
   tsunami: [{ label: 'Wave height at the coast', unit: 'm', min: 1, max: 12, step: 0.5, start: 4 }, { label: 'Time until it arrives', unit: 'min', min: 10, max: 240, step: 10, start: 60 }],
 };
 export const FRAMES = [0, 30, 60, 180, 360, 720, 1440] as const;
@@ -59,6 +59,8 @@ export interface Impact { from: string | null; to: string; kind: Dependency | nu
 export interface Strategy { key: StrategyKey; v: (string | number)[]; protect: string[]; backupHours: number; lossHours: number; avoidedHours: number; hospitalsFailed: number }
 export interface CascadeResult { assets: Asset[]; links: Link[]; impacts: Impact[]; failed: number[]; baselineLossHours: number; strategies: Strategy[]; derived: { k: 'intensity' | 'reach' | 'slope'; v: number } | null; chain: string[] }
 
+/** The four places below lie on flat ground, where no slope can move, so landslides start here instead. */
+export const HILLS = { key: 'hills', name: 'Hills near Shankar Nagar, Pammal', lat: 12.96, lng: 80.11 };
 /** Places the original project was built around. */
 export const PLACES: { key: string; name: string; lat: number; lng: number }[] = [
   { key: 'velachery', name: 'Velachery 100ft Road', lat: 12.9785, lng: 80.2205 }, { key: 'guindy', name: 'Guindy Station', lat: 13.0067, lng: 80.2117 }, { key: 'kotturpuram', name: 'Kotturpuram, Adyar', lat: 13.0231, lng: 80.2411 }, { key: 'taramani', name: 'Taramani Link Road', lat: 12.9863, lng: 80.2432 },

@@ -43,7 +43,7 @@ Simulations, drills and cascading analysis are **exercises on real terrain and m
 - **No approved government dataset.** Files that were downloaded are held for checking, are visible only to authorised staff, and are not in this repository.
 - **No Hindi.** The Tamil text has not been reviewed by an independent native speaker.
 
-The full list, with test results, is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+The full list, with test results, is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). The [final review](docs/FINAL_REVIEW.md) explains what each engine calculates, and [every page](docs/SCREENS.md) is shown in dark and light.
 
 ## How it is built
 

@@ -6,6 +6,7 @@
 services:
   db:
     image: postgis/postgis:17-3.5
+    init: true   # without it, a health check that times out is mistaken for a crashed server process and the database restarts itself
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-resqnet_local_only}

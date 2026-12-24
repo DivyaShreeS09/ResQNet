@@ -2,7 +2,7 @@
 
 25 December 2026, restored version. **Accepted as a research and training release. Not accepted for real emergencies**, because of the permissions and checks listed in [DATA.md](DATA.md).
 
-Release 1.0 had removed many original features. They are back. [FEATURE_PARITY.md](FEATURE_PARITY.md) lists each one, with pictures side by side.
+Release 1.0 had removed many original features. They are back. [FEATURE_PARITY.md](FEATURE_PARITY.md) lists each one, with pictures side by side. [FINAL_REVIEW.md](FINAL_REVIEW.md) is the short report of the final review.
 
 ## Acceptance matrix
 
@@ -17,24 +17,26 @@ Release 1.0 had removed many original features. They are back. [FEATURE_PARITY.m
 | Reporting without an account; offline report kept and sent later | Met | Sent only while the page is open; not encrypted on the device |
 | Incident assignment and closure, stock set aside, relief-centre occupancy | Met | Two-person browser test; 12 simultaneous requests for 5 boats give exactly 5 |
 | Past disasters, gauges, hazard maps, satellite studies, 3D terrain | Met | Readings are unapproved and shown only to authorised staff |
-| Assistant | Partly met | First run on 30 fixed questions: 27 passed. No independent check |
+| Assistant | Partly met | First runs on questions fixed beforehand: 27 of 30, then 29 of 32 new ones on this version. No independent check |
 | Light and dark modes; phone, tablet and desktop | Met | No sideways scrolling on the pages tested |
-| Tamil | Partly met | Every interface text has a translation, checked by a test. **No native speaker has reviewed it**, including about 760 new texts |
+| Tamil | Partly met | Every interface text has a translation, checked by a test. **No native speaker has reviewed it**, including about 770 new texts |
 | Hindi | Not done | It could not be completed and checked properly |
 | Accessibility | Partly met | Automated checks (axe) find no violations; keyboard use tested. No test with a screen-reader user |
 | Sensors | Design only | See [SENSORS.md](SENSORS.md) |
 | Live alerts, weather, river levels, SMS | Switched off | Need agreements and providers |
 | Predictions | None | No labelled flood records exist to train or test a model |
-| Public demonstration setup | Prepared earlier, not deployed | Not repeated for this version. See [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Public demonstration setup | Rehearsed locally, not deployed | Supabase and Render themselves need accounts. See [DEPLOYMENT.md](DEPLOYMENT.md) |
 
 ## Test results on this version
 
 | Check | Result |
 |---|---|
 | Type check, production build | Pass |
-| Unit tests | 143 passed |
+| Unit tests | 144 passed |
 | Integration tests, real PostgreSQL | 242 passed, 1 skipped |
-| Browser tests: Chromium, Firefox, WebKit, phone profile | 86 passed, 10 skipped, 0 failed (one complete run of all 11 groups). One dashboard label was corrected afterwards, and the 18 restored-feature tests were run again |
+| Browser tests: Chromium, Firefox, WebKit, phone profile | 86 passed, 10 skipped, 0 failed (one complete run of all 11 groups) |
+| Engines on real terrain and roads, worked out a second way | 37 of 37 checks passed |
+| Load test, assistant questions, container and demonstration rehearsal | See [FINAL_REVIEW.md](FINAL_REVIEW.md#4-tests-and-limits) |
 | Dependency audit | 0 known vulnerabilities |
 | Secret scan of the changed files | None found |
 
@@ -46,11 +48,11 @@ Tests are never retried automatically.
 - Offline reload and the AI model are tested only in Chromium, so those tests are skipped in Firefox and WebKit.
 - Two desktop-only checks are skipped on the phone profile.
 
-**Not repeated for this version:** the load test, the 30-question assistant evaluation, the container check and the checks on GitHub.
+**Not run for this version:** the checks on GitHub, which run only after a push. The same tests were run here under the same conditions.
 
 ## Known limits
 
-- During testing on 24 December the local PostgreSQL server restarted once by itself and recovered. The cause is unknown and it did not happen again. The test run it interrupted was repeated and passed.
+- The local PostgreSQL server restarted once on 24 December. The cause was found and fixed; see [FINAL_REVIEW.md](FINAL_REVIEW.md#4-tests-and-limits).
 - Photos are checked and stripped of location data, but not scanned for malware, and faces are not hidden.
 - Seven of 16 hazards have no recorded data: coastal flooding, storm surge, lightning, landslides, urban fires, industrial emergencies and coastal erosion.
 - Not tested: hours of continuous load, recovery from an outage, and a security review by outsiders.
@@ -58,7 +60,7 @@ Tests are never retried automatically.
 
 ## Screenshots
 
-All show the training copy, with made-up areas, people, incidents and stock.
+All show the training copy, with made-up areas, people, incidents and stock. [SCREENS.md](SCREENS.md) shows every page in dark and light.
 
 | | |
 |---|---|
