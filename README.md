@@ -99,7 +99,7 @@ npm run build && BASEMAP_DIR=<folder> SCIENCE_DIR=<folder> npm run test:e2e
 npm audit
 ```
 
-Browser tests use throw-away databases. Without the two folders or Ollama, the tests that need them are skipped, not passed.
+Browser tests use throw-away databases, copied from `resqnet_validation` or the database named in `E2E_TEMPLATE`. Without the two folders or Ollama, the tests that need them are skipped, not passed.
 
 ## Licence and data
 

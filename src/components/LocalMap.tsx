@@ -8,7 +8,7 @@ import { addLocalLayers } from '../lib/localMap';
 export default function LocalMap({ label, center, zoom, chennai, still, className = 'h-[26rem]', draw, deps }: { label: string; center: [number, number]; zoom: number; chennai?: boolean; still?: boolean; className?: string; draw?: (g: L.LayerGroup, m: L.Map) => void; deps: unknown[] }) {
   const el = useRef<HTMLDivElement>(null); const m = useRef<L.Map | null>(null); const g = useRef<L.LayerGroup | null>(null); const [st, setSt] = useState<'loading' | 'local' | 'none'>('loading'); const dark = useDark(), lang = useLang();
   useEffect(() => {
-    const x = L.map(el.current!, { center, zoom, minZoom: 5, maxZoom: 16, preferCanvas: true, scrollWheelZoom: false, ...(still ? { zoomControl: false, dragging: false, keyboard: false, doubleClickZoom: false, touchZoom: false } : {}) }); m.current = x; g.current = L.layerGroup().addTo(x);
+    const x = L.map(el.current!, { center, zoom, minZoom: 5, maxZoom: 16, preferCanvas: true, scrollWheelZoom: false, ...(still ? { zoomControl: false, dragging: false, keyboard: false, doubleClickZoom: false, touchZoom: false } : {}) }); m.current = x; g.current = L.layerGroup().addTo(x); x.attributionControl.setPrefix(false);   // its link must not be focusable inside a still picture
     if (!still) { x.on('focus', () => x.scrollWheelZoom.enable()); x.on('blur', () => x.scrollWheelZoom.disable()); }   // the wheel scrolls the page until the map is in use
     addLocalLayers(x, chennai).then(() => m.current === x && setSt('local'), () => m.current === x && setSt('none'));
     return () => { m.current = null; x.remove(); };

@@ -41,6 +41,14 @@ jobs:
           test "$ok" = 1   # fail the job if auth never became healthy
       - name: Backup and restore drill (dump, restore into a scratch DB, compare row counts)
         run: npm run db:backup-drill
+      - name: Prepare the empty database that browser tests copy
+        run: |
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -c 'CREATE DATABASE resqnet_validation'
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d resqnet_validation -f /docker-entrypoint-initdb.d/01-local-roles.sql
+          export DATABASE_ADMIN_URL=postgres://postgres:resqnet_local_only@127.0.0.1:55440/resqnet_validation
+          npm run db:migrate
+          npm run registry:seed
+          npm run evidence:seed   # metadata only
       - name: Install browser and run end-to-end tests
         run: |
           npx playwright install --with-deps chromium
