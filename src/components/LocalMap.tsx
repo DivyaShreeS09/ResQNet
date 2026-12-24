@@ -2,18 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { t, useLang } from '../lib/i18n';
 import { useDark } from '../lib/theme';
-import { addLocalLayers } from '../lib/localMap';
+import { addLocalLayers, removeMap } from '../lib/localMap';
 
 /** Map drawn only from layers on the ResQNet server. `draw` fills one overlay group and is repeated when `deps`, the language or the colour mode change. */
-export default function LocalMap({ label, center, zoom, chennai, still, className = 'h-[26rem]', draw, deps }: { label: string; center: [number, number]; zoom: number; chennai?: boolean; still?: boolean; className?: string; draw?: (g: L.LayerGroup, m: L.Map) => void; deps: unknown[] }) {
+export default function LocalMap({ label, center, zoom, chennai, still, bare, className = 'h-[26rem]', draw, deps }: { label: string; center: [number, number]; zoom: number; chennai?: boolean; still?: boolean; bare?: boolean; className?: string; draw?: (g: L.LayerGroup, m: L.Map) => void; deps: unknown[] }) {
   const el = useRef<HTMLDivElement>(null); const m = useRef<L.Map | null>(null); const g = useRef<L.LayerGroup | null>(null); const [st, setSt] = useState<'loading' | 'local' | 'none'>('loading'); const dark = useDark(), lang = useLang();
   useEffect(() => {
     const x = L.map(el.current!, { center, zoom, minZoom: 5, maxZoom: 16, preferCanvas: true, scrollWheelZoom: false, ...(still ? { zoomControl: false, dragging: false, keyboard: false, doubleClickZoom: false, touchZoom: false } : {}) }); m.current = x; g.current = L.layerGroup().addTo(x); x.attributionControl.setPrefix(false);   // its link must not be focusable inside a still picture
     if (!still) { x.on('focus', () => x.scrollWheelZoom.enable()); x.on('blur', () => x.scrollWheelZoom.disable()); }   // the wheel scrolls the page until the map is in use
     addLocalLayers(x, chennai).then(() => m.current === x && setSt('local'), () => m.current === x && setSt('none'));
-    return () => { m.current = null; x.remove(); };
+    return () => { m.current = null; removeMap(x); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (g.current && m.current) { g.current.clearLayers(); draw?.(g.current, m.current); } }, [dark, lang, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div><div ref={el} role={still ? 'img' : 'application'} aria-label={label} className={`w-full rounded border border-op-border ${className}`} />
-    <p role="status" className="mt-1 text-xs text-text-muted" data-testid="local-map-status">{st === 'loading' ? t('Loading map layers…') : st === 'local' ? t('Map drawn from layers stored on this server.') : t('Map layers are not installed on this server. Records are drawn without a background.')}</p></div>;
+  return <div><div ref={el} role={still ? 'img' : 'application'} aria-label={label} className={`w-full border border-op-border ${className}`} />
+    <p role="status" className={bare ? 'sr-only' : 'mt-1 text-xs text-text-muted'} data-testid="local-map-status">{st === 'loading' ? t('Loading map layers…') : st === 'local' ? t('Map drawn from layers stored on this server.') : t('Map layers are not installed on this server. Records are drawn without a background.')}</p></div>;
 }

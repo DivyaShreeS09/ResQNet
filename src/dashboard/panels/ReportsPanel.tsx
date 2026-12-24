@@ -6,7 +6,7 @@ import { useGet, useListing, Status } from '../../lib/useApi';
 import { DataGate, StateBadge } from '../../components/Provenance';
 import { openStream } from '../../lib/sse';
 import { go } from '../../lib/router';
-import { btn } from '../../components/ui';
+import { btn, useAction } from '../../components/ui';
 import { IncidentForm } from './IncidentsPanel';
 
 interface Rep { id: string; hazardType: string; severity: string; description: string; status: string; lat: number | null; lng: number | null; locationText: string | null; contactPhone: string | null; createdAt: string; duplicateOf: string | null; incidentId: string | null; areaId: string | null }
@@ -15,7 +15,7 @@ interface Case { updates: { status: string | null; note: string | null; at: stri
 export function MyReports() {
   const l = useListing<Rep>('/reports/mine');
   return <section aria-labelledby="mr"><h2 id="mr" className="mb-2 text-lg font-semibold">{t('My reports')}</h2>
-    <DataGate label={t('Your reports')} state={l}>{rows => <ul className="space-y-2">{rows.map(r => <li key={r.id} className="rounded border border-op-border p-3 text-sm">{t('{0}, status:', [nice(r.hazardType)])} <b>{nice(r.status)}</b> <span className="text-text-muted">· {when(r.createdAt)}</span><p className="mt-1 text-text-muted">{t('“Received” means stored by ResQNet only; it does not mean responders were notified.')}</p></li>)}</ul>}</DataGate></section>;
+    <DataGate label={t('Your reports')} state={l}>{rows => <ul className="space-y-2">{rows.map(r => <li key={r.id} className="border border-op-border p-3 text-sm">{t('{0}, status:', [nice(r.hazardType)])} <b>{nice(r.status)}</b> <span className="text-text-muted">· {when(r.createdAt)}</span><p className="mt-1 text-text-muted">{t('“Received” means stored by ResQNet only; it does not mean responders were notified.')}</p></li>)}</ul>}</DataGate></section>;
 }
 
 export function TriageQueue() {
@@ -29,7 +29,7 @@ export function TriageQueue() {
     <p className="mb-2 text-xs text-text-muted">{t('Citizen reports are unverified until a person reviews them. Changing a status here does not send anyone. Automatic updates: {0}.', [live === 'open' ? t('connected') : t('not connected')])}</p>
     <label className="mb-2 block text-sm">{t('Show')} <select value={filter} onChange={e => setFilter(e.target.value)} className="ml-1"><option value="open">{t('Open cases')}</option><option value="closed">{t('Closed and duplicates')}</option><option value="all">{t('All')}</option></select></label>
     {err && <p role="alert" className="mb-2 text-sm text-critical">{err}</p>}
-    <DataGate label={t('Reports')} state={l.value ? { ...l, loading: false } : l}>{rows => !rows.some(shown) ? <p className="text-sm">{t('No reports match this filter.')}</p> : <ul className="space-y-2">{rows.filter(shown).map(r => <li key={r.id} className="rounded border border-op-border p-3 text-sm">
+    <DataGate label={t('Reports')} state={l.value ? { ...l, loading: false } : l}>{rows => !rows.some(shown) ? <p className="text-sm">{t('No reports match this filter.')}</p> : <ul className="space-y-2">{rows.filter(shown).map(r => <li key={r.id} className="border border-op-border p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2"><b>{nice(r.hazardType)}</b><span>{t('reported severity: {0}', [nice(r.severity)])}</span><StateBadge state={r.status === 'verified' ? 'verified' : 'unverified'} /><span className="text-text-muted">{nice(r.status)}{r.duplicateOf ? t(' · linked as a duplicate') : ''}{r.areaId ? '' : t(' · not matched to an area')} · {when(r.createdAt)}</span></div>
       <p className="mt-1">{r.description}</p>
       <p className="text-text-muted">{r.lat != null ? `${r.lat.toFixed(5)}, ${r.lng!.toFixed(5)}` : r.locationText} {r.contactPhone ? `· ☎ ${r.contactPhone}` : ''}</p>
@@ -44,6 +44,7 @@ function CaseView({ r, mayTriage, act }: { r: Rep; mayTriage: boolean; act: (f: 
   if (!c.value) return <Status s={c} what={t('this case')} />;
   return <div className="mt-3 space-y-3 border-t border-op-border pt-3">
     <ToIncident r={r} go={run} />
+    <Assist id={r.id} />
     {c.value.photos.length > 0 && <div className="flex flex-wrap gap-2">{c.value.photos.map(p => <Photo key={p.id} path={`/reports/${r.id}/photos/${p.id}`} />)}</div>}
     <div><h4 className="font-semibold">{t('History')}</h4>{c.value.updates.length === 0 ? <p className="text-text-muted">{t('Nobody has reviewed this yet.')}</p> : <ol className="list-decimal pl-5">{c.value.updates.map((u, i) => <li key={i}>{when(u.at)}: {(u.status ? nice(u.status) : '')}{u.note ? ` — ${u.note}` : ''}</li>)}</ol>}</div>
     <div><h4 className="font-semibold">{t('Possibly the same incident')}</h4><p className="text-xs text-text-muted">{t('Same type, within 500 m and 6 hours. You decide.')}</p>
@@ -52,6 +53,16 @@ function CaseView({ r, mayTriage, act }: { r: Rep; mayTriage: boolean; act: (f: 
     {mayTriage && <div><label className="block">{t('Note for this case (internal)')}<input value={note} maxLength={1000} onChange={e => setNote(e.target.value)} className="w-full" /></label>
       <div className="mt-2 flex flex-wrap gap-2">{['under_review', 'verified', 'in_progress', 'resolved', 'dismissed'].map(s => <button key={s} onClick={() => run(async () => { await api(`/reports/${r.id}`, { method: 'PATCH', body: { status: s, ...(note.trim() ? { note: note.trim() } : {}) } }); setNote(''); })} className={btn}>{nice(s)}</button>)}</div></div>}
   </div>;
+}
+interface Suggestion { model: string; suggestion: { suggestedHazardType: string; summaryForTriager: string; clarifyingQuestions: string[]; uncertainty: string } }
+/** Advice for the person reviewing: nothing is saved and the status never changes. */
+function Assist({ id }: { id: string }) {
+  const { may, config } = useAuth(); const [s, setS] = useState<Suggestion | null>(null); const a = useAction();
+  if (!may('ai.use') || !config || config.features.ai === 'none') return null;
+  return <div className="space-y-2"><button className={btn} disabled={a.busy} onClick={() => { setS(null); void a.run(async () => setS(await api<Suggestion>(`/ai/report-assist/${id}`, { method: 'POST', body: {} }))); }}>{a.busy ? t('Reading the report…') : t('Ask AI to help review this report')}</button>{a.busy && <p role="status">{t('This can take a minute.')}</p>}{a.note}
+    {s && <div data-testid="report-assist" className="space-y-1 border border-op-border p-3"><p lang="en">{s.suggestion.summaryForTriager}</p><p>{t('Possible type: {0}', [nice(s.suggestion.suggestedHazardType)])}</p>
+      {s.suggestion.clarifyingQuestions.length > 0 && <><h4 className="font-semibold">{t('Questions to ask the reporter')}</h4><ul lang="en" className="list-disc pl-5">{s.suggestion.clarifyingQuestions.map(q => <li key={q}>{q}</li>)}</ul></>}
+      <p className="text-text-muted">{t('Uncertain:')} <span lang="en">{s.suggestion.uncertainty}</span></p><p className="text-xs text-text-muted">{t('AI draft by {0}. It has not checked whether the report is true and has changed nothing. You decide.', [s.model])}</p></div>}</div>;
 }
 /** A report leads to an incident: open a new one or add it to one that is already open. */
 function ToIncident({ r, go: act }: { r: Rep; go: (f: () => Promise<unknown>) => Promise<void> }) {
@@ -64,5 +75,5 @@ function ToIncident({ r, go: act }: { r: Rep; go: (f: () => Promise<unknown>) =>
 function Photo({ path }: { path: string; key?: string }) {
   const [u, setU] = useState<string | null>(null); const [err, setErr] = useState(false);
   useEffect(() => { let url: string | null = null, live = true; apiBlobUrl(path).then(x => { url = x; if (live) setU(x); else URL.revokeObjectURL(x); }, () => live && setErr(true)); return () => { live = false; if (url) URL.revokeObjectURL(url); }; }, [path]);
-  return err ? <span role="alert">{t('Photo unavailable')}</span> : u ? <a href={u} target="_blank" rel="noreferrer"><img src={u} alt={t('Photo sent with the report')} className="h-32 rounded border border-op-border" /></a> : <span role="status">{t('Loading photo…')}</span>;
+  return err ? <span role="alert">{t('Photo unavailable')}</span> : u ? <a href={u} target="_blank" rel="noreferrer"><img src={u} alt={t('Photo sent with the report')} className="h-32 border border-op-border" /></a> : <span role="status">{t('Loading photo…')}</span>;
 }

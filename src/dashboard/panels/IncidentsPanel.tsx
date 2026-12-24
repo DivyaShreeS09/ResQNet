@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { go } from '../../lib/router';
-import { openStream } from '../../lib/sse';
+import { useLive, useLiveState } from '../../lib/live';
 import { useGet, useListing, Status } from '../../lib/useApi';
 import { DataGate } from '../../components/Provenance';
 import { AreaSelect, btn, field, primary, Priority, useAction} from '../../components/ui';
@@ -18,20 +18,19 @@ interface Detail extends Incident {
 interface Stock { id: string; label: string; quantity: number; allocated: number; unit: string }
 
 export default function IncidentsPanel() {
-  const { token, may } = useAuth(); const l = useListing<Incident>('/incidents'); const [open, setOpen] = useState<string | null>(new URLSearchParams(window.location.search).get('id')); const [show, setShow] = useState('open'); const [adding, setAdding] = useState(false); const [live, setLive] = useState('connecting'); const [tick, setTick] = useState(0);
-  const reload = useRef(l.reload); reload.current = l.reload;
-  useEffect(() => openStream('/events/private', token, e => { if (e.startsWith('incident.')) { void reload.current(); setTick(x => x + 1); } }, setLive), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { may } = useAuth(); const l = useListing<Incident>('/incidents'); const [open, setOpen] = useState<string | null>(new URLSearchParams(window.location.search).get('id')); const [show, setShow] = useState('open'); const [adding, setAdding] = useState(false); const live = useLiveState(); const [tick, setTick] = useState(0);
+  useLive(e => { if (e.startsWith('incident.')) { void l.reload(); setTick(x => x + 1); } });
   const rows = l.value?.data ?? []; const match = (i: Incident) => show === 'all' || (show === 'closed' ? i.status === 'closed' : show === 'mine' ? i.assignedToMe && i.status !== 'closed' : show === 'unassigned' ? !i.assignedTo && i.status !== 'closed' : i.status !== 'closed');
   return <section aria-labelledby="ip-h" className="space-y-3">
     <div className="flex flex-wrap items-center gap-3"><h2 id="ip-h" className="text-lg font-semibold">{t('Incidents')}</h2><span className="text-xs text-text-muted">{live === 'open' ? t('Updates arrive automatically.') : t('Automatic updates are not connected; reload to refresh.')}</span>{may('incidents.manage') && <button className={`${primary} ml-auto`} onClick={() => setAdding(!adding)}>{adding ? t('Cancel') : t('New incident')}</button>}</div>
-    <p role="note" className="rounded border border-warning/40 p-2 text-sm">{t(NOT_DISPATCH)}</p>
+    <p role="note" className="border border-warning/40 p-2 text-sm">{t(NOT_DISPATCH)}</p>
     {adding && <IncidentForm onDone={id => { setAdding(false); setOpen(id); void l.reload(); }} />}
     <label className="block text-sm">{t('Show')} <select value={show} onChange={e => setShow(e.target.value)}><option value="open">{t('Open')}</option><option value="mine">{t('Assigned to me')}</option><option value="unassigned">{t('Not assigned')}</option><option value="closed">{t('Closed')}</option><option value="all">{t('All')}</option></select></label>
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <DataGate label={t('Incidents')} state={l.value ? { ...l, loading: false } : l}>{() => !rows.some(match) ? <p className="text-sm">{t('No incidents match this filter.')}</p> : <ul className="space-y-2" data-testid="incident-list">{rows.filter(match).map(i => <li key={i.id}><button aria-pressed={open === i.id} onClick={() => setOpen(i.id)} className={`w-full rounded border p-3 text-left text-sm ${open === i.id ? 'border-brand bg-surface-2 shadow-[inset_4px_0_0_var(--color-brand)]' : 'border-op-border bg-surface hover:bg-surface-2'}`}>
+      <DataGate label={t('Incidents')} state={l.value ? { ...l, loading: false } : l}>{() => !rows.some(match) ? <p className="text-sm">{t('No incidents match this filter.')}</p> : <ul className="space-y-2" data-testid="incident-list">{rows.filter(match).map(i => <li key={i.id}><button aria-pressed={open === i.id} onClick={() => setOpen(i.id)} className={`w-full border p-3 text-left text-sm ${open === i.id ? 'border-brand bg-surface-2 shadow-[inset_4px_0_0_var(--color-brand)]' : 'border-op-border bg-surface hover:bg-surface-2'}`}>
         <span className="flex flex-wrap items-center gap-2"><b>#{i.number} {i.title}</b><Priority p={i.priority} /><span className="text-text-muted">{nice(i.status)}</span></span>
         <span className="mt-1 block text-xs text-text-muted">{[nice(i.hazardType), i.areaName, i.assigneeName ? t('assigned to {0}', [i.assigneeName]) : t('not assigned'), i.reportCount === 1 ? t('1 report') : t('{0} reports', [i.reportCount]), when(i.createdAt)].join(' · ')}</span></button></li>)}</ul>}</DataGate>
-      {open ? <IncidentDetail key={open} id={open} tick={tick} onChange={l.reload} /> : rows.length > 0 && <p className="hidden rounded border border-dashed border-op-border p-6 text-sm text-text-muted xl:block">{t('Select an incident to see its reports, resources and history.')}</p>}
+      {open ? <IncidentDetail key={open} id={open} tick={tick} onChange={l.reload} /> : rows.length > 0 && <p className="hidden border border-dashed border-op-border p-6 text-sm text-text-muted xl:block">{t('Select an incident to see its reports, resources and history.')}</p>}
     </div></section>;
 }
 
@@ -40,7 +39,7 @@ export function IncidentForm({ report, onDone }: { report?: { id: string; hazard
   const [f, setF] = useState({ title: '', hazardType: report?.hazardType ?? 'flood', priority: report?.severity ?? 'medium', areaId: report?.areaId ?? '', locationText: '', lat: '', lng: '', note: '' }); const a = useAction(); const set = (k: string) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   async function save(e: React.FormEvent) { e.preventDefault(); let id = '';
     if (await a.run(async () => { id = (await api('/incidents', { method: 'POST', body: { ...(report ? { reportId: report.id } : {}), title: f.title, hazardType: f.hazardType, priority: f.priority, areaId: f.areaId || undefined, locationText: f.locationText.trim() || undefined, note: f.note.trim() || undefined, ...(f.lat && f.lng ? { location: { lat: Number(f.lat), lng: Number(f.lng) } } : {}) } })).id; })) onDone(id); }
-  return <form onSubmit={save} className="grid gap-3 rounded border border-op-border p-3 sm:grid-cols-2" aria-label={t('New incident')}>
+  return <form onSubmit={save} className="grid gap-3 border border-op-border p-3 sm:grid-cols-2" aria-label={t('New incident')}>
     <label className="text-sm sm:col-span-2">{t('Title')}<input required maxLength={160} className={field} value={f.title} onChange={set('title')} /></label>
     <label className="text-sm">{t('Type')}<select className={field} value={f.hazardType} onChange={set('hazardType')}>{HAZARD_TYPES.map(h => <option key={h} value={h}>{nice(h)}</option>)}</select></label>
     <label className="text-sm">{t('Priority')}<select className={field} value={f.priority} onChange={set('priority')}>{PRIORITIES.map(p => <option key={p} value={p}>{nice(p)}</option>)}</select></label>

@@ -17,6 +17,8 @@ interface Ctx {
   signOut(): Promise<void>;
   /** For showing or hiding controls only. The server decides. */
   may(permission: string): boolean;
+  /** Staff can look at the site as a citizen sees it. Only this screen changes; the account keeps its permissions. */
+  asCitizen: boolean; setAsCitizen(on: boolean): void; isStaff: boolean;
   token(): Promise<string | null>;
   refresh(): Promise<void>;
 }
@@ -31,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setExpired] = useState(false);
+  const [asCitizen, setAsCitizen] = useState(false);
   const sb = useRef<GoTrueClient | null>(null);
   const session = useRef<Session | null>(null);
 
@@ -66,12 +69,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signUp: (email, password) => !sb.current ? Promise.resolve(t('Sign-in is not configured on this deployment.')) : wrap(() => sb.current!.signUp({ email, password, options: { emailRedirectTo: window.location.origin + '/app' } }))(),
     recover: email => !sb.current ? Promise.resolve(t('Sign-in is not configured on this deployment.')) : wrap(() => sb.current!.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/app' }))(),
     signOut: async () => {   // this device first, so closing the page or losing the connection cannot leave someone signed in
-      const access = session.current?.access_token; localStorage.removeItem(STORE); session.current = null; setMe(null); go('/app');
+      const access = session.current?.access_token; localStorage.removeItem(STORE); session.current = null; setMe(null); setAsCitizen(false); go('/app');
       await Promise.allSettled([access ? sb.current?.admin.signOut(access) : null, sb.current?.signOut({ scope: 'local' })]);
     },
     token: async () => session.current?.access_token ?? null,
-    may: p => Boolean(me?.assignments.some(a => a.permissions?.includes(p))),
+    may: p => !asCitizen && Boolean(me?.assignments.some(a => a.permissions?.includes(p))),
+    asCitizen, setAsCitizen, isStaff: Boolean(me?.assignments.some(a => a.permissions?.length)),
     refresh: loadMe,
-  }), [config, configError, me, loading, sessionExpired, loadMe]);
+  }), [config, configError, me, loading, sessionExpired, asCitizen, loadMe]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

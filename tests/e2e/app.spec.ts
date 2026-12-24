@@ -30,8 +30,8 @@ test.describe('public experience', () => {
   test('anonymous visitor sees no operational, simulation or admin tabs', async ({ page }) => {
     await page.goto('/app');
     const nav = page.getByRole('navigation', { name: 'Sections' });
-    await expect(nav.getByRole('button', { name: 'Map', exact: true })).toBeVisible();
-    for (const t of ['Operations', 'Resources and relief', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    await expect(nav.getByRole('button', { name: 'Map View', exact: true })).toBeVisible();
+    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
     await expect(page.getByText(/role/i).filter({ hasText: /switch/i })).toHaveCount(0);
   });
 
@@ -57,7 +57,7 @@ test.describe('public experience', () => {
   });
 
   test('responsive: no horizontal overflow on landing or app', async ({ page }) => {
-    for (const p of ['/', '/app', '/app/map', '/app/report', '/app/twin', '/app/data', '/app/account']) {
+    for (const p of ['/', '/app', '/app/map', '/app/report', '/app/twin', '/app/data', '/app/account', '/app/shelters', '/app/hospitals', '/app/settings', '/app/analytics']) {
       await page.goto(p);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, p).toBeLessThanOrEqual(1);
@@ -67,10 +67,11 @@ test.describe('public experience', () => {
   test('keyboard: primary action reachable and operable without a mouse', async ({ page, browserName }, info) => {
     test.skip(info.project.name === 'mobile', 'keyboard navigation checked on desktop');
     await page.goto('/');
-    for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');   // language, colours, then the main action
-    await expect(page.getByRole('button', { name: 'Open the application' })).toBeFocused();
+    const main = page.getByRole('button', { name: 'Citizen portal' }).first();
+    for (let i = 0; i < 8 && !(await main.evaluate(e => e === document.activeElement)); i++) await page.keyboard.press('Tab');   // page links, language, colours, console, then the portal
+    await expect(main).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/app$/);
+    await expect(page).toHaveURL(/\/app\/report$/);
     await expect(page.getByRole('main')).toBeFocused();                     // the place in the page is not lost
     await page.goto('/app'); await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
     await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to the content' })).toBeFocused();
@@ -79,8 +80,8 @@ test.describe('public experience', () => {
 
   test('Tamil covers every public page, survives a reload, and form messages are in Tamil too', async ({ page }) => {
     await page.goto('/'); await page.getByRole('button', { name: 'தமிழ்' }).click(); await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
-    for (const p of ['/', '/app', '/app/map', '/app/report', '/app/twin', '/app/data/coverage', '/app/account']) {
-      await page.goto(p); await expect(page.getByRole('button', { name: 'English' })).toBeVisible(); await page.waitForTimeout(400);
+    for (const p of ['/', '/app', '/app/map', '/app/report', '/app/twin', '/app/data/coverage', '/app/account', '/app/shelters', '/app/hospitals', '/app/settings', '/app/analytics', '/app/authority']) {
+      await page.goto(p); await expect(page.getByRole('button', { name: 'English' }).first()).toBeVisible(); await page.waitForTimeout(400);
       expect(await page.evaluate(() => [...((window as unknown as { untranslated?: Set<string> }).untranslated ?? [])]), p).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(1);
     }
@@ -92,7 +93,7 @@ test.describe('public experience', () => {
     const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
     for (const mode of ['dark', 'light']) {
       await page.goto('/app'); await page.getByLabel('Colours').selectOption(mode); await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
-      for (const p of ['/', '/app', '/app/map', '/app/report', '/app/account', '/app/data/coverage']) {
+      for (const p of ['/', '/app', '/app/map', '/app/report', '/app/account', '/app/data/coverage', '/app/shelters', '/app/hospitals', '/app/settings', '/app/analytics']) {
         await page.goto(p); await expect(page.getByRole('main')).toBeVisible(); await page.waitForTimeout(500); await page.evaluate(`${axe};0`);
         expect(await page.evaluate(async () => (await (window as unknown as { axe: { run: (d: Document) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run(document)).violations.map(v => `${v.id}: ${v.nodes[0].target}`)), `${mode} ${p}`).toEqual([]);
       }
@@ -120,7 +121,7 @@ test.describe('sign-in against real local GoTrue', () => {
     await expect(page.getByText(email).first()).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav.getByRole('button', { name: 'Account' })).toBeVisible();
-    for (const t of ['Operations', 'Resources and relief', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
     // wrong password is rejected
     await page.getByRole('button', { name: 'Sign out' }).click();
     await nav.getByRole('button', { name: 'Sign in' }).click();

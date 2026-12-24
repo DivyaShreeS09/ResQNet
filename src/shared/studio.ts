@@ -1,0 +1,29 @@
+import { z } from 'zod';
+
+/** Simulation Studio: controls, wording and contracts. */
+export const studioSchema = z.object({
+  rainMmHr: z.number().min(20).max(200), releaseM3s: z.number().min(100).max(3500), blockagePct: z.number().min(0).max(100), hours: z.number().min(1).max(12), highTide: z.boolean(), bridges: z.enum(['open', 'restricted', 'closed']),
+  drainMmHr: z.number().min(0).max(100), channelM3s: z.number().min(100).max(3000),
+}).strict();
+export type StudioInput = z.infer<typeof studioSchema>;
+export const STUDIO_START: StudioInput = { rainMmHr: 110, releaseM3s: 1800, blockagePct: 80, hours: 3, highTide: true, bridges: 'restricted', drainMmHr: 25, channelM3s: 800 };
+export const POND_M = 0.3;   // water at least this deep is counted
+export const STUDIO_ASSUMPTIONS = [
+  'Rain that the drains cannot carry runs to the lowest ground inside each square of about 1.2 km². Water does not flow between squares.', 'Release above what the channel is assumed to carry is spread over the squares the Adyar crosses.',
+  'High tide is assumed to stop drains in squares whose ground averages 3 m or less.', 'Ground heights include roofs and trees and can be wrong by several metres, so the squares show where to look, not where water will be.', 'Drain and channel capacity are your assumptions. No official figure is held.',
+] as const;
+export interface Tile { lat: number; lng: number; share: number; meanM: number }
+export interface StudioResult {
+  tileDeg: number; steps: { min: number; km2: number; tiles: Tile[] }[]; excessMm: number; km2: number; squares: number; landKm2: number;
+  roads: { name: string; c: string; km: number }[]; bridges: { name: string; lat: number; lng: number }[]; places: { kind: string; name: string | null; lat: number; lng: number }[]; placeTotals: Record<string, number>;
+  standby: { lat: number; lng: number; km2: number; station: { name: string | null; km: number } | null; hospital: { name: string | null; km: number } | null }[];
+}
+export interface SensorSeries { id: string; name: string; lat: number; lng: number; groundM: number; readings: { min: number; depthM: number }[] }
+
+/** Matching a scenario to what has happened before. */
+export const matchSchema = z.object({ hazards: z.array(z.string().max(30)).min(1).max(5), month: z.number().int().min(1).max(12), windKmh: z.number().min(0).max(350).nullable(), area: z.string().max(60) }).strict();
+export type MatchInput = z.infer<typeof matchSchema>;
+export interface PastEvent { slug: string; name: string; startsOn: string; endsOn: string; hazards: string[]; areas: string[]; facts: { ref: string; statement: string }[]; uncertainty: string; source: string | null }
+export interface PastStorm { sid: string; name: string | null; startsOn: string; windKt: number | null; nearestKm: number }
+export interface Match { slug: string; name: string; startsOn: string; endsOn: string; score: number; parts: { hazards: number; season: number; area: number }; shared: string[]; facts: PastEvent['facts']; uncertainty: string; source: string | null }
+export interface StormMatch extends PastStorm { score: number; parts: { wind: number | null; season: number; nearness: number } }

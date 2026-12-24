@@ -16,7 +16,7 @@ async function open(page: Page) {
   await block(page); await page.goto('/app'); await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Sign in' }).click();
   await page.getByLabel('Email').fill(email); await page.getByLabel('Password').fill(password); await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 }
-const WS: Record<string, string> = { 'Hazard register': 'Data and administration', 'Water from space': 'Satellite', 'Model study': 'Satellite', 'Ask the evidence': 'Assistant', 'Reports queue': 'Operations' };
+const WS: Record<string, string> = { 'Hazard register': 'Data and administration', 'Water from space': 'Satellite', 'Model study': 'Satellite', 'Ask the evidence': 'Assistant', 'Reports queue': 'Incidents' };
 const space = (page: Page, name: string) => page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: WS[name] ?? 'Hydrology and history' }).click();
 const tab = async (page: Page, name: string) => { await space(page, name); await page.getByRole('tab', { name }).click(); };
 const painted = (page: Page) => page.evaluate(() => { let n = 0; for (const c of document.querySelectorAll<HTMLCanvasElement>('.leaflet-container canvas')) { const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; } return n; });
@@ -80,7 +80,7 @@ test('an authority opens a case, sees the similar report, writes a note and link
 test('public map is drawn from local layers with attribution, and a report written offline is sent once when the connection returns', async ({ page, context }, info) => {
   await block(page); await page.goto('/app/map'); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap contributors (ODbL)'); await expect.poll(() => painted(page)).toBeGreaterThan(5000);
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('08-public-map') });
-  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Report an incident' }).click(); const text = `Browser test ${uid} ${Date.now()}`; await context.setOffline(true);
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Reports', exact: true }).click(); const text = `Browser test ${uid} ${Date.now()}`; await context.setOffline(true);
   await page.getByLabel('What is happening?').fill(text); await page.getByLabel('Or describe the place').fill('Test place'); await page.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
   await page.getByRole('button', { name: 'Send report' }).click(); await expect(page.getByText('Your report was NOT submitted. It is saved on this device')).toBeVisible(); const list = page.getByTestId('device-reports'); await expect(list).toContainText('NOT sent yet'); expect(await sql('SELECT 1 FROM reports WHERE description=$1', [text])).toHaveLength(0);
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('09-offline-report'), fullPage: true });

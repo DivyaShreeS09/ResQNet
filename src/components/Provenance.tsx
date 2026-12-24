@@ -9,7 +9,7 @@ const STYLE: Record<State, string> = {
   conflicting: 'text-critical border-critical/40', quarantined: 'text-critical border-critical/40', unavailable: 'text-text-muted border-op-border', simulated: 'text-info border-info/50',
 };
 export function StateBadge({ state }: { state: State }) {
-  return <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${STYLE[state]}`}>
+  return <span className={`inline-flex items-center gap-1 border px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${STYLE[state]}`}>
     {state === 'verified' ? <ShieldCheck size={11} aria-hidden /> : state === 'simulated' ? <FlaskConical size={11} aria-hidden /> : state === 'unavailable' ? <CircleSlash size={11} aria-hidden /> : <AlertTriangle size={11} aria-hidden />}{t(state)}</span>;
 }
 
@@ -35,9 +35,9 @@ export const reasonText = (r?: string) => (r && REASONS[r] ? t(REASONS[r]) : r ?
 export function DataGate<T>({ state, children, label }: { state: ListingState<T>; label: string; children: (rows: T[]) => React.ReactNode }) {
   const { loading, error, value } = state;
   if (loading) return <p role="status" className="text-sm text-text-muted">{t('Loading {0}…', [label])}</p>;
-  if (error) return <div role="alert" className="rounded border border-critical/40 p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('{0} unavailable: {1}. Nothing is shown in its place.', [label, error])}</span></div>;
-  if (!value || value.availability === 'unavailable') return <div role="alert" className="rounded border border-op-border p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('{0} unavailable ({1}). Nothing is shown in its place.', [label, reasonText(value?.reason)])}</span></div>;
-  if (value.availability === 'no_data' || value.data.length === 0) return <div className="rounded border border-op-border p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{reasonText(value.reason)}</span></div>;
+  if (error) return <div role="alert" className="border border-critical/40 p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('{0} unavailable: {1}. Nothing is shown in its place.', [label, error])}</span></div>;
+  if (!value || value.availability === 'unavailable') return <div role="alert" className="border border-op-border p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('{0} unavailable ({1}). Nothing is shown in its place.', [label, reasonText(value?.reason)])}</span></div>;
+  if (value.availability === 'no_data' || value.data.length === 0) return <div className="border border-op-border p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{reasonText(value.reason)}</span></div>;
   return <>{children(value.data)}</>;
 }
 

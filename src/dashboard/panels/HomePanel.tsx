@@ -1,44 +1,69 @@
-import React from 'react';
-import { ArrowRight, ExternalLink, PhoneCall } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, BriefcaseMedical, CloudRain, Cpu, ExternalLink, House, MapPin, PhoneCall, ShieldAlert, Sparkles, TriangleAlert, Truck } from 'lucide-react';
 import L from 'leaflet';
 import { nice, t } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { go } from '../../lib/router';
-import { useGet, useListing, Status } from '../../lib/useApi';
+import { useGet, useListing } from '../../lib/useApi';
 import LocalMap from '../../components/LocalMap';
 import { incidentMarker } from '../../lib/localMap';
-import { btn, primary, Priority } from '../../components/ui';
+import { api } from '../../lib/api';
+import { btn, Head, primary, Priority } from '../../components/ui';
+import { AgentStream, factorText, STRENGTH } from '../../components/Plan';
+import type { CommandPlan } from '../../shared/agents';
 import { HAZARDS } from '../../shared/hazards';
 import { PRIORITIES } from '../../shared/incidents';
 import type { Incident } from './IncidentsPanel';
 
-interface Summary { openByPriority: Record<string, number>; unassigned: number; mine: number; reportsWaiting: number; inventory: { records: number; units: number; allocated: number }; shelters: { records: number; withSpace: number; capacityUnknown: number } }
+export interface Summary { openByPriority: Record<string, number>; unassigned: number; mine: number; reportsWaiting: number; inventory: { records: number; units: number; allocated: number }; shelters: { records: number; withSpace: number; capacityUnknown: number } }
 const HELD = { historical_analysis: 'Past records held', reference_only: 'Reference only', no_data: 'No data held' } as const;
 /** One figure and where it leads. A row, not a card: the numbers line up and can be compared. */
 const Figure = ({ value, label, to, warn }: { value: React.ReactNode; label: string; to: string; warn?: boolean }) =>
   <li><button onClick={() => go(to)} className="group flex w-full items-baseline gap-3 px-3 py-2.5 text-left hover:bg-surface-2"><span className={`min-w-14 text-right text-2xl font-semibold tabular-nums ${warn ? 'text-warning' : ''}`}>{value}</span><span className="grow text-sm">{label}{warn && <b className="ml-1 text-xs text-warning">{t('needs attention')}</b>}</span><ArrowRight size={14} aria-hidden className="shrink-0 self-center text-text-muted group-hover:text-text" /></button></li>;
 const BAR: Record<string, string> = { critical: 'bg-critical', high: 'bg-warning', medium: 'bg-info', low: 'bg-text-muted' };
 
+const TONE = { bad: 'text-critical border-critical/50 bg-critical/10', info: 'text-brand border-brand/50 bg-brand/10', good: 'text-safe border-safe/50 bg-safe/10', none: 'text-text-muted border-op-border bg-surface-2' };
+/** The original command cards. The tag says where the figure comes from. */
+const Stat = ({ label, value, sub, tag, tone, icon: Icon, to }: { label: string; value: React.ReactNode; sub: string; tag: string; tone: keyof typeof TONE; icon: typeof Truck; to: string }) => <li><button onClick={() => go(to)} className="panel h-full w-full p-4 text-left hover:border-brand"><span className="flex items-start justify-between gap-2"><span className="micro text-[11px]! text-text-muted">{label}</span><span aria-hidden className={`border p-2 ${TONE[tone]}`}><Icon size={18} /></span></span><span className="mt-1 block font-mono text-2xl font-bold tabular-nums">{value}</span><span className="mt-1 block text-xs">{sub}</span><span className="micro mt-2 inline-block border border-op-border px-1.5 text-[10px]! text-text-muted">{tag}</span></button></li>;
+let recent: { who: string; at: number; plan: CommandPlan } | null = null;   // coming back to this page within two minutes does not run the agents again
+function Agents({ who }: { who: string }) {
+  const [plan, setPlan] = useState<CommandPlan | null>(recent && recent.who === who && Date.now() - recent.at < 120_000 ? recent.plan : null); const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { if (plan) return; let live = true; api<{ plan: CommandPlan }>('/ai/command', { method: 'POST', body: { mode: 'live', useModel: false } }).then(r => { recent = { who, at: Date.now(), plan: r.plan }; if (live) setPlan(r.plan); }, e => live && setErr((e as Error).message)); return () => { live = false; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const top = plan?.ranked[0], rec = plan?.evidence.find(e => e.ref === top?.ref);
+  return <><section aria-labelledby="hm-ai" className="panel p-4"><Head icon={Sparkles} title={t('AI situation summary')} id="hm-ai"><button className={btn} onClick={() => go('/app/authority')}>{t('Open Authority HQ')}</button></Head>{err ? <p role="alert" className="text-sm">{err}</p> : !plan ? <p role="status" className="text-sm">{t('The agents are reading your records…')}</p> : !rec || !top ? <p className="text-sm">{t('No open incident or unread report was found in your area. This does not mean there is no hazard.')}</p> : <div className="space-y-2 text-sm"><p>{t('Needs attention first:')} <b>{rec.title}</b></p><ul className="list-disc pl-5">{top.factors.map((f, i) => <li key={i}>{factorText(f)}</li>)}</ul><p className="text-text-muted">{t('Evidence strength: {0}. Fixed rules wrote this from {1} records. A person decides.', [t(STRENGTH[plan.strength]), plan.evidence.length])}</p></div>}</section>
+    <section aria-labelledby="hm-3a" className="panel p-4"><Head icon={Cpu} title={t('3-agent activity feed')} id="hm-3a" />{plan ? <AgentStream plan={plan} /> : <p className="text-sm text-text-muted">{err ? t('No activity to show.') : t('Loading…')}</p>}</section></>;
+}
+
 /** The first page: where things are, then what is waiting. What it shows depends on the person's permissions; every number comes from the server. */
-export default function HomePanel() {
+export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; tick: number }) {
   const { me, may, config } = useAuth(); const staff = may('incidents.read') || may('reports.read') || may('resources.read') || may('facilities.read_detail');
-  const sum = useGet<{ data: Summary }>(staff ? '/incidents/summary' : null), s = sum.value?.data; const alerts = useListing<{ id: string; event: string | null; headline: string | null }>('/alerts/active');
-  const incidents = useListing<Incident>(may('incidents.read') ? '/incidents' : null).value?.data.filter(i => i.status !== 'closed') ?? []; const reports = useListing<{ id: string; hazardType: string; lat: number; lng: number }>('/reports/public').value?.data ?? [];
+  const alerts = useListing<{ id: string; event: string | null; headline: string | null }>('/alerts/active');
+  const incidents = useListing<Incident>(may('incidents.read') ? '/incidents' : null, [tick]).value?.data.filter(i => i.status !== 'closed') ?? []; const reports = useListing<{ id: string; hazardType: string; lat: number; lng: number }>('/reports/public', [tick]).value?.data ?? [];
   const pending = useListing<{ status: string }>(may('roles.verify') ? '/admin/assignments' : null).value?.data.filter(a => a.status === 'pending').length; const rev = useGet<{ counts: { status: string; n: number }[] }>(may('hydrology.validation.read') ? '/validation/hydrology/revisions' : null).value?.counts.filter(c => c.status === 'open').reduce((a, c) => a + c.n, 0);
-  const open = s ? (Object.values(s.openByPriority) as number[]).reduce((a, b) => a + b, 0) : 0; const n = alerts.value?.data.length ?? 0; const placed = incidents.filter(i => i.lat != null);
+  const open = s ? (Object.values(s.openByPriority) as number[]).reduce((a, b) => a + b, 0) : 0; const n = alerts.value?.data.length ?? 0; const placed = incidents.filter(i => i.lat != null); const critical = s?.openByPriority.critical ?? 0;
+  const care = useListing<{ kind: string; capacityAvailable: number | null }>(may('facilities.read_detail') ? '/facility-admin' : '/facilities', [tick]).value?.data ?? []; const beds = care.filter(f => f.kind === 'hospital'), relief = care.filter(f => f.kind === 'shelter');
+  const newest = useListing<{ quantity: string; lastLocal: string }>(may('hydrology.validation.read') ? '/validation/hydrology/stations' : null).value?.data.filter(x => x.quantity !== 'river_water_level_m' && x.lastLocal).map(x => x.lastLocal.slice(0, 10)).sort().at(-1);
   return <div className="space-y-7">
     <section className="flex flex-wrap items-center gap-3 border-l-4 border-critical bg-critical/10 px-4 py-3"><PhoneCall size={20} aria-hidden className="text-critical" /><p className="grow basis-64"><b>{t('In danger? Call 112.')}</b> {t('ResQNet does not send help. It stores reports for authorised staff to read.')}</p><button onClick={() => go('/app/report')} className={primary}>{t('Report an incident')}</button></section>
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-      <section aria-labelledby="hm-m"><div className="mb-2 flex flex-wrap items-baseline gap-x-3"><h2 id="hm-m" className="text-lg font-semibold">{staff ? t('Open incidents and verified reports') : t('Verified reports around Chennai')}</h2><button className="ml-auto text-sm underline" onClick={() => go('/app/map')}>{t('Open the full map')}</button></div>
-        <LocalMap label={t('Map of open incidents and human-verified reports')} center={[13.06, 80.2]} zoom={11} chennai className="h-[22rem] xl:h-[36rem]" deps={[incidents.length, reports.length]} draw={g => {
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-testid="stat-cards">
+      {s && may('incidents.read') ? <Stat label={t('Active incidents')} value={open} sub={t('{0} critical', [critical])} tag={t('Entered by staff')} tone={critical ? 'bad' : 'info'} icon={TriangleAlert} to="/app/operations/incidents" /> : <Stat label={t('Verified reports')} value={reports.length} sub={t('Checked by a person')} tag={t('Citizen reports')} tone="info" icon={TriangleAlert} to="/app/map" />}
+      {s && may('resources.read') ? <Stat label={t('Resources set aside')} value={s.inventory.allocated.toLocaleString()} sub={t('of {0} units in stock', [s.inventory.units.toLocaleString()])} tag={t('Entered by staff')} tone="info" icon={Truck} to="/app/resources" /> : <Stat label={t('Official alerts')} value={n} sub={n ? t('Read the official text') : t('No feed is connected')} tag={t('Official sources only')} tone={n ? 'bad' : 'none'} icon={ShieldAlert} to="/app/map" />}
+      <Stat label={t('Shelters')} value={s ? s.shelters.records : relief.length} sub={s ? t('{0} with free places', [s.shelters.withSpace]) : t('Verified centres')} tag={staff ? t('Staff entries and unchecked lists') : t('Verified only')} tone="info" icon={House} to="/app/shelters" />
+      <Stat label={t('Hospitals')} value={beds.length} sub={t('{0} report free beds', [beds.filter(b => b.capacityAvailable).length])} tag={staff ? t('Entered by staff') : t('Verified only')} tone="good" icon={BriefcaseMedical} to="/app/hospitals" />
+      <Stat label={t('Rainfall (24 h)')} value={<span className="text-lg">{t('Not known')}</span>} sub={newest ? t('Newest gauge record held: {0}', [newest]) : t('No live gauge is connected')} tag={t('No live source')} tone="none" icon={CloudRain} to="/app/analytics" /></ul>
+    {may('simulation.access') && config?.features.simulation && <section aria-labelledby="hm-c" className="panel flex flex-wrap items-center gap-4 p-4"><span aria-hidden className="border border-brand/50 bg-brand/10 p-2.5 text-brand"><Sparkles size={20} /></span><div className="grow basis-72"><h2 id="hm-c" className="micro text-[13px]! font-bold">{t('Cascading impact analysis')}</h2><p className="text-sm text-text-muted">{t('Follow a disaster from power to hospitals, roads and relief centres, and compare what each response would save.')}</p></div><button className="micro flex items-center gap-2 font-bold text-brand hover:underline" onClick={() => go('/app/cascading')}>{t('Launch Cascading AI workbench')}<ArrowRight size={15} aria-hidden /></button></section>}
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="space-y-5"><section aria-labelledby="hm-m" className="panel p-4"><Head icon={MapPin} title={t('Situation map')} id="hm-m"><button className="micro font-bold text-brand hover:underline" onClick={() => go('/app/map')}>{t('Expand view')} →</button></Head><p className="mb-2 text-sm text-text-muted">{staff ? t('Open incidents and verified reports') : t('Verified reports around Chennai')}</p>
+        <LocalMap label={t('Map of open incidents and human-verified reports')} center={[13.06, 80.2]} zoom={11} chennai className="h-[22rem] xl:h-[28rem]" deps={[incidents.length, reports.length]} draw={g => {
           reports.forEach(r => L.circleMarker([r.lat, r.lng], { radius: 8, color: '#0a1b2d', weight: 1.5, fillColor: '#e0a63c', fillOpacity: 1 }).bindTooltip(t('{0}: report checked by a person, approximate place', [nice(r.hazardType)])).addTo(g));
           placed.forEach(i => incidentMarker(i, () => go(`/app/operations/incidents?id=${i.id}`)).addTo(g)); }} />
-        {placed.length + reports.length === 0 && <p className="text-sm text-text-muted">{t('Nothing is placed on the map now. An empty map does not mean there is no hazard.')}</p>}</section>
+        {placed.length + reports.length === 0 && <p className="text-sm text-text-muted">{t('Nothing is placed on the map now. An empty map does not mean there is no hazard.')}</p>}</section>{may('ai.use') && me && <Agents who={me.id} />}</div>
       <div className="space-y-6">
-        {staff && !s && <Status s={sum} what={t('your area\'s figures')} />}
+        {staff && !s && <p role="status" className="text-sm">{t('Loading {0}…', [t('your area\'s figures')])}</p>}
+        {may('incidents.read') && <section aria-labelledby="hm-r" className="panel p-4"><Head icon={ShieldAlert} title={t('Recent incidents')} id="hm-r"><button className="micro font-bold text-brand hover:underline" onClick={() => go('/app/operations/incidents')}>{t('View all')}</button></Head>{incidents.length === 0 ? <p className="text-sm text-text-muted">{t('No open incidents.')}</p> : <ul className="space-y-2">{[...incidents].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4).map(i => <li key={i.id}><button onClick={() => go(`/app/operations/incidents?id=${i.id}`)} className="flex w-full items-start gap-2 border border-op-border bg-bg p-3 text-left text-sm hover:border-brand"><span className="grow"><b className="block">#{i.number} {i.title}</b><span className="text-xs text-text-muted">{i.areaName} · {nice(i.status)}</span></span><Priority p={i.priority} /></button></li>)}</ul>}</section>}
         {s && <section aria-labelledby="hm-w"><h2 id="hm-w" className="mb-2 text-lg font-semibold">{t('Your area now')}</h2><div className="panel">
           {may('incidents.read') && <div className="border-b border-op-border p-3"><p className="text-sm"><b className="text-2xl tabular-nums">{open}</b> {open === 1 ? t('open incident') : t('open incidents')}</p>
-            {open > 0 && <><div aria-hidden className="mt-2 flex h-2.5 gap-0.5 overflow-hidden rounded-sm">{[...PRIORITIES].reverse().filter(p => s.openByPriority[p]).map(p => <span key={p} className={BAR[p]} style={{ flexGrow: s.openByPriority[p] }} />)}</div><ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">{[...PRIORITIES].reverse().filter(p => s.openByPriority[p]).map(p => <li key={p} className="tabular-nums">{s.openByPriority[p]} <Priority p={p} /></li>)}</ul></>}</div>}
+            {open > 0 && <><div aria-hidden className="mt-2 flex h-2.5 gap-0.5 overflow-hidden">{[...PRIORITIES].reverse().filter(p => s.openByPriority[p]).map(p => <span key={p} className={BAR[p]} style={{ flexGrow: s.openByPriority[p] }} />)}</div><ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">{[...PRIORITIES].reverse().filter(p => s.openByPriority[p]).map(p => <li key={p} className="tabular-nums">{s.openByPriority[p]} <Priority p={p} /></li>)}</ul></>}</div>}
           <ul className="divide-y divide-op-border">
             {may('incidents.read') && <><Figure value={s.mine} label={t('assigned to you')} to="/app/operations/incidents" /><Figure value={s.unassigned} label={t('open with nobody assigned')} to="/app/operations/incidents" warn={s.unassigned > 0} /></>}
             {may('reports.read') && <Figure value={s.reportsWaiting} label={t('citizen reports nobody has read')} to="/app/operations/reports" warn={s.reportsWaiting > 0} />}

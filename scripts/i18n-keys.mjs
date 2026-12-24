@@ -6,18 +6,20 @@ const text = n => (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n
 /** Tables of wording that are translated where they are used: file, then the names of the constants. */
 const TABLES = { 'src/components/Provenance.tsx': ['REASONS', 'STYLE:keys'], 'src/dashboard/panels/HomePanel.tsx': ['HELD'], 'src/dashboard/panels/IntelPanel.tsx': ['STATUS', 'AUTH', 'KINDS', 'METHODS', 'ASK'], 'src/dashboard/panels/ReportForm.tsx': ['STATE'],
   'src/dashboard/panels/HydrologyPanel.tsx': ['QL', 'QS', 'TABS'], 'src/dashboard/panels/DataCoverage.tsx': ['CLASS_LABEL', 'ACCESS', 'LICENCE', 'TEMPORAL', 'STAGE_KEYS'], 'src/dashboard/panels/TwinPanel.tsx': ['DRAPE'],
-  'src/shared/hazards.ts': ['HAZARDS', 'RELAY'], 'src/shared/places.ts': ['PLACE_KINDS', 'MAPPED'], 'src/shared/incidents.ts': ['HAZARD_TYPES', 'PRIORITIES', 'INCIDENT_STATUS', 'NOT_DISPATCH'], 'src/shared/twin.ts': ['ZONE_KINDS', 'SIMULATION_BANNER'] };
+  'src/shared/hazards.ts': ['HAZARDS', 'RELAY'], 'src/shared/places.ts': ['PLACE_KINDS', 'MAPPED'], 'src/shared/incidents.ts': ['HAZARD_TYPES', 'PRIORITIES', 'INCIDENT_STATUS', 'NOT_DISPATCH'], 'src/shared/twin.ts': ['ZONE_KINDS', 'SIMULATION_BANNER'],
+  'src/shared/cascade.ts': ['DISASTER_LABELS', 'CONTROLS', 'ASSET_LABELS', 'STATUS_LABELS', 'LEVELS', 'DEPENDENCIES', 'WHY', 'STRATEGIES', 'CASCADE_ASSUMPTIONS'], 'src/shared/studio.ts': ['STUDIO_ASSUMPTIONS'], 'src/shared/agents.ts': ['AGENTS', 'FACTORS', 'CHECKS', 'STEPS', 'RULE_ACTIONS'],
+  'src/components/RoutePlanner.tsx': ['KIND', 'STEP', 'CLASS'], 'src/components/Plan.tsx': ['STRENGTH'], 'src/landing/LandingPage.tsx': ['PINS', 'TONE', 'WORKFLOW:all', 'CAPS:all', 'TRUST', 'PROBLEM:all'], 'src/dashboard/panels/SimulationPanel.tsx': ['HAZARD', 'PART'], 'src/dashboard/panels/AuthorityPanel.tsx': ['PRESET'], 'src/dashboard/panels/CarePanel.tsx': ['SUPPLY', 'KEYS'], 'src/dashboard/panels/FleetPanel.tsx': ['STATUS'], 'src/dashboard/panels/SensorsPanel.tsx': ['HARDWARE:all'] };
 export function keys() {
   const out = new Set(); const put = s => { if (s && /\p{L}{2}/u.test(s)) out.add(s); };
   for (const f of walk('src').filter(f => !/backend|simulation|[\\/]ta\.ts/.test(f))) (function visit(n) {
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ['t', 'tr', 'nice'].includes(n.expression.text) && n.arguments[0]) (function lit(a) { const s = text(a); if (s !== null) put(n.expression.text === 'nice' ? s.replace(/_/g, ' ') : s); else if (ts.isConditionalExpression(a)) { lit(a.whenTrue); lit(a.whenFalse); } else if (ts.isBinaryExpression(a) && a.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) lit(a.right); })(n.arguments[0]);
     ts.forEachChild(n, visit);
   })(parse(f));
-  for (const [f, names] of Object.entries(TABLES)) for (const s of parse(f).statements) if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (names.includes(d.name.getText()) || names.includes(`${d.name.getText()}:keys`)) {
-    const byKey = names.includes(`${d.name.getText()}:keys`);
+  for (const [f, names] of Object.entries(TABLES)) for (const s of parse(f).statements) if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (names.some(x => x.split(':')[0] === d.name.getText())) {
+    const byKey = names.includes(`${d.name.getText()}:keys`), all = names.includes(`${d.name.getText()}:all`);
     (function v(n) { if (ts.isCallExpression(n)) { n.arguments.forEach((a, i) => { if (i !== 0 && i !== 3) v(a); }); return; }   // hazard key and status code
-      if (ts.isArrayLiteralExpression(n) && ts.isArrayLiteralExpression(n.parent)) { v(n.elements[1]); return; }   // [code, label]
-      if (ts.isPropertyAssignment(n)) { if (byKey) put(n.name.getText().replace(/['"]/g, '')); else v(n.initializer); return; } const x = text(n); if (x !== null && !/^#|^https?:/.test(x)) put(x.replace(/_/g, ' ')); ts.forEachChild(n, v); })(d.initializer);
+      if (ts.isArrayLiteralExpression(n) && ts.isArrayLiteralExpression(n.parent)) { if (all) n.elements.forEach(v); else v(n.elements[1]); return; }   // [code, label], or every element with :all
+      if (ts.isPropertyAssignment(n)) { if (byKey) put(n.name.getText().replace(/['"]/g, '')); else v(n.initializer); return; } const x = text(n); if (x !== null && !/^#|^https?:|^(bg|text)-/.test(x)) put(x.replace(/_/g, ' ')); ts.forEachChild(n, v); })(d.initializer);
   }
   return [...out];
 }

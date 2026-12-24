@@ -8,7 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
 const chrome = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 1000 } };
 const P = [['app', /app\.spec/, chrome], ['mobile', /app\.spec/, devices['Pixel 5']], ['hydrology', /hydrology\.spec/, chrome], ['operations', /operations\.spec/, chrome],
   ['intel_chromium', /intelligence\.spec/, devices['Desktop Chrome']], ['intel_firefox', /intelligence\.spec/, devices['Desktop Firefox']], ['intel_webkit', /intelligence\.spec/, devices['Desktop Safari']],
-  ['ops_firefox', /operations\.spec/, devices['Desktop Firefox']], ['ops_webkit', /operations\.spec/, devices['Desktop Safari']]] as const;
+  ['ops_firefox', /operations\.spec/, devices['Desktop Firefox']], ['ops_webkit', /operations\.spec/, devices['Desktop Safari']],
+  ['restored', /restored\.spec/, { ...chrome, viewport: { width: 1440, height: 1000 } }], ['restored_mobile', /restored\.spec/, devices['Pixel 5']]] as const;
 const only = process.argv.flatMap((a, i, all) => (a === '--project' ? [all[i + 1]] : a.startsWith('--project=') ? [a.slice(10)] : [])); const port = (n: string) => 3100 + P.findIndex(p => p[0] === n);   // start only the servers that are needed
 export default defineConfig({
   testDir: 'tests/e2e', fullyParallel: false, workers: 3, retries: 0, timeout: 60_000, reporter: [['list']],

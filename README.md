@@ -1,39 +1,45 @@
 # ResQNet
 
-Disaster information and incident coordination for Tamil Nadu, starting with Chennai. English and Tamil.
+AI-assisted disaster command centre and citizen portal for Tamil Nadu, starting with Chennai. English and Tamil.
 
 > **Research build, not an emergency service.** ResQNet is an independent project. No government body runs, endorses or authorises it. It issues no official alerts and cannot send help. **In an emergency in India, call 112.**
 
-![Overview for a state officer](docs/screenshots/01-overview.png)
+![Dashboard for a state officer](docs/screenshots/01-dashboard.jpg)
 
 *All screenshots show a training copy. Its areas, people, incidents and stock are made up.*
 
 ## What it does
 
-| Workspace | What a person can do |
+| Section | What a person can do |
 |---|---|
-| Overview | See figures for their own role and area, and what awaits a decision |
-| Map | Search places, switch layers, see ground height and nearest services, save the map for offline use |
-| Report an incident | Report without an account or a connection, add photos, follow progress with a private code |
-| Operations | Review reports, open incidents, assign, prioritise and close them; colleagues see changes at once |
-| Resources and relief | Keep stock and relief-centre occupancy; set stock aside without promising it twice |
-| Digital twin | Explore Chennai's terrain, roads, water and hospitals in 3D; staff can run what-if drills |
-| Hydrology and history | Study river and rain gauge readings, past disasters, earthquakes, cyclones and fires |
-| Satellite | Compare radar water maps of the 2015 floods and reservoir areas from 2018 and 2019 |
-| Assistant | Ask questions answered only from stored facts; draft an incident summary (optional, runs locally) |
-| Data and administration | See sources and licences, data quality, roles that need two administrators, and the audit history |
+| Dashboard | See incidents, stock, shelters and hospitals, with a summary from the agents |
+| Cascading AI | Follow a disaster from power to hospitals, roads and shelters over 24 hours; compare responses |
+| Incidents | Review citizen reports, open incidents, assign and close them; colleagues see changes at once |
+| Map View | Switch layers and map styles, measure, plan a route, play a water scenario |
+| Resources, Shelters, Hospitals | Keep stock, crews, beds, food and power up to date; set stock aside without promising it twice |
+| Authority HQ | Let three agents rank records, plan and check; read why; approve by hand |
+| Simulations | Change rain, dam release, drains, tide and bridges; match a situation to past disasters |
+| Reports | Citizens find routes and report without an account or a connection |
+| 3D digital twin | Explore Chennai's terrain, roads, water and hospitals |
+| Sensors, history, satellite, assistant | Study gauges, past disasters and radar maps; ask questions answered only from stored facts |
+| Data and administration | See sources, data quality, roles that need two administrators, and the audit history |
 
 | | |
 |---|---|
-| ![Incident](docs/screenshots/04-operations.png) | ![Digital twin](docs/screenshots/06-digital-twin.png) |
-| ![Radar study in dark mode](docs/screenshots/08-satellite.png) | ![Map in Tamil](docs/screenshots/02-map-tamil.png) |
+| ![Cascading analysis](docs/screenshots/03-cascading.jpg) | ![Authority HQ](docs/screenshots/04-authority.jpg) |
+| ![Simulation Studio](docs/screenshots/05-simulation.jpg) | ![Map in Tamil](docs/screenshots/02-map-tamil.jpg) |
+
+Simulations, drills and cascading analysis are **exercises on real terrain and mapped places**. They are not forecasts, and the app says so on each page.
+
+[Every original feature and what happened to it](docs/FEATURE_PARITY.md), with pictures side by side.
 
 ## What it does not do
 
 - **No live data.** No official alert, weather or river feed is connected. An empty map does not mean there is no hazard.
-- **No predictions.** There is no flood forecast, risk score or damage estimate.
+- **No predictions.** There is no flood forecast, damage estimate or count of people affected.
 - **No dispatch.** A received report does not mean anyone has read it or that help is coming.
-- **No safe-route advice.** No route is ever labelled safe.
+- **No safe-route advice.** The route finder uses stored main roads and knows nothing about closures or flooding today. No route is ever labelled safe.
+- **No connected sensors.** The [sensor design](docs/SENSORS.md) is included; no device exists.
 - **No approved government dataset.** Files that were downloaded are held for checking, are visible only to authorised staff, and are not in this repository.
 - **No Hindi.** The Tamil text has not been reviewed by an independent native speaker.
 
@@ -51,17 +57,17 @@ PostgreSQL 17 + PostGIS          Supabase Auth (sign-in)          Ollama (option
 
 - Roles come only from the database, and need a second administrator to confirm them. They are never read from the token.
 - What-if scenarios live in a separate schema and are labelled as simulation.
-- AI only drafts text from cited records. It cannot alert, approve data, assign people or call a place safe.
+- AI drafts plans and text from cited records, and fixed rules check them. Without a model, the rules write the plan. It cannot alert, approve data, assign people or call a place safe.
 
 | Folder | Contents |
 |---|---|
 | `src/backend` | API, access checks, data import, AI and scenario services |
 | `src/dashboard`, `src/landing`, `src/components`, `src/lib` | Interface, translations, map and offline storage |
-| `src/shared`, `src/simulation` | Rules used by both sides; what-if engine |
+| `src/shared`, `src/simulation` | Rules used by both sides; simulation, cascading and matching engines |
 | `supabase/migrations` | Database schema and access policies |
 | `scripts` | Setup, data acquisition and analysis tools |
 | `tests` | Unit, integration (real PostgreSQL) and browser tests |
-| `docs` | [Technical notes](docs/TECHNICAL.md), [data and permissions](docs/DATA.md), [test record](docs/ACCEPTANCE.md), [demonstration setup](docs/DEPLOYMENT.md) |
+| `docs` | [Technical notes](docs/TECHNICAL.md), [data and permissions](docs/DATA.md), [feature comparison](docs/FEATURE_PARITY.md), [sensor design](docs/SENSORS.md), [test record](docs/ACCEPTANCE.md), [demonstration setup](docs/DEPLOYMENT.md) |
 
 ## Run it on your computer
 

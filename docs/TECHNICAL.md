@@ -19,6 +19,35 @@
 - Gauge files contain no zero-rainfall rows, so dry weather and a silent gauge look the same.
 - Refreshing uses strict TLS, conditional requests and the portal's requested 10-second delay. It runs by hand; no source is switched on.
 
+## Simulation, cascading and routes
+
+All of these run on the server from stored files: ground heights on a grid of about 100 m, OpenStreetMap places and roads, and the 2015 radar study. The heights include roofs and trees. Results are exercises.
+
+**Water scenario** (`src/simulation/water.ts`, `studio.ts`). Rain that the drains cannot carry fills the lowest ground first, in squares of about 1.1 km. River water above the channel's capacity spreads along the Adyar. A high tide reduces drainage. There is no flow between squares, soil, pumps or measured drain capacity. The drain and river capacities are assumptions, and staff can change them.
+
+**Cascading analysis** (`cascade.ts`). It takes mapped places around a point and links each one to the nearest substation and main road. **These links are assumed from distance, not taken from network plans.** Telephone, water and drainage services are not mapped and are marked "assumed".
+
+| Disaster | What is hit first |
+|---|---|
+| Flood | Places where the water scenario reaches them |
+| Cyclone, tsunami | Low ground joined to the sea; for a cyclone, also substations at 120 km/h or more |
+| Earthquake | Places above an intensity limit, from magnitude and distance with a general formula |
+| Wildfire | Places within a reach that grows with wind |
+| Landslide | Slopes steeper than a limit that falls as the soil gets wetter |
+
+Failures then spread along the links after a delay, such as hospital generator hours. Responses are compared by hours of service lost in 24 hours; a disrupted place counts half, and every place counts the same.
+
+**Scenario matching** (`match.ts`). Half the score is for shared hazards, a quarter for the time of year, a quarter for the place. Storms are compared by wind, season and distance.
+
+**Three agents** (`src/backend/services/agents.ts`).
+1. *Evidence* reads only what the signed-in person may see and ranks it with fixed, visible points.
+2. *Planning* is written by the local model, or by fixed rules.
+3. *Verification* is separate code. It removes actions that cite nothing, exceed the free stock or make forbidden claims. If the chosen target is wrong, the rules write the plan again.
+
+A person then sets stock aside. No agent can change a record.
+
+**Routes** (`roadGraph.ts`). A* search over the main roads with assumed average speeds of 25 to 60 km/h. Small streets, one-way rules, traffic and closures are missing. Up to three ways are offered, with facts about low ground and 2015 water.
+
 ## Satellite studies
 
 Scripts: `scripts/science`. The Python scripts run in the image built from `infra/science/Dockerfile` or the official GDAL image. Inputs come from the [Planetary Computer](https://planetarycomputer.microsoft.com/api/stac/v1) and the [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/).

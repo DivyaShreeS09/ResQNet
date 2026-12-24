@@ -12,7 +12,7 @@ import type { HazardCapability } from '../../shared/hazards';
 /** Historical and supplementary analysis for authorised staff. Every number comes from the server with its source; nothing here is a warning or a forecast. */
 const box = 'max-w-full';
 const cell = 'border-t border-op-border align-top';
-export const IntelNote = () => <div role="note" className="rounded border-2 border-warning px-3 py-2 text-sm"><b>{t('HISTORICAL ANALYSIS.')}</b> {t('Not a warning, forecast or current situation report. Records from NASA, NOAA, USGS, Copernicus and OpenStreetMap are not Government of India observations.')}</div>;
+export const IntelNote = () => <div role="note" className="border-2 border-warning px-3 py-2 text-sm"><b>{t('HISTORICAL ANALYSIS.')}</b> {t('Not a warning, forecast or current situation report. Records from NASA, NOAA, USGS, Copernicus and OpenStreetMap are not Government of India observations.')}</div>;
 
 /** One series, one hue. Hover shows the value; the same numbers are in the table underneath. */
 function Bars({ title, unit, rows }: { title: string; unit: string; rows: { label: string; value: number }[]; key?: string }) {
@@ -147,7 +147,7 @@ export function Assistant() {
   async function ask(text: string) { setQ(text); setBusy(true); setA(null); setErr(null); try { setA(await api<Ans>('/ai/evidence', { method: 'POST', body: { question: text } })); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } }
   if (config?.features.ai === 'none') return <p className="text-sm" data-testid="ai-off">{t('AI is switched off on this server. Everything else works without it.')}</p>;
   return <div className="max-w-3xl space-y-3 text-sm"><p>{t('Answers use only facts held by ResQNet. The wording is written by AI and can be wrong: read the fact under each sentence. It cannot issue warnings, approve data or say a place is safe.')}</p>
-    <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void ask(q); }}><label className="grow">{t('Question')}<input required minLength={3} maxLength={400} value={q} onChange={e => setQ(e.target.value)} className="w-full" /></label><button disabled={busy} className="self-end rounded bg-brand px-4 py-2 font-semibold text-ink disabled:opacity-60">{t('Ask')}</button></form>
+    <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void ask(q); }}><label className="grow">{t('Question')}<input required minLength={3} maxLength={400} value={q} onChange={e => setQ(e.target.value)} className="w-full" /></label><button disabled={busy} className="self-end bg-brand px-4 py-2 font-semibold text-ink disabled:opacity-60">{t('Ask')}</button></form>
     <div className="flex flex-wrap gap-2">{ASK.map(x => <button key={x} disabled={busy} onClick={() => void ask(x)} className={btn}>{t(x)}</button>)}</div>
     {busy && <p role="status">{t('Reading the evidence. This can take a minute.')}</p>}{err && <p role="alert">{err}</p>}
     {a && <div role="status" className="space-y-3" data-testid="ai-answer">{a.answered ? <ol className="space-y-3">{a.statements.map((s, i) => <li key={i} className="panel p-3"><p lang="en">{s.text}</p><ul className="mt-2 space-y-1 text-xs text-text-muted">{s.facts.map(f => <li key={f.id}>{t('Fact: {0}', [f.text])} <b>{t('Source:')}</b> {f.source}</li>)}</ul></li>)}</ol> : <p>{t(a.notAnswerable ?? '')}</p>}

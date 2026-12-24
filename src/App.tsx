@@ -11,6 +11,6 @@ function PracticeBanner() {
   return text && <aside aria-label={t('Practice notice')} className="bg-info px-4 py-1.5 text-center text-sm font-bold text-ink" data-testid={config?.demo ? 'demo-banner' : 'training-banner'}>{text}</aside>;
 }
 export default function App() {
-  const path = usePath(); const [entered, setEntered] = useState(false); useLang();   // redraws everything when the language changes
-  return <AuthProvider><PracticeBanner />{path[0] === 'app' ? <Suspense fallback={null}><DashboardApp entered={entered} /></Suspense> : <LandingPage onOpenApp={() => { setEntered(true); go('/app'); window.scrollTo(0, 0); }} />}</AuthProvider>;
+  const path = usePath(); const [entered, setEntered] = useState(false); const open = (to: string) => { setEntered(true); go(to); window.scrollTo(0, 0); }; useLang();   // redraws everything when the language changes
+  return <AuthProvider><PracticeBanner />{path[0] === 'app' ? <Suspense fallback={null}><DashboardApp entered={entered} /></Suspense> : <LandingPage onOpen={open} />}</AuthProvider>;
 }

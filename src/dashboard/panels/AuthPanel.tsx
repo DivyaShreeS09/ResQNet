@@ -15,7 +15,7 @@ export function AccountPanel() {
 export default function AuthPanel() {
   const { signIn, signUp, recover, config, sessionExpired } = useAuth();
   const [mode, setMode] = useState<'in' | 'up' | 'recover'>('in'); const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [msg, setMsg] = useState<string | null>(null);
-  if (config && !config.auth.enabled) return <p role="alert" className="max-w-md rounded border border-op-border p-3 text-sm">{t('Sign-in is not configured on this deployment (no identity provider connected). Public information and reporting still work without an account.')}</p>;
+  if (config && !config.auth.enabled) return <p role="alert" className="max-w-md border border-op-border p-3 text-sm">{t('Sign-in is not configured on this deployment (no identity provider connected). Public information and reporting still work without an account.')}</p>;
   async function go(e: React.FormEvent) {
     e.preventDefault(); setMsg(null);
     const err = mode === 'in' ? await signIn(email, pw) : mode === 'up' ? await signUp(email, pw) : await recover(email);
@@ -24,7 +24,7 @@ export default function AuthPanel() {
   return <form onSubmit={go} className="max-w-sm space-y-3" aria-labelledby="au-h">
     <h2 id="au-h" className="text-lg font-semibold">{mode === 'in' ? t('Sign in') : mode === 'up' ? t('Create citizen account') : t('Reset password')}</h2>
     {config?.demo && <p className="text-sm text-text-muted">{t('Only practice accounts work here. Do not enter a password you use elsewhere.')}</p>}
-    {sessionExpired && <p role="alert" className="rounded border border-warning/40 p-2 text-sm">{t('Your session expired. Please sign in again.')}</p>}
+    {sessionExpired && <p role="alert" className="border border-warning/40 p-2 text-sm">{t('Your session expired. Please sign in again.')}</p>}
     <label className="block text-sm">{t('Email')}<input type="email" required autoComplete="email" className={field} value={email} onChange={e => setEmail(e.target.value)} /></label>
     {mode !== 'recover' && <label className="block text-sm">{t('Password')}<input type="password" required minLength={10} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} className={field} value={pw} onChange={e => setPw(e.target.value)} /></label>}
     <button className={`${primary} w-full`}>{mode === 'in' ? t('Sign in') : mode === 'up' ? t('Create account') : t('Send reset link')}</button>

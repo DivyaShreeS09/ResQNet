@@ -23,7 +23,7 @@ const TEMPORAL: Record<string, string> = { current_observation: 'Current observa
 const STAGE_KEYS: [keyof Evidence, string][] = [['access_verified', 'Access'], ['licence_checked', 'Licence read'], ['downloaded', 'Downloaded'], ['schema_validated', 'Schema'], ['quality_validated', 'Quality'], ['imported', 'Imported'], ['approved', 'Approved']];
 function Stages({ e }: { e: Evidence }) {
   return <ul className="flex flex-wrap gap-1" aria-label={t('Acquisition stages for {0}', [e.title])}>{STAGE_KEYS.map(([k, label]) => { const on = e[k] === true;
-    return <li key={k} className={`rounded border px-1.5 py-0.5 text-xs ${on ? 'border-op-border font-semibold' : 'border-dashed border-op-border/60 text-text-muted'}`}>{t(label)}: {on ? t('yes') : t('no')}</li>; })}</ul>;
+    return <li key={k} className={`border px-1.5 py-0.5 text-xs ${on ? 'border-op-border font-semibold' : 'border-dashed border-op-border/60 text-text-muted'}`}>{t(label)}: {on ? t('yes') : t('no')}</li>; })}</ul>;
 }
 
 interface Coverage { expectedDistricts: number; districtsKnown: number; districtsWithVerifiedBoundary: number; readinessNote: string; datasets: { key: string; name: string; recordType: string; organisation: string; verifiedRecords: number; totalRecords: number; latestObservedAt: string | null }[]; hazards: { hazard: string; datasets: number; withVerifiedRecords: number }[] }
@@ -44,7 +44,7 @@ export function PublicCoverage() {
       <section aria-labelledby="cv-c">
         <h3 id="cv-c" className="mb-1 font-semibold">{t('Geographic coverage')}</h3>
         {cov.loading ? <p role="status" className="text-sm text-text-muted">{t('Loading coverage…')}</p> : cov.error || !cov.value
-          ? <div role="alert" className="rounded border border-critical/40 p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('Coverage unavailable: {0}.', [cov.error])}</span></div>
+          ? <div role="alert" className="border border-critical/40 p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('Coverage unavailable: {0}.', [cov.error])}</span></div>
           : <>
             <p className="text-sm" data-testid="boundary-coverage"><b>{config?.demo || config?.training ? t('The districts in this practice copy are made up. No official boundary is loaded.') : t('Districts with a verified official boundary: {0} of {1} expected.', [cov.value.districtsWithVerifiedBoundary, cov.value.expectedDistricts])}</b> {t('Tamil Nadu has 38 districts; this is the target, not loaded data.')}</p>
             <p className="text-xs text-text-muted">{t(cov.value.readinessNote)}</p>
@@ -56,7 +56,7 @@ export function PublicCoverage() {
       <section aria-labelledby="cv-e">
         <h3 id="cv-e" className="mb-1 font-semibold">{t('Dataset evidence')}</h3>
         <p className="mb-2 max-w-3xl text-xs text-text-muted">{t('Every dataset found, and exactly how far it got. Each stage is separate: a downloaded file is not a validated one, and a validated one is not approved for use.')}</p>
-        <DataGate label={t('Dataset evidence')} state={evidence}>{rows => <ul className="space-y-3" data-testid="dataset-evidence">{rows.map(e => <li key={e.slug} className="rounded border border-op-border p-2 text-sm">
+        <DataGate label={t('Dataset evidence')} state={evidence}>{rows => <ul className="space-y-3" data-testid="dataset-evidence">{rows.map(e => <li key={e.slug} className="border border-op-border p-2 text-sm">
           <b>{e.title}</b> <span className="text-text-muted">- {e.authority}</span>
           <div className="text-xs text-text-muted">{t(TEMPORAL[e.temporal_class] ?? e.temporal_class)} · {t(LICENCE[e.licence] ?? e.licence)}{e.record_count != null ? t(' · {0} records in the source file', [e.record_count]) : ''}{e.publication_date ? t(' · published {0}', [String(e.publication_date).slice(0, 10)]) : ''}</div>
           <Stages e={e} />
@@ -87,7 +87,7 @@ interface Detail extends Coverage { sources: Health[]; quarantine: { open: numbe
 export function AdminDataQuality() {
   const d = useObject<Detail>('/admin/data/coverage');
   if (d.loading) return <p role="status" className="text-sm text-text-muted">{t('Loading data quality…')}</p>;
-  if (d.error || !d.value) return <div role="alert" className="rounded border border-critical/40 p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('Data-quality view unavailable: {0}.', [d.error])}</span></div>;
+  if (d.error || !d.value) return <div role="alert" className="border border-critical/40 p-3 text-sm"><StateBadge state="unavailable" /> <span className="ml-2">{t('Data-quality view unavailable: {0}.', [d.error])}</span></div>;
   const v = d.value; const now = Date.now();
   return (
     <div className="space-y-4">
@@ -96,7 +96,7 @@ export function AdminDataQuality() {
       <section aria-labelledby="dq-h"><h3 id="dq-h" className="mb-1 font-semibold">{t('Source health')}</h3>
         <ul className="space-y-1 text-sm">{v.sources.map(s => {
           const state = !s.enabled ? 'unavailable' : s.last_success_at ? 'unverified' : 'unavailable';
-          return <li key={s.source_id} className="rounded border border-op-border p-2"><StateBadge state={state} /> <b>{s.organisation}</b> — {s.name}<br />
+          return <li key={s.source_id} className="border border-op-border p-2"><StateBadge state={state} /> <b>{s.organisation}</b> — {s.name}<br />
             <span className="text-xs text-text-muted">{t('{0} · last attempt {1} · last success {2} · {3} failure(s) in last 20 runs{4}', [s.enabled ? t('ingesting') : t('not ingesting (disabled)'), s.last_attempt_at ? when(s.last_attempt_at) : t('never'), s.last_success_at ? t('{0} ({1} min ago)', [when(s.last_success_at), Math.round((now - Date.parse(s.last_success_at)) / 60000)]) : t('never'), s.failures_in_last_20, s.last_error_class ? t(' · last error: {0}', [s.last_error_class]) : ''])}</span></li>;
         })}</ul></section>
       <section aria-labelledby="dq-b"><h3 id="dq-b" className="mb-1 font-semibold">{t('Blocked or unapproved sources ({0})', [v.blockedSources.length])}</h3>

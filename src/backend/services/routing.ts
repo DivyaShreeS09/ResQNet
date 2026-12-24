@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
 export interface RouteResult { geometry: { type: 'LineString'; coordinates: [number, number][] }; distanceM: number; durationS: number }
-export interface RoutingProvider { name: string; route(from: [number, number], to: [number, number], signal: AbortSignal): Promise<RouteResult> }
+export interface RouteStep { turn: 'start' | 'on' | 'left' | 'right'; road: string | null; c: string; km: number }
+export interface RouteOption extends RouteResult { kind: 'quickest' | 'higher' | 'other'; lowKm: number; radar2015Km: number | null; lowestGroundM: number | null; steps: RouteStep[] }
+export interface RoutePlan { options: RouteOption[]; startGapM: number; endGapM: number }
+export interface RoutingProvider {
+  name: string; route(from: [number, number], to: [number, number], signal: AbortSignal): Promise<RouteResult>;
+  /** Several routes with turn-by-turn steps, keeping out of circles the person drew. Null when no road joins the two places. */
+  plan?(from: [number, number], to: [number, number], avoid: { lat: number; lng: number; radiusM: number }[]): Promise<RoutePlan | null>;
+}
 
 const osrmSchema = z.object({
   code: z.string(),

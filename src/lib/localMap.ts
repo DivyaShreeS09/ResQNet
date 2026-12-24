@@ -1,15 +1,22 @@
 import L from 'leaflet';
 import { api } from './api';
 import { nice } from './i18n';
-import { isDark, onTheme } from './theme';
+import { isDark as siteDark, onTheme } from './theme';
 
 type FC = GeoJSON.FeatureCollection;
 const get = (k: string) => api<FC>(`/basemap/${k}`, { auth: false });
 const ROAD: Record<string, number> = { motorway: 2.6, trunk: 2.2, primary: 1.6, secondary: 1, tertiary: 0.5 };
 const INK = {
   light: { land: '#f5f7f4', border: '#a9bac8', coast: '#7990a5', river: '#5b9cc9', lake: '#a9cfe6', road: '#9fadb9', town: '#5b7085' },
-  dark: { land: '#152739', border: '#3a5269', coast: '#6c88a2', river: '#3d79a8', lake: '#215478', road: '#577088', town: '#8fa5b9' },
+  dark: { land: '#141b23', border: '#33414e', coast: '#5f7486', river: '#3a80ab', lake: '#1d4560', road: '#4b5b69', town: '#8995a1' },
 };
+export type MapStyle = 'auto' | 'light' | 'dark';
+let style: MapStyle = 'auto'; const restyle = new Set<() => void>();
+/** The map can be light or dark on its own, as in the original map styles. */
+/** Leaflet ends a zoom 250 ms later even when the map is gone, which is a script error. */
+export const removeMap = (m: L.Map) => { m.stop(); (m as unknown as { _animatingZoom: boolean })._animatingZoom = false; m.remove(); };
+export const setMapStyle = (s: MapStyle) => { style = s; restyle.forEach(f => f()); };
+const isDark = () => (style === 'auto' ? siteDark() : style === 'dark');
 const ink = () => INK[isDark() ? 'dark' : 'light'];
 /** Colour for records drawn on the map, readable on either background. */
 export const mark = () => (isDark() ? '#74b0e0' : '#1d5f96');
@@ -33,7 +40,7 @@ export async function addLocalLayers(m: L.Map, chennai = false): Promise<void> {
   add(lakes, lines, () => ({ color: ink().river, weight: 0.5, fillColor: ink().lake, fillOpacity: 1 })); add(rivers, lines, () => ({ color: ink().river, weight: 1 })); add(coast, lines, () => ({ color: ink().coast, weight: 1 }));
   const towns = () => ({ color: ink().town, fillColor: ink().town, fillOpacity: 1, weight: 1 });
   drawn.push([L.geoJSON(places, { pointToLayer: (_f, ll) => L.circleMarker(ll, { ...towns(), radius: 2, interactive: false, renderer: lines }), interactive: false }).addTo(m), towns]);
-  const off = onTheme(() => drawn.forEach(([l, s]) => l.setStyle(s()))); m.on('unload', off);
+  const redo = () => drawn.forEach(([l, s]) => l.setStyle(s())), off = onTheme(redo); restyle.add(redo); m.on('unload', () => { off(); restyle.delete(redo); });
   if (!chennai) return;
   // The state map still works when the Chennai street layers are not installed.
   const street = await Promise.allSettled(['osm-waterbodies', 'osm-waterways', 'osm-roads'].map(get));

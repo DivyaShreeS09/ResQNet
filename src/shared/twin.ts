@@ -24,6 +24,9 @@ export interface ScenarioResult {
 export interface TwinData {
   width: number; height: number; west: number; north: number; stepDeg: number; grid: Int16Array;   // decimetres above sea level, row 0 is the north edge
   places: { id: string; kind: string; name: string | null; lat: number; lng: number }[];
-  roads: { c: string; line: [number, number][] }[];                                                // [lng, lat]
+  roads: { c: string; n?: string | null; line: [number, number][] }[];                             // [lng, lat]
+  buildings?: { id: string; kind: string; name: string | null; lat: number; lng: number }[];       // mapped community buildings: candidates only, not designated relief centres
+  adyar?: [number, number][][];                                                                    // the Adyar river, [lng, lat]
+  radar2015?: { width: number; height: number; stepDeg: number; mask: Uint8Array };                 // where radar saw new open water in November and December 2015; same corner as the terrain
 }
 export const SIMULATION_BANNER = 'SIMULATION. Hypothetical scenario on real terrain and mapped places. Not a forecast, not a flood extent, not for operational decisions.';

@@ -10,6 +10,15 @@ import { lat, lng, idParam, userCtx, uuid, type Deps } from './shared.js';
 import { runScenario } from '../../simulation/twin.js';
 import { scenarioSchema, SIMULATION_BANNER } from '../../shared/twin.js';
 import { loadTwin } from '../services/twinData.js';
+import type { RoutePlan } from '../services/routing.js';
+import { runCascade } from '../../simulation/cascade.js';
+import { runStudio, virtualSensors } from '../../simulation/studio.js';
+import { matchEvents, matchStorms } from '../../simulation/match.js';
+import { DRILLS } from '../../simulation/drills.js';
+import { cascadeSchema } from '../../shared/cascade.js';
+import { matchSchema, studioSchema } from '../../shared/studio.js';
+import { PRESETS } from '../../shared/agents.js';
+import { collectEvidence, command } from '../services/agents.js';
 
 const DISCLAIMER = 'AI-generated draft for human review. Not verified, not an official instruction, not a prediction.';
 
@@ -55,12 +64,22 @@ export function aiRoutes(d: Deps): Router {
       notAnswerable: g.kept.length ? null : 'The information ResQNet holds does not answer this question.' });
   }));
 
+  /** Evidence, planning and verification as three separate steps. Live mode reads only what the caller may see; drill mode uses made-up records. Nothing is changed. */
+  r.post('/command', requirePermission('ai.use', d.audit), wrap(async (req, res) => {
+    const b = z.object({ mode: z.enum(['live', 'drill']), preset: z.enum(PRESETS).default('normal'), useModel: z.boolean().default(true) }).strict().parse(req.body);
+    if (b.mode === 'drill' && !d.config.simulationEnabled) throw new HttpError(404, 'simulation_disabled', 'Simulation is disabled on this deployment');
+    const evidence = b.mode === 'drill' ? DRILLS[b.preset] : await d.db.withContext(userCtx(req), q => collectEvidence(q, d.now()));
+    const plan = await command(evidence, b.mode, b.useModel ? d.ai : null, d.config.ai.timeoutMs, d.now());
+    await d.audit.record({ actorId: req.principal!.id, action: 'ai.command_plan', outcome: 'success', requestId: req.requestId, meta: { mode: b.mode, madeBy: plan.madeBy, records: evidence.length, failedChecks: plan.checks.filter(c => !c.ok).length } });
+    res.json({ success: true, aiGenerated: plan.madeBy !== 'rules', humanReviewRequired: true, official: false, isSimulation: b.mode === 'drill', disclaimer: DISCLAIMER, plan });
+  }));
+
   r.post('/report-assist/:id', requirePermission('ai.use', d.audit), wrap(async (req, res) => {
     const id = idParam(req);
     const row = await d.db.withContext(userCtx(req), q => q.query('SELECT id, hazard_type, reported_severity, description, location_text FROM reports WHERE id = $1', [id]));
     if (!row.rowCount) throw notFound('Report');
     const x = row.rows[0];
-    const user = `<untrusted_report id="${x.id}" hazard="${x.hazard_type}">${sanitizeUntrusted(x.description, 1000)}</untrusted_report>\nReturn JSON: {"suggestedHazardType": one of the allowed hazard types, "summaryForTriager": string, "clarifyingQuestions": string[], "uncertainty": string}`;
+    const user = `<untrusted_report id="${x.id}" hazard="${x.hazard_type}">${sanitizeUntrusted(x.description, 1000)}</untrusted_report>\nReturn JSON: {"suggestedHazardType": one of ${assistSchema.shape.suggestedHazardType.options.join(', ')}, "summaryForTriager": string, "clarifyingQuestions": string[], "uncertainty": string}`;
     const out = await runStructured(d.ai, d.config.ai.timeoutMs, { system: SYSTEM_GUARD, user }, assistSchema);
     if (out.status !== 'ok') return void res.status(503).json({ success: false, availability: 'unavailable', reason: out.reason, error: { code: 'ai_' + out.status, message: 'AI assistance is unavailable. Triage manually.' } });
     // Advisory only: nothing is written, no status changes, no credibility score exists.
@@ -69,7 +88,8 @@ export function aiRoutes(d: Deps): Router {
   return r;
 }
 
-const routeBody = z.object({ origin: z.object({ lat, lng }), destinationFacilityId: uuid.optional(), destination: z.object({ lat, lng }).optional() }).strict()
+const routeBody = z.object({ origin: z.object({ lat, lng }), destinationFacilityId: uuid.optional(), destination: z.object({ lat, lng }).optional(),
+  avoid: z.array(z.object({ lat, lng, radiusM: z.number().int().min(50).max(5000) }).strict()).max(10).default([]) }).strict()
   .refine(v => v.destinationFacilityId || v.destination, { message: 'destinationFacilityId or destination required' });
 
 export function routingRoutes(d: Deps): Router {
@@ -84,16 +104,19 @@ export function routingRoutes(d: Deps): Router {
       dest = { lat: f.rows[0].lat, lng: f.rows[0].lng };
     }
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), d.config.routing.timeoutMs);
-    let route;
-    try { route = await d.routing.route([b.origin.lat, b.origin.lng], [dest!.lat, dest!.lng], ctl.signal); }
+    let route, plan: RoutePlan | null = null;
+    try {
+      if (d.routing.plan) { plan = await d.routing.plan([b.origin.lat, b.origin.lng], [dest!.lat, dest!.lng], b.avoid); if (!plan) return void res.status(422).json({ success: false, availability: 'no_data', reason: 'no_road_connection', routeAvailable: false, error: { code: 'no_road_connection', message: 'No route on the stored main roads joins these two places outside the areas you closed.' } }); route = plan.options[0]; }
+      else route = await d.routing.route([b.origin.lat, b.origin.lng], [dest!.lat, dest!.lng], ctl.signal);
+    }
     catch { return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'routing_provider_failed', routeAvailable: false, message: 'Routing service did not return a route. No substitute route is offered.' }); }
     finally { clearTimeout(t); }
     // Compare against verified, unexpired hazard boundaries that actually exist in the database.
-    const hz = await d.db.withContext({ kind: 'anon' }, q => q.query(
+    const check = async (geometry: unknown) => (await d.db.withContext({ kind: 'anon' }, q => q.query(
       `SELECT count(*)::int AS total,
               count(*) FILTER (WHERE ST_Intersects(geom, ST_SetSRID(ST_GeomFromGeoJSON($1),4326)))::int AS hit
-       FROM public_data_records WHERE record_type = 'hazard_boundary' AND verification = 'verified' AND geom IS NOT NULL AND expires_at IS NOT NULL AND expires_at > now()`, [JSON.stringify(route.geometry)]));
-    const { total, hit } = hz.rows[0];
+       FROM public_data_records WHERE record_type = 'hazard_boundary' AND verification = 'verified' AND geom IS NOT NULL AND expires_at IS NOT NULL AND expires_at > now()`, [JSON.stringify(geometry)]))).rows[0] as { total: number; hit: number };
+    const { total, hit } = await check(route.geometry); const others = plan ? await Promise.all(plan.options.slice(1).map(o => check(o.geometry))) : [];
     const classification = hit > 0 ? 'intersects_known_hazard' : 'hazard_information_incomplete';
     res.json({
       success: true, availability: 'available', routeAvailable: true, classification,
@@ -104,12 +127,16 @@ export function routingRoutes(d: Deps): Router {
         ? 'This route crosses a known hazard boundary. Do not use it.'
         : 'Ordinary navigation route. Road closures, flooding and other hazards may not be reflected. Follow official instructions.',
       provider: d.routing.name, distanceKm: Math.round(route.distanceM / 100) / 10, durationMin: Math.round(route.durationS / 60), geometry: route.geometry,
+      ...(plan ? { startGapM: plan.startGapM, endGapM: plan.endGapM, roadsHeld: 'main_roads_only', closuresKnown: false, options: plan.options.map((o, i) => ({ kind: o.kind, distanceKm: Math.round(o.distanceM / 100) / 10, durationMin: Math.max(1, Math.round(o.durationS / 60)), geometry: o.geometry, lowKm: o.lowKm, radar2015Km: o.radar2015Km, lowestGroundM: o.lowestGroundM, steps: o.steps, crossesKnownHazard: (i ? others[i - 1].hit : hit) > 0, safe: false })) } : {}),
     });
   }));
   return r;
 }
 
-const simBody = z.object({ kind: z.literal('terrain_scenario'), params: scenarioSchema }).strict();
+const simBody = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('terrain_scenario'), params: scenarioSchema }).strict(), z.object({ kind: z.literal('cascade'), params: cascadeSchema }).strict(), z.object({ kind: z.literal('studio'), params: studioSchema }).strict(),
+]);
+const decision = z.object({ preset: z.enum(PRESETS).nullable(), target: z.string().trim().min(1).max(200), units: z.array(z.string().trim().min(1).max(200)).max(20), note: z.string().trim().max(500).default('') }).strict();
 
 export function simulationRoutes(d: Deps): Router {
   const r = Router();
@@ -121,13 +148,30 @@ export function simulationRoutes(d: Deps): Router {
     const b = simBody.parse(req.body);
     const twin = await loadTwin();
     if (!twin) return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'terrain_not_installed', error: { code: 'terrain_not_installed', message: 'The terrain and map layers are not installed on this server.' } });
-    const result = runScenario(twin, b.params);
+    const result = b.kind === 'terrain_scenario' ? runScenario(twin, b.params) : b.kind === 'cascade' ? runCascade(twin, b.params) : { ...runStudio(twin, b.params), sensors: virtualSensors(twin, b.params) };
     const id = await d.db.withContext(userCtx(req), async q => {
       const ins = await q.query('INSERT INTO simulation.runs (created_by, kind, seed, params, result) VALUES (auth.uid(),$1,$2,$3,$4) RETURNING id', [b.kind, 0, JSON.stringify(b.params), JSON.stringify(result)]);
       await auditIn(q, { actorId: req.principal!.id, action: 'simulation.run', targetType: 'simulation_run', targetId: ins.rows[0].id, outcome: 'success', requestId: req.requestId, meta: { kind: b.kind } });
       return ins.rows[0].id as string;
     });
     res.json({ success: true, mode: 'simulation', isSimulation: true, runId: id, banner: SIMULATION_BANNER, result });
+  }));
+
+  /** Past events and storms that resemble a described scenario. Read-only; similarity is arithmetic on recorded fields. */
+  r.post('/match', requirePermission('intel.read', d.audit), wrap(async (req, res) => {
+    const b = matchSchema.parse(req.body);
+    const { events, storms } = await d.db.withContext({ kind: 'service' }, async q => ({
+      events: (await q.query(`SELECT e.slug, e.name, e.starts_on::text AS "startsOn", e.ends_on::text AS "endsOn", e.hazards, e.areas, e.facts, e.uncertainty, (SELECT string_agg(ref || ' ' || organisation, '; ' ORDER BY ref) FROM hazard_event_references r WHERE r.event_id = e.id) AS source FROM hazard_events e`)).rows,
+      storms: (await q.query(`SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(coalesce((properties->>'windNewDelhiKt')::float, (properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(80.27, 13.08), 4326)::geography)) / 1000)::int AS "nearestKm" FROM hazard_records WHERE kind = 'cyclone_position' GROUP BY 1`)).rows }));
+    res.json({ success: true, mode: 'simulation', held: { events: events.length, storms: storms.length }, events: matchEvents(b, events), storms: matchStorms(b, storms) });
+  }));
+  /** The outcome of an exercise. It is stored with the simulations and changes no stock, incident or message. */
+  r.post('/decisions', wrap(async (req, res) => {
+    const b = decision.parse(req.body);
+    const id = await d.db.withContext(userCtx(req), async q => {
+      const ins = await q.query('INSERT INTO simulation.runs (created_by, kind, seed, params, result) VALUES (auth.uid(),$1,0,$2,$3) RETURNING id', ['exercise_decision', JSON.stringify(b), JSON.stringify({ exercise: true })]);
+      await auditIn(q, { actorId: req.principal!.id, action: 'simulation.exercise_decision', targetType: 'simulation_run', targetId: ins.rows[0].id, outcome: 'success', requestId: req.requestId, meta: { preset: b.preset, units: b.units.length } }); return ins.rows[0].id as string; });
+    res.status(201).json({ success: true, mode: 'simulation', id, message: 'Recorded as an exercise. Nobody has been contacted and no stock has moved.' });
   }));
 
   r.get('/runs', wrap(async (req, res) => {

@@ -6,15 +6,19 @@ import { HttpError, notFound, wrap, forbidden } from '../errors.js';
 import { available } from '../../shared/provenance.js';
 import { idParam, lat, lng, phone, userCtx, uuid, type Deps } from './shared.js';
 
+/** What staff report about a centre or hospital. Unknown is left out, never guessed. */
+const supply = z.enum(['ok', 'low', 'out']);
+const services = z.object({ food: supply, water: supply, medical: supply, power: supply, icuTotal: z.number().int().min(0).max(10_000), icuFree: z.number().int().min(0).max(10_000), trauma: z.boolean() }).partial().strict().refine(v => v.icuFree === undefined || (v.icuTotal !== undefined && v.icuFree <= v.icuTotal), { message: 'Free beds need a total and cannot be more than it' });
+const unit = { supplyPct: z.number().int().min(0).max(100).optional(), crew: z.number().int().min(0).max(10_000).optional(), equipment: z.string().trim().max(500).optional(), contactPhone: phone.optional() };
 const facility = z.object({
   kind: z.enum(['shelter', 'hospital', 'fire_station', 'police_station', 'other']), name: z.string().trim().min(1).max(200), areaId: uuid,
   location: z.object({ lat, lng }).optional(), operationalStatus: z.string().max(60).optional(),
   capacityTotal: z.number().int().min(0).optional(), capacityAvailable: z.number().int().min(0).optional(), capacityAsOf: z.string().datetime({ offset: true }).optional(),
   contactPhone: phone.optional(), sourceId: uuid.optional(), originalRecordId: z.string().max(200).optional(),
 }).strict();
-const resource = z.object({ kind: z.string().trim().min(1).max(60), label: z.string().trim().min(1).max(200), areaId: uuid, location: z.object({ lat, lng }).optional(), status: z.string().max(60).optional(), statusAsOf: z.string().datetime({ offset: true }).optional(), quantity: z.number().int().min(0).max(1_000_000).default(1), unit: z.string().trim().min(1).max(30).default('item') }).strict();
-const resourcePatch = z.object({ quantity: z.number().int().min(0).max(1_000_000).optional(), status: z.string().trim().min(1).max(60).optional() }).strict().refine(v => v.quantity !== undefined || v.status, { message: 'Nothing to change' });
-const facilityPatch = z.object({ operationalStatus: z.enum(['open', 'closed', 'full', 'unknown']).optional(), capacityTotal: z.number().int().min(0).max(1_000_000).optional(), capacityAvailable: z.number().int().min(0).max(1_000_000).optional() }).strict().refine(v => Object.values(v).some(x => x !== undefined), { message: 'Nothing to change' });
+const resource = z.object({ kind: z.string().trim().min(1).max(60), label: z.string().trim().min(1).max(200), areaId: uuid, location: z.object({ lat, lng }).optional(), status: z.string().max(60).optional(), statusAsOf: z.string().datetime({ offset: true }).optional(), quantity: z.number().int().min(0).max(1_000_000).default(1), unit: z.string().trim().min(1).max(30).default('item'), ...unit }).strict();
+const resourcePatch = z.object({ quantity: z.number().int().min(0).max(1_000_000).optional(), status: z.string().trim().min(1).max(60).optional(), ...unit }).strict().refine(v => Object.values(v).some(x => x !== undefined), { message: 'Nothing to change' });
+const facilityPatch = z.object({ operationalStatus: z.enum(['open', 'closed', 'full', 'unknown']).optional(), capacityTotal: z.number().int().min(0).max(1_000_000).optional(), capacityAvailable: z.number().int().min(0).max(1_000_000).optional(), services: services.optional() }).strict().refine(v => Object.values(v).some(x => x !== undefined), { message: 'Nothing to change' });
 const notif = z.object({ channel: z.enum(['in_app', 'push', 'sms', 'cell_broadcast']), title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(1000), areaId: uuid, contentOrigin: z.literal('human').default('human') }).strict();
 
 const pgErr = (e: unknown) => {
@@ -33,7 +37,8 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
   f.get('/', need('facilities.read_detail'), wrap(async (req, res) => {
     const rows = await d.db.withContext(userCtx(req), q => q.query(
       `SELECT id, kind, name, area_id AS "areaId", ST_Y(location) AS lat, ST_X(location) AS lng, verification, operational_status AS "operationalStatus",
-              capacity_total AS "capacityTotal", capacity_available AS "capacityAvailable", capacity_as_of AS "capacityAsOf", contact_phone AS "contactPhone"
+              capacity_total AS "capacityTotal", capacity_available AS "capacityAvailable", capacity_as_of AS "capacityAsOf", contact_phone AS "contactPhone",
+              services, services_as_of AS "servicesAsOf"
        FROM facilities ORDER BY name LIMIT 500`));
     res.json(available(rows.rows, undefined, 'no_facilities_in_your_jurisdiction'));
   }));
@@ -61,7 +66,8 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
   f.patch('/:id', need('facilities.write'), wrap(async (req, res) => {
     const id = idParam(req); const b = facilityPatch.parse(req.body); const cap = b.capacityTotal !== undefined || b.capacityAvailable !== undefined;
     const n = await d.db.withContext(userCtx(req), async q => {
-      const u = await q.query(`UPDATE facilities SET operational_status = coalesce($2, operational_status), capacity_total = coalesce($3, capacity_total), capacity_available = coalesce($4, capacity_available), capacity_as_of = CASE WHEN $5 THEN now() ELSE capacity_as_of END WHERE id = $1`, [id, b.operationalStatus ?? null, b.capacityTotal ?? null, b.capacityAvailable ?? null, cap]);
+      const u = await q.query(`UPDATE facilities SET operational_status = coalesce($2, operational_status), capacity_total = coalesce($3, capacity_total), capacity_available = coalesce($4, capacity_available), capacity_as_of = CASE WHEN $5 THEN now() ELSE capacity_as_of END,
+        services = coalesce($6::jsonb, services), services_as_of = CASE WHEN $6::jsonb IS NULL THEN services_as_of ELSE now() END WHERE id = $1`, [id, b.operationalStatus ?? null, b.capacityTotal ?? null, b.capacityAvailable ?? null, cap, b.services ? JSON.stringify(b.services) : null]);
       if (u.rowCount) await auditIn(q, { actorId: req.principal!.id, action: 'facility.updated', targetType: 'facility', targetId: id, outcome: 'success', requestId: req.requestId, meta: b });
       return u.rowCount;
     }).catch(e => { throw (e as { code?: string }).code === '23514' ? new HttpError(422, 'constraint_violation', 'Free places cannot be more than the total.') : pgErr(e); });
@@ -87,7 +93,8 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
   const rs = Router(); rs.use(requireAuth);
   rs.get('/', need('resources.read'), wrap(async (req, res) => {
     const rows = await d.db.withContext(userCtx(req), q => q.query(
-      `SELECT id, kind, label, area_id AS "areaId", ST_Y(location) AS lat, ST_X(location) AS lng, status, status_as_of AS "statusAsOf", verification, quantity, unit, app.allocated(id) AS allocated FROM resources ORDER BY label LIMIT 500`));
+      `SELECT id, kind, label, area_id AS "areaId", ST_Y(location) AS lat, ST_X(location) AS lng, status, status_as_of AS "statusAsOf", verification, quantity, unit, app.allocated(id) AS allocated, supply_pct AS "supplyPct", supply_as_of AS "supplyAsOf", crew, equipment, contact_phone AS "contactPhone",
+              (SELECT json_agg(json_build_object('number', i.number::int, 'title', i.title, 'quantity', a.quantity)) FROM resource_allocations a JOIN incidents i ON i.id = a.incident_id WHERE a.resource_id = resources.id AND a.released_at IS NULL) AS "setAsideFor" FROM resources ORDER BY label LIMIT 500`));
     res.json(available(rows.rows, undefined, 'no_resource_records_loaded'));
   }));
   rs.post('/', need('resources.write'), wrap(async (req, res) => {
@@ -95,8 +102,8 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
     try {
       const id = await d.db.withContext(userCtx(req), async q => {
         const ins = await q.query(
-          `INSERT INTO resources (kind,label,area_id,location,status,status_as_of,quantity,unit) VALUES ($1,$2,$3, CASE WHEN $4::float8 IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint($5,$4),4326) END,$6,$7,$8,$9) RETURNING id`,
-          [b.kind, b.label, b.areaId, b.location?.lat ?? null, b.location?.lng ?? null, b.status ?? null, b.statusAsOf ?? null, b.quantity, b.unit]);
+          `INSERT INTO resources (kind,label,area_id,location,status,status_as_of,quantity,unit,supply_pct,supply_as_of,crew,equipment,contact_phone) VALUES ($1,$2,$3, CASE WHEN $4::float8 IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint($5,$4),4326) END,$6,$7,$8,$9,$10::int, CASE WHEN $10::int IS NULL THEN NULL ELSE now() END,$11,$12,$13) RETURNING id`,
+          [b.kind, b.label, b.areaId, b.location?.lat ?? null, b.location?.lng ?? null, b.status ?? null, b.statusAsOf ?? null, b.quantity, b.unit, b.supplyPct ?? null, b.crew ?? null, b.equipment || null, b.contactPhone ?? null]);
         await auditIn(q, { actorId: req.principal!.id, action: 'resource.created', targetType: 'resource', targetId: ins.rows[0].id, outcome: 'success', requestId: req.requestId });
         return ins.rows[0].id;
       });
@@ -110,7 +117,8 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
   rs.patch('/:id', need('resources.write'), wrap(async (req, res) => {
     const id = idParam(req); const b = resourcePatch.parse(req.body);
     const n = await d.db.withContext(userCtx(req), async q => {
-      const u = await q.query('UPDATE resources SET quantity = coalesce($2, quantity), status = coalesce($3, status), status_as_of = CASE WHEN $3 IS NULL THEN status_as_of ELSE now() END WHERE id = $1', [id, b.quantity ?? null, b.status ?? null]);
+      const u = await q.query(`UPDATE resources SET quantity = coalesce($2, quantity), status = coalesce($3, status), status_as_of = CASE WHEN $3 IS NULL THEN status_as_of ELSE now() END,
+        supply_pct = coalesce($4::int, supply_pct), supply_as_of = CASE WHEN $4::int IS NULL THEN supply_as_of ELSE now() END, crew = coalesce($5, crew), equipment = coalesce($6, equipment), contact_phone = coalesce($7, contact_phone) WHERE id = $1`, [id, b.quantity ?? null, b.status ?? null, b.supplyPct ?? null, b.crew ?? null, b.equipment ?? null, b.contactPhone ?? null]);
       if (u.rowCount) await auditIn(q, { actorId: req.principal!.id, action: 'resource.updated', targetType: 'resource', targetId: id, outcome: 'success', requestId: req.requestId, meta: b });
       return u.rowCount;
     }).catch(e => { throw (e as { code?: string }).code === 'RQ001' ? new HttpError(409, 'below_allocated', 'The quantity cannot be lower than what is allocated to incidents.') : pgErr(e); });

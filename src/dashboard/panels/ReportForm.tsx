@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import L from 'leaflet';
+import LocalMap from '../../components/LocalMap';
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { api, ApiError } from '../../lib/api';
@@ -23,6 +25,7 @@ export default function ReportForm() {
   const flush = useCallback(() => sendWaiting(user).then(setSaved, () => {}), [user]);
   useEffect(() => { void savedReports().then(setSaved, () => {}); void flush(); window.addEventListener('online', flush); const every = setInterval(flush, 60_000); return () => { window.removeEventListener('online', flush); clearInterval(every); }; }, [flush]);
 
+  const [mapOpen, setMapOpen] = useState(false);
   const locate = () => navigator.geolocation?.getCurrentPosition(p => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }), () => setResult({ ok: false, text: t('Could not read your location. Describe it in words instead.') }));
   function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = [...(e.target.files ?? [])]; const good = files.filter(x => ['image/jpeg', 'image/png'].includes(x.type) && x.size <= MAX_BYTES).slice(0, MAX_PHOTOS);
@@ -47,24 +50,25 @@ export default function ReportForm() {
     } finally { setBusy(false); }
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <form onSubmit={submit} className="max-w-xl space-y-3" aria-labelledby="rf-h">
+    <div className="grid gap-6">
+      <form onSubmit={submit} className="space-y-3" aria-labelledby="rf-h">
         <h2 id="rf-h" className="text-lg font-semibold">{t('Report an incident')}</h2>
-        <p className="rounded border border-critical/40 bg-critical/10 p-3 text-sm"><strong>{t('In immediate danger? Call 112.')}</strong> {t('This form sends a report to ResQNet only. Submitting does not dispatch responders and nobody is guaranteed to read it in time.')}</p>
+        <p className="border border-critical/40 bg-critical/10 p-3 text-sm"><strong>{t('In immediate danger? Call 112.')}</strong> {t('This form sends a report to ResQNet only. Submitting does not dispatch responders and nobody is guaranteed to read it in time.')}</p>
         <label className="block text-sm">{t('Type')}<select className={field} value={f.hazardType} onChange={e => setF({ ...f, hazardType: e.target.value })}>{HAZARD_TYPES.map(h => <option key={h} value={h}>{nice(h)}</option>)}</select></label>
         <label className="block text-sm">{t('How severe does it look?')}<select className={field} value={f.severity} onChange={e => setF({ ...f, severity: e.target.value })}>{['low', 'medium', 'high', 'critical'].map(s => <option key={s} value={s}>{nice(s)}</option>)}</select></label>
         <label className="block text-sm">{t('What is happening?')}<textarea required maxLength={2000} rows={4} className={field} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} /></label>
         <div className="text-sm space-y-2">
-          {demo ? <button type="button" onClick={() => setPos({ lat: 13.1, lng: 80.24 })} className={btn}>{t('Use a practice location')}</button> : <button type="button" onClick={locate} className={btn}>{t('Use my current location')}</button>}
+          {demo ? <button type="button" onClick={() => setPos({ lat: 13.1, lng: 80.24 })} className={btn}>{t('Use a practice location')}</button> : <button type="button" onClick={locate} className={btn}>{t('Use my current location')}</button>} {!demo && <button type="button" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)} className={btn}>{t('Pick pin on map')}</button>}
           {pos && <span className="ml-2 text-text-muted">{t('Location {0}, {1} will be sent with this report.', [pos.lat.toFixed(4), pos.lng.toFixed(4)])} <button type="button" className="underline" onClick={() => setPos(null)}>{t('Remove')}</button></span>}
+          {mapOpen && <LocalMap label={t('Map: select the place of the incident')} center={pos ? [pos.lat, pos.lng] : [13.0, 80.22]} zoom={13} chennai className="h-64" deps={[pos]} draw={(g, m) => { if (pos) L.marker(pos, { keyboard: false, alt: t('Place of the incident'), icon: L.divIcon({ className: 'route-pin', html: '!', iconSize: [24, 24] }) }).addTo(g); m.off('click').on('click', e => setPos({ lat: e.latlng.lat, lng: e.latlng.lng })); }} />}
           <label className="block">{t('Or describe the place')}<input className={field} maxLength={300} value={f.locationText} onChange={e => setF({ ...f, locationText: e.target.value })} /></label>
         </div>
         {!demo && <><label className="block text-sm">{t('Phone for responders (optional; shared only with authorised staff for your area)')}<input inputMode="tel" className={field} value={f.contactPhone} onChange={e => setF({ ...f, contactPhone: e.target.value })} /></label>
         <label className="block text-sm">{t('Photos (optional, up to 3; location and camera details are removed, but faces and number plates are not)')}<span className={`${btn} mt-1 flex w-fit cursor-pointer items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand`}>{t('Choose photos')}<input key={photos.length ? 'has' : 'none'} type="file" accept="image/jpeg,image/png" multiple onChange={pick} className="sr-only" /></span></label>
         {photos.length > 0 && <p className="text-xs text-text-muted">{t('{0} photo(s) ready.', [photos.length])}</p>}</>}
-        {demo && <label className="flex items-start gap-2 rounded border border-info/50 p-3 text-sm"><input type="checkbox" required className="mt-1" /><span>{t('I understand this is a demonstration. My report reaches nobody, and I will not write real names, numbers or addresses.')}</span></label>}
+        {demo && <label className="flex items-start gap-2 border border-info/50 p-3 text-sm"><input type="checkbox" required className="mt-1" /><span>{t('I understand this is a demonstration. My report reaches nobody, and I will not write real names, numbers or addresses.')}</span></label>}
         <button disabled={busy} className={primary}>{busy ? t('Sending…') : t('Send report')}</button>
-        {result && <p role="status" className={`flex gap-2 rounded border-2 p-3 text-sm ${result.ok ? 'border-safe' : 'border-critical'}`}>{result.ok ? <CircleCheck size={18} aria-hidden className="shrink-0 text-safe" /> : <TriangleAlert size={18} aria-hidden className="shrink-0 text-critical" />}<span>{result.text}</span></p>}
+        {result && <p role="status" className={`flex gap-2 border-2 p-3 text-sm ${result.ok ? 'border-safe' : 'border-critical'}`}>{result.ok ? <CircleCheck size={18} aria-hidden className="shrink-0 text-safe" /> : <TriangleAlert size={18} aria-hidden className="shrink-0 text-critical" />}<span>{result.text}</span></p>}
       </form>
       <section aria-labelledby="rs-h" className="max-w-xl space-y-2"><h2 id="rs-h" className="text-lg font-semibold">{t('Reports from this device')}</h2>
         {saved.length === 0 ? <p className="text-sm text-text-muted">{t('None yet.')}</p> : <ul className="space-y-2" data-testid="device-reports">{saved.map(r => <DeviceReport key={r.id} r={r} onSend={flush} onForget={async () => { await forgetReport(r.id); setSaved(await savedReports()); }} />)}</ul>}
@@ -78,7 +82,7 @@ const describe = (x: Track) => [`${nice(x.status)}.`, x.reviewedAt ? t('Reviewed
 const track = (trackingCode: string) => api<{ data: Track }>('/reports/track', { method: 'POST', body: { trackingCode }, auth: false }).then(x => describe(x.data), e => (e as Error).message);
 
 function DeviceReport({ r, onSend, onForget }: { r: SavedReport; onSend: () => Promise<void>; onForget: () => void; key?: string }) {
-  const [msg, setMsg] = useState<string | null>(null); const [sure, setSure] = useState(false); const waiting = r.state === 'queued' || r.photos.length > 0;   return <li className="rounded border border-op-border p-3 text-sm"><b>{nice(r.hazardType)}</b> <span className="text-text-muted">{when(r.savedAt)}</span>
+  const [msg, setMsg] = useState<string | null>(null); const [sure, setSure] = useState(false); const waiting = r.state === 'queued' || r.photos.length > 0;   return <li className="border border-op-border p-3 text-sm"><b>{nice(r.hazardType)}</b> <span className="text-text-muted">{when(r.savedAt)}</span>
     <p className={r.state === 'received' ? '' : 'text-warning'}>{t(STATE[r.state])}{r.problem ? ` ${t(r.problem)}` : ''}</p>{msg && <p role="status">{t('Status: {0}', [msg])}</p>}
     {r.state === 'received' && <details className="text-xs text-text-muted"><summary>{t('Tracking code')}</summary><code className="break-all">{r.code}</code><p>{t('Anyone with this code can see the status. Keep it private.')}</p></details>}
     <div className="mt-2 flex flex-wrap gap-2">{waiting && <button className={btn} onClick={() => void onSend()}>{t('Send now')}</button>}{r.state === 'received' && <button className={btn} onClick={async () => setMsg(await track(r.code))}>{t('Check status')}</button>}
