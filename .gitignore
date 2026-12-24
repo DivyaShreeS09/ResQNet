@@ -9,6 +9,8 @@ coverage/
 .claude/
 .vscode/
 skills-lock.json
-.agents/skills/supabase/
-.agents/skills/supabase-postgres-best-practices/
-.agents/skills/supabase-server/
+.agents/
+
+test-results*/
+playwright-report/
+backups/

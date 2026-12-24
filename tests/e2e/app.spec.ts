@@ -1,0 +1,202 @@
+import { test, expect } from '@playwright/test';
+import { SignJWT } from 'jose';
+import pg from 'pg';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { dbUrl } from './helpers';
+
+const AUTH = 'http://127.0.0.1:9999';
+const SECRET = 'local-dev-jwt-secret-change-me-0123456789';
+
+test.beforeEach(async ({ page }) => { await page.route(/openstreetmap\.org/, r => r.abort()); });   // hermetic: no map-tile request leaves the machine
+
+test.describe('public experience', () => {
+  test('landing is honest: non-official notice, 112, no fake feed or accuracy claims', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText('In an emergency call 112.').first()).toBeVisible();
+    await expect(page.getByText(/not affiliated with any government body/i).first()).toBeVisible();
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    for (const bad of ['simulated demo feed', 'real-time', 'live feed', '% accuracy', 'lives protected', 'fallback data']) expect(text, bad).not.toContain(bad);
+  });
+
+  test('map tab shows explicit unavailable states, never fabricated layers', async ({ page }) => {
+    await page.goto('/app/map');
+    await expect(page.getByRole('heading', { name: /Verified facilities/i })).toBeVisible();
+    await expect(page.getByText(/No verified facilities are loaded/i)).toBeVisible();
+    await expect(page.getByText(/No reports have been verified/i)).toBeVisible();
+    await expect(page.getByText(/No live weather, river-level, satellite or hazard layers are shown/i)).toBeVisible();
+  });
+
+  test('anonymous visitor sees no operational, simulation or admin tabs', async ({ page }) => {
+    await page.goto('/app');
+    const nav = page.getByRole('navigation', { name: 'Sections' });
+    await expect(nav.getByRole('button', { name: 'Map', exact: true })).toBeVisible();
+    for (const t of ['Operations', 'Resources and relief', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    await expect(page.getByText(/role/i).filter({ hasText: /switch/i })).toHaveCount(0);
+  });
+
+  test('a citizen can report without an account and is told what the receipt means', async ({ page }) => {
+    await page.goto('/app/report');
+    await page.getByLabel('What is happening?').fill('E2E test: water entering ground floor');
+    await page.getByLabel('Or describe the place').fill('E2E test street');
+    await page.getByRole('button', { name: 'Send report' }).click();
+    const status = page.getByRole('status').filter({ hasText: 'RECEIVED' });
+    await expect(status).toBeVisible();
+    await expect(status).toContainText(/does not mean responders have been dispatched/i);
+    await expect(status).toContainText('112');
+  });
+
+  test('report form reports network failure honestly', async ({ page, context }) => {
+    await page.goto('/app/report');
+    await page.getByLabel('What is happening?').fill('E2E offline test');
+    await page.getByLabel('Or describe the place').fill('somewhere');
+    await context.setOffline(true);
+    await page.getByRole('button', { name: 'Send report' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /NOT submitted/ })).toBeVisible();
+    await context.setOffline(false);
+  });
+
+  test('responsive: no horizontal overflow on landing or app', async ({ page }) => {
+    for (const p of ['/', '/app', '/app/map', '/app/report', '/app/twin', '/app/data', '/app/account']) {
+      await page.goto(p);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, p).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('keyboard: primary action reachable and operable without a mouse', async ({ page, browserName }, info) => {
+    test.skip(info.project.name === 'mobile', 'keyboard navigation checked on desktop');
+    await page.goto('/');
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');   // language, colours, then the main action
+    await expect(page.getByRole('button', { name: 'Open the application' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(page.getByRole('main')).toBeFocused();                     // the place in the page is not lost
+    await page.goto('/app'); await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+    await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to the content' })).toBeFocused();
+    await page.keyboard.press('Enter'); await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  test('Tamil covers every public page, survives a reload, and form messages are in Tamil too', async ({ page }) => {
+    await page.goto('/'); await page.getByRole('button', { name: 'தமிழ்' }).click(); await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
+    for (const p of ['/', '/app', '/app/map', '/app/report', '/app/twin', '/app/data/coverage', '/app/account']) {
+      await page.goto(p); await expect(page.getByRole('button', { name: 'English' })).toBeVisible(); await page.waitForTimeout(400);
+      expect(await page.evaluate(() => [...((window as unknown as { untranslated?: Set<string> }).untranslated ?? [])]), p).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(1);
+    }
+    await page.goto('/app/report'); await page.locator('main form').first().locator('button').last().click(); const box = page.locator('main textarea');
+    await expect(box).toHaveAttribute('aria-invalid', 'true'); expect(await box.evaluate((e: HTMLTextAreaElement) => e.validationMessage)).toMatch(/[\u0B80-\u0BFF]/);
+  });
+
+  test('the chosen colour mode is kept, and public pages have no accessibility violations in either mode', async ({ page }) => {
+    const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+    for (const mode of ['dark', 'light']) {
+      await page.goto('/app'); await page.getByLabel('Colours').selectOption(mode); await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+      for (const p of ['/', '/app', '/app/map', '/app/report', '/app/account', '/app/data/coverage']) {
+        await page.goto(p); await expect(page.getByRole('main')).toBeVisible(); await page.waitForTimeout(500); await page.evaluate(`${axe};0`);
+        expect(await page.evaluate(async () => (await (window as unknown as { axe: { run: (d: Document) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run(document)).violations.map(v => `${v.id}: ${v.nodes[0].target}`)), `${mode} ${p}`).toEqual([]);
+      }
+    }
+  });
+
+  test('protected API is closed to the browser without a token', async ({ request }) => {
+    for (const p of ['/api/reports', '/api/admin/users', '/api/notifications']) expect((await request.get(p)).status(), p).toBe(401);
+    expect((await request.post('/api/auth/switch-role', { data: { role: 'authority' } })).status()).toBe(404);
+  });
+});
+
+test.describe('sign-in against real local GoTrue', () => {
+  test('citizen signs in, gains no privileged tabs, and a wrong password is rejected', async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'covered on desktop');
+    const admin = await new SignJWT({ role: 'service_role' }).setProtectedHeader({ alg: 'HS256' }).setIssuer(AUTH).setExpirationTime('5m').sign(new TextEncoder().encode(SECRET));
+    const email = `e2e-${Date.now()}@example.invalid`; const password = 'correct-horse-battery-1';
+    const mk = await fetch(`${AUTH}/admin/users`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${admin}` }, body: JSON.stringify({ email, password, email_confirm: true }) });
+    expect(mk.status).toBe(200);
+    await page.goto('/app');
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Sign in' }).click();
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByText(email).first()).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Sections' });
+    await expect(nav.getByRole('button', { name: 'Account' })).toBeVisible();
+    for (const t of ['Operations', 'Resources and relief', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    // wrong password is rejected
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await nav.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByLabel('Email').fill(email); await page.getByLabel('Password').fill('wrong-password-123');
+    await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText(/invalid/i);
+  });
+});
+
+test.describe('data surfaces', () => {
+  test('map states that no alerts or boundaries are loaded and does not imply safety', async ({ page }) => {
+    await page.goto('/app/map');
+    await expect(page.getByRole('heading', { name: /Official alerts relayed/i })).toBeVisible();
+    await expect(page.getByText(/No active official alerts in ingested sources|no active official alerts/i).first()).toBeVisible();
+    await expect(page.getByText(/does NOT mean there is no hazard/i).first()).toBeVisible();
+    await expect(page.getByText(/No verified official district boundaries are loaded/i)).toBeVisible();
+    await expect(page.getByText(/availability unknown|No verified facilities are loaded/i).first()).toBeVisible();
+  });
+
+  test('data coverage page: 0 boundaries, sources listed with access and licence status, official vs third-party labelled, nothing "ready"', async ({ page }) => {
+    await page.goto('/app');
+    const nav = page.getByRole('navigation', { name: 'Sections' });
+    await nav.getByRole('button', { name: 'Data and administration' }).click();
+    await expect(page.getByTestId('boundary-coverage')).toContainText(/\b0\b.*of 38 expected/);
+    const body = page.getByRole('main');
+    await expect(body).toContainText('Source registry');
+    await expect(body.getByText('SACHET CAP alert feeds (all-India index)')).toBeVisible();
+    await expect(body.getByText(/Blocked \(site fails strict TLS/).first()).toBeVisible();
+    await expect(body.getByText('Licence unconfirmed').first()).toBeVisible();
+    await expect(body.getByText(/Third party - NOT a government source/).first()).toBeVisible();
+    await expect(body.getByText('Needs an API key')).toBeVisible();
+    const ev = page.getByTestId('dataset-evidence'); await expect(ev).toBeVisible();   // discovered datasets are listed with each stage separate; none is shown as approved
+    await expect(ev).toContainText(/Details of Relief Centres|relief centres/i);
+    const text = (await body.innerText()).toLowerCase();
+    for (const bad of ['all clear', 'disaster-ready', 'fully covered', '100%']) expect(text, bad).not.toContain(bad);
+    for (const t of ['Data quality', 'People and areas', 'Audit history']) await expect(page.getByRole('tab', { name: t })).toHaveCount(0);
+  });
+
+  test('no horizontal overflow on the coverage page', async ({ page }) => {
+    await page.goto('/app');
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Data and administration' }).click();
+    await expect(page.getByTestId('boundary-coverage')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('public API never returns credential names, contacts or synthetic sources', async ({ request }) => {
+    const body = await (await request.get('/api/sources')).text();
+    expect(body).not.toMatch(/DATA_GOV_IN_API_KEY|credential_env|contact_channel/);
+    expect((await request.get('/api/admin/data/coverage')).status()).toBe(401);
+    expect((await request.get('/api/alerts/active')).status()).toBe(200);
+  });
+});
+
+test.describe('official alert rendering (labelled rows in a throw-away database)', () => {
+  let src = '';
+  test.beforeAll(async () => {
+    const c = new pg.Client({ connectionString: dbUrl() }); await c.connect();
+    try {
+      src = (await c.query(`INSERT INTO data_sources (organisation, name, classification, licence, access_status, is_synthetic) VALUES ('E2E TEST fixture org','E2E TEST source','official_warning','permission_granted','dataset_accessible', false) RETURNING id`)).rows[0].id;
+      const ins = (id: string, st: string, mt: string, exp: string, head: string) => c.query(`INSERT INTO official_alerts (source_id, identifier, sender, sent_at, status, msg_type, event, severity, headline, description, instruction, language, effective_at, expires_at, area_desc, content_hash, licence)
+        VALUES ($1,$2,'e2e.invalid',now() - interval '1 hour',$3,$4,'E2E TEST EVENT','Moderate',$5,'Original description text','Original instruction text','en-IN', now() - interval '1 hour', now() + ($6 || ' hours')::interval,'E2E area',$2,'permission_granted')`, [src, id, st, mt, head, exp]);
+      await ins('E2E-ACTIVE', 'actual', 'alert', '5', 'E2E ACTIVE HEADLINE'); await ins('E2E-EXPIRED', 'actual', 'alert', '-0.5', 'E2E EXPIRED HEADLINE'); await ins('E2E-EXERCISE', 'exercise', 'alert', '5', 'E2E EXERCISE HEADLINE');
+    } finally { await c.end(); }
+  });
+  test.afterAll(async () => {
+    const c = new pg.Client({ connectionString: dbUrl() }); await c.connect();
+    try { await c.query('DELETE FROM official_alerts WHERE source_id = $1', [src]); await c.query('DELETE FROM data_sources WHERE id = $1', [src]); } finally { await c.end(); }
+  });
+  test('active alert is relayed verbatim with a not-verified notice; expired and exercise alerts are not shown', async ({ page }) => {
+    await page.goto('/app/map');
+    const main = page.getByRole('main');
+    await expect(main.getByText('E2E ACTIVE HEADLINE')).toBeVisible();
+    await expect(main.getByText('Original instruction text')).toBeVisible();
+    await expect(main.getByText(/has not independently verified it and is not the issuer/i)).toBeVisible();
+    await expect(main.getByText(/issued by e2e\.invalid/)).toBeVisible();
+    await expect(main.getByText('E2E EXPIRED HEADLINE')).toHaveCount(0);
+    await expect(main.getByText('E2E EXERCISE HEADLINE')).toHaveCount(0);
+  });
+});

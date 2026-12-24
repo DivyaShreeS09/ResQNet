@@ -1,0 +1,9 @@
+{
+  "_note": "Published National Water Data Portal files the refresh watches. Only the 2026-2030 resources can change; the 2021-2025 and earlier files are fixed history. URLs are the exact ones verified on 2026-12-15.",
+  "resources": [
+    { "source": "NWDP rainfall telemetry (hourly), Tamil Nadu SW&GW", "quantity": "rainfall_mm", "resourceId": "21b02519-f3d3-409d-a091-94332d848a8e", "fileName": "rainfall_tel_hr_tamil_nadu_sw_gw_tn_2026_2030.csv",
+      "url": "https://nwdp.nwic.gov.in/dataset/ef55862e-f828-4d22-bdf2-e034e3cfe24e/resource/21b02519-f3d3-409d-a091-94332d848a8e/download/rainfall_tel_hr_tamil_nadu_sw_gw_tn_2026_2030.csv" },
+    { "source": "NWDP river water level telemetry (hourly), Tamil Nadu SW&GW", "quantity": "river_water_level_m", "resourceId": "8485986c-9765-46b2-80c0-334c46cf80f9", "fileName": "rwl_tel_hr_tamil_nadu_sw_gw_27_2026_2030.csv",
+      "url": "https://nwdp.nwic.gov.in/dataset/f2f8f449-6e76-413a-a941-9f504fec2c5f/resource/8485986c-9765-46b2-80c0-334c46cf80f9/download/rwl_tel_hr_tamil_nadu_sw_gw_27_2026_2030.csv" }
+  ]
+}

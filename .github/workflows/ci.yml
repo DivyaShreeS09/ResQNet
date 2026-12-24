@@ -1,0 +1,55 @@
+name: CI
+# Verification only. No deployment, no external services, no notifications. Uses throwaway local containers.
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }          # full history for secret scanning
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Start local PostGIS (throwaway)
+        run: docker compose up -d --wait db
+      - name: Integration and database-security tests (real RLS, separate DB roles)
+        run: npm run test:integration
+      - name: Production build
+        run: npm run build
+      - name: Start local auth (GoTrue) and migrate the dev database
+        run: |
+          docker compose --profile auth up -d auth
+          DATABASE_ADMIN_URL=postgres://postgres:resqnet_local_only@127.0.0.1:55440/resqnet npm run db:migrate
+          DATABASE_ADMIN_URL=postgres://postgres:resqnet_local_only@127.0.0.1:55440/resqnet npm run registry:seed   # metadata only; all sources disabled
+          ok=0
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9999/health >/dev/null; then ok=1; break; fi
+            sleep 2
+          done
+          test "$ok" = 1   # fail the job if auth never became healthy
+      - name: Backup and restore drill (dump, restore into a scratch DB, compare row counts)
+        run: npm run db:backup-drill
+      - name: Install browser and run end-to-end tests
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Upload Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-traces, path: test-results/, if-no-files-found: ignore }
+      - name: Dependency audit (fails on high or critical, including dev dependencies)
+        run: npm audit --audit-level=high
+      - name: Secret scan (gitleaks, full history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner --redact -c /repo/.gitleaks.toml

@@ -1,0 +1,77 @@
+# Local development only. Binds to 127.0.0.1; credentials below are local-only defaults.
+# No paid or external service is required.
+#   docker compose up -d db            # PostGIS (databases: resqnet, resqnet_test)
+#   docker compose --profile auth up -d auth   # optional local Supabase Auth (GoTrue)
+#   docker compose --profile ai up -d ollama   # optional local LLM runtime
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-resqnet_local_only}
+      POSTGRES_DB: resqnet
+    ports:
+      - "127.0.0.1:${DB_PORT:-55440}:5432"
+    volumes:
+      - resqnet_pgdata:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d resqnet"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  auth:
+    profiles: ["auth"]
+    image: supabase/gotrue:v2.199.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:${AUTH_PORT:-9999}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-resqnet_local_only}@db:5432/resqnet?search_path=auth
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_JWT_SECRET: ${AUTH_JWT_SECRET:-local-dev-jwt-secret-change-me-0123456789}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated   # becomes the `role` claim the API requires
+      GOTRUE_JWT_ISSUER: http://127.0.0.1:${AUTH_PORT:-9999}/auth/v1
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: ${AUTH_AUTOCONFIRM:-false}   # email check required; no mail is sent locally, so set AUTH_AUTOCONFIRM=true on your own computer
+      GOTRUE_SMTP_HOST: ""
+    ports:
+      - "127.0.0.1:${AUTH_PORT:-9999}:9999"
+
+  app:
+    profiles: ["app"]            # docker compose --profile app --profile auth up --build
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development       # production mode additionally requires verified auth configuration
+      PORT: 3000
+      SERVE_DIST: "true"
+      DATABASE_URL: postgres://resqnet_api:resqnet_api_local_only@db:5432/resqnet
+      INGEST_DATABASE_URL: postgres://resqnet_ingest:resqnet_ingest_local_only@db:5432/resqnet   # manual runs only; the scheduler stays off
+      AUTH_ISSUER: http://127.0.0.1:${AUTH_PORT:-9999}/auth/v1
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-local-dev-jwt-secret-change-me-0123456789}
+      SIMULATION_ENABLED: "true"
+      AUTH_PUBLIC_URL: http://127.0.0.1:${AUTH_PORT:-9999}
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  ollama:
+    profiles: ["ai"]
+    image: ollama/ollama:latest
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - resqnet_ollama:/root/.ollama
+
+volumes:
+  resqnet_pgdata:
+  resqnet_ollama:

@@ -1,0 +1,1221 @@
+{
+  "_comment": "Dataset evidence register. Each acquisition stage is a separate timestamp; NULL/absent means NOT achieved. Nothing here is operationally approved. Stage dates are the dates the checks were actually performed. Re-seeding is idempotent (matched on slug).",
+  "datasets": [
+    {
+      "slug": "gcc-relief-centres-2025",
+      "sourceName": "Details of Relief Centres in GCC - 2025 (PDF)",
+      "title": "Details of Relief Centres in GCC - 2025",
+      "authority": "Greater Chennai Corporation",
+      "landingUrl": "https://www.chennaicorporation.gov.in/gcc/",
+      "accessUrl": "https://chennaicorporation.gov.in/gcc/pdf/Relief_Center_details.pdf",
+      "fileName": "Relief_Center_details.pdf",
+      "format": "PDF (18 pages, table; text layer present)",
+      "schemaSummary": "S.No, Zone, Ward, Name of the Relief Centre (name and address in one cell), Capacity, Name of the Officials Incharge, Officials Incharge mobile, SRO Name, SRO Contact No. ResQNet extracts S.No, Zone, Ward, name/address and Capacity only.",
+      "recordCount": 215,
+      "geographicCoverage": "Greater Chennai Corporation, zones 1-15; 165 distinct wards (of 200 wards in the 2018 delimitation) have at least one listed centre",
+      "publicationDate": null,
+      "latestObservation": null,
+      "updateFrequency": "Edition-based; none published",
+      "temporalClass": "reference",
+      "hazards": [
+        "flood",
+        "cyclone"
+      ],
+      "licence": "permission_required",
+      "licenceEvidence": "GCC Copyright Policy (https://www.chennaicorporation.gov.in/gcc/common/privacy-policy/): 'Material featured on this Portal maybe reproduced free of charge after taking proper permission from the respective Organisation / Department ... the source must be prominently acknowledged.' Read 2026-12-11.",
+      "licenceUrl": "https://www.chennaicorporation.gov.in/gcc/common/privacy-policy/",
+      "attribution": "Source: Greater Chennai Corporation, 'Details of Relief Centres in GCC - 2025'",
+      "redistributionNote": "Reproduction requires GCC permission. Not requested. Records are held locally for validation and are not public.",
+      "fileSha256": "f8f4222094b03b7b466f6392103b7aae16c24ff08437d6d016e44d792e702c51",
+      "quality": {
+        "parsedRows": 215,
+        "serials": "1-215, contiguous, 0 duplicates",
+        "zonesPresent": 15,
+        "distinctWards": 165,
+        "missingZone": 0,
+        "missingWard": 0,
+        "missingCapacity": 0,
+        "possibleDuplicateRows": 0,
+        "layoutAmbiguousRows": 0,
+        "addressesWithoutPincode": 24,
+        "coordinates": "none published (address-only)",
+        "personalDataExcluded": "officials' names and mobile numbers are not extracted or stored",
+        "extractionMethod": "pdfjs-dist text positions; each text fragment assigned to the nearest serial-number row; cross-checked on rows 100, 150, 215 against a second extractor (Xpdf pdftotext -layout)",
+        "importIdempotency": "re-import of the identical file: 215 duplicate_existing, 0 new"
+      },
+      "missingFields": [
+        "latitude",
+        "longitude",
+        "separate facility name vs address",
+        "official designation order",
+        "operational status",
+        "public contact"
+      ],
+      "intendedUse": "Reference list of GCC-designated relief centres for planning and map display once permission, coordinates and independent verification exist.",
+      "limitations": "No official total is published, so completeness cannot be measured (215 is only the row count of this edition). Capacity is a registered figure. Address-only: facilities without coordinates can never become 'verified' (database rule) and cannot be shown on the map.",
+      "requiredAction": "GCC written permission to reproduce; request the list as a spreadsheet with coordinates; an independent second reviewer to verify.",
+      "stages": {
+        "discovered": "2026-12-11",
+        "accessVerified": "2026-12-11",
+        "licenceChecked": "2026-12-11",
+        "downloaded": "2026-12-11",
+        "schemaValidated": "2026-12-11",
+        "qualityValidated": "2026-12-11"
+      },
+      "blockedReason": "Licence requires permission (not obtained); records are address-only and unverified; no independent reviewer exists."
+    },
+    {
+      "slug": "gcc-ward-delimitation-gazette-2018",
+      "sourceName": "GCC ward delimitation gazette, 14 December 2018 (PDF)",
+      "title": "Tamil Nadu Government Gazette Extraordinary No. 408: Delimitation of wards, Chennai City Municipal Corporation",
+      "authority": "Government of Tamil Nadu (published on the GCC site)",
+      "landingUrl": "https://www.chennaicorporation.gov.in/gcc/",
+      "accessUrl": "https://chennaicorporation.gov.in/gcc/delimited_ward/pdf/2018_delimitation.pdf",
+      "fileName": "2018_delimitation.pdf",
+      "format": "PDF; text layer uses a shifted font encoding (+29) and omits ward-number digits",
+      "schemaSummary": "Per ward: serial, ward number, North/East/South/West boundary descriptions in words.",
+      "geographicCoverage": "Greater Chennai Corporation, 200 wards (per the gazette title)",
+      "publicationDate": "2018-12-14",
+      "updateFrequency": "Per delimitation order",
+      "temporalClass": "reference",
+      "hazards": [],
+      "licence": "permission_required",
+      "licenceEvidence": "Hosted on the GCC site under its Copyright Policy (permission required). Gazette-specific terms not established.",
+      "licenceUrl": "https://www.chennaicorporation.gov.in/gcc/common/privacy-policy/",
+      "fileSha256": "f47ddeb106f28c4372dbc705d42fc632fabffa711a059eb292dadc02d0fdb2cd",
+      "quality": {
+        "note": "Not validated. Counting boundary blocks in the text layer gave inconsistent totals (82 / 82 / 84 / 84 for N/E/W/S), so '200 wards' could not be confirmed from the text."
+      },
+      "missingFields": [
+        "ward geometry",
+        "zone mapping",
+        "ward numbers in the text layer"
+      ],
+      "intendedUse": "Authoritative textual definition of the 200-ward delimitation, as a reference for checking any future ward boundary file.",
+      "limitations": "Text only; no geometry. Current legal force of the 2018 delimitation was not checked.",
+      "requiredAction": "Obtain official ward and zone boundary files (GIS) from GCC and confirm the current delimitation reference.",
+      "stages": {
+        "discovered": "2026-12-11",
+        "accessVerified": "2026-12-11",
+        "licenceChecked": "2026-12-11",
+        "downloaded": "2026-12-11"
+      },
+      "blockedReason": "Text-only source: cannot yield ward geometry; contents not schema-validated."
+    },
+    {
+      "slug": "ndma-sachet-cap-alerts",
+      "sourceName": "SACHET CAP alert feeds (all-India index)",
+      "title": "SACHET CAP alert index and CAP 1.2 alert documents",
+      "authority": "National Disaster Management Authority (NDMA); documents list IMD-Chennai as sender for Tamil Nadu weather alerts",
+      "landingUrl": "https://sachet.ndma.gov.in",
+      "accessUrl": "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml",
+      "format": "HTML index (text/html) linking to CAP 1.2 XML documents (text/xml)",
+      "schemaSummary": "CAP 1.2: identifier, sender, sent, status, msgType, scope, info{language, category, event, urgency, severity, certainty, effective, onset, expires, headline, instruction}, area{areaDesc, geocode 'LGD District Code'}; polygon in a separate document.",
+      "recordCount": 100,
+      "geographicCoverage": "All India; 3 of 100 index entries named Tamil Nadu districts on 2026-12-11",
+      "updateFrequency": "Continuous as alerts are issued (a third-party aggregator reports about 106 posts a day; not NDMA-stated)",
+      "temporalClass": "warning",
+      "hazards": [
+        "rainfall",
+        "thunderstorm",
+        "lightning",
+        "cyclone",
+        "flood",
+        "heatwave",
+        "tsunami"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "https://sachet.ndma.gov.in/WebsitePolicy: hyperlinking permitted without prior permission. The 'Copyright policy' section has no retrievable text. No terms for copying, storing or republishing alert content, and no polling limit. robots.txt returns the application 404 page.",
+      "licenceUrl": "https://sachet.ndma.gov.in/WebsitePolicy",
+      "attribution": "Source: NDMA SACHET",
+      "redistributionNote": "Linking to the official alert service is permitted. Storing or republishing alert text is UNCONFIRMED; live ingestion stays disabled.",
+      "quality": {
+        "liveParse": "This repository's CAP parser parsed one live Tamil Nadu document (HTTP 200, text/xml, 1,614 bytes; sender IMD-Chennai; IST converted to UTC; two LGD District Code geocodes). Nothing was stored or committed.",
+        "tamilLanguage": "none of the 100 index entries carried Tamil script",
+        "stateFeeds": "none linked"
+      },
+      "missingFields": [
+        "Tamil-language text",
+        "archive/history depth",
+        "cancellation/update behaviour not observed live"
+      ],
+      "intendedUse": "Relay of official warnings with the original text and a link to the issuing portal, once reuse terms are confirmed.",
+      "limitations": "Index is HTML, not a documented API. Absence of alerts for Tamil Nadu is never evidence of safety.",
+      "requiredAction": "NDMA written confirmation of reuse, storage and polling terms; then a supervised live trial.",
+      "stages": {
+        "discovered": "2026-12-11",
+        "accessVerified": "2026-12-11",
+        "licenceChecked": "2026-12-11"
+      },
+      "blockedReason": "Reuse and polling terms unconfirmed."
+    },
+    {
+      "slug": "tn-cfm-dss-chennai-flood-monitor",
+      "sourceName": "Chennai Flood Monitoring - Real Time Flood Forecasting & Spatial DSS (CFM-DSS)",
+      "title": "Chennai Flood Monitoring (RTFF & SDSS) dashboards",
+      "authority": "Government of Tamil Nadu: Commissionerate of Revenue Administration, GCC, CMA (implemented via TNUIFSL)",
+      "landingUrl": "https://chennaifloodmonitor.tn.gov.in",
+      "format": "Web application; internal JSON endpoints, undocumented",
+      "schemaSummary": "Not obtained. The page references reservoir/lake levels, critical water-level points, AWS station data, rainfall, bulletins and published alerts.",
+      "geographicCoverage": "Chennai, Kancheepuram, Tiruvallur, Chengalpattu, Ranipet districts (Chennai basin)",
+      "updateFrequency": "Live dashboards; cadence not stated",
+      "temporalClass": "current_observation",
+      "hazards": [
+        "flood",
+        "dam release",
+        "heavy rainfall"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "No terms, licence or API documentation on the Home, About, FAQ or Contact pages (read 2026-12-11). No robots.txt.",
+      "quality": {
+        "directAccessTest": "Two plain GET requests mirroring the home page's own data calls returned HTTP 403 'Access is denied'. Browser-mimicking was not attempted."
+      },
+      "missingFields": [
+        "everything: no data was obtained"
+      ],
+      "intendedUse": "The most relevant official live source for Chennai reservoir levels, rainfall and flood alerts.",
+      "limitations": "Contains both observations and model forecasts (NWP-driven); they must stay separate if access is granted.",
+      "requiredAction": "Commissionerate of Revenue Administration / TNUIFSL to confirm a permitted machine-readable feed and its terms.",
+      "stages": {
+        "discovered": "2026-12-11"
+      },
+      "blockedReason": "Server refuses non-browser requests (403); no documented API or terms."
+    },
+    {
+      "slug": "lgd-districts-tamil-nadu",
+      "sourceName": "LGD Download Directory (manual download, captcha-protected)",
+      "title": "Local Government Directory: all districts of a state; wards of urban local bodies",
+      "authority": "Local Government Directory (Ministry of Panchayati Raj)",
+      "landingUrl": "https://lgdirectory.gov.in/downloadDirectory.do",
+      "format": "Download via a CSRF-token + captcha form (formats not verified)",
+      "geographicCoverage": "All India incl. Tamil Nadu",
+      "temporalClass": "reference",
+      "hazards": [],
+      "licence": "unknown",
+      "licenceEvidence": "Site copyright policy permits reproduction with accurate representation and acknowledgment; applicability to downloaded files unconfirmed.",
+      "quality": {
+        "note": "Not downloaded. The form requires a person; automation was not attempted."
+      },
+      "missingFields": [
+        "all: nothing downloaded"
+      ],
+      "intendedUse": "Official district identifiers for Tamil Nadu's 38 districts (codes and names only; no boundaries).",
+      "limitations": "Identifiers only. A person must download it.",
+      "requiredAction": "A person downloads 'All Districts of a State' (Tamil Nadu) and the ward list for Chennai via the public form, then imports it through the authorised import workflow.",
+      "stages": {
+        "discovered": "2026-12-11",
+        "accessVerified": "2026-12-11"
+      },
+      "blockedReason": "Captcha-protected manual download not yet performed by a person."
+    },
+    {
+      "slug": "tnpcb-chennai-flood-climate-study-2022",
+      "title": "Study on Impacts of Climate Change in the light of Floods and Inundation in Chennai, Final Report, December 2022",
+      "authority": "Hosted by Tamil Nadu Pollution Control Board",
+      "landingUrl": "https://tnpcb.gov.in",
+      "accessUrl": "https://tnpcb.gov.in/PDF/Information/technical/StudyRptSeeds12424.pdf",
+      "fileName": "StudyRptSeeds12424.pdf",
+      "format": "PDF report, 11.5 MB, about 2,800 lines of text",
+      "schemaSummary": "Narrative report; no tabular, ward-level or GIS data was found in it.",
+      "geographicCoverage": "Chennai",
+      "publicationDate": "2022-12-01",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood",
+        "cyclone"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "No copyright or licence text found in the document.",
+      "fileSha256": "f214b7050c44f607ae547cf535547af698feb7cd420d4eab5c2ed4a4707e3144",
+      "quality": {
+        "note": "Opened and skimmed for scope only (HTTP 200, application/pdf, server last-modified 2025-01-06). Not a dataset; nothing extracted. Authorship was not established from the text."
+      },
+      "missingFields": [
+        "machine-readable data"
+      ],
+      "intendedUse": "Historical background on the 2015 and later Chennai floods; planning context only.",
+      "limitations": "A historical narrative report, never a current flood map; cannot support monitoring.",
+      "stages": {
+        "discovered": "2026-12-11",
+        "accessVerified": "2026-12-11",
+        "downloaded": "2026-12-11"
+      },
+      "rejectedReason": "Narrative report, not an importable dataset (kept as a reference document)."
+    },
+    {
+      "slug": "nrsc-adyar-cooum-flood-forecasting-2016",
+      "title": "Real-time Flood Forecasting in Adyar and Cooum Rivers to Monitor the Cyclone Impact (NRSC technical report, May 2016)",
+      "authority": "National Remote Sensing Centre (ISRO)",
+      "landingUrl": "https://bhuvan-app1.nrsc.gov.in/fews",
+      "accessUrl": "https://bhuvan-app1.nrsc.gov.in/fews/docs/Adayar &Cooum Rivers flood forecasting_May2016.pdf",
+      "fileName": "Adayar &Cooum Rivers flood forecasting_May2016.pdf",
+      "format": "PDF technical report, 481 KB",
+      "schemaSummary": "Narrative: data used (30 m Cartosat DEM, IMD AWS/ARG rainfall, GEFS forecast), rainfall scenario, simulation results.",
+      "geographicCoverage": "Adyar and Cooum river catchments, Chennai",
+      "publicationDate": "2016-05-01",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood",
+        "cyclone"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "No licence text found in the document.",
+      "fileSha256": "9b895af27b877a20dd06fb68edd5b59f94420d1e4b8f6194b4a18d47adcccf68",
+      "quality": {
+        "note": "Opened for scope only (HTTP 200, application/pdf, last-modified 2023-07-14). A 2016 event report, not a current product."
+      },
+      "missingFields": [
+        "machine-readable data",
+        "current forecasts"
+      ],
+      "intendedUse": "Method and historical context for flood forecasting in the Adyar/Cooum basins.",
+      "limitations": "Historical (May 2016) and model-based; not an observation or a current forecast.",
+      "stages": {
+        "discovered": "2026-12-11",
+        "accessVerified": "2026-12-11",
+        "downloaded": "2026-12-11"
+      },
+      "rejectedReason": "Technical report, not an importable dataset (kept as a reference document)."
+    },
+    {
+      "slug": "gcc-gis-server",
+      "sourceName": "GCC GIS server (ArcGIS REST)",
+      "title": "Greater Chennai Corporation GIS server (suggested by a community thread)",
+      "authority": "Greater Chennai Corporation",
+      "landingUrl": "https://gis.chennaicorporation.gov.in",
+      "format": "ArcGIS REST (unverified)",
+      "temporalClass": "reference",
+      "hazards": [],
+      "licence": "unknown",
+      "quality": {
+        "tls": "CERT_HAS_EXPIRED on 2026-12-11 (strict verification; not bypassed)"
+      },
+      "intendedUse": "Possible source of ward and zone geometry.",
+      "limitations": "No directory listing was read: the existence of any layer is unverified.",
+      "requiredAction": "GCC IT Cell to renew the certificate and publish the layer list and terms.",
+      "stages": {
+        "discovered": "2026-12-11"
+      },
+      "blockedReason": "Certificate expired; host unreachable under strict TLS."
+    },
+    {
+      "slug": "datagovin-ogd-resource-api",
+      "sourceName": "data.gov.in catalogue and resource API",
+      "title": "OGD Platform resource API (api.data.gov.in)",
+      "authority": "Open Government Data Platform India (NIC / MeitY)",
+      "landingUrl": "https://data.gov.in",
+      "format": "JSON via GET /resource/<uuid>?api-key=...&format=json&offset=&limit= (shape from third-party client libraries; official page not retrieved)",
+      "temporalClass": "reference",
+      "hazards": [],
+      "licence": "unknown",
+      "licenceEvidence": "Per-dataset licence not checked: no dataset has been identified. data.gov.in robots.txt disallows crawling, so the catalogue was not crawled.",
+      "quality": {
+        "keyPresent": false,
+        "note": "DATA_GOV_IN_API_KEY is not set in this environment, so no live call was possible. Connector and mapping code exist and are tested against synthetic fixtures only."
+      },
+      "intendedUse": "Official statistical and reference datasets (e.g. LGD tables, health facility directories) once resource ids are read from each dataset's own API tab.",
+      "limitations": "Contract unverified against a live response. Resource ids are never guessed.",
+      "requiredAction": "A person registers on data.gov.in and puts DATA_GOV_IN_API_KEY in the local .env; then selects datasets and reads their resource ids.",
+      "stages": {
+        "discovered": "2026-12-11"
+      },
+      "blockedReason": "No API key; no dataset selected."
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood",
+        "cyclone",
+        "drought"
+      ],
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "updateFrequency": "Catalogue: hourly telemetry. Each download is a separate snapshot (SHA-256).",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "zero-rainfall rows",
+        "quality flags",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-rainfall-tn-swgw-2026-2030",
+      "sourceName": "NWDP rainfall telemetry (hourly), Tamil Nadu SW&GW",
+      "title": "Rainfall (Telemetry - Hourly), Tamil Nadu SW GW: 2026-2030 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/rainfall-telemetry-hourly-tamil-nadu-sw-gw",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/ef55862e-f828-4d22-bdf2-e034e3cfe24e/resource/21b02519-f3d3-409d-a091-94332d848a8e/download/rainfall_tel_hr_tamil_nadu_sw_gw_tn_2026_2030.csv",
+      "fileName": "rainfall_tel_hr_tamil_nadu_sw_gw_tn_2026_2030.csv",
+      "recordCount": 30272,
+      "fileSha256": "eeaaebae4cec7c8474a41948af87d2b653e6262a82624233cf145162e8d33691",
+      "geographicCoverage": "Tamil Nadu: 143 stations, 36 districts (Chennai: 2 stations, 566 rows)",
+      "latestObservation": "2026-12-14",
+      "limitations": "No station id (identity = name + district LGD code). No zero readings exist, so dry and missing hours are indistinguishable. Timezone unconfirmed. About one fifth of timestamps are not on the hour. Implausibly large readings are present and are flagged for review, not corrected.",
+      "schemaSummary": "SlNo, Station, Agency, State LGD Code, State, District LGD Code, District, Tehsil, Block, Village, River, Basin, Tributary, Subtributary, SubSubtributary, Local River, Latitude, Longitude, Data Acquisition Time (DD-MM-YYYY HH:MM), Telemetry Hourly Rainfall (mm)",
+      "quality": {
+        "rows": 30272,
+        "rejected": 0,
+        "duplicateStationTime": 0,
+        "nonHourTimestamps": 5719,
+        "readingsOver300mm": "flagged",
+        "zeroValues": 0
+      }
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood",
+        "cyclone",
+        "drought"
+      ],
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "updateFrequency": "Catalogue: hourly telemetry. Each download is a separate snapshot (SHA-256).",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "zero-rainfall rows",
+        "quality flags",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-rainfall-tn-swgw-2021-2025",
+      "sourceName": "NWDP rainfall telemetry (hourly), Tamil Nadu SW&GW",
+      "title": "Rainfall (Telemetry - Hourly), Tamil Nadu SW GW: 2021-2025 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/rainfall-telemetry-hourly-tamil-nadu-sw-gw",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/ef55862e-f828-4d22-bdf2-e034e3cfe24e/resource/51b0e617-02dc-4dd8-a6ce-fdce6c1731b9/download/rainfall_tel_hr_tamil_nadu_sw_gw_tn_2021_2025.csv",
+      "fileName": "rainfall_tel_hr_tamil_nadu_sw_gw_tn_2021_2025.csv",
+      "recordCount": 161593,
+      "fileSha256": "9bd384e078ae30d39ecdf87690fa95b90cc117058743680090a1544527e45035",
+      "geographicCoverage": "Tamil Nadu: 145 stations, 36 districts (Chennai: 2 stations, 3,567 rows)",
+      "latestObservation": "2025-12-31",
+      "limitations": "No station id (identity = name + district LGD code). No zero readings exist, so dry and missing hours are indistinguishable. Timezone unconfirmed. About one fifth of timestamps are not on the hour. Implausibly large readings are present and are flagged for review, not corrected. Rows begin 2021-08-09; 2021 holds only 1,728 rows.",
+      "schemaSummary": "Same columns as the 2026-2030 resource.",
+      "quality": {
+        "rows": 161593,
+        "rejected": 0,
+        "duplicateStationTime": 0,
+        "nonHourTimestamps": 17057,
+        "zeroValues": 0
+      }
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood",
+        "cyclone",
+        "drought"
+      ],
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "updateFrequency": "Catalogue: hourly telemetry. Each download is a separate snapshot (SHA-256).",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "zero-rainfall rows",
+        "quality flags",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-rainfall-tn-swgw-1991-2020",
+      "sourceName": "NWDP rainfall telemetry (hourly), Tamil Nadu SW&GW",
+      "title": "Rainfall (Telemetry - Hourly), Tamil Nadu SW GW: 1991-2020 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/rainfall-telemetry-hourly-tamil-nadu-sw-gw",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/ef55862e-f828-4d22-bdf2-e034e3cfe24e/resource/78f50b7e-646a-4ff3-8bd9-660392b40895/download/rainfall_tel_hr_tamil-nadu-sw-gw_tn_1991_2020.csv",
+      "fileName": "rainfall_tel_hr_tamil-nadu-sw-gw_tn_1991_2020.csv",
+      "recordCount": 30,
+      "fileSha256": "467ac969b8104ed379aa2f85a0b4af1bc9991f3f8fd09bc5f32f6fe0d4e9d17a",
+      "geographicCoverage": "6 stations in 6 districts; no Chennai rows",
+      "latestObservation": "2014-03-26",
+      "limitations": "Only 30 rows for a 30-year resource title: NOT a usable long-term record. No station id (identity = name + district LGD code). No zero readings exist, so dry and missing hours are indistinguishable. Timezone unconfirmed. About one fifth of timestamps are not on the hour. Implausibly large readings are present and are flagged for review, not corrected.",
+      "schemaSummary": "Same columns as the 2026-2030 resource.",
+      "quality": {
+        "rows": 30,
+        "rejected": 0
+      }
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood"
+      ],
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "updateFrequency": "Catalogue: hourly telemetry. Each download is a separate snapshot (SHA-256).",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "gauge datum",
+        "danger/warning levels",
+        "discharge",
+        "quality flags"
+      ],
+      "slug": "nwdp-rwl-tn-swgw-2026-2030",
+      "sourceName": "NWDP river water level telemetry (hourly), Tamil Nadu SW&GW",
+      "title": "River Water Level (Telemetry-Hourly), Tamil Nadu SW and GW: 2026-2030 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/river-water-level-telemetry-hourly-tamil-nadu-sw-and-gw-department",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/f2f8f449-6e76-413a-a941-9f504fec2c5f/resource/8485986c-9765-46b2-80c0-334c46cf80f9/download/rwl_tel_hr_tamil_nadu_sw_gw_27_2026_2030.csv",
+      "fileName": "rwl_tel_hr_tamil_nadu_sw_gw_27_2026_2030.csv",
+      "recordCount": 26483,
+      "fileSha256": "df5cba5db594f5464a32a1559452755ad937f1be56c5f125b38edeaa29112077",
+      "geographicCoverage": "4 gauges in 4 districts (Chennai: Nandambakkam CheckDam, 6,887 rows)",
+      "latestObservation": "2026-12-14",
+      "limitations": "Only 4 gauges (one in Chennai: Nandambakkam CheckDam on the Adyar). Gauge datum unconfirmed (RL_of_zeroGauge = 0 for every row; MeanSeaLevel is a per-station constant). No danger levels published. Timezone unconfirmed.",
+      "schemaSummary": "SlNo, Station, Agency, State LGD Code, State, District LGD Code, District, Tehsil, Block, Village, River, Basin, Tributary, Subtributary, SubSubtributary, Local River, Latitude, Longitude, Is_DischargeDataAvailable, RL_of_zeroGauge, MeanSeaLevel, Data Acquisition Time, River Water Level Telemetry Hourly (meter)",
+      "quality": {
+        "rows": 26483,
+        "rejected": 0,
+        "duplicateStationTime": 0,
+        "nonHourTimestamps": 681
+      }
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood"
+      ],
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "updateFrequency": "Catalogue: hourly telemetry. Each download is a separate snapshot (SHA-256).",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "gauge datum",
+        "danger/warning levels",
+        "discharge",
+        "quality flags"
+      ],
+      "slug": "nwdp-rwl-tn-swgw-2021-2025",
+      "sourceName": "NWDP river water level telemetry (hourly), Tamil Nadu SW&GW",
+      "title": "River Water Level (Telemetry-Hourly), Tamil Nadu SW and GW: 2021-2025 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/river-water-level-telemetry-hourly-tamil-nadu-sw-and-gw-department",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/f2f8f449-6e76-413a-a941-9f504fec2c5f/resource/77459b05-fcbd-4b8c-97e1-e2a33d359ce3/download/rwl_tel_hr_tamil_nadu_sw_gw_27_2021_2025.csv",
+      "fileName": "rwl_tel_hr_tamil_nadu_sw_gw_27_2021_2025.csv",
+      "recordCount": 72875,
+      "fileSha256": "be3eb76ff9110d2fc14bf1c3f1d7136aa52247f9417dcd91ea515d72597f4631",
+      "geographicCoverage": "4 gauges in 4 districts (Chennai: 22,279 rows)",
+      "latestObservation": "2025-12-31",
+      "limitations": "Only 4 gauges (one in Chennai: Nandambakkam CheckDam on the Adyar). Gauge datum unconfirmed (RL_of_zeroGauge = 0 for every row; MeanSeaLevel is a per-station constant). No danger levels published. Timezone unconfirmed. Rows begin 2021-12-15.",
+      "schemaSummary": "Same columns as the 2026-2030 resource.",
+      "quality": {
+        "rows": 72875,
+        "rejected": 0,
+        "duplicateStationTime": 0,
+        "nonHourTimestamps": 12398
+      }
+    },
+    {
+      "licence": "unknown",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (no terms of its own). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15) allows reproduction free of charge if accurate, not misleading, with the source acknowledged; third-party material excluded. The republished layer names Survey of India as source agency; whether SoI terms add restrictions is unconfirmed.",
+      "temporalClass": "reference",
+      "slug": "gsi-soi-village-boundary-tn",
+      "sourceName": "Village Boundary of Tamil Nadu (GSI/SoI, NWDP)",
+      "title": "Village Boundary of Tamil Nadu (Survey of India, via GSI and NWDP)",
+      "authority": "Geological Survey of India (republishing Survey of India layer)",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/village-boundary",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/6ffc418d-317b-42e7-9191-26612a05f1ad/download/vb_soi_tn_geojson.zip",
+      "fileName": "vb_soi_tn_geojson.zip",
+      "format": "GeoJSON in a zip (one file, FeatureCollection of MultiPolygon, CRS EPSG:7755)",
+      "recordCount": 17119,
+      "fileSha256": "52ef4836d5d244cc82a61783808446b5c22ddf8eeaf89eb1e3d5f5ea314d1984",
+      "geographicCoverage": "Tamil Nadu village polygons in 37 districts (LGD district codes 568-597, 610, 634, 729-733); Mayiladuthurai absent",
+      "publicationDate": "2025-05-02",
+      "schemaSummary": "village, vlcode, subdistric/sdcode, district/dtcode, state/stcode, block, Census-style attributes, shape_area, src_agency = Survey of India (SOI)",
+      "hazards": [
+        "flood",
+        "cyclone",
+        "drought"
+      ],
+      "intendedUse": "Reference geography: LGD identifiers and village polygons. District or ward polygons must NOT be presented as official until reviewed.",
+      "quality": {
+        "features": 17119,
+        "invalidGeometries": 5,
+        "invalidKind": "ring self-intersection (not repaired)",
+        "emptyGeometries": 0,
+        "duplicateVillageCodes": "11 codes on 38 rows",
+        "overlapsOver1000sqm": 0,
+        "districts": 37,
+        "districtCodeNameConflicts": 0,
+        "extentWgs84": "76.23-80.36E, 8.08-13.56N",
+        "staging": "loaded into scratch schema acq_staging of resqnet_validation only; not imported into admin_areas"
+      },
+      "missingFields": [
+        "district polygons",
+        "ward polygons",
+        "boundary vintage",
+        "Mayiladuthurai"
+      ],
+      "limitations": "Village level only. Predates Mayiladuthurai and the 2011 Greater Chennai expansion (Chennai = 168 km2 here vs 432 km2 in GCC data). 5 invalid villages block a faithful district union, so no district polygon was derived. Not approved.",
+      "requiredAction": "Reviewer confirms licence and vintage. Decide a policy for the 5 invalid polygons before deriving any district geometry. Compare identifiers with the LGD download.",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      }
+    },
+    {
+      "licence": "permission_required",
+      "licenceUrl": "https://www.chennaicorporation.gov.in/gcc/common/privacy-policy/",
+      "licenceEvidence": "GCC Copyright Policy: reproduction 'after taking proper permission'. Not requested.",
+      "temporalClass": "reference",
+      "slug": "gcc-gis-admin-boundary-mapserver",
+      "sourceName": "GCC public GIS MapServer: administrative boundaries (wards, zones, regions)",
+      "title": "GCC GIS MapServer: Ward, Zone and Region boundaries",
+      "authority": "Greater Chennai Corporation",
+      "landingUrl": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic",
+      "accessUrl": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic/GCC_AdminBoundary/MapServer",
+      "format": "ArcGIS REST MapServer (EPSG:32644)",
+      "recordCount": 200,
+      "geographicCoverage": "Greater Chennai: 200 wards, 15 zones, 3 regions",
+      "schemaSummary": "Layer 4 ward (string 001-200), layer 5 zone (01-15), layer 6 region (Central, North, South); objectid; shape area and perimeter",
+      "quality": {
+        "wardCount": 200,
+        "zoneCount": 15,
+        "regionCount": 3,
+        "areaSumM2": {
+          "wards": 431966597.64,
+          "zones": 431966597.64,
+          "regions": 431966597.64
+        },
+        "geometryDownloaded": false
+      },
+      "hazards": [
+        "flood",
+        "cyclone"
+      ],
+      "intendedUse": "Would give the authoritative Chennai ward/zone geometry once GCC permission exists.",
+      "limitations": "Only counts and statistics were read. Geometry validity, ward-zone hierarchy and revision date are unverified. No code system or ward names.",
+      "requiredAction": "Ask GCC for permission to download and use the geometry, and for the revision date.",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15"
+      }
+    },
+    {
+      "licence": "permission_required",
+      "licenceUrl": "https://www.chennaicorporation.gov.in/gcc/common/privacy-policy/",
+      "licenceEvidence": "GCC Copyright Policy: reproduction needs permission. Not requested.",
+      "temporalClass": "reference",
+      "slug": "gcc-gis-relief-centre-mapserver",
+      "sourceName": "GCC public GIS MapServer: relief and cooking centres (ICCC)",
+      "title": "GCC GIS MapServer: Relief_Center_Project layer",
+      "authority": "Greater Chennai Corporation",
+      "landingUrl": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic",
+      "accessUrl": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic/ICCC_Relief_CookingCenter/MapServer/0",
+      "format": "ArcGIS REST point layer (EPSG:102100)",
+      "recordCount": 254,
+      "geographicCoverage": "Greater Chennai",
+      "schemaSummary": "zone, ward, name, ownership, capacity, latitude, longitud, status, occupancy counts, contact and official fields (personal fields are excluded by design)",
+      "quality": {
+        "features": 254,
+        "withCoordinates": 252,
+        "recordsDownloaded": false,
+        "comparedWithPdf": "254 here vs 215 in the 2025 PDF"
+      },
+      "hazards": [
+        "flood",
+        "cyclone"
+      ],
+      "intendedUse": "Facility existence and location only, after permission. Never live availability.",
+      "limitations": "Meaning of status and occupancy columns unstated, mostly empty. Not reconciled record-by-record with the PDF list because records were not downloaded.",
+      "requiredAction": "GCC permission; agree the field whitelist; ask GCC to explain the 254 vs 215 difference.",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15"
+      }
+    },
+    {
+      "licence": "unknown",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (no terms of its own). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15) allows reproduction free of charge if accurate, not misleading, with the source acknowledged; third-party material excluded. The republished layer names Survey of India as source agency; whether SoI terms add restrictions is unconfirmed.",
+      "temporalClass": "current_observation",
+      "slug": "cwc-rainfall-telemetry-hourly-nwdp",
+      "title": "Rainfall (Telemetry - Hourly), Central Water Commission (NWDP catalogue entry)",
+      "authority": "Central Water Commission",
+      "landingUrl": "https://nwdp.nwic.gov.in/organization/cwc",
+      "format": "CSV, 82 resources (catalogue)",
+      "geographicCoverage": "India-wide; Tamil Nadu coverage unchecked",
+      "hazards": [
+        "flood",
+        "cyclone"
+      ],
+      "intendedUse": "Candidate: second rainfall network",
+      "limitations": "Catalogue entry only: not downloaded, no Tamil Nadu resource identified, licence label Other (Open).",
+      "requiredAction": "Identify Tamil Nadu resources and download if useful.",
+      "stages": {
+        "discovered": "2026-12-15"
+      }
+    },
+    {
+      "licence": "unknown",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (no terms of its own). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15) allows reproduction free of charge if accurate, not misleading, with the source acknowledged; third-party material excluded. The republished layer names Survey of India as source agency; whether SoI terms add restrictions is unconfirmed.",
+      "temporalClass": "historical",
+      "slug": "cwc-river-water-level-manual-hourly-nwdp",
+      "title": "River Water Level (Manual - Hourly), Central Water Commission (NWDP catalogue entry)",
+      "authority": "Central Water Commission",
+      "landingUrl": "https://nwdp.nwic.gov.in/organization/cwc",
+      "format": "CSV, 62 resources (catalogue)",
+      "geographicCoverage": "India-wide; Tamil Nadu coverage unchecked",
+      "hazards": [
+        "flood"
+      ],
+      "intendedUse": "Candidate: river gauges including possible Tamil Nadu sites",
+      "limitations": "Catalogue entry only: not downloaded. Manual observations, not telemetry. Largest resources are 50-180 MB.",
+      "requiredAction": "Identify Tamil Nadu gauges, check licence per resource, download.",
+      "stages": {
+        "discovered": "2026-12-15"
+      }
+    },
+    {
+      "licence": "unknown",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (no terms of its own). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15) allows reproduction free of charge if accurate, not misleading, with the source acknowledged; third-party material excluded. The republished layer names Survey of India as source agency; whether SoI terms add restrictions is unconfirmed.",
+      "temporalClass": "historical",
+      "slug": "tn-swgw-other-telemetry-nwdp",
+      "title": "Tamil Nadu SW&GW telemetry: wind speed, temperature, humidity, pressure, solar radiation, ground water level (NWDP catalogue entries)",
+      "authority": "Tamil Nadu Surface Water and Ground Water Department",
+      "landingUrl": "https://nwdp.nwic.gov.in/organization/tamil-nadu-sw-gw",
+      "format": "CSV (largest resource 469 MB)",
+      "geographicCoverage": "Tamil Nadu",
+      "hazards": [
+        "cyclone",
+        "heatwave",
+        "drought"
+      ],
+      "intendedUse": "Candidate: same publisher and licence label as the imported rainfall and river datasets",
+      "limitations": "Catalogue entries only; none downloaded. River Discharge (Manual - Daily) exists but only about 4.7 kB.",
+      "requiredAction": "Download selectively once the first two datasets are reviewed.",
+      "stages": {
+        "discovered": "2026-12-15"
+      }
+    },
+    {
+      "licence": "unknown",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (no terms of its own). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15) allows reproduction free of charge if accurate, not misleading, with the source acknowledged; third-party material excluded. The republished layer names Survey of India as source agency; whether SoI terms add restrictions is unconfirmed.",
+      "temporalClass": "reference",
+      "slug": "nrsc-water-spread-area-nwdp",
+      "title": "Water Spread Area, Phase I and II, Tamil Nadu (NRSC, NWDP catalogue entry)",
+      "authority": "National Remote Sensing Centre",
+      "landingUrl": "https://nwdp.nwic.gov.in/organization/nrsc",
+      "format": "KML / GeoJSON / SHP (Tamil Nadu: 14-17 MB per format for Phase I)",
+      "geographicCoverage": "Tamil Nadu reservoirs (Phase I and II)",
+      "hazards": [
+        "flood",
+        "drought"
+      ],
+      "intendedUse": "Candidate: reservoir extents (reference, not a current water level)",
+      "limitations": "Catalogue entry only: not downloaded.",
+      "requiredAction": "Download and validate; confirm epoch of the imagery.",
+      "stages": {
+        "discovered": "2026-12-15"
+      }
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-rainfall-daily-tn-swgw-1961-1990",
+      "sourceName": "NWDP rainfall manual daily, Tamil Nadu SW&GW",
+      "title": "Rainfall (Manual, Daily), Tamil Nadu SW GW: 1961-1990 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/307b6182-a475-44ce-854a-7a358d84889d",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/307b6182-a475-44ce-854a-7a358d84889d/resource/fca777eb-434c-42b5-884b-6121b77d4455/download/rainfall_manual_daily_tamil-nadu-sw-gw_tn_1961_1990.csv",
+      "fileName": "rainfall_manual_daily_tamil-nadu-sw-gw_tn_1961_1990.csv",
+      "fileSha256": "bf49180679417b783f62f87e49ec38bd59790182302d3e6479e017db1ef92249",
+      "recordCount": 10547,
+      "geographicCoverage": "15 stations in 1 district; no Chennai rows",
+      "publicationDate": "2026-06-23",
+      "latestObservation": "1990-12-30",
+      "schemaSummary": "Same base columns as the telemetry files; value column is daily rainfall (mm).",
+      "quality": {
+        "rows": 10547,
+        "rejected": 0,
+        "duplicate": 0,
+        "flagged": 0
+      },
+      "limitations": "Resource title says 1961-1990 but rows span 1976-01-31 to 1990-12-30 only. No station id; timezone and observation convention (24 h accumulation period) unconfirmed. Historical only."
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-rainfall-daily-tn-swgw-1991-2020",
+      "sourceName": "NWDP rainfall manual daily, Tamil Nadu SW&GW",
+      "title": "Rainfall (Manual, Daily), Tamil Nadu SW GW: 1991-2020 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/307b6182-a475-44ce-854a-7a358d84889d",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/307b6182-a475-44ce-854a-7a358d84889d/resource/4323bbad-5cfe-429d-8c92-02b2c469b4be/download/rainfall_manual_daily_tamil-nadu-sw-gw_tn_1991_2020.csv",
+      "fileName": "rainfall_manual_daily_tamil-nadu-sw-gw_tn_1991_2020.csv",
+      "fileSha256": "d0d0b4c4c6a09337abfb1fcfabfed2cbadf90e12b0e41157e59d9ceb718ea37e",
+      "recordCount": 24306,
+      "geographicCoverage": "66 stations in 9 districts (Dindigul, Kanyakumari, Madurai, Ramanathapuram, Sivaganga, Theni, Tirunelveli, Tuticorin, Virudhunagar); no Chennai rows",
+      "publicationDate": "2026-06-23",
+      "latestObservation": "2019-09-30",
+      "schemaSummary": "Same base columns; value column is daily rainfall (mm).",
+      "quality": {
+        "rows": 24306,
+        "imported": 24302,
+        "duplicate": 4,
+        "conflicting": 0,
+        "rejected": 0
+      },
+      "limitations": "Four identical in-file duplicate rows (kept once). Ends 2019-09-30, not 2020. Covers 9 of 38 districts, none in Chennai. No station id; timezone unconfirmed. Historical only; includes Nov-Dec 2015 southern-district records but nothing for Chennai."
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-temperature-tn-swgw-1961-2020",
+      "sourceName": "NWDP air temperature telemetry (hourly), Tamil Nadu SW&GW",
+      "title": "Temperature (Telemetry - Hourly), Tamil Nadu SW GW: 1961-2020 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/0ac7a46a-5f46-43d6-83fa-77b8d1aaeee1",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/0ac7a46a-5f46-43d6-83fa-77b8d1aaeee1/resource/70c2bab6-f64e-4c83-9c87-4ba588912b81/download/temprature_tele_hr_tamil-nadu-sw-gw_tn_1961_2020.csv",
+      "fileName": "temprature_tele_hr_tamil-nadu-sw-gw_tn_1961_2020.csv",
+      "fileSha256": "4fc8f93681a2642bd8656caca1e83028c13228d21ebee1f26acd450a295fda4e",
+      "recordCount": 1731,
+      "geographicCoverage": "20 stations in 15 districts",
+      "publicationDate": "2026-06-23",
+      "latestObservation": "2020-06-27",
+      "schemaSummary": "Same base columns; header contains a non-UTF-8 degree sign (decoded as latin1).",
+      "quality": {
+        "rows": 1731,
+        "rejected": 0,
+        "flagged": 314
+      },
+      "hazards": [
+        "heatwave"
+      ],
+      "limitations": "Only 1,731 rows for a 60-year title (2000-01-01 to 2020-06-27). 314 timestamps are not on the hour. A run of exact-zero readings is kept and unresolved. Not a heatwave dataset: no thresholds or warnings. The 2021-2025 and 2026-2030 resources are listed on the portal but were not downloaded."
+    },
+    {
+      "authority": "Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal (NWIC, Ministry of Jal Shakti)",
+      "format": "CSV (UTF-8, comma-separated, no quoted fields)",
+      "licence": "unknown",
+      "licenceEvidence": "NWDP dataset licence label 'Other (Open)' (CKAN licence_id other-open; no terms published for that label). Portal Copyright Policy (https://nwdp.nwic.gov.in/footer/copyrightPolicy, read 2026-12-15): 'Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission', if reproduced accurately, not in a derogatory or misleading context, with the source prominently acknowledged; third-party copyright material excluded. Dataset extras: Data Access Control = Public. Not yet confirmed by a reviewer that the policy covers this resource.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Portal policy permits reproduction with acknowledgement and accuracy; not yet confirmed by a reviewer. Held locally, restricted to validation users, not public. Raw file is not committed to the repository.",
+      "temporalClass": "historical",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "licenceChecked": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15",
+        "qualityValidated": "2026-12-15"
+      },
+      "intendedUse": "Validation workspace and, after independent review, historical analysis of station records. Not for warnings or thresholds.",
+      "missingFields": [
+        "station id",
+        "timezone",
+        "coordinate datum"
+      ],
+      "slug": "nwdp-discharge-tn-swgw-2001-2025",
+      "sourceName": "NWDP river discharge manual daily, Tamil Nadu SW&GW",
+      "title": "River Discharge (Manual, Daily), Tamil Nadu SW GW: 2001-2025 resource",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/4dc876a1-7399-41ba-a2c8-600be6c2cc24",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/4dc876a1-7399-41ba-a2c8-600be6c2cc24/resource/79c5b4a5-d20c-486e-a249-9d9227648976/download/river_discharge_manual_daily_tamil_nadu_sw_gw_tn_2001_2025.csv",
+      "fileName": "river_discharge_manual_daily_tamil_nadu_sw_gw_tn_2001_2025.csv",
+      "fileSha256": "312d1146721d77e383fa2b82eb7f47e32174d24359f79b9a02760c1005d0c2ef",
+      "recordCount": 20,
+      "geographicCoverage": "1 station (Rajapalayam)",
+      "publicationDate": "2026-06-23",
+      "latestObservation": "2014-09-07",
+      "schemaSummary": "Same base columns; value column is discharge (m3/s).",
+      "quality": {
+        "rows": 20,
+        "rejected": 0
+      },
+      "hazards": [
+        "flood"
+      ],
+      "limitations": "20 rows for a 25-year title (2011-08-01 to 2014-09-07). One station, not Chennai. Not usable as a record."
+    },
+    {
+      "slug": "ndsa-dam-inventory-nwdp",
+      "sourceName": "NDSA dam inventory (National Dam Safety Authority, via NWDP; GeoJSON)",
+      "title": "Dam inventory (National Dam Safety Authority), GeoJSON via NWDP",
+      "authority": "National Dam Safety Authority, published on the National Water Data Portal",
+      "landingUrl": "https://nwdp.nwic.gov.in/dataset/dam",
+      "accessUrl": "https://nwdp.nwic.gov.in/dataset/dam",
+      "fileName": "dam.geojson",
+      "format": "GeoJSON (Point features)",
+      "fileSha256": "9b70c231add45fce63ad03d461291baa5280146bd011eeb43fac9e22fd7bcbd4",
+      "recordCount": 6644,
+      "geographicCoverage": "India: 6,644 dams, 123 in Tamil Nadu",
+      "schemaSummary": "Point features with official dam id (PIC), name, state, district, river, in-charge, capacities, purpose; coordinates also as DMS text.",
+      "temporalClass": "reference",
+      "hazards": [
+        "flood"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "The NWDP package page shows no licence value for this resource. Portal copyright policy not confirmed to cover it.",
+      "licenceUrl": "https://nwdp.nwic.gov.in/footer/copyrightPolicy",
+      "attribution": "Source: Tamil Nadu Surface Water and Ground Water Department via National Water Data Portal (NWIC, Ministry of Jal Shakti, Government of India)",
+      "redistributionNote": "Licence unknown. Acquired and profiled only; not imported anywhere and not committed.",
+      "stages": {
+        "discovered": "2026-12-15",
+        "accessVerified": "2026-12-15",
+        "downloaded": "2026-12-15",
+        "schemaValidated": "2026-12-15"
+      },
+      "intendedUse": "Static dam reference list after licence review. It carries no storage, release or alert information.",
+      "missingFields": [
+        "current storage",
+        "release records",
+        "flood thresholds"
+      ],
+      "limitations": "Static inventory; says nothing about current dam condition. Not imported."
+    },
+    {
+      "slug": "ncs-earthquake-catalogue",
+      "sourceName": "NCS earthquake catalogue",
+      "title": "NCS earthquake catalogue",
+      "authority": "National Centre for Seismology, Ministry of Earth Sciences",
+      "landingUrl": "https://seismo.gov.in",
+      "accessUrl": "https://riseq.seismo.gov.in/riseq/earthquake",
+      "fileName": "catalogue-sindia.html",
+      "format": "HTML catalogue page with embedded JSON",
+      "fileSha256": "a38f9e5b23cfc2237c369b8e2c40565e9e388338d9a125e692c4afa83f3ca8b6",
+      "geographicCoverage": "74-84E, 6-15N (peninsular south India and sea)",
+      "schemaSummary": "HTML catalogue page with embedded JSON",
+      "temporalClass": "historical",
+      "hazards": [
+        "earthquake"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "The site copyright policy allows free reproduction if the material is accurate and the source is prominently acknowledged. Awaiting reviewer.",
+      "licenceUrl": "https://seismo.gov.in",
+      "attribution": "Source: National Centre for Seismology, Ministry of Earth Sciences, Government of India",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "Page starts in 2019. Small events are listed only where the network detects them.",
+      "recordCount": 70
+    },
+    {
+      "slug": "usgs-earthquake-catalogue-comcat",
+      "sourceName": "USGS earthquake catalogue (ComCat)",
+      "title": "USGS earthquake catalogue (ComCat)",
+      "authority": "United States Geological Survey",
+      "landingUrl": "https://earthquake.usgs.gov",
+      "accessUrl": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+      "fileName": "query.geojson",
+      "format": "GeoJSON",
+      "fileSha256": "f4b1aaab8833a3f7c6ef5f67521899c7f6d8c945dd3f2acaaed59e51d0dabea1",
+      "geographicCoverage": "73-88E, 4-17N, magnitude 3 and above",
+      "schemaSummary": "GeoJSON",
+      "temporalClass": "historical",
+      "hazards": [
+        "earthquake"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "USGS states its data are in the public domain. Awaiting reviewer.",
+      "licenceUrl": "https://earthquake.usgs.gov",
+      "attribution": "USGS Earthquake Hazards Program",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "Older small earthquakes are missing. Not a Government of India record.",
+      "recordCount": 48
+    },
+    {
+      "slug": "ibtracs-v04r01-tropical-cyclone-best-tracks",
+      "sourceName": "IBTrACS v04r01 tropical cyclone best tracks",
+      "title": "IBTrACS v04r01 tropical cyclone best tracks",
+      "authority": "NOAA National Centers for Environmental Information",
+      "landingUrl": "https://www.ncei.noaa.gov/products/international-best-track-archive",
+      "accessUrl": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
+      "fileName": "ibtracs.NI.list.v04r01.csv",
+      "format": "CSV",
+      "fileSha256": "fcfb8b0021f0f030ad66026ea069ae21556b2be6019bf7832023be161ba0c0d8",
+      "geographicCoverage": "North Indian Ocean; storms passing within 7.5-14.5N, 76.5-82E are kept",
+      "schemaSummary": "CSV",
+      "temporalClass": "historical",
+      "hazards": [
+        "cyclone"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "NOAA publishes IBTrACS as open data with a citation request. Awaiting reviewer.",
+      "licenceUrl": "https://www.ncei.noaa.gov/products/international-best-track-archive",
+      "attribution": "IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010)",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "Includes positions contributed by IMD (NEWDELHI fields) but is a NOAA compilation. Early tracks are sparse. The newest season is provisional."
+    },
+    {
+      "slug": "noaa-global-historical-tsunami-database",
+      "sourceName": "NOAA Global Historical Tsunami Database",
+      "title": "NOAA Global Historical Tsunami Database",
+      "authority": "NOAA National Centers for Environmental Information",
+      "landingUrl": "https://www.ngdc.noaa.gov/hazard/tsu_db.shtml",
+      "accessUrl": "https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/runup-data",
+      "fileName": "tsunami-runups-india.json",
+      "format": "JSON (two pages)",
+      "fileSha256": "275e03e0c48d6734adb907454d610f8347382c182f64d4653000f2281048d73e",
+      "geographicCoverage": "India; points within 76.5-81E, 7.5-14N are kept",
+      "schemaSummary": "JSON (two pages)",
+      "temporalClass": "historical",
+      "hazards": [
+        "tsunami"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "NOAA open data with DOI citation request. Awaiting reviewer.",
+      "licenceUrl": "https://www.ngdc.noaa.gov/hazard/tsu_db.shtml",
+      "attribution": "NOAA NCEI/WDS Global Historical Tsunami Database, doi:10.7289/V5PN93H7",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "Several surveys of one town give different heights. Points only.",
+      "recordCount": 387
+    },
+    {
+      "slug": "nasa-firms-viirs-s-npp-active-fire-archive",
+      "sourceName": "NASA FIRMS VIIRS S-NPP active fire archive",
+      "title": "NASA FIRMS VIIRS S-NPP active fire archive",
+      "authority": "NASA LANCE FIRMS",
+      "landingUrl": "https://firms.modaps.eosdis.nasa.gov",
+      "accessUrl": "https://firms.modaps.eosdis.nasa.gov/country/",
+      "fileName": "viirs-snpp_2025_India.csv",
+      "format": "CSV, one file per year (hash is for 2025)",
+      "fileSha256": "d2d173f93ea906f03e2c1ad29560d57160460698ede5e40fe04d9861f00ea6a4",
+      "geographicCoverage": "India; points inside an unofficial Natural Earth outline of Tamil Nadu are kept",
+      "schemaSummary": "CSV, one file per year (hash is for 2025)",
+      "temporalClass": "historical",
+      "hazards": [
+        "forest_fire"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "NASA data are open; citation requested. Awaiting reviewer.",
+      "licenceUrl": "https://firms.modaps.eosdis.nasa.gov",
+      "attribution": "NASA FIRMS, VIIRS S-NPP 375 m active fire product",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "Heat detections, not confirmed fires. Low-confidence detections are left out. Cloud hides fires."
+    },
+    {
+      "slug": "nasa-power-daily-climate-five-tamil-nadu-cities",
+      "sourceName": "NASA POWER daily climate, five Tamil Nadu cities",
+      "title": "NASA POWER daily climate, five Tamil Nadu cities",
+      "authority": "NASA Langley Research Center",
+      "landingUrl": "https://power.larc.nasa.gov",
+      "accessUrl": "https://power.larc.nasa.gov/api/temporal/daily/point",
+      "fileName": "chennai.json",
+      "format": "JSON, one file per city (hash is for Chennai)",
+      "fileSha256": "a870939c0591a6f5ab67c265839d1d1eb558402ec6b7ccb17a63dc4e31f03d44",
+      "geographicCoverage": "Grid cells containing Chennai, Madurai, Vellore, Tiruchirappalli and Coimbatore",
+      "schemaSummary": "JSON, one file per city (hash is for Chennai)",
+      "temporalClass": "historical",
+      "hazards": [
+        "heatwave",
+        "drought"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "NASA data are open; acknowledgement requested. Awaiting reviewer.",
+      "licenceUrl": "https://power.larc.nasa.gov",
+      "attribution": "NASA POWER Project, NASA Langley Research Center",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "A weather model on a coarse grid, not measurements at the city."
+    },
+    {
+      "slug": "openstreetmap-extract-chennai-roads-water-public-services",
+      "sourceName": "OpenStreetMap extract, Chennai (roads, water, public services)",
+      "title": "OpenStreetMap extract, Chennai (roads, water, public services)",
+      "authority": "OpenStreetMap contributors",
+      "landingUrl": "https://www.openstreetmap.org",
+      "accessUrl": "https://overpass-api.de/api/interpreter",
+      "fileName": "roads.json",
+      "format": "Overpass JSON (hash is for roads)",
+      "fileSha256": "491ce79b3ebe8dd5ff602d80ed7409b6df3fba9997b27c34b198aaaee0e80240",
+      "geographicCoverage": "79.95-80.40E, 12.75-13.35N",
+      "schemaSummary": "Overpass JSON (hash is for roads)",
+      "temporalClass": "historical",
+      "hazards": [
+        "flood"
+      ],
+      "licence": "unknown",
+      "licenceEvidence": "Open Database Licence 1.0: attribution and share-alike. Awaiting reviewer.",
+      "licenceUrl": "https://www.openstreetmap.org",
+      "attribution": "(c) OpenStreetMap contributors, ODbL",
+      "redistributionNote": "Raw files are not committed or redistributed.",
+      "stages": {
+        "discovered": "2026-12-24",
+        "accessVerified": "2026-12-24",
+        "downloaded": "2026-12-24",
+        "schemaValidated": "2026-12-24"
+      },
+      "intendedUse": "Historical analysis for authorised staff in the validation workspace.",
+      "missingFields": [],
+      "limitations": "Volunteer mapping, incomplete, not official. A mapped hospital may be closed."
+    }
+  ]
+}

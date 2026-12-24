@@ -1,0 +1,77 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { GoTrueClient, type Session } from '@supabase/auth-js';
+import { go } from './router';
+import { t } from './i18n';
+import { api, setAuthExpiredHandler, setTokenProvider } from './api';
+
+export interface Assignment { roleKey: string; areaId: string | null; permissions?: string[] }
+export interface PublicConfig { environment: string; training: boolean; demo: boolean; auth: { enabled: boolean; url?: string; anonKey?: string }; features: { simulation: boolean; ai: string; routing: boolean; sms: boolean; cellBroadcast: boolean; push: boolean }; notice: string }
+interface Me { id: string; email: string | null; displayName: string | null; assignments: Assignment[] }
+
+interface Ctx {
+  config: PublicConfig | null; configError: string | null;
+  me: Me | null; loading: boolean; sessionExpired: boolean;
+  signIn(email: string, password: string): Promise<string | null>;
+  signUp(email: string, password: string): Promise<string | null>;
+  recover(email: string): Promise<string | null>;
+  signOut(): Promise<void>;
+  /** For showing or hiding controls only. The server decides. */
+  may(permission: string): boolean;
+  token(): Promise<string | null>;
+  refresh(): Promise<void>;
+}
+const STORE = 'resqnet-auth';
+const AuthCtx = createContext<Ctx | null>(null);
+export const useAuth = () => { const c = useContext(AuthCtx); if (!c) throw new Error('AuthProvider missing'); return c; };
+
+/** Only the public anon key is ever used in the browser; privileges are decided by the server from verified database assignments. */
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [config, setConfig] = useState<PublicConfig | null>(null);
+  const [configError, setConfigError] = useState<string | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [sessionExpired, setExpired] = useState(false);
+  const sb = useRef<GoTrueClient | null>(null);
+  const session = useRef<Session | null>(null);
+
+  const loadMe = useCallback(async () => {
+    try { const r = await api('/me'); setMe({ id: r.user.id, email: r.user.email, displayName: r.user.displayName, assignments: r.assignments }); setExpired(false); }
+    catch { setMe(null); }
+  }, []);
+
+  useEffect(() => {
+    setTokenProvider(async () => session.current?.access_token ?? null);
+    setAuthExpiredHandler(() => { if (session.current) { setExpired(true); setMe(null); void sb.current?.signOut(); } });
+    (async () => {
+      try {
+        const cfg: PublicConfig = await api('/config/public', { auth: false });
+        setConfig(cfg);
+        if (cfg.auth.enabled && cfg.auth.url) {
+          // url is the auth server base (hosted Supabase: https://<ref>.supabase.co/auth/v1; local GoTrue: its root). The anon key is public by design.
+          const client = new GoTrueClient({ url: cfg.auth.url, headers: cfg.auth.anonKey ? { apikey: cfg.auth.anonKey } : {}, persistSession: true, autoRefreshToken: true, storageKey: STORE });
+          sb.current = client;
+          const { data } = await client.getSession(); session.current = data.session;
+          client.onAuthStateChange((_e, s) => { session.current = s; if (s) void loadMe(); else setMe(null); });
+          if (data.session) await loadMe();
+        }
+      } catch (e) { setConfigError((e as Error).message); }
+      finally { setLoading(false); }
+    })();
+  }, [loadMe]);
+
+  const wrap = (f: () => Promise<{ error: { message: string } | null }>) => async () => { try { return t((await f()).error?.message ?? '') || null; } catch (e) { return (e as Error).message; } };
+  const value = useMemo<Ctx>(() => ({
+    config, configError, me, loading, sessionExpired,
+    signIn: (email, password) => !sb.current ? Promise.resolve(t('Sign-in is not configured on this deployment.')) : wrap(() => sb.current!.signInWithPassword({ email, password }))(),
+    signUp: (email, password) => !sb.current ? Promise.resolve(t('Sign-in is not configured on this deployment.')) : wrap(() => sb.current!.signUp({ email, password, options: { emailRedirectTo: window.location.origin + '/app' } }))(),
+    recover: email => !sb.current ? Promise.resolve(t('Sign-in is not configured on this deployment.')) : wrap(() => sb.current!.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/app' }))(),
+    signOut: async () => {   // this device first, so closing the page or losing the connection cannot leave someone signed in
+      const access = session.current?.access_token; localStorage.removeItem(STORE); session.current = null; setMe(null); go('/app');
+      await Promise.allSettled([access ? sb.current?.admin.signOut(access) : null, sb.current?.signOut({ scope: 'local' })]);
+    },
+    token: async () => session.current?.access_token ?? null,
+    may: p => Boolean(me?.assignments.some(a => a.permissions?.includes(p))),
+    refresh: loadMe,
+  }), [config, configError, me, loading, sessionExpired, loadMe]);
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
+}

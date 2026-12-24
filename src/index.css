@@ -1,156 +1,67 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
+@import "leaflet/dist/leaflet.css" layer(components);
+@import "@fontsource-variable/anek-tamil/wght.css";   /* one family drawn for both Latin and Tamil; the Tamil file is only fetched when Tamil is on the page */
 
+/* Every colour has a light and a dark value; the browser picks by `color-scheme` (see lib/theme.ts). */
 @theme {
-  /* Operational command-center palette */
-  --color-bg: #0b0f14;
-  --color-surface: #11171e;
-  --color-surface-2: #161d25;
-  --color-op-border: #27313b;
-  --color-text: #e7ebef;
-  --color-text-muted: #8995a1;
+  --color-bg: light-dark(#eef3f7, #08131f);
+  --color-surface: light-dark(#ffffff, #0e1d2d);
+  --color-surface-2: light-dark(#e3ebf2, #172a3d);
+  --color-op-border: light-dark(#c2cfdb, #2a4055);
+  --color-text: light-dark(#0f2233, #e6eef5);
+  --color-text-muted: light-dark(#465d74, #a3b6c8);
 
-  --color-info: #4ea1d3;
-  --color-safe: #4f9d69;
-  --color-warning: #d49a3a;
-  --color-critical: #d45b5b;
+  --color-brand: light-dark(#0a686d, #45bdb6);
+  --color-ink: light-dark(#ffffff, #04161b);          /* text on a brand or info fill */
+  --color-info: light-dark(#1d5f96, #74b0e0);
+  --color-safe: light-dark(#1b6843, #5fc092);
+  --color-warning: light-dark(#855000, #e7b152);
+  --color-critical: light-dark(#ab2a21, #f58478);
 
-  /* Back-compat aliases: existing components reference `brand`/`signal-*`/`ink`/`card` */
-  --color-brand: #4ea1d3;
-  --color-brand-deep: #3a80ab;
-  --color-accent: #4f9d69;
-  --color-ink: #0b0f14;
-  --color-card: #11171e;
-  --color-border: #27313b;
-  --color-signal-critical: #d45b5b;
-  --color-signal-advisory: #d49a3a;
-  --color-signal-info: #4ea1d3;
+  --color-nav: #0a1b2d;                                /* the navigation is navy in both modes */
+  --color-nav-active: #18344e;
+  --color-nav-text: #c3d3e1;
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Geist Mono', monospace;
-
-  @keyframes ping-soft {
-    0% { transform: scale(1); opacity: 0.7; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
+  --font-sans: 'Anek Tamil Variable', 'Nirmala UI', 'Noto Sans Tamil', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
-body {
-  background-color: #0b0f14;
-  color: #e7ebef;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@layer base {
+  :root { color-scheme: light dark; accent-color: var(--color-brand); scrollbar-color: light-dark(#7389a0, #57728c) transparent; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-variant-numeric: lining-nums; }
+  :lang(ta) { line-height: 1.65; }                     /* Tamil letters are taller and stack marks above and below */
+  :focus-visible { outline: 3px solid var(--color-info); outline-offset: 2px; border-radius: 2px; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+
+  input:not([type=checkbox], [type=range], [type=radio]), select, textarea { background: var(--color-surface); color: var(--color-text); border: 1px solid light-dark(#7a8fa4, #56708a); border-radius: 4px; padding: .3rem .5rem; min-height: 2.25rem; max-width: 100%; }
+  input[type=checkbox] { width: 1rem; height: 1rem; vertical-align: -.15em; flex-shrink: 0; }
+  :user-invalid { border-color: var(--color-critical) !important; box-shadow: 0 0 0 1px var(--color-critical); }
+  ::placeholder { color: var(--color-text-muted); opacity: 1; }
+  ::file-selector-button { background: var(--color-surface-2); color: var(--color-text); border: 1px solid var(--color-op-border); border-radius: 4px; padding: .2rem .6rem; margin-right: .6rem; }
+
+  main table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  main th, main td { padding: .4rem .75rem .4rem .5rem; vertical-align: top; }
+  main thead th { font-weight: 600; color: var(--color-text-muted); border-bottom: 2px solid var(--color-op-border); white-space: nowrap; }
+  main tbody tr:hover { background: var(--color-surface-2); }
+}
+@layer components {
+  .panel { background: var(--color-surface); border: 1px solid var(--color-op-border); border-radius: 6px; }
 }
 
-.font-display {
-  font-family: 'Instrument Serif', Georgia, serif;
-}
+/* Maps. The sea is the background; land, water and roads are drawn over it by lib/localMap.ts. */
+.leaflet-container { background: light-dark(#cfdfea, #0a1826); font: inherit; z-index: 0; }
+.leaflet-container .leaflet-control-attribution { background: color-mix(in srgb, var(--color-surface) 85%, transparent); color: var(--color-text-muted); font-size: 11px; }
+.leaflet-container .leaflet-control-attribution a { color: var(--color-text); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--color-surface); color: var(--color-text); border-color: var(--color-op-border); }
+.leaflet-container .leaflet-popup-content-wrapper, .leaflet-container .leaflet-popup-tip, .leaflet-container .leaflet-tooltip { background: var(--color-surface); color: var(--color-text); border-color: var(--color-op-border); }
+.leaflet-shade-pane { opacity: .55; }
+[data-mode=dark] .leaflet-shade-pane { filter: brightness(.5); opacity: 1; }
+.map-label { width: auto !important; white-space: nowrap; font-size: 11px; color: var(--color-text); text-shadow: 0 0 3px var(--color-bg), 0 0 3px var(--color-bg); }
 
-.mono {
-  font-family: 'Geist Mono', 'Space Grotesk', monospace;
-}
-
-/* Dot grid backgrounds */
-.dot-grid-light {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.dot-grid {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.15) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-.dot-grid-on-ink {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.reveal {
-  opacity: 1;
-}
-
-/* Animations */
-@keyframes ping-soft {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.8); opacity: 0; }
-}
-
-.animate-ping-soft {
-  animation: ping-soft 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-.lift-strong {
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.lift-strong:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
-}
-
-.lift {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.4);
-}
-
-/* ─── Scrollbar Theming ───────────────────────────────────────────── */
-
-/* Firefox */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #27313b #0b0f14;
-}
-
-/* Webkit (Chrome, Safari, Edge) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0b0f14;
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-::-webkit-scrollbar-thumb {
-  background: #27313b;
-  border-radius: 3px;
-  transition: background 0.2s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3a4552;
-}
-
-::-webkit-scrollbar-thumb:active {
-  background: #4ea1d3;
-}
-
-::-webkit-scrollbar-corner {
-  background: #0b0f14;
-}
-
-/* Marquee ticker */
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 40s linear infinite;
-  will-change: transform;
-}
-
-/* Hide scrollbar utility (used on tab strips, nav) */
-.hide-scrollbar::-webkit-scrollbar,
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.hide-scrollbar,
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { [aria-current=page], [aria-selected=true], [aria-pressed=true] { outline: 2px solid Highlight; } }
+.incident-pin { display: block; width: max-content; transform: translate(-50%, -50%); padding: .1rem .4rem; border-radius: 4px; border: 2px solid #9db0c3; background: #0a1b2d; color: #fff; font: 600 12px/1.4 var(--font-sans); }
+.incident-pin.critical { border-color: #f58478; background: #8f1f18; }
+.incident-pin.high { border-color: #e7b152; }
+.incident-pin.medium { border-color: #74b0e0; }
