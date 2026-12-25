@@ -53,7 +53,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
     try {
       const h = await f,
         s = OPEN_SOURCES[source];
-      res.set('Cache-Control', 'public, max-age=300').json({
+      res.set('Cache-Control', 'public, max-age=300, s-maxage=300').json({
         success: true,
         availability: 'available',
         stale: h.stale,
@@ -108,7 +108,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
     '/forecast-record',
     wrap(async (_q, res) => {
       res
-        .set('Cache-Control', 'public, max-age=300')
+        .set('Cache-Control', 'public, max-age=300, s-maxage=300')
         .json({ success: true, data: await forecastRecord(d.db) });
     }),
   );
@@ -120,7 +120,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
         latestChances(d.db, d.now()),
         src.forestFires().catch(() => null),
       ]);
-      res.set('Cache-Control', 'public, max-age=300').json({
+      res.set('Cache-Control', 'public, max-age=300, s-maxage=300').json({
         success: true,
         data: { ...stations, forests: forests?.data ?? null },
       });
@@ -210,7 +210,10 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
           );
         res
           .type(l.ext === 'jpg' ? 'image/jpeg' : 'image/png')
-          .set({ 'Cache-Control': `public, max-age=${old ? 604800 : 3600}`, 'X-Fetched-At': f.fetchedAt })
+          .set({
+            'Cache-Control': `public, max-age=${old ? 604800 : 3600}, s-maxage=${old ? 604800 : 3600}`,
+            'X-Fetched-At': f.fetchedAt,
+          })
           .send(f.body);
       } catch (e) {
         fail(e);
@@ -234,7 +237,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
   const image = async (res: Response, f: Promise<unknown>) => {
     const s = OPEN_SOURCES.sentinel;
     try {
-      res.set('Cache-Control', 'public, max-age=86400').json({
+      res.set('Cache-Control', 'public, max-age=86400, s-maxage=86400').json({
         success: true,
         source: {
           name: s.name,

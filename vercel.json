@@ -9,6 +9,10 @@
   ],
   "headers": [
     {
+      "source": "/api/(basemap|open)/(.*)",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "1" }]
+    },
+    {
       "source": "/((?!api/).*)",
       "headers": [
         {

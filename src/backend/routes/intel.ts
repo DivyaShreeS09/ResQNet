@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gzip as gzipCb } from 'node:zlib';
+import { promisify } from 'node:util';
 import { z } from 'zod';
 import { requireAuth, requirePermission } from '../auth.js';
 import { wrap } from '../errors.js';
@@ -9,6 +10,8 @@ import { HAZARDS } from '../../shared/hazards.js';
 import type { Deps } from './shared.js';
 import { createTiles } from '../services/tiles.js';
 
+/** Off the main thread, so other visitors are not kept waiting. */
+const gzip = promisify(gzipCb);
 const INTEL_NOTICE =
   'Historical and supplementary information for analysis. Not a warning, forecast or current situation report. Records from NASA, NOAA, USGS, Copernicus and OpenStreetMap are not Government of India observations.';
 const KINDS = ['earthquake', 'cyclone_position', 'tsunami_observation', 'fire_detection'] as const;
@@ -30,7 +33,7 @@ export function basemapRoutes(mapsDir?: string, mapsUrl?: string): Router {
           reason: 'This map layer is not installed on this server.',
           data: null,
         });
-      res.set('Cache-Control', 'public, max-age=3600').json({ success: true, data: i });
+      res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600').json({ success: true, data: i });
     }),
   );
   r.get(
@@ -52,9 +55,9 @@ export function basemapRoutes(mapsDir?: string, mapsUrl?: string): Router {
         });
       res
         .type('application/x-protobuf')
-        .set('Cache-Control', 'public, max-age=604800')
+        .set('Cache-Control', 'public, max-age=604800, s-maxage=604800')
         .set('Content-Encoding', 'gzip')
-        .send(gzipSync(b)); // an empty tile is a real answer: nothing is mapped there
+        .send(await gzip(b)); // an empty tile is a real answer: nothing is mapped there
     }),
   );
   r.get(
@@ -86,7 +89,7 @@ export function basemapRoutes(mapsDir?: string, mapsUrl?: string): Router {
       let body = cache.get(layer);
       if (!body && dir) {
         try {
-          body = gzipSync(
+          body = await gzip(
             await fs.readFile(path.join(dir, layer.includes('.') ? layer : `${layer}.geojson`)),
           );
           cache.set(layer, body);
@@ -113,7 +116,7 @@ export function basemapRoutes(mapsDir?: string, mapsUrl?: string): Router {
                 ? 'application/octet-stream'
                 : 'application/json',
         )
-        .set({ 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=86400' })
+        .set({ 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=86400, s-maxage=86400' })
         .send(body);
     }),
   );

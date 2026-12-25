@@ -43,7 +43,7 @@ export function createDb(connectionString: string | undefined): Db {
     connectionString,
     max: 10,
     idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 10_000, // a small host can pause for several seconds under load
   });
   pool.on('error', () => {
     /* idle client errors are surfaced on next use */
