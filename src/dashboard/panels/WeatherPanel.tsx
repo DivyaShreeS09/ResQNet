@@ -17,7 +17,8 @@ import { download } from '../../lib/api';
 import { useDark } from '../../lib/prefs';
 import LocalMap from '../../components/LocalMap';
 import Chart from '../../components/Chart';
-import { PlaceBar, usePlace, type Spot } from '../../components/Place';
+import Outlook from '../../components/Outlook';
+import { usePlace, type Spot } from '../../components/Place';
 import { OfficialLinks, SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 import { btn, field, Head } from '../../components/ui';
 import type { HeatBand } from '../../shared/weather';
@@ -633,14 +634,15 @@ function Rivers() {
   );
 }
 export default function WeatherPanel() {
-  const [place, setPlace] = usePlace();
+  const spot = usePlace(),
+    [place, setPlace] = spot;
   const top = (p: Spot) => {
     setPlace(p);
     window.scrollTo({ top: 0 });
   };
   return (
     <div className="space-y-5" data-testid="weather">
-      <PlaceBar place={place} onChange={setPlace} />
+      <Outlook at={spot} />
       <section className="panel p-5">
         <Head icon={CloudRain} title={t('Weather now and next')} />
         <WeatherNow place={place} />

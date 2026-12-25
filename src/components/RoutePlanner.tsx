@@ -253,7 +253,7 @@ export function drawRoute(g: L.LayerGroup, p: RoutePlan, dark = isDark(), pickin
       }).addTo(g);
 }
 
-/** The original evacuation route engine, on real roads. It never calls a route safe. */
+/** The route planner, on real roads. It never calls a route safe. */
 export function RouteCard({ plan: p, destinations }: { plan: RoutePlan; destinations: Destination[] }) {
   const o = p.options[p.chosen];
   const near = p.from

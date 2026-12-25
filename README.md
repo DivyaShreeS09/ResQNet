@@ -138,7 +138,8 @@ The scenarios for the agents were written by the developer, not by an outside te
 
 ## What it cannot do
 
-- **It does not predict floods.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
+- **Its forecasts are weak, and it says so.** Every place gets a 7-day outlook for ten hazards from open weather models. Checked against 12 weather stations, the rain forecast caught 7 of 37 heavy-rain days one day ahead. The river model showed 49 of 97 real floods with 122 false alarms. The pages show these figures beside the forecast, and [READINESS.md](docs/READINESS.md#11-forecasts-against-measurements) has the whole test.
+- **It does not predict which street will flood.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
 - **It is not connected to official warnings or river gauges.** Weather and river flow come from open models and are labelled so. An empty map does not mean that there is no danger.
 - **It never calls a route safe.** It does not know today's closures or flooding.
 - **It holds no approved government dataset, and has no physical sensors.** The [sensor design](docs/TECHNICAL.md#sensor-design-not-built) is only a design.

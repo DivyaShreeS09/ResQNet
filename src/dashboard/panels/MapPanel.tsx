@@ -1005,7 +1005,7 @@ export default function MapPanel() {
             <details id="route-card" open={wide} className={card}>
               <summary className="cursor-pointer font-bold">
                 <Navigation size={15} aria-hidden className="mr-1 inline text-brand" />
-                {t('Evacuation route engine')}
+                {t('Route planner')}
               </summary>
               <div className="mt-3">
                 <RouteCard plan={plan} destinations={destinations} />

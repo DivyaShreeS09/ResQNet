@@ -76,7 +76,7 @@ export default function CitizenPortal() {
           <ReportForm />
         </section>
         <section className="panel space-y-4 p-5">
-          <Head icon={Navigation} title={t('Evacuation route engine')} />
+          <Head icon={Navigation} title={t('Route planner')} />
           <LocalMap
             label={t('Map of the route')}
             center={[12.99, 80.225]}

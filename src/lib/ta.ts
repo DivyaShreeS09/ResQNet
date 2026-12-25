@@ -3602,4 +3602,113 @@ export default {
   'The practice records are not installed on this server.': 'பயிற்சிப் பதிவுகள் இந்தச் சேவையகத்தில் நிறுவப்படவில்லை.',
   'The page keeps asking and opens by itself when the server answers. A server that nobody has used for a while needs about a minute to start.':
     'சேவையகம் பதிலளிக்கும் வரை இந்தப் பக்கம் தொடர்ந்து முயன்று, பின்னர் தானாகவே திறக்கும். சிறிது நேரம் யாரும் பயன்படுத்தாத சேவையகம் தொடங்க ஏறத்தாழ ஒரு நிமிடம் ஆகும்.',
+  'Your browser asked Open-Meteo itself, because our server was refused. The place was rounded to about 5 km.':
+    'எங்கள் சேவையகம் மறுக்கப்பட்டதால், உங்கள் உலாவி நேரடியாக Open-Meteo-விடம் கேட்டது. இடம் சுமார் 5 கி.மீ. அளவுக்குத் தோராயமாக்கப்பட்டது.',
+  'Not known. The source did not answer.': 'தெரியவில்லை. மூலம் பதிலளிக்கவில்லை.',
+  'Heavy rain and street flooding': 'கனமழையும் தெரு வெள்ளமும்',
+  'No rain worth mentioning is forecast for the next 7 days.':
+    'அடுத்த 7 நாட்களுக்குக் குறிப்பிடத்தக்க மழை கணிக்கப்படவில்லை.',
+  'Wettest day: {0}, about {1} mm.': 'அதிக மழை நாள்: {0}, சுமார் {1} மி.மீ.',
+  'Last 2 days: {0} mm, next 3 days: {1} mm. This forecast missed {2} of {3} heavy-rain days one day ahead, so trust the sky and IMD more. Which streets will flood cannot be forecast.':
+    'கடந்த 2 நாட்கள்: {0} மி.மீ., அடுத்த 3 நாட்கள்: {1} மி.மீ. ஒரு நாள் முன்னதாக இந்தக் கணிப்பு {3} கனமழை நாட்களில் {2} நாட்களைத் தவறவிட்டது. எனவே வானத்தையும் IMD-ஐயும் அதிகம் நம்புங்கள். எந்தத் தெருவில் வெள்ளம் வரும் என்பதைக் கணிக்க முடியாது.',
+  Heat: 'வெப்பம்',
+  'Hottest day: {0}, about {1}°C.': 'மிக வெப்பமான நாள்: {0}, சுமார் {1}°C.',
+  'With the humidity it can feel like {0}°C. The forecast is usually wrong by {1}°C. Only IMD declares a heat wave.':
+    'ஈரப்பதத்துடன் {0}°C போல் உணரப்படலாம். இந்தக் கணிப்பு வழக்கமாக {1}°C வரை தவறும். வெப்ப அலையை IMD மட்டுமே அறிவிக்கும்.',
+  'Cyclone and strong wind': 'புயலும் பலத்த காற்றும்',
+  'Strongest gust: about {0} km/h on {1}.': 'மிகப் பலத்த காற்று: {1} அன்று சுமார் {0} கி.மீ./மணி.',
+  'GDACS lists an active cyclone affecting India: {0}. Follow the IMD track.':
+    'இந்தியாவைப் பாதிக்கும் புயல் ஒன்றை GDACS குறிப்பிடுகிறது: {0}. IMD வெளியிடும் பாதையைப் பின்பற்றுங்கள்.',
+  'GDACS lists no active cyclone affecting India now. Only IMD forecasts cyclone tracks here.':
+    'இந்தியாவைப் பாதிக்கும் புயல் எதையும் GDACS இப்போது குறிப்பிடவில்லை. இங்கு புயல் பாதையை IMD மட்டுமே கணிக்கிறது.',
+  'The international cyclone list did not answer. Check IMD.':
+    'பன்னாட்டுப் புயல் பட்டியல் பதிலளிக்கவில்லை. IMD-ஐப் பாருங்கள்.',
+  'No river we follow is within 60 km. The risk cannot be assessed here.':
+    'நாங்கள் கவனிக்கும் ஆறு எதுவும் 60 கி.மீ.க்குள் இல்லை. இங்கு ஆபத்தை மதிப்பிட முடியாது.',
+  '{0} at {1}: modelled flow peaks at {2} m³/s on {3}. {4}':
+    '{1} அருகே {0}: மாதிரி நீரோட்டம் {3} அன்று {2} மீ³/வி. உச்சத்தை அடைகிறது. {4}',
+  'That is high for this model.': 'இந்த மாதிரிக்கு அது அதிகம்.',
+  'That is ordinary for this model.': 'இந்த மாதிரிக்கு அது வழக்கமானது.',
+  'Do not rely on this. In our test the model showed {0} of {1} real floods, and {2} of its {3} rises were false alarms. It does not know when dams are opened. Ask the Central Water Commission.':
+    'இதை நம்பியிருக்க வேண்டாம். எங்கள் சோதனையில் இந்த மாதிரி {1} உண்மையான வெள்ளங்களில் {0} மட்டுமே காட்டியது; அதன் {3} உயர்வுகளில் {2} தவறான எச்சரிக்கைகள். அணைகள் எப்போது திறக்கப்படும் என்பது அதற்குத் தெரியாது. மத்திய நீர் ஆணையத்திடம் கேளுங்கள்.',
+  'Thunderstorms and lightning': 'இடியுடன் கூடிய மழையும் மின்னலும்',
+  'Thunderstorms are possible from {0}.': '{0} முதல் இடியுடன் கூடிய மழை பெய்யலாம்.',
+  'The model shows no thunderstorm in the next 7 days.':
+    'அடுத்த 7 நாட்களில் இடியுடன் கூடிய மழை எதையும் மாதிரி காட்டவில்லை.',
+  'Single lightning strikes cannot be forecast. No lightning detector is connected.':
+    'தனித்தனி மின்னல் தாக்குதல்களைக் கணிக்க முடியாது. மின்னல் கண்டறியும் கருவி எதுவும் இணைக்கப்படவில்லை.',
+  'Rough sea and coastal flooding': 'கடல் கொந்தளிப்பும் கடலோர வெள்ளமும்',
+  'Highest waves off this coast in the next 7 days: about {0} m.':
+    'அடுத்த 7 நாட்களில் இந்தக் கடற்கரைக்கு அப்பால் மிக உயர்ந்த அலைகள்: சுமார் {0} மீ.',
+  'No sea forecast for this place. It may lie inland.':
+    'இந்த இடத்துக்குக் கடல் கணிப்பு இல்லை. இது உள்நாட்டில் இருக்கலாம்.',
+  'Storm surge is not calculated. INCOIS publishes the official surge and wave warnings.':
+    'புயல் அலை ஏற்றம் கணக்கிடப்படவில்லை. அதிகாரப்பூர்வ அலை எச்சரிக்கைகளை INCOIS வெளியிடுகிறது.',
+  'Hill area at {0} m: {1} mm of rain is expected in 3 days.':
+    '{0} மீ. உயர மலைப்பகுதி: 3 நாட்களில் {1} மி.மீ. மழை எதிர்பார்க்கப்படுகிறது.',
+  'This place lies at {0} m, outside the hills we look at.':
+    'இந்த இடம் {0} மீ. உயரத்தில் உள்ளது; நாங்கள் கவனிக்கும் மலைப்பகுதிக்கு வெளியே உள்ளது.',
+  'Steep slopes slip more easily after long rain. The rain marks are a simple rule, not tested on local landslides.':
+    'நீண்ட மழைக்குப் பின் செங்குத்தான சரிவுகள் எளிதில் சரியும். இந்த மழை அளவுகள் ஓர் எளிய விதி; உள்ளூர் நிலச்சரிவுகளில் சோதிக்கப்படவில்லை.',
+  'Forest and grass fires': 'காட்டுத் தீயும் புல் தீயும்',
+  'Driest hour: humidity {0}%, wind {1} km/h.': 'மிக வறண்ட நேரம்: ஈரப்பதம் {0}%, காற்று {1} கி.மீ./மணி.',
+  'The satellite heat list did not answer.': 'செயற்கைக்கோள் வெப்பப் பட்டியல் பதிலளிக்கவில்லை.',
+  'Satellites saw {0} hot spots within 25 km in 7 days. Many are farm fires or factories.':
+    '7 நாட்களில் 25 கி.மீ.க்குள் செயற்கைக்கோள்கள் {0} வெப்பப் புள்ளிகளைக் கண்டன. பல வயல் தீ அல்லது தொழிற்சாலைகளாக இருக்கும்.',
+  'Rain in the 30 days to {0}: {1} mm, more than in {2}% of the same periods since 1991.':
+    '{0} வரையிலான 30 நாட்களில் மழை: {1} மி.மீ. 1991 முதல் இதே காலங்களில் {2}% காலங்களை விட அதிகம்.',
+  'This is about rain only. It says nothing about reservoirs, wells or crops.':
+    'இது மழையைப் பற்றி மட்டுமே. நீர்த்தேக்கங்கள், கிணறுகள், பயிர்கள் பற்றி எதுவும் சொல்லாது.',
+  'Earthquakes and tsunamis': 'நிலநடுக்கமும் சுனாமியும்',
+  'Earthquakes of magnitude 4.5 or more within 500 km in 30 days: {0}.':
+    '30 நாட்களில் 500 கி.மீ.க்குள் 4.5 அல்லது அதற்கு மேற்பட்ட அளவு நிலநடுக்கங்கள்: {0}.',
+  'A magnitude {0} earthquake was recorded in the last 24 hours. Check INCOIS now.':
+    'கடந்த 24 மணி நேரத்தில் {0} அளவு நிலநடுக்கம் பதிவானது. இப்போதே INCOIS-ஐப் பாருங்கள்.',
+  'Nobody can predict an earthquake. If the ground shakes long or the sea draws back, go to high ground at once.':
+    'நிலநடுக்கத்தை யாராலும் முன்கூட்டியே கணிக்க முடியாது. நிலம் நீண்ட நேரம் அதிர்ந்தாலோ கடல் உள்வாங்கினாலோ உடனே உயரமான இடத்துக்குச் செல்லுங்கள்.',
+  'Forecast for this place': 'இந்த இடத்துக்கான கணிப்பு',
+  'The risk cannot be assessed now. This does not mean that there is no danger.':
+    'இப்போது ஆபத்தை மதிப்பிட முடியாது. ஆபத்து இல்லை என்று இதற்குப் பொருள் இல்லை.',
+  'Next 7 days, take note of: {0}.': 'அடுத்த 7 நாட்களில் கவனிக்க வேண்டியவை: {0}.',
+  'The 7-day forecast shows nothing unusual here. It can still miss heavy rain.':
+    '7 நாள் கணிப்பு இங்கு வழக்கத்துக்கு மாறாக எதையும் காட்டவில்லை. ஆனாலும் கனமழையை அது தவறவிடலாம்.',
+  'This is a computer forecast, not an official warning.': 'இது கணினிக் கணிப்பு; அதிகாரப்பூர்வ எச்சரிக்கை அல்ல.',
+  'An official alert is active. Read it on the map page.':
+    'அதிகாரப்பூர்வ எச்சரிக்கை ஒன்று நடப்பில் உள்ளது. அதை வரைபடப் பக்கத்தில் படியுங்கள்.',
+  'No official warning feed is connected to ResQNet, so always check IMD and TNSDMA.':
+    'அதிகாரப்பூர்வ எச்சரிக்கை ஓடை எதுவும் ResQNet-உடன் இணைக்கப்படவில்லை. எனவே எப்போதும் IMD, TNSDMA பக்கங்களைப் பாருங்கள்.',
+  'Not rated': 'மதிப்பிடப்படவில்லை',
+  'All ten hazards and the evidence': 'பத்து ஆபத்துகளும் ஆதாரங்களும்',
+  'Get ready: household checklist': 'தயாராகுங்கள்: வீட்டுச் சரிபார்ப்புப் பட்டியல்',
+  'How good are these forecasts?': 'இந்தக் கணிப்புகள் எவ்வளவு நம்பகமானவை?',
+  'We compared old forecasts with what {0} weather stations in Tamil Nadu and Karaikal measured afterwards, in 2024 to 2026. Rain readings exist for about one day in six.':
+    '2024 முதல் 2026 வரை, பழைய கணிப்புகளைத் தமிழ்நாடு, காரைக்காலில் உள்ள {0} வானிலை நிலையங்கள் பின்னர் அளந்தவற்றுடன் ஒப்பிட்டோம். மழை அளவீடுகள் சுமார் ஆறு நாட்களில் ஒரு நாளுக்கு மட்டுமே உள்ளன.',
+  'Days ahead': 'எத்தனை நாள் முன்',
+  'Heavy-rain days warned': 'எச்சரித்த கனமழை நாட்கள்',
+  'Heavy-rain days missed': 'தவறவிட்ட கனமழை நாட்கள்',
+  'False alarms': 'தவறான எச்சரிக்கைகள்',
+  'Our chance model beats the season average by': 'பருவச் சராசரியை விட எங்கள் வாய்ப்பு மாதிரி எவ்வளவு மேல்',
+  'Highest temperature, usual error': 'அதிகபட்ச வெப்பநிலை, வழக்கமான பிழை',
+  'Error if you just repeat the last reading': 'கடைசி அளவீட்டையே திரும்பச் சொன்னால் வரும் பிழை',
+  'Heavy means 64.5 mm or more at the gauge. A day counts as warned when the forecast was 35 mm or more. We also tried to calculate a chance of heavy rain, but it was hardly better than the season average, so no chance is shown.':
+    'கனமழை என்பது மழைமானியில் 64.5 மி.மீ. அல்லது அதற்கு மேல். கணிப்பு 35 மி.மீ. அல்லது அதற்கு மேல் இருந்தால் அந்த நாள் எச்சரிக்கப்பட்டதாகக் கணக்கிடப்படுகிறது. கனமழைக்கான வாய்ப்பையும் கணக்கிட முயன்றோம்; அது பருவச் சராசரியை விடச் சற்றும் மேம்படவில்லை என்றே சொல்லலாம், எனவே வாய்ப்பு காட்டப்படவில்லை.',
+  'Our own record': 'எங்கள் சொந்தப் பதிவு',
+  '{0} station forecasts are stored since {1}; {2} can be compared so far. Station readings arrive some days late.':
+    '{1} முதல் {0} நிலையக் கணிப்புகள் சேமிக்கப்பட்டுள்ளன; இதுவரை {2} ஒப்பிடலாம். நிலைய அளவீடுகள் சில நாட்கள் தாமதமாக வருகின்றன.',
+  'No forecast has been stored yet. One is stored each day the server runs.':
+    'இன்னும் எந்தக் கணிப்பும் சேமிக்கப்படவில்லை. சேவையகம் இயங்கும் ஒவ்வொரு நாளும் ஒன்று சேமிக்கப்படும்.',
+  '{0}, {1}: forecast {2} mm, measured {3} mm; forecast {4}°C, measured {5}°C':
+    '{0}, {1}: கணிப்பு {2} மி.மீ., அளந்தது {3} மி.மீ.; கணிப்பு {4}°C, அளந்தது {5}°C',
+  'Route planner': 'வழித் திட்டமிடல்',
+  'What may happen here in the next 7 days': 'அடுத்த 7 நாட்களில் இங்கு என்ன நடக்கலாம்',
+  'Check my place': 'என் இடத்தைப் பாருங்கள்',
+  'Forecast, error measured': 'கணிப்பு, பிழை அளக்கப்பட்டது',
+  'Forecast, not tested here': 'கணிப்பு, இங்கு சோதிக்கப்படவில்லை',
+  'Weak in our test': 'எங்கள் சோதனையில் பலவீனமானது',
+  'Watching only, no forecast': 'கவனிப்பு மட்டுமே, கணிப்பு இல்லை',
+  'Below the warning mark': 'எச்சரிக்கை அளவுக்குக் கீழே',
+  Watch: 'கவனியுங்கள்',
+  'Very high': 'மிக அதிகம்',
+  'Rain gauges and thermometers, published some days late and with gaps. Used only to check forecasts.':
+    'மழைமானிகளும் வெப்பமானிகளும்; சில நாட்கள் தாமதமாகவும் இடைவெளிகளுடனும் வெளியிடப்படுகின்றன. கணிப்புகளைச் சரிபார்க்க மட்டுமே பயன்படுகின்றன.',
 } as Record<string, string>;

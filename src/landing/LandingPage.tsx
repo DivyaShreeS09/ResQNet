@@ -22,6 +22,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import Outlook from '../components/Outlook';
 import { NonOfficialNotice } from '../components/Provenance';
 import { LangButton, Logo, ThemeSelect } from '../components/Chrome';
 import { useAuth } from '../lib/auth';
@@ -675,8 +676,8 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
                   {t('Explore ResQNet')}
                   <ArrowRight size={18} aria-hidden />
                 </button>
-                <a href="#intelligence" className="cta ghost">
-                  {t('Discover the Intelligence')}
+                <a href="#outlook" className="cta ghost">
+                  {t('Check my place')}
                 </a>
               </div>
               <p className="hero-note">
@@ -699,7 +700,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               {t('Citizen portal')}
               <ArrowRight size={14} aria-hidden />
             </button>
-            <a href="#problem" className="hero-down">
+            <a href="#outlook" className="hero-down">
               {t('Scroll')}
               <ArrowDown size={16} aria-hidden />
             </a>
@@ -735,6 +736,14 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
           )}
         </p>
 
+        <section id="outlook" className="scroll-mt-16 border-b border-op-border bg-surface">
+          <div className={`${wrap} py-12 lg:py-16`}>
+            <h2 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">
+              {t('What may happen here in the next 7 days')}
+            </h2>
+            <Outlook full={false} />
+          </div>
+        </section>
         <section id="problem" className="contours scroll-mt-20">
           <div className={`${wrap} grid gap-12 py-20 lg:grid-cols-[1fr_1.25fr] lg:py-28`}>
             <div className="rise">

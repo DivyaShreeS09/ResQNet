@@ -181,10 +181,45 @@ Everything below ran on one final build on 26 December 2026, on one Windows comp
 | List of emergency hospitals | Health department | Volunteer map data, marked as such, with 108 and 112 |
 | Tamil review | A native speaker. All 2,612 texts found in the code are translated. An automatic check found no lost number, placeholder or "not", but nobody has reviewed the language | English is one click away |
 | Security, accessibility and scientific review | People outside the project | Automatic checks only |
-| Dated flood records | An agency that holds them | No prediction is offered |
+| Dated street-level flood records, and complete daily rain-gauge readings | An agency that holds them | No street flood prediction is offered |
 
 ## 10. The hosted demonstration
 
 Checked on 26 December 2026. A 20-step response exercise with made-up records passed on the hosted site (20 of 20). It is shorter than the 30-step exercise on a computer: there is one district role, photos and phone numbers are refused by design, and the server is not stopped in the middle.
 
 The free server sleeps when nobody uses it, so the first page can take half a minute. The local AI model, street routing and government gauge data are not hosted.
+
+## 11. Forecasts against measurements
+
+The outlook on the first page uses open weather models. I tested them on past dates before showing them, with [forecast_skill.py](../scripts/science/forecast_skill.py). **None of them passed as a warning tool.**
+
+**Rain and heat**, at 12 weather stations in Tamil Nadu and Karaikal, 2024 to 2026 (forecasts: Open-Meteo archive; readings: NOAA GHCN-Daily)
+
+| Days ahead | Heavy-rain days caught (64.5 mm or more) | False alarms | My chance model against the season average | Highest temperature, usual error | Error if the last reading is repeated |
+|---|---|---|---|---|---|
+| 1 | 7 of 37 | 14 | 2% better | 1.4 °C | 1.1 °C |
+| 2 | 7 of 37 | 13 | 3% better | 1.5 °C | 1.3 °C |
+| 3 | 4 of 37 | 10 | 2% better | 1.5 °C | 1.4 °C |
+| 5 | 7 of 37 | 20 | 3% better | 1.6 °C | 1.5 °C |
+| 7 | 1 of 37 | 5 | 0% better | 1.7 °C | 1.6 °C |
+
+- A day counts as caught when 35 mm or more was forecast. Gradient boosting did no better than the simple chance model. **Neither was good enough, so the app shows no chance of rain.**
+- For the next day, repeating today's temperature is more accurate than the forecast. A correction for each station brings the error to 1.17 °C, still no better. Of 35 days at 38 °C or more, the corrected forecast caught 3.
+- The rain test is rough: readings exist for about one day in six, and a single gauge can miss a storm that a model square contains.
+
+**Rivers**, at river gauges of the Central Water Commission (flood dates: INDOFLOODS; flow: GloFAS)
+
+15 gauges could be tested on 2012 to 2020, after fitting on 2003 to 2011. The model showed **49 of 97 floods, and 122 of its 147 rises were false alarms.** It did best on the Cauvery at Biligundulu (33 of 46 floods, 12 false alarms). The app shows the flow without a risk level.
+
+| Hazard | What ResQNet gives | Standing |
+|---|---|---|
+| Heavy rain, street flooding | 7-day forecast amount | Tested, weak |
+| Heat | 7-day highest temperature and heat index | Tested, error known, no better than yesterday's reading |
+| River flooding | 10-day modelled flow | Tested, weak |
+| Wind, thunderstorms, waves | 7-day forecast | Not tested here |
+| Landslides, fire weather | Simple rules on forecast rain, humidity and wind | Experimental |
+| Cyclone track, storm surge, tsunami | Links to IMD and INCOIS; GDACS list of cyclones | Official source only |
+| Drought | Last 30 days of rain against the years since 1991 | Watching |
+| Earthquakes | Catalogue of recorded earthquakes | Cannot be predicted by anyone |
+
+**From now on the app keeps its own record.** Each day it stores the forecast for the 12 stations before the days come. The database does not let anyone change it afterwards. When the station readings are published, hits and misses appear side by side on the page.
