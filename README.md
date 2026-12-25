@@ -123,7 +123,7 @@ Without them the app still runs, and each page says what is missing.
 
 | Check | Result on 26 December 2026 |
 |---|---|
-| Unit | 182 passed |
+| Unit | 184 passed |
 | Integration, on real PostgreSQL | 276 passed |
 | Browser: Chromium, Firefox, WebKit and a phone profile | Run by GitHub on every push. The last full local run, before the files were reorganised: 103 passed, 0 failed, 6 skipped |
 | Flood-night exercise with citizens and staff | 30 of 30 steps |

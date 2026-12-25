@@ -56,6 +56,9 @@ async function main() {
       routing: Boolean(deps.routing),
     }),
   );
+  // Longer than the proxies in front keep a connection: with Node's 5 s they can send a request into one just closed (502).
+  server.keepAliveTimeout = 120_000;
+  server.headersTimeout = 125_000;
   /** Keeps the shared open data fresh, one source after another, so pages open at once and still have a copy when a source is down. */
   const refresh = async () => {
     const o = deps.open?.src;

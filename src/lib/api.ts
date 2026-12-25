@@ -43,14 +43,18 @@ export async function api<T = any>(
     const t = await tokenProvider();
     if (t) headers.Authorization = `Bearer ${t}`;
   }
-  let res: Response;
-  try {
-    res = await fetch(`/api${path}`, {
+  const send = () =>
+    fetch(`/api${path}`, {
       method: opts.method ?? 'GET',
       headers,
       body: file ? (opts.body as Blob) : opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       signal: opts.signal,
     });
+  let res: Response;
+  try {
+    res = await send();
+    // 502: the proxy lost the connection. Reading again is safe, writing again is not.
+    if (res.status === 502 && (opts.method ?? 'GET') === 'GET') res = await send();
   } catch {
     throw new ApiError(
       0,
