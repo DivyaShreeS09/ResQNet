@@ -386,3 +386,68 @@ test.describe('official alert rendering (labelled rows in a throw-away database)
     await expect(main.getByText('E2E EXERCISE HEADLINE')).toHaveCount(0);
   });
 });
+
+test('the outlook asks the weather service from the browser when the server is refused, says so, and shows no risk without data', async ({
+  page,
+}) => {
+  await page.route('**/api/config/public', async x => {
+    const a = await x.fetch(),
+      j = await a.json();
+    j.features.openData = true;
+    await x.fulfill({ response: a, json: j });
+  });
+  await page.route('**/api/open/**', x =>
+    x.request().url().includes('forecast-record')
+      ? x.fulfill({ json: { success: true, data: [] } })
+      : x.fulfill({ status: 503, json: { success: false, error: { code: 'http_429', message: 'Busy' } } }),
+  );
+  let up = false,
+    asked = '';
+  const days = Array.from({ length: 9 }, (_, i) =>
+    new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+  );
+  await page.route('https://api.open-meteo.com/**', x => {
+    asked = x.request().url();
+    const flat = (v: number) => days.map(() => v);
+    return up
+      ? x.fulfill({
+          headers: { 'access-control-allow-origin': '*' },
+          json: {
+            latitude: 13.1,
+            longitude: 80.25,
+            elevation: 6,
+            current: { time: `${days[2]}T09:00`, temperature_2m: 30, relative_humidity_2m: 70 },
+            hourly: {
+              time: [`${days[2]}T09:00`],
+              temperature_2m: [30],
+              relative_humidity_2m: [70],
+              wind_speed_10m: [10],
+            },
+            daily: {
+              time: days,
+              weather_code: flat(0),
+              precipitation_sum: [0, 0, 2, 120, 3, 0, 0, 0, 0],
+              temperature_2m_max: flat(31),
+              wind_gusts_10m_max: flat(30),
+            },
+          },
+        })
+      : x.abort();
+  });
+  await page.goto('/');
+  const o = page.getByTestId('outlook');
+  await expect(o).toContainText(
+    'The risk cannot be assessed now. This does not mean that there is no danger.',
+  );
+  await expect(page.getByTestId('outlook-main')).toHaveCount(0);
+  await expect(o.locator('[data-hazard=rain]')).toContainText('Not rated');
+  up = true;
+  await o.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByTestId('outlook-main')).toContainText('Heavy rain and street flooding');
+  await expect(o.locator('[data-hazard=rain]')).toContainText('about 120 mm');
+  await expect(o.locator('[data-hazard=rain]')).toContainText('Very high');
+  expect(asked).toContain('latitude=13.1&longitude=80.25&');
+  await o.getByText('How good are these forecasts?').click();
+  await expect(o).toContainText('Your browser asked Open-Meteo itself');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

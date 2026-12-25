@@ -17,7 +17,7 @@ import { useGet } from '../lib/useApi';
 import { go } from '../lib/router';
 import { RIVERS, metres } from '../shared/places';
 import { outlook, riverLevel, SKILL, STATIONS, type Level, type PlaceForecast } from '../shared/outlook';
-import { OfficialLinks, SourceNote, Waiting, type OpenReply } from './OpenSource';
+import { SourceNote, Waiting, type OpenReply } from './OpenSource';
 import { PlaceBar, usePlace, type Spot } from './Place';
 import { btn } from './ui';
 
@@ -417,17 +417,6 @@ export default function Outlook({
           {rivers.value && <SourceNote r={rivers.value} />}
         </div>
       </details>
-      {full && (
-        <details className="group panel p-4 text-sm">
-          <summary className="flex cursor-pointer items-center gap-2 font-semibold">
-            <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
-            {t('Official warnings')}
-          </summary>
-          <div className="mt-3">
-            <OfficialLinks />
-          </div>
-        </details>
-      )}
     </div>
   );
 }

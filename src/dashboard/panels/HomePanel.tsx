@@ -445,8 +445,8 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
   return (
     <div className="space-y-5">
       {!staff && danger}
-      <section aria-labelledby="hm-o">
-        <h2 id="hm-o" className="mb-3 text-xl font-semibold tracking-tight">
+      <section aria-labelledby="hm-next">
+        <h2 id="hm-next" className="mb-3 text-xl font-semibold tracking-tight">
           {t('What may happen here in the next 7 days')}
         </h2>
         <Outlook full={false} />

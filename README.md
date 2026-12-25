@@ -19,7 +19,7 @@
 
 > **For research, teaching and preparedness. Not an emergency service.** No government body runs or endorses ResQNet. It issues no official alerts and cannot send help. **In an emergency in India, call 112.**
 
-![Command Centre](docs/screenshots/01-dashboard.jpg)
+![Command Centre with the 7-day outlook](docs/screenshots/01-dashboard.jpg)
 
 ## The problem
 
@@ -123,8 +123,8 @@ Without them the app still runs, and each page says what is missing.
 
 | Check | Result on 26 December 2026 |
 |---|---|
-| Unit | 178 passed |
-| Integration, on real PostgreSQL | 275 passed |
+| Unit | 182 passed |
+| Integration, on real PostgreSQL | 276 passed |
 | Browser: Chromium, Firefox, WebKit and a phone profile | Run by GitHub on every push. The last full local run, before the files were reorganised: 103 passed, 0 failed, 6 skipped |
 | Flood-night exercise with citizens and staff | 30 of 30 steps |
 | Agents on 60 new questions | 56 correct on the first run |

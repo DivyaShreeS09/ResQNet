@@ -130,6 +130,8 @@ One gap remains: hospital information separates government hospitals from those 
 
 ## 8. Test results
 
+*After the files were reorganised and the 7-day outlook was added on 26 December: 182 unit and 276 integration tests pass, and GitHub runs the browser tests on every push. The table below is the last full run on one computer, before that change.*
+
 Everything below ran on one final build on 26 December 2026, on one Windows computer. The browser groups ran one after another.
 
 | Check | Result |

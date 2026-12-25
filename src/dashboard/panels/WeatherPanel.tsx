@@ -642,6 +642,7 @@ export default function WeatherPanel() {
   };
   return (
     <div className="space-y-5" data-testid="weather">
+      <h2 className="text-xl font-semibold tracking-tight">{t('What may happen here in the next 7 days')}</h2>
       <Outlook at={spot} />
       <section className="panel p-5">
         <Head icon={CloudRain} title={t('Weather now and next')} />
