@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { t } from './i18n';
 import { api, type Listing } from './api';
+import { useAuth } from './auth';
 
 export interface ListingState<T> { loading: boolean; error: string | null; value: Listing<T> | null; reload: () => Promise<void> }
 export function useListing<T>(path: string | null, deps: unknown[] = []): ListingState<T> {
@@ -16,13 +17,15 @@ export function useListing<T>(path: string | null, deps: unknown[] = []): Listin
 }
 
 export function useGet<T>(path: string | null) {
+  const { config } = useAuth(), open = Boolean(path?.startsWith('/open/')), off = open && config?.features.openData === false, wait = open && !config;   // a server without open sources is not asked for them
   const [s, set] = useState<{ loading: boolean; error: string | null; value: T | null }>({ loading: Boolean(path), error: null, value: null });
   useEffect(() => {
     if (!path) { set({ loading: false, error: null, value: null }); return; }
+    if (off || wait) { set({ loading: wait, error: off ? t('Open weather sources are switched off on this server.') : null, value: null }); return; }
     let live = true; set({ loading: true, error: null, value: null });   // never show the previous selection's numbers under a new label
     api<T>(path).then(v => live && set({ loading: false, error: null, value: v }), e => live && set({ loading: false, error: (e as Error).message, value: null }));
     return () => { live = false; };
-  }, [path]);
+  }, [path, off, wait]);
   return s;
 }
 /** Loading and failure text for useGet. */

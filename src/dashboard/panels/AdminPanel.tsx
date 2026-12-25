@@ -31,9 +31,9 @@ export default function AdminPanel() {
     {msg && <p role="status" className="border border-op-border p-2 text-sm">{msg}</p>}
     <form onSubmit={create} className="grid max-w-2xl gap-2 sm:grid-cols-3">
       <select required className={field} value={f.userId} onChange={e => setF({ ...f, userId: e.target.value })} aria-label={t('Person')}><option value="">{t('Choose a person…')}</option>{users.value?.data.filter((u: any) => u.status === 'active').map((u: any) => <option key={u.id} value={u.id}>{u.email ?? u.id}</option>)}</select>
-      <select className={field} value={f.roleKey} onChange={e => setF({ ...f, roleKey: e.target.value })} aria-label={t('Role')}>{['emergency_responder', 'medical_personnel', 'shelter_manager', 'verified_volunteer', 'ngo_coordinator', 'local_authority', 'district_authority', 'state_authority', 'system_admin'].map(r => <option key={r} value={r}>{nice(r)}</option>)}</select>
+      <select className={field} value={f.roleKey} onChange={e => setF({ ...f, roleKey: e.target.value })} aria-label={t('Role')}>{['emergency_responder', 'medical_personnel', 'shelter_manager', 'verified_volunteer', 'ngo_coordinator', 'local_authority', 'district_authority', 'state_authority', 'research_analyst', 'system_admin'].map(r => <option key={r} value={r}>{nice(r)}</option>)}</select>
       <select className={field} value={f.areaId} onChange={e => setF({ ...f, areaId: e.target.value })} aria-label={t('Area')} required={f.roleKey !== 'system_admin'} disabled={f.roleKey === 'system_admin'}><option value="">{t('Choose an area…')}</option>{areas.value?.data.map(x => <option key={x.id} value={x.id}>{x.name} ({nice(x.level)})</option>)}</select>
-      <button className="bg-brand px-3 py-2 text-sm font-semibold text-ink sm:col-span-3">{t('Provision (pending)')}</button>
+      <button className="rounded-md bg-brand px-3 py-2 text-sm font-semibold text-ink hover:brightness-110 sm:col-span-3">{t('Provision (pending)')}</button>
     </form>
     <section aria-labelledby="ad-a"><h3 id="ad-a" className="mb-1 font-semibold">{t('Role assignments')}</h3>
       <input placeholder={t('Verification note (how identity was independently confirmed)')} className={`${field} mb-2 max-w-2xl`} value={note} onChange={e => setNote(e.target.value)} aria-label={t('Verification note')} />

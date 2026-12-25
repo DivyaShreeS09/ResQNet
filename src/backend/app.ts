@@ -12,6 +12,7 @@ import { errorHandler, notFoundHandler } from './errors.js';
 import { createEventHub } from './services/events.js';
 import { createAiProvider, type AiProvider } from './services/ai.js';
 import { createOsrmProvider, type RoutingProvider } from './services/routing.js';
+import { createStreets } from './services/valhalla.js';
 import { createLocalRoads } from './services/roadGraph.js';
 import { defaultProviders, type ProviderRegistry } from './services/notifications.js';
 import type { Deps } from './routes/shared.js';
@@ -24,12 +25,15 @@ import { reportRoutes } from './routes/reports.js';
 import { opsRoutes } from './routes/ops.js';
 import { dataPublicRoutes, dataAdminRoutes } from './routes/data.js';
 import { basemapRoutes, intelRoutes } from './routes/intel.js';
+import { analysisRoutes } from './routes/analysis.js';
+import { placeRoutes } from './routes/places.js';
+import { openRoutes } from './routes/open.js';
 import { hydrologyRoutes } from './routes/hydrology.js';
 import { aiRoutes, routingRoutes, simulationRoutes, eventRoutes } from './routes/services.js';
 
 export interface Overrides {
   db?: Db; ingestDb?: Db; verifier?: TokenVerifier; ai?: AiProvider | null; routing?: RoutingProvider | null; providers?: ProviderRegistry;
-  now?: () => Date; limits?: Partial<Record<'global' | 'reports' | 'track' | 'staff' | 'routing' | 'ai' | 'admin', { windowMs: number; max: number }>>;
+  now?: () => Date; openFetch?: typeof fetch; limits?: Partial<Record<'global' | 'reports' | 'track' | 'staff' | 'routing' | 'ai' | 'admin' | 'imagery' | 'tiles', { windowMs: number; max: number }>>;
 }
 
 const DEFAULT_LIMITS = {
@@ -39,6 +43,8 @@ const DEFAULT_LIMITS = {
   staff: { windowMs: 60_000, max: 240 },          // per signed-in person, so an office behind one address cannot block itself or the public
   routing: { windowMs: 60_000, max: 30 },
   ai: { windowMs: 60_000, max: 10 },
+  tiles: { windowMs: 60_000, max: 3000 },
+  imagery: { windowMs: 60_000, max: 30 },         // each one reads parts of large satellite files
   admin: { windowMs: 60_000, max: 60 },
 };
 
@@ -62,10 +68,10 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
   const hub = createEventHub(db);
   const verifier = o.verifier ?? createVerifier(config.auth);
   const ai = o.ai !== undefined ? o.ai : createAiProvider(config.ai);
-  const routing = o.routing !== undefined ? o.routing : config.routing.osrmUrl ? createOsrmProvider(config.routing.osrmUrl) : process.env.BASEMAP_DIR ? createLocalRoads() : null;
+  const routing = o.routing !== undefined ? o.routing : config.routing.valhallaUrl ? createStreets(config.routing.valhallaUrl, process.env.BASEMAP_DIR ? createLocalRoads() : null) : config.routing.osrmUrl ? createOsrmProvider(config.routing.osrmUrl) : process.env.BASEMAP_DIR ? createLocalRoads() : null;
   const providers = o.providers ?? defaultProviders(n => { void hub.publish({ type: 'notification.published', audience: 'scoped', permission: 'notifications.read', areaId: n.areaId, data: { id: n.id, title: n.title } }); });
   const ingestDb = o.ingestDb ?? createDb(config.ingestDatabaseUrl);
-  const deps: Deps = { config, db, ingestDb, audit, hub, ai, routing, providers, now: o.now ?? (() => new Date()) };
+  const deps: Deps = { config, db, ingestDb, audit, hub, ai, routing, providers, now: o.now ?? (() => new Date()), openFetch: o.openFetch };
   const L = { ...DEFAULT_LIMITS, ...o.limits };
 
   const app = express();
@@ -85,12 +91,16 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
   if (config.demo) app.use((_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });   // nobody should find a demonstration while searching for help
   app.use(express.json({ limit: '32kb' }));   // photos use their own raw-body route (routes/reports.ts)
   const lim = (cfg: { windowMs: number; max: number }, what: string, hint?: string, id = what, failClosed = false, perPerson = false) => limiter(cfg, what, hint, config.rateLimitStore === 'postgres' ? new PgRateLimitStore(db, id, failClosed) : undefined, perPerson);
-  app.use('/api', lim(L.global, 'API'));
+  // Map pieces have their own, larger allowance: moving a map asks for dozens at once and must not use up the one for reports.
+  const tiles = /^\/(basemap\/tiles|open\/satellite\/tile)\//, global = lim(L.global, 'API'), pieces = lim(L.tiles, 'map', undefined, 'tiles');
+  app.use('/api', (req, res, next) => (req.method === 'GET' && tiles.test(req.path) ? pieces : global)(req, res, next));
 
   const authn = authenticate({ db, verifier, audit });
   app.use('/api', publicRoutes(deps));
   app.use('/api', dataPublicRoutes(deps));
-  app.use('/api', basemapRoutes());
+  app.use('/api/open', openRoutes(deps, lim(L.imagery, 'satellite', 'Retry shortly.')));
+  app.use('/api/places', placeRoutes(deps));
+  app.use('/api', basemapRoutes(config.mapsDir));
   app.use('/api/me', authn, meRoutes(deps));
   app.use('/api/admin/data', lim(L.admin, 'admin', undefined, 'admin-data', true), authn, dataAdminRoutes(deps));
   app.use('/api/validation/hydrology', lim(L.admin, 'admin', undefined, 'validation-hydrology', true), authn, hydrologyRoutes(deps));
@@ -106,6 +116,7 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
   app.use('/api/notifications', authn, ops.notifications);
   app.use('/api/routing', lim(L.routing, 'routing', 'Retry shortly, or follow official instructions.'), routingRoutes(deps));
   app.use('/api/ai', lim(L.ai, 'AI'), authn, aiRoutes(deps));
+  app.use('/api/analysis', lim(L.ai, 'analysis'), authn, analysisRoutes(deps));
   app.use('/api/simulation', authn, simulationRoutes(deps));
   app.use('/api/events', eventRoutes(deps, authn));
 

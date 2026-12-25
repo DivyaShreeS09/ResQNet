@@ -1,0 +1,56 @@
+import { Router, type Response } from 'express';
+import { z } from 'zod';
+import { HttpError, wrap } from '../errors.js';
+import { createOpenCache, OPEN_SOURCES, OpenDataError, type Held } from '../open/cache.js';
+import { openSources } from '../open/sources.js';
+import { SCENE_ID, sentinel } from '../open/sentinel.js';
+import { DAILY, VIEWS, type DailyKey, type ViewKey } from '../../shared/satellite.js';
+import type { Deps } from './shared.js';
+
+const at = z.object({ lat: z.coerce.number().min(6).max(37.5), lng: z.coerce.number().min(68).max(97.5) });
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d)));
+/** Live and past environmental data from open sources, for everyone. Every answer names its source, its time and what kind of data it is. */
+export function openRoutes(d: Deps, compute: import('express').RequestHandler): Router {
+  const r = Router(); const on = d.config.openData.enabled, cache = createOpenCache(d.config.openData.dir, d.openFetch), src = openSources(cache, d.now), s2 = sentinel(cache); d.open = on ? { src, cache } : null;
+  r.use((_q, res, next) => (on ? next() : void res.status(503).json({ success: false, availability: 'unavailable', reason: 'open_data_off', error: { code: 'open_data_off', message: 'Open data sources are switched off on this server.' } })));
+  const send = async <T>(res: Response, source: string, f: Promise<Held<T>>) => { try { const h = await f, s = OPEN_SOURCES[source]; res.set('Cache-Control', 'public, max-age=300').json({ success: true, availability: 'available', stale: h.stale, fetchedAt: h.fetchedAt, source: { name: s.name, kind: s.kind, licence: s.licence, attribution: s.attribution, url: s.url, limits: s.limits }, data: h.data }); } catch (e) { fail(e); } };
+  const fail = (e: unknown): never => { if (e instanceof OpenDataError) throw new HttpError(e.reason.startsWith('not_found') || e.reason === 'outside_scene' ? 404 : 503, e.reason, e.reason === 'outside_scene' ? 'This picture does not cover the chosen place. Choose another date.' : e.reason.startsWith('not_found') ? 'The source holds nothing for this request.' : 'The source did not answer and no earlier copy is held. Try again in a few minutes.'); throw e; };
+
+  r.get('/sources', (_q, res) => { res.json({ success: true, data: cache.health() }); });
+  r.get('/weather', wrap(async (q, res) => { const p = at.parse(q.query); await send(res, 'weather', src.weather(p.lat, p.lng)); }));
+  r.get('/air', wrap(async (q, res) => { const p = at.parse(q.query); await send(res, 'air', src.air(p.lat, p.lng)); }));
+  r.get('/weather/state', wrap(async (_q, res) => { await send(res, 'weather', src.state()); }));
+  r.get('/weather/normal', wrap(async (q, res) => { const p = at.parse(q.query); await send(res, 'archive', src.normal(p.lat, p.lng)); }));
+  r.get('/weather/past', wrap(async (q, res) => { const p = at.extend({ from: day, to: day }).parse(q.query); if (p.from < '1950-01-01' || p.to < p.from || Date.parse(p.to) - Date.parse(p.from) > 370 * 86_400_000 || p.to >= d.now().toISOString().slice(0, 10)) throw new HttpError(400, 'bad_range', 'Choose up to one year, between 1950 and yesterday.'); await send(res, 'archive', src.past(p.lat, p.lng, p.from, p.to)); }));
+  r.get('/rivers', wrap(async (_q, res) => { await send(res, 'river', src.rivers()); }));
+  r.get('/sea', wrap(async (_q, res) => { await send(res, 'marine', src.sea()); }));
+  r.get('/fires', wrap(async (_q, res) => { await send(res, 'fire', src.fires()); }));
+  r.get('/quakes', wrap(async (_q, res) => { await send(res, 'quake', src.quakes()); }));
+  r.get('/alerts', wrap(async (_q, res) => { await send(res, 'gdacs', src.alerts()); }));
+
+  r.get('/satellite/tile/:layer/:day/:z/:x/:y', wrap(async (q, res) => {
+    const p = z.object({ layer: z.enum(Object.keys(DAILY) as [DailyKey, ...DailyKey[]]), day, z: z.coerce.number().int().min(0).max(12), x: z.coerce.number().int().min(0).max(4095), y: z.coerce.number().int().min(0).max(4095) }).parse(q.params), l = DAILY[p.layer]; if (p.z > l.zoom || p.day < l.from) throw new HttpError(404, 'not_found', 'No picture at this zoom or date.');
+    try { const old = Date.parse(p.day) < d.now().getTime() - 5 * 86_400_000, f = await cache.raw('gibs', `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${l.id}/default/${p.day}/${l.set}/${p.z}/${p.y}/${p.x}.${l.ext}`, old ? 43_200 : 180, { maxBytes: 3_000_000 }); res.type(l.ext === 'jpg' ? 'image/jpeg' : 'image/png').set({ 'Cache-Control': `public, max-age=${old ? 604800 : 3600}`, 'X-Fetched-At': f.fetchedAt }).send(f.body); } catch (e) { fail(e); }
+  }));
+  r.get('/satellite/scenes', wrap(async (q, res) => { const p = at.extend({ from: day, to: day, cloud: z.coerce.number().min(0).max(100).default(100) }).parse(q.query); if (p.from < '2015-07-01' || p.to < p.from) throw new HttpError(400, 'bad_range', 'Sentinel-2 pictures start in July 2015.'); await send(res, 'sentinel', s2.scenes(p.lat, p.lng, p.from, p.to, p.cloud)); }));
+  const km = z.coerce.number().min(4).max(60).default(20), id = z.string().regex(SCENE_ID), snap = (n: number) => Math.round(n * 1000) / 1000;
+  const image = async (res: Response, f: Promise<unknown>) => { const s = OPEN_SOURCES.sentinel; try { res.set('Cache-Control', 'public, max-age=86400').json({ success: true, source: { name: s.name, kind: s.kind, licence: s.licence, attribution: s.attribution, url: s.url, limits: s.limits }, data: await f }); } catch (e) { fail(e); } };
+  r.get('/satellite/view', compute, wrap(async (q, res) => { const p = at.extend({ scene: id, view: z.enum(Object.keys(VIEWS) as [ViewKey, ...ViewKey[]]), km }).parse(q.query); await image(res, s2.view(p.scene, p.view, snap(p.lat), snap(p.lng), p.km)); }));
+  r.get('/satellite/change', compute, wrap(async (q, res) => { const p = at.extend({ before: id, after: id, km }).parse(q.query); await image(res, s2.change(p.before, p.after, snap(p.lat), snap(p.lng), p.km)); }));
+
+  /** Records that may be shown to anyone: storms (NOAA IBTrACS, public domain) and past events written from cited public documents. */
+  const svc = (fn: (c: any) => Promise<any>): Promise<any> => d.db.withContext({ kind: 'service' }, fn);
+  r.get('/history/cyclones', wrap(async (_q, res) => {
+    const rows = await svc(c => c.query(`SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(observed_on)::text AS "endsOn", max(coalesce((properties->>'windNewDelhiKt')::float,(properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(80.27,13.08),4326)::geography))/1000)::int AS "nearestKm" FROM hazard_records WHERE kind='cyclone_position' GROUP BY 1 HAVING min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(79.5,11),4326)::geography)) < 900000 ORDER BY 3 DESC`));
+    res.json({ success: true, availability: rows.rows.length ? 'available' : 'no_data', source: 'NOAA IBTrACS v04r01', data: rows.rows });
+  }));
+  r.get('/history/cyclones/:sid', wrap(async (q, res) => {
+    const sid = z.string().regex(/^[A-Z0-9]{13}$/).parse(q.params.sid), rows = await svc(c => c.query(`SELECT observed_at AS at, ST_Y(location) AS lat, ST_X(location) AS lng, (properties->>'windNewDelhiKt')::float AS "windNewDelhiKt", (properties->>'windUsaKt')::float AS "windUsaKt" FROM hazard_records WHERE kind='cyclone_position' AND properties->>'sid'=$1 ORDER BY observed_at`, [sid]));
+    if (!rows.rows.length) throw new HttpError(404, 'not_found', 'This storm is not on record.'); res.json({ success: true, data: rows.rows });
+  }));
+  r.get('/history/events', wrap(async (_q, res) => {
+    const rows = await svc(c => c.query(`SELECT e.slug, e.name, e.hazards, e.starts_on::text AS "startsOn", e.ends_on::text AS "endsOn", e.areas, e.facts, e.uncertainty, e.cyclone_sid AS "cycloneSid", (SELECT json_agg(json_build_object('ref', f.ref, 'organisation', f.organisation, 'title', f.title, 'url', f.url) ORDER BY f.ref) FROM hazard_event_references f WHERE f.event_id=e.id) AS refs FROM hazard_events e ORDER BY e.starts_on DESC`));
+    res.json({ success: true, availability: rows.rows.length ? 'available' : 'no_data', data: rows.rows });
+  }));
+  return r;
+}

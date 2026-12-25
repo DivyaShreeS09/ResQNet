@@ -29,7 +29,7 @@ async function setup() {
   } finally { await c.end(); }
 }
 function start() {
-  const app = spawn(process.execPath, ['dist/server.cjs'], { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'development', TRAINING_MODE: 'true', SERVE_DIST: 'true', PORT: process.env.PORT ?? '3000', HOST: '127.0.0.1', SIMULATION_ENABLED: 'true', INGEST_WORKER_ENABLED: 'false', BASEMAP_DIR: path.join(DATA, 'basemap'), SCIENCE_DIR: path.join(DATA, 'science'),
+  const app = spawn(process.execPath, ['dist/server.cjs'], { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'development', TRAINING_MODE: 'true', SERVE_DIST: 'true', PORT: process.env.PORT ?? '3000', HOST: '127.0.0.1', SIMULATION_ENABLED: 'true', INGEST_WORKER_ENABLED: 'false', BASEMAP_DIR: path.join(DATA, 'basemap'), MAPS_DIR: path.join(DATA, 'maps'), OPEN_DATA_ENABLED: 'true', OPEN_DATA_DIR: path.join(DATA, 'open-cache'), ROUTING_VALHALLA_URL: 'http://127.0.0.1:8002', SCIENCE_DIR: path.join(DATA, 'science'),
     AI_PROVIDER: 'ollama', OLLAMA_BASE_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen3:8b', AI_TIMEOUT_MS: '120000', DATABASE_URL: `postgres://resqnet_api:resqnet_api_local_only@127.0.0.1:55440/${DB}`, AUTH_ISSUER: `${AUTH}/auth/v1`, AUTH_JWT_SECRET: SECRET, AUTH_PUBLIC_URL: AUTH } });
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => app.kill(s)); app.on('exit', code => process.exit(code ?? 0));
 }

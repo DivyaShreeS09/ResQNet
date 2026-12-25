@@ -14,7 +14,7 @@ export const CONTROLS: Record<Disaster, [Control, Control]> = {
   tsunami: [{ label: 'Wave height at the coast', unit: 'm', min: 1, max: 12, step: 0.5, start: 4 }, { label: 'Time until it arrives', unit: 'min', min: 10, max: 240, step: 10, start: 60 }],
 };
 export const FRAMES = [0, 30, 60, 180, 360, 720, 1440] as const;
-export const ASSET_LABELS = { hospital: 'Hospital', police: 'Police station', fire_station: 'Fire station', power_substation: 'Power substation', power_plant: 'Power plant', relief: 'Possible relief centre', road: 'Main road', bridge: 'Bridge', telecom: 'Telephone exchange', water: 'Water pumping', drain: 'Storm drain pumps', hazard: 'Hazard area' } as const;
+export const ASSET_LABELS = { hospital: 'Hospital', police: 'Police station', fire_station: 'Fire station', power_substation: 'Power substation', power_plant: 'Power plant', relief: 'Possible relief centre', road: 'Main road', bridge: 'Bridge', station: 'Railway or metro station', telecom: 'Telephone exchange', water: 'Water pumping', drain: 'Storm drain pumps', hazard: 'Hazard area' } as const;
 export type AssetKind = keyof typeof ASSET_LABELS;
 export const STATUS_LABELS = { OPERATIONAL: 'Operational', AT_RISK: 'At risk', DISRUPTED: 'Disrupted', CRITICAL: 'Critical', FAILED: 'Failed' } as const;
 export type AssetStatus = keyof typeof STATUS_LABELS;
@@ -23,8 +23,8 @@ export const DEPENDENCIES = {
   power: { label: 'Power supply', basis: 'Assumed: each place is fed by its nearest mapped substation. The real network is not published.' },
   feed: { label: 'Bulk power', basis: 'Assumed: the nearest mapped plant helps to feed the substation. A grid has other feeds, so losing it is a risk, not a failure.' },
   access: { label: 'Road access', basis: 'Assumed: people reach the place by its nearest main road.' },
-  telecom: { label: 'Telephone link', basis: 'Assumed: one exchange serves the area. Its position is not mapped.' },
-  water: { label: 'Water supply', basis: 'Assumed: one pumping station serves the area. Its position is not mapped.' },
+  telecom: { label: 'Telephone link', basis: 'Assumed: the nearest mapped telephone site serves the area, or one site without a known position when none is mapped.' },
+  water: { label: 'Water supply', basis: 'Assumed: the nearest mapped water works serves the area, or one station without a known position when none is mapped.' },
   drainage: { label: 'Storm drainage', basis: 'Assumed: without pumps, water stays on the lowest main road.' },
   crossing: { label: 'River crossing', basis: 'The road crosses the Adyar here on the map.' },
 } as const;

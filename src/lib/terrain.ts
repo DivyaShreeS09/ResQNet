@@ -13,4 +13,4 @@ export function heightAt(t: Terrain, lat: number, lng: number): number | null {
   return x < 0 || y < 0 || x >= t.width || y >= t.height ? null : t.grid[y * t.width + x] / 10;
 }
 /** Every layer the map and the 3D view need. Fetching them once lets the service worker keep a copy. */
-export const OFFLINE_LAYERS = ['states', 'lakes', 'rivers', 'coast', 'places', 'osm-roads', 'osm-waterways', 'osm-waterbodies', 'osm-districts', 'osm-rail', 'osm-footprints', 'osm-infrastructure', 'terrain', 'terrain-grid.bin', 'terrain-hillshade.png'];
+export const OFFLINE_LAYERS = ['states', 'lakes', 'rivers', 'coast', 'places', 'osm-roads', 'osm-waterways', 'osm-waterbodies', 'osm-districts', 'osm-rail', 'osm-footprints', 'osm-infrastructure', 'terrain', 'terrain-grid.bin', 'terrain-hillshade.png', 'satellite', 'satellite-chennai.webp'];

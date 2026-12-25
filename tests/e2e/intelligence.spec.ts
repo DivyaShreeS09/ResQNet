@@ -94,5 +94,5 @@ test('public map is drawn from local layers with attribution, and a report writt
 test('the app opens again with no connection, and nothing outside this machine was contacted', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'offline reload is only simulated reliably in Chromium');
   await block(page); await page.goto('/app/map'); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await context.setOffline(true); await page.reload();
-  await expect(page.getByText('Could not reach the server')).toBeVisible(); await context.setOffline(false); expect(external).toEqual([]);
+  await expect(page.getByText('Could not reach the server')).toBeVisible(); await expect(page.locator('.leaflet-container').first()).toBeVisible(); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await page.goto('/app/report'); await expect(page.getByRole('button', { name: 'Send report' })).toBeVisible(); await context.setOffline(false); expect(external).toEqual([]);
 });

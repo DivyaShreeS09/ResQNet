@@ -22,6 +22,7 @@ export async function setLang(l: Lang) {
   subs.forEach(f => f());
 }
 export function savedLang(): Lang { try { const l = localStorage.getItem(KEY); if (l === 'en' || l === 'ta') return l; } catch { /* use the browser's */ } return navigator.language.startsWith('ta') ? 'ta' : 'en'; }
+export const onLang = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useLang = () => useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => lang);
 
 /** A stored code such as `in_progress`, in the reader's language. */

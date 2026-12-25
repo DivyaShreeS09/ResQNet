@@ -7,21 +7,28 @@ import { requireAuth, requirePermission } from '../auth/middleware.js';
 import { wrap } from '../errors.js';
 import { HAZARDS } from '../../shared/hazards.js';
 import type { Deps } from './shared.js';
+import { createTiles } from '../services/tiles.js';
 
 export const INTEL_NOTICE = 'Historical and supplementary information for analysis. Not a warning, forecast or current situation report. Records from NASA, NOAA, USGS, Copernicus and OpenStreetMap are not Government of India observations.';
 const KINDS = ['earthquake', 'cyclone_position', 'tsunami_observation', 'fire_detection'] as const;
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** Openly licensed map layers for everyone. Served from this machine (BASEMAP_DIR); no tile server is contacted. */
-export function basemapRoutes(): Router {
+export function basemapRoutes(mapsDir?: string): Router {
+  const tiles = createTiles(mapsDir);
   const r = Router(); const cache = new Map<string, Buffer>();
+  r.get('/basemap/tiles/info', wrap(async (_req, res) => { const i = await tiles.info(); if (!i) return void res.json({ success: true, availability: 'unavailable', reason: 'This map layer is not installed on this server.', data: null }); res.set('Cache-Control', 'public, max-age=3600').json({ success: true, data: i }); }));
+  r.get('/basemap/tiles/:z/:x/:y', wrap(async (req, res) => {
+    const p = z.object({ z: z.coerce.number().int().min(0).max(14), x: z.coerce.number().int().min(0), y: z.coerce.number().int().min(0) }).parse(req.params); const b = await tiles.tile(p.z, p.x, p.y); if (!b) return void res.status(404).json({ success: false, availability: 'unavailable', reason: 'This map layer is not installed on this server.' });
+    res.type('application/x-protobuf').set('Cache-Control', 'public, max-age=604800').set('Content-Encoding', 'gzip').send(gzipSync(b));   // an empty tile is a real answer: nothing is mapped there
+  }));
   r.get('/basemap/:layer', wrap(async (req, res) => {
-    const layer = z.enum(['states', 'coast', 'rivers', 'lakes', 'places', 'osm-roads', 'osm-waterways', 'osm-waterbodies', 'osm-districts', 'osm-rail', 'osm-footprints', 'osm-infrastructure', 'terrain', 'terrain-grid.bin', 'terrain-hillshade.png']).parse(req.params.layer);
+    const layer = z.enum(['states', 'coast', 'rivers', 'lakes', 'places', 'osm-roads', 'osm-waterways', 'osm-waterbodies', 'osm-districts', 'osm-rail', 'osm-footprints', 'osm-infrastructure', 'terrain', 'terrain-grid.bin', 'terrain-hillshade.png', 'satellite', 'satellite-chennai.webp', 'satellite-chennai-detail.webp']).parse(req.params.layer);
     const dir = process.env.BASEMAP_DIR; let body = cache.get(layer);
     if (!body && dir) { try { body = gzipSync(await fs.readFile(path.join(dir, layer.includes('.') ? layer : `${layer}.geojson`))); cache.set(layer, body); } catch { /* reported below */ } }
     if (!body) { res.status(404).json({ success: false, availability: 'unavailable', reason: 'This map layer is not installed on this server.' }); return; }
     // Every browser that can run the app accepts gzip; the layers are only stored compressed.
-    res.type(layer.endsWith('.png') ? 'image/png' : layer.endsWith('.bin') ? 'application/octet-stream' : 'application/json').set({ 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=86400' }).send(body);
+    res.type(layer.endsWith('.png') ? 'image/png' : layer.endsWith('.webp') ? 'image/webp' : layer.endsWith('.bin') ? 'application/octet-stream' : 'application/json').set({ 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=86400' }).send(body);
   }));
   return r;
 }

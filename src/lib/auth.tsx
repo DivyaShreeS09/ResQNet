@@ -5,7 +5,7 @@ import { t } from './i18n';
 import { api, setAuthExpiredHandler, setTokenProvider } from './api';
 
 export interface Assignment { roleKey: string; areaId: string | null; permissions?: string[] }
-export interface PublicConfig { environment: string; training: boolean; demo: boolean; auth: { enabled: boolean; url?: string; anonKey?: string }; features: { simulation: boolean; ai: string; routing: boolean; sms: boolean; cellBroadcast: boolean; push: boolean }; notice: string }
+export interface PublicConfig { environment: string; training: boolean; demo: boolean; auth: { enabled: boolean; url?: string; anonKey?: string }; features: { simulation: boolean; ai: string; routing: boolean; openData: boolean; sms: boolean; cellBroadcast: boolean; push: boolean }; notice: string }
 interface Me { id: string; email: string | null; displayName: string | null; assignments: Assignment[] }
 
 interface Ctx {

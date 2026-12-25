@@ -6,6 +6,8 @@ import { addLocalLayers } from '../../lib/localMap';
 import { Status, useGet } from '../../lib/useApi';
 import { btn } from '../../components/ui';
 import { isDark, useDark } from '../../lib/theme';
+import Chart from '../../components/Chart';
+import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 
 /**
  * Restricted VALIDATION workspace for hydrological telemetry (National Water Data Portal, Tamil Nadu SW&GW Department).
@@ -104,10 +106,10 @@ export default function HydrologyPanel() {
   const [tab, setTab] = useState<Tab>('stations');
   const [qf, setQf] = useState<'' | Q>(''); const [chennai, setChennai] = useState(false);
   const st = useGet<{ data: Station[] }>(`/validation/hydrology/stations?${new URLSearchParams({ ...(qf ? { quantity: qf } : {}), ...(chennai ? { chennai: '1' } : {}) })}`);
-  const [sel, setSel] = useState<string | null>(null); const [from, setFrom] = useState(''); const [to, setTo] = useState('');
+  const [find, setFind] = useState(''); const [sel, setSel] = useState<string | null>(null); const [from, setFrom] = useState(''); const [to, setTo] = useState('');
   const ser = useGet<Series>(sel ? `/validation/hydrology/series?${new URLSearchParams({ station: sel, bucket: 'day', ...(from ? { from } : {}), ...(to ? { to } : {}) })}` : null);
   const qd = useGet<QDetail>(sel ? `/validation/hydrology/quality/station?station=${sel}` : null);
-  const stations = st.value?.data ?? []; const selected = stations.find(s => s.id === sel);
+  const stations = useMemo(() => { const w = find.trim().toLowerCase(); return (st.value?.data ?? []).filter(s => !w || `${s.name} ${s.districtName ?? ''}`.toLowerCase().includes(w)); }, [st.value, find]); const selected = stations.find(s => s.id === sel);
   const years = useMemo(() => { if (!selected) return [] as number[]; const a = +selected.firstLocal.slice(0, 4), b = +selected.lastLocal.slice(0, 4); return Array.from({ length: b - a + 1 }, (_, i) => a + i); }, [selected]);
 
   // Offline map: local context layers only. No tile server is contacted.
@@ -132,7 +134,7 @@ export default function HydrologyPanel() {
 
   return (
     <div className="space-y-4" data-testid="hydrology-panel">
-      <div role="note" className="border-2 border-warning px-3 py-2 text-sm"><b>{t('VALIDATION WORKSPACE.')}</b> {t('Unapproved hydrological telemetry from the Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal. Not an official warning, forecast or flood assessment. Restricted to authorised validation users.')}</div>
+      <div role="note" className="border-l-4 border-gold bg-gold/8 px-4 py-2.5 text-[13px]"><b>{t('VALIDATION WORKSPACE.')}</b> {t('Unapproved hydrological telemetry from the Tamil Nadu Surface Water and Ground Water Department, published on the National Water Data Portal. Not an official warning, forecast or flood assessment. Restricted to authorised validation users.')}</div>
       {ov.loading ? <p role="status">{t('Loading overview…')}</p> : ov.error || !ov.value ? <p role="alert">{t('Could not load the validation data: {0}. Nothing is substituted.', [ov.error ?? t('unavailable')])}</p> : <>
         {ov.value.snapshots.length === 0 ? <p role="status" className="text-sm">{t('No hydrological snapshot has been imported into this database. Nothing is shown.')}</p> : <>
         <ul className="list-disc pl-5 text-xs text-text-muted">{ov.value.caveats.map(c => <li key={c}>{t(c)}</li>)}</ul>
@@ -156,10 +158,11 @@ export default function HydrologyPanel() {
           <section aria-labelledby="h-m"><h2 id="h-m" className="mb-1 text-sm font-semibold">{t('Monitoring stations')}</h2>
             <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
               <label>{t('Type')} <select value={qf} onChange={e => { setQf(e.target.value as '' | Q); setSel(null); }} className="ml-1"><option value="">{t('All')}</option>{(Object.keys(QL) as Q[]).map(k => <option key={k} value={k}>{t(QL[k])}</option>)}</select></label>
+              <label>{t('Find a station or district')} <input type="search" value={find} onChange={e => setFind(e.target.value)} className="ml-1 w-44" data-testid="station-search" /></label>
               <label className="flex items-center gap-1"><input type="checkbox" checked={chennai} onChange={e => { setChennai(e.target.checked); setSel(null); }} /> {t('Chennai only')}</label>
               <span className="text-xs text-text-muted">{t('{0} station(s). Positions are as published (datum not stated); no administrative boundary is applied.', [stations.length])}</span>
             </div>
-            <div className="mb-1 text-xs" data-testid="basemap-status" role="status">{base === 'loading' ? t('Loading local map layers…') : base === 'local' ? t('Offline map: local layers loaded (Natural Earth, public domain; context only, not government boundaries). No network request is made for the map.') : t('Map layers unavailable (BASEMAP_DIR not configured on the server). Stations are listed in the table; nothing is drawn.')}</div>
+            <div className="mb-1 text-xs" data-testid="basemap-status" role="status">{base === 'loading' ? t('Loading local map layers…') : base === 'local' ? t('Map drawn from the copy on this server. Outlines are for orientation and are not government boundaries. No other site is contacted for the map.') : t('Map layers unavailable (BASEMAP_DIR not configured on the server). Stations are listed in the table; nothing is drawn.')}</div>
             <div ref={el} className="h-96 w-full border border-op-border" role="application" aria-label={t('Map of hydrological monitoring stations')} />
             <ul className="mt-1 flex flex-wrap gap-3 text-xs" aria-label={t('Map legend')}>{(Object.keys(QL) as Q[]).map(k => <li key={k}><span aria-hidden style={{ color: colour(k) }}>●</span> {t(QL[k])}</li>)}</ul>
             <div tabIndex={0} role="group" aria-label={t('Table, scrolls sideways or down')} className="mt-2 max-h-56 overflow-auto"><table className="w-full text-left text-xs"><caption className="sr-only">{t('Monitoring stations')}</caption><thead><tr><th className="p-1">{t('Station')}</th><th>{t('Type')}</th><th>{t('District (as published)')}</th><th>{t('Readings')}</th><th>{t('First')}</th><th>{t('Newest')}</th><th>{t('Flags')}</th></tr></thead>
@@ -178,6 +181,7 @@ export default function HydrologyPanel() {
                   <div><dt className="text-text-muted">{t('Longest gap between readings')}</dt><dd>{ser.value.coverage.longestGapHours === null ? t('not computable') : `${ser.value.coverage.longestGapHours} h`}</dd></div><div className="col-span-3"><dt className="text-text-muted">{t('Unit and gap analysis')}</dt><dd>{t(ser.value.unit)}. {t(ser.value.coverage.gapAnalysis)}</dd></div></dl>
                 {ser.value.station.quantity === 'river_water_level_m' && <p className="text-xs text-text-muted">{t('Gauge fields as published: {0}. Their meaning (datum) is not confirmed.', [Object.entries(ser.value.station.gauge ?? {}).map(([k, v]) => `${k}=${v}`).join(', ')])}</p>}
                 {ser.value.truncated && <p role="status" className="text-xs">{t('Result truncated at 5,000 points; narrow the date range.')}</p>}
+                {selected && isRain(selected.quantity) && <ModelCheck key={`model-${sel}`} st={selected} days={ser.value.data} from={from} to={to} />}
                 <h3 className="mt-3 text-sm font-semibold">{t('Days with published readings')}</h3><Calendar key={sel!} station={sel!} years={years} /></>}</>}
           </section></div>}
 
@@ -190,6 +194,20 @@ export default function HydrologyPanel() {
       </>}
     </div>
   );
+}
+
+/** The gauge beside a weather model on the days both hold. A large difference is a reason to look, not a proof of a fault on either side. */
+function ModelCheck({ st, days, from, to }: { st: Station; days: Pt[]; from: string; to: string }) {
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10), latest = iso(Date.now() - 7 * 864e5), last = to && to < st.lastLocal.slice(0, 10) ? to : st.lastLocal.slice(0, 10), end = last < latest ? last : latest, first = from > st.firstLocal.slice(0, 10) ? from : st.firstLocal.slice(0, 10), year = iso(Date.parse(end) - 364 * 864e5), start = first > year ? first : year; const dark = useDark();
+  const m = useGet<OpenReply<{ daily: { time: string[]; precipitation_sum: (number | null)[] } }>>(start < end ? `/open/weather/past?lat=${st.lat}&lng=${st.lon}&from=${start}&to=${end}` : null);
+  const d = m.value?.data.daily, held = new Map(days.filter(p => p.t.length === 10).map(p => [p.t, p.sum ?? null])), rows = (d?.time ?? []).map((x, i) => ({ day: x, gauge: held.get(x) ?? null, model: d!.precipitation_sum[i] })), both = rows.filter(x => x.gauge !== null && x.model !== null), sum = (k: 'gauge' | 'model') => Math.round(both.reduce((a, x) => a + x[k]!, 0));
+  const odd = both.filter(x => Math.abs(x.gauge! - x.model!) >= 50).sort((a, b) => Math.abs(b.gauge! - b.model!) - Math.abs(a.gauge! - a.model!)).slice(0, 8), step = Math.ceil(rows.length / 8) || 1;
+  return <section className="mt-4 space-y-2" data-testid="model-check"><h3 className="text-sm font-semibold">{t('The gauge beside a weather model')}</h3>
+    {!d ? <Waiting s={m} what={t('Past weather')} /> : !both.length ? <p className="text-sm">{t('The gauge and the model share no day in this range.')}</p> : <>
+      <p className="max-w-prose text-sm">{t('{0} to {1}: on {2} days with both, the gauge file adds up to {3} mm and the model to {4} mm.', [start, end, both.length, sum('gauge'), sum('model')])}</p>
+      <Chart title={t('Rain each day')} unit="mm" labels={rows.map(x => x.day)} lines={[{ name: t('Gauge (unapproved)'), colour: dark ? '#4f9bd9' : '#1d5f96', values: rows.map(x => x.gauge) }, { name: t('Weather model'), colour: dark ? '#e0702f' : '#c2571a', values: rows.map(x => x.model), dash: true }]} tick={(l, i) => (i % step ? null : l.slice(2))} />
+      {odd.length > 0 && <div className="text-sm"><b>{t('Days that differ by 50 mm or more')}</b><ul className="mt-1 grid gap-x-6 text-xs sm:grid-cols-2">{odd.map(x => <li key={x.day} className="font-mono">{t('{0}: gauge {1} mm, model {2} mm', [x.day, x.gauge!.toFixed(1), x.model!.toFixed(1)])}</li>)}</ul></div>}
+      <p className="text-xs text-text-muted">{t('A difference is a reason to look, not proof of a fault. The model smooths local cloudbursts, and the gauge may count its day from the morning, not from midnight.')}</p>{m.value && <SourceNote r={m.value} />}</>}</section>;
 }
 
 function QualityTab({ chennai, setChennai, sel, setSel, qd }: { chennai: boolean; setChennai: (b: boolean) => void; sel: string | null; setSel: (s: string) => void; qd: { loading: boolean; error: string | null; value: QDetail | null } }) {

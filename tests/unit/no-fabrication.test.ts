@@ -24,7 +24,11 @@ describe('repository guard: no fabricated operational data', () => {
   ];
   for (const [name, re] of banned) it(`has no ${name} outside the simulation module`, () => {
     const hits = operational.filter(f => re.test(fs.readFileSync(f, 'utf8'))).map(rel);
-    expect(hits).toEqual([]);
+    // NASA FIRMS is now really read by the server; its name may stand only where the source is defined.
+    expect(hits).toEqual(name === 'unsupported realtime claims' ? ['src/backend/open/cache.ts'] : []);
+  });
+  it('the source file may name NASA FIRMS and makes no other live claim', () => {
+    expect(fs.readFileSync(path.join(ROOT, 'src/backend/open/cache.ts'), 'utf8').match(/Real-Time AI|live satellite|Sentinel-1 SAR/i)).toBeNull();
   });
   it('the simulation module is imported only by the gated simulation route', () => {
     const importers = operational.filter(f => /from\s+['"][./]*(?:\.\.\/)*simulation\//.test(fs.readFileSync(f, 'utf8'))).map(rel);

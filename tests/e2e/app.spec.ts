@@ -24,14 +24,14 @@ test.describe('public experience', () => {
     await expect(page.getByRole('heading', { name: /Verified facilities/i })).toBeVisible();
     await expect(page.getByText(/No verified facilities are loaded/i)).toBeVisible();
     await expect(page.getByText(/No reports have been verified/i)).toBeVisible();
-    await expect(page.getByText(/No live weather, river-level, satellite or hazard layers are shown/i)).toBeVisible();
+    await expect(page.getByText(/No official live warning, river-gauge or hazard source is connected/i)).toBeVisible();
   });
 
   test('anonymous visitor sees no operational, simulation or admin tabs', async ({ page }) => {
     await page.goto('/app');
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav.getByRole('button', { name: 'Map View', exact: true })).toBeVisible();
-    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
     await expect(page.getByText(/role/i).filter({ hasText: /switch/i })).toHaveCount(0);
   });
 
@@ -68,7 +68,7 @@ test.describe('public experience', () => {
     test.skip(info.project.name === 'mobile', 'keyboard navigation checked on desktop');
     await page.goto('/');
     const main = page.getByRole('button', { name: 'Citizen portal' }).first();
-    for (let i = 0; i < 8 && !(await main.evaluate(e => e === document.activeElement)); i++) await page.keyboard.press('Tab');   // page links, language, colours, console, then the portal
+    for (let i = 0; i < 14 && !(await main.evaluate(e => e === document.activeElement)); i++) await page.keyboard.press('Tab');   // logo, five page links, language, colours, entry, two hero links, then the portal
     await expect(main).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/app\/report$/);
@@ -121,7 +121,7 @@ test.describe('sign-in against real local GoTrue', () => {
     await expect(page.getByText(email).first()).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav.getByRole('button', { name: 'Account' })).toBeVisible();
-    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations', 'Hydrology and history', 'Satellite', 'Assistant']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations']) await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
     // wrong password is rejected
     await page.getByRole('button', { name: 'Sign out' }).click();
     await nav.getByRole('button', { name: 'Sign in' }).click();

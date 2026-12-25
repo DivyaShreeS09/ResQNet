@@ -26,6 +26,7 @@ export interface TwinData {
   places: { id: string; kind: string; name: string | null; lat: number; lng: number }[];
   roads: { c: string; n?: string | null; line: [number, number][] }[];                             // [lng, lat]
   buildings?: { id: string; kind: string; name: string | null; lat: number; lng: number }[];       // mapped community buildings: candidates only, not designated relief centres
+  sites?: { id: string; kind: string; name: string | null; lat: number; lng: number }[];             // mapped water works, telephone sites and stations
   adyar?: [number, number][][];                                                                    // the Adyar river, [lng, lat]
   radar2015?: { width: number; height: number; stepDeg: number; mask: Uint8Array };                 // where radar saw new open water in November and December 2015; same corner as the terrain
 }

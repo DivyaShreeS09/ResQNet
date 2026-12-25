@@ -1,10 +1,17 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.png">
+    <img src="public/brand/logo-light.png" alt="ResQNet" width="360">
+  </picture>
+</p>
+
 # ResQNet
 
 AI-assisted disaster command centre and citizen portal for Tamil Nadu, starting with Chennai. English and Tamil.
 
 > **Research build, not an emergency service.** ResQNet is an independent project. No government body runs, endorses or authorises it. It issues no official alerts and cannot send help. **In an emergency in India, call 112.**
 
-![Dashboard for a state officer](docs/screenshots/01-dashboard.jpg)
+![Command Centre for a state officer](docs/screenshots/01-dashboard.jpg)
 
 *All screenshots show a training copy. Its areas, people, incidents and stock are made up.*
 
@@ -12,7 +19,7 @@ AI-assisted disaster command centre and citizen portal for Tamil Nadu, starting 
 
 | Section | What a person can do |
 |---|---|
-| Dashboard | See incidents, stock, shelters and hospitals, with a summary from the agents |
+| Command Centre | See incidents, stock, shelters and hospitals, with a summary from the agents |
 | Cascading AI | Follow a disaster from power to hospitals, roads and shelters over 24 hours; compare responses |
 | Incidents | Review citizen reports, open incidents, assign and close them; colleagues see changes at once |
 | Map View | Switch layers and map styles, measure, plan a route, play a water scenario |
@@ -35,7 +42,7 @@ Simulations, drills and cascading analysis are **exercises on real terrain and m
 
 ## What it does not do
 
-- **No live data.** No official alert, weather or river feed is connected. An empty map does not mean there is no hazard.
+- **No official live feed.** Weather, river flow and pictures come from open models and satellites and are labelled so. No official alert or river gauge is connected. An empty map does not mean there is no hazard.
 - **No predictions.** There is no flood forecast, damage estimate or count of people affected.
 - **No dispatch.** A received report does not mean anyone has read it or that help is coming.
 - **No safe-route advice.** The route finder uses stored main roads and knows nothing about closures or flooding today. No route is ever labelled safe.
@@ -90,6 +97,8 @@ npm run admin:bootstrap -- --email you@example.org --note "how you verified this
 ```
 
 Maps, satellite studies and the 3D view need two folders that are not in the repository. The scripts in `scripts/acquire` and `scripts/science` build them; set `BASEMAP_DIR` and `SCIENCE_DIR`. Without them the pages say what is missing.
+
+**Street map, place search and road routing for all of Tamil Nadu** are built by [street-map.sh](scripts/acquire/street-map.sh) from one OpenStreetMap download. **Weather, satellite pictures and other open sources** start with `OPEN_DATA_ENABLED=true`; [docs/DATA.md](docs/DATA.md) lists them.
 
 **Training copy.** With an imported `resqnet_validation` database, `npm run build && npm run training:setup && npm run training:start` starts a practice copy with made-up people and areas.
 

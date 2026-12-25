@@ -48,6 +48,38 @@ A person then sets stock aside. No agent can change a record.
 
 **Routes** (`roadGraph.ts`). A* search over the main roads with assumed average speeds of 25 to 60 km/h. Small streets, one-way rules, traffic and closures are missing. Up to three ways are offered, with facts about low ground and 2015 water.
 
+## Street map, search and routing
+
+The street map is one PMTiles file built from OpenStreetMap with Planetiler and served by this server; no outside map service is called. Labels show English and Tamil. Search uses trigram matching on `osm_places`; the nearest places and the street of a point are PostGIS queries. Searches and positions are not logged.
+
+Valhalla works out up to three ways by car, two-wheeler or on foot and keeps out of places the person marks. It has no traffic, closure or flood data, so every answer says that and none is called safe. If Valhalla is off, the stored main-road graph is used.
+
+## Agents
+
+A question goes to the agents it concerns; they run side by side and each has its own tools.
+
+| Agent | Tools |
+|---|---|
+| Weather and water | Forecast model, 30-day rain rank since 1991, modelled river flow, GDACS, gauge records (staff with access) |
+| Place | Address, nearest help, ground height, 2015 radar water |
+| Infrastructure | Mapped power, water, telephone and rail sites, road time to the nearest hospitals |
+| History | Written-up events, storm tracks near the place, stored evidence |
+| Resource | Checked relief centres, mapped halls, stock (staff) |
+| Citizen report | Counts and groups of nearby reports in the person's own area (staff) |
+| Checking | Source on every finding, age, more than one kind of source, sources that disagree, forbidden claims |
+
+A tool that fails leaves a stated gap. Questions about safety, a coming flood, evacuation or dispatch get a fixed refusal and the known facts. The local model may word the answer for staff; a sentence without a valid citation, or with a number not in the cited finding, is removed. Without the model the findings are shown as they are.
+
+## Planning scenarios
+
+- **Shelters, rescue and supplies** counts people hour by hour from numbers the user enters. Needs per person follow the Sphere Handbook 2018.
+- **Cyclone path** moves a recorded NOAA track. Wind follows a modified Rankine vortex (exponent 0.6). It leaves out rain, surge and slowing over land.
+- **Stock and needs** gives the most urgent incident the nearest matching free stock. It reserves nothing.
+
+## Satellite pictures
+
+Sentinel-2 bands are read in parts from public files. NDVI, NDWI and MNDWI use the published formulas. Cloud, shadow and haze are left out with the scene classification, and the share that could be seen is shown. Change compares only ground that was clear on both dates.
+
 ## Satellite studies
 
 Scripts: `scripts/science`. The Python scripts run in the image built from `infra/science/Dockerfile` or the official GDAL image. Inputs come from the [Planetary Computer](https://planetarycomputer.microsoft.com/api/stac/v1) and the [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/).

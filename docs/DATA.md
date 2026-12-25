@@ -2,7 +2,26 @@
 
 The software licence covers code and documentation only. Each dataset below keeps its own terms. No raw dataset is in this repository.
 
-A source is switched on only when its licence is confirmed **and** its access is verified; the database enforces both. Today every source is switched off.
+Two kinds of source are kept apart. **Official-record sources** feed reviewed records and alerts: each is switched on only when its licence is confirmed **and** its access is verified, the database enforces both, and today all are off. **Open sources** below are shown directly, always with their name, time and kind (model, satellite, instrument or estimate). They never become official records.
+
+## Open sources read while the app runs
+
+Switched on with `OPEN_DATA_ENABLED=true`. Only these hosts can be called. Answers are kept on disk; if a source fails, the last copy is shown with its time and marked old.
+
+| Shown as | Source | Kind | Terms | Asked again after |
+|---|---|---|---|---|
+| Weather now, hours and week, 38 district towns | Open-Meteo forecast | Model, 9 to 25 km | CC BY 4.0; free for non-commercial use | 30 min |
+| Past weather since 1950, usual rain since 1991 | Open-Meteo, ERA5 | Model rebuilt from observations | CC BY 4.0 | 1 day |
+| Fine dust and gases | Open-Meteo, CAMS | Model, about 40 km | CC BY 4.0 | 1 hour |
+| River flow at 9 points | Open-Meteo, GloFAS | Model, about 5 km; ignores reservoir releases | CC BY 4.0 | 6 hours |
+| Waves and sea temperature | Open-Meteo marine | Model | CC BY 4.0 | 3 hours |
+| Daily pictures, rain rate, unusual water, soil, greenness | NASA GIBS | Satellite (soil: model with satellite) | Open, with credit | 3 hours |
+| 10 to 20 m pictures, water and plant maps, change maps | Copernicus Sentinel-2 through Earth Search | Satellite; indices worked out by this server | Free and open, with credit | 6 hours |
+| Heat seen in the last 7 days | NASA FIRMS, NOAA-20 and NOAA-21 VIIRS | Satellite | Open, with credit | 1 hour |
+| Earthquakes since 1960 | USGS | Instrument | Public domain | 15 min |
+| International event list | GDACS | Automatic estimate, not an Indian warning | Free, with credit | 30 min |
+
+IMD, SACHET, TNSDMA, INCOIS and CWC are linked, not copied. Their pages do not grant reuse.
 
 ## Map layers
 
@@ -12,6 +31,7 @@ These may be redistributed with attribution. They are context only and are never
 |---|---|---|
 | Coast, rivers, towns, state outlines | Natural Earth | Public domain |
 | Chennai roads, water, buildings, hospitals, unverified district outlines | OpenStreetMap contributors | ODbL 1.0: credit, and share changed data alike |
+| Streets, buildings, 421,000 named places and road routing for all of Tamil Nadu, with Tamil names where volunteers added them | OpenStreetMap contributors, extract by Geofabrik; map schema © OpenMapTiles (CC BY 4.0) | ODbL 1.0 |
 | Ground height and shading | Copernicus DEM GLO-30 (DLR, Airbus, EU, ESA) | Free, with the stated credit |
 
 ## Government of India and Tamil Nadu data held for checking

@@ -26,7 +26,10 @@ async function main() {
   }
 
   const server = app.listen(config.port, process.env.HOST ?? '::', () => log.info('server_listening', { port: config.port, env: config.env, ai: deps.ai?.name ?? 'none', routing: Boolean(deps.routing) }));
-  const shutdown = () => { stopScheduler(); deps.hub.closeAll(); server.close(() => { void deps.db.close().finally(() => process.exit(0)); }); setTimeout(() => process.exit(1), 10_000).unref(); };
+  /** Keeps the shared open data fresh, one source after another, so pages open at once and still have a copy when a source is down. */
+  const refresh = async () => { const o = deps.open?.src; if (!o) return; for (const f of [o.state, () => o.weather(13.0827, 80.2707), o.rivers, o.sea, o.quakes, o.alerts, o.fires, () => o.air(13.0827, 80.2707), () => o.normal(13.0827, 80.2707)]) await f().catch(() => undefined); await deps.open!.cache.prune(); };
+  if (deps.open) void refresh(); const again = deps.open ? setInterval(() => void refresh(), 30 * 60_000) : null; again?.unref();
+  const shutdown = () => { if (again) clearInterval(again); stopScheduler(); deps.hub.closeAll(); server.close(() => { void deps.db.close().finally(() => process.exit(0)); }); setTimeout(() => process.exit(1), 10_000).unref(); };
   process.on('SIGTERM', shutdown); process.on('SIGINT', shutdown);
 }
 main().catch(e => { log.error('startup_failed', { error: (e as Error).message }); process.exit(1); });

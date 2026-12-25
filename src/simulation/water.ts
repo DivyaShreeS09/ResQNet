@@ -1,8 +1,9 @@
 import type { TwinData } from '../shared/twin.js';
+import { cellAt } from '../shared/geo.js';
+export { cellAt };
 
 export const TILE = 10;   // cells along one side of a square, about 1.1 km
 export interface Rain { rainMmHr: number; releaseM3s: number; blockagePct: number; highTide: boolean; drainMmHr: number; channelM3s: number }
-export const cellAt = (d: TwinData, lat: number, lng: number) => { const x = Math.floor((lng - d.west) / d.stepDeg), y = Math.floor((d.north - lat) / d.stepDeg); return x < 0 || y < 0 || x >= d.width || y >= d.height ? -1 : y * d.width + x; };
 
 /** The level water reaches when a volume (mean depth over all cells) fills the lowest ground first. Exact, by sorted prefix sums. */
 export function fillLevel(heights: number[], meanDepth: number): number {

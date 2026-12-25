@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { api } from './api';
 import type { Terrain } from './terrain';
+import { loadPhoto } from './localMap';
 import { PLACE_KINDS } from '../shared/places';
 import type { Scenario } from '../shared/twin';
 
 export interface Picked { id: string; kind: string; name: string | null }
-export interface Twin { setScale(n: number): void; setDrape(s: Set<string>): void; setPlaces(kinds: Set<string>, hit: Set<string> | null): void; setScenario(s: Scenario): void; camera(c: 'in' | 'out' | 'left' | 'right' | 'top' | 'reset'): void; dispose(): void }
+export interface Twin { photoDate: string | null; setScale(n: number): void; setDrape(s: Set<string>): void; setPlaces(kinds: Set<string>, hit: Set<string> | null): void; setScenario(s: Scenario): void; camera(c: 'in' | 'out' | 'left' | 'right' | 'top' | 'reset'): void; dispose(): void }
 const STEP = 2, HIT = '#ff4d4d';                      // every second cell is enough for the shape; the draped picture carries the detail
 const RAMP: [number, number[]][] = [[0, [38, 70, 66]], [5, [58, 92, 72]], [15, [104, 122, 82]], [30, [150, 138, 92]], [60, [168, 122, 84]], [150, [214, 200, 186]]];
 const colour = (m: number) => { let i = 1; while (i < RAMP.length - 1 && m > RAMP[i][0]) i++; const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], k = Math.min(1, Math.max(0, (m - a) / (b - a))); return ca.map((v, j) => v + (cb[j] - v) * k); };
@@ -14,13 +15,14 @@ const colour = (m: number) => { let i = 1; while (i < RAMP.length - 1 && m > RAM
 /** Units are kilometres: x east, z south, y up (stretched). Everything is drawn from files on the ResQNet server. */
 export async function createTwin(el: HTMLElement, t: Terrain, on: { onPick: (p: Picked | null) => void; onGround: (lat: number, lng: number) => void }): Promise<Twin> {
   const get = (n: string) => api<GeoJSON.FeatureCollection>(`/basemap/${n}`, { auth: false }).then(g => g.features, () => [] as GeoJSON.Feature[]);   // a missing layer leaves that layer out
-  const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(renderer.domElement); renderer.domElement.style.display = 'block';
-  const [roads, ways, bodies, rail, builds, places] = await Promise.all(['osm-roads', 'osm-waterways', 'osm-waterbodies', 'osm-rail', 'osm-footprints', 'osm-infrastructure'].map(get));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(renderer.domElement); renderer.domElement.style.display = 'block';
+  const image = async () => { const p = await loadPhoto(); if (!p) return null; const i = new Image(); i.src = `/api/basemap/${p.wide.file}`; return i.decode().then(() => ({ i, date: p.date, at: p.wide.bounds as [[number, number], [number, number]] }), () => null); };
+  const [photo, roads, ways, bodies, rail, builds, places] = await Promise.all([image(), ...(['osm-roads', 'osm-waterways', 'osm-waterbodies', 'osm-rail', 'osm-footprints', 'osm-infrastructure'] as const).map(get)]) as [Awaited<ReturnType<typeof image>>, ...GeoJSON.Feature[][]];
   const kmLat = 111.2, kmLng = 111.32 * Math.cos((t.north - (t.height * t.stepDeg) / 2) * Math.PI / 180), W = t.width * t.stepDeg * kmLng, H = t.height * t.stepDeg * kmLat; let scale = 12;
   const X = (lng: number) => (lng - t.west) * kmLng - W / 2, Z = (lat: number) => (t.north - lat) * kmLat - H / 2, y = (m: number) => (m / 1000) * scale;
   const ground = (lat: number, lng: number) => { const cx = Math.min(t.width - 1, Math.max(0, Math.floor((lng - t.west) / t.stepDeg))), cy = Math.min(t.height - 1, Math.max(0, Math.floor((t.north - lat) / t.stepDeg))); return t.grid[cy * t.width + cx] / 10; };
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#0a1b2d'); const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+  const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
   scene.add(new THREE.HemisphereLight('#ffffff', '#40505a', 1.6)); const sun = new THREE.DirectionalLight('#fff4e0', 1.8); sun.position.set(-40, 50, -30); scene.add(sun);
   const c = new OrbitControls(cam, renderer.domElement); c.maxPolarAngle = Math.PI / 2.1; c.minDistance = 2; c.maxDistance = 160; c.enableDamping = false;
   const home = () => { cam.position.set(W * 0.75, 34, H * 0.62); c.target.set(4, 0, 2); c.update(); };
@@ -37,8 +39,9 @@ export async function createTwin(el: HTMLElement, t: Terrain, on: { onPick: (p: 
   const areas = (fs: GeoJSON.Feature[], fill: string) => { g.fillStyle = fill; for (const f of fs) if (f.geometry.type === 'Polygon') { path(f.geometry.coordinates[0]); g.fill(); } };
   const ROAD: Record<string, number> = { motorway: 3.2, trunk: 2.8, primary: 2, secondary: 1.3, tertiary: 0.8 };
   function paint(s: Set<string>) {
-    g.imageSmoothingEnabled = true; g.drawImage(base, 0, 0, canvas.width, canvas.height);
-    if (s.has('water')) { areas(bodies, '#2f7fb8'); lines(ways, '#3f95d0', () => 1.6); }
+    g.imageSmoothingEnabled = true; g.drawImage(base, 0, 0, canvas.width, canvas.height); const seen = photo && s.has('photo');
+    if (seen) { const [[south, west], [north, east]] = photo.at, [x0, y0] = px([west, north]), [x1, y1] = px([east, south]); g.filter = 'brightness(1.3) saturate(1.15)'; g.drawImage(photo.i, x0, y0, x1 - x0, y1 - y0); g.filter = 'none'; }
+    if (s.has('water') && seen) lines(ways, '#58c4ea', () => 1.2); else if (s.has('water')) { areas(bodies, '#2f7fb8'); lines(ways, '#3f95d0', () => 1.6); }
     if (s.has('roads')) lines(roads, 'rgba(235,235,225,.75)', f => ROAD[f.properties?.c] ?? 0.8);
     if (s.has('rail')) { g.setLineDash([6, 4]); lines(rail, '#111', () => 1.8); g.setLineDash([]); }
     if (s.has('buildings')) areas(builds, '#ffffff');
@@ -72,6 +75,7 @@ export async function createTwin(el: HTMLElement, t: Terrain, on: { onPick: (p: 
   const turn = (a: number) => { const o = cam.position.clone().sub(c.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), a); cam.position.copy(c.target).add(o); }; const near = (k: number) => cam.position.sub(c.target).multiplyScalar(k).add(c.target);
   size(); home();
   return {
+    photoDate: photo?.date ?? null,
     setScale(n) { scale = n; for (let i = 0; i < m.length; i++) pos.setY(i, y(m[i])); pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere(); putDots(); putDrill(); draw(); },
     setDrape: paint, setPlaces(k, h) { kinds = k; hits = h; putDots(); draw(); }, setScenario(s) { sc = s; putDrill(); draw(); },
     camera(a) { if (a === 'in') near(0.75); if (a === 'out') near(1.33); if (a === 'left') turn(0.35); if (a === 'right') turn(-0.35); if (a === 'top') cam.position.set(c.target.x, 95, c.target.z + 0.1); if (a === 'reset') home(); c.update(); draw(); },

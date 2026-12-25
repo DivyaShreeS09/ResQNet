@@ -16,6 +16,8 @@ import { runStudio, virtualSensors } from '../../simulation/studio.js';
 import { matchEvents, matchStorms } from '../services/match.js';
 import { DRILLS } from '../../simulation/drills.js';
 import { cascadeSchema } from '../../shared/cascade.js';
+import { responseSchema, runResponse } from '../../shared/response.js';
+import { cycloneSchema, moveTrack, townWinds } from '../../shared/cyclone.js';
 import { matchSchema, studioSchema } from '../../shared/studio.js';
 import { PRESETS } from '../../shared/agents.js';
 import { collectEvidence, command } from '../services/agents.js';
@@ -47,7 +49,7 @@ export function aiRoutes(d: Deps): Router {
     const g = groundBrief(out.data, records), items = g.items.map(i => ({ ...i, evidenceReportIds: i.evidenceReportIds.map(e => ids.get(e)!), refs: i.evidenceReportIds }));
     if (!items.length) return void res.status(502).json({ success: false, availability: 'unavailable', reason: 'no_claim_cited_supplied_evidence', error: { code: 'ai_invalid_output', message: 'AI output could not be tied to the supplied reports and was discarded.' } });
     res.json({ success: true, availability: 'available', aiGenerated: true, humanReviewRequired: true, official: false, disclaimer: DISCLAIMER,
-      provider: out.provider, model: out.model, inputReportIds: [...ids.values()], summary: g.summary, items, removed: g.removed, notCovered: records.map(x => x.ref).filter(x => !items.some(i => i.refs.includes(x))), dataGaps: ['No live weather, gauge, or satellite sources are integrated.', ...out.data.dataGaps] });
+      provider: out.provider, model: out.model, inputReportIds: [...ids.values()], summary: g.summary, items, removed: g.removed, notCovered: records.map(x => x.ref).filter(x => !items.some(i => i.refs.includes(x))), dataGaps: ['This summary uses citizen reports only. It does not read weather, river gauges or satellite pictures.', ...out.data.dataGaps] });
   }));
 
   /** Question answering over facts that code retrieved. Statements without valid citations, or with numbers not in the cited facts, are removed. */
@@ -90,7 +92,7 @@ export function aiRoutes(d: Deps): Router {
 }
 
 const routeBody = z.object({ origin: z.object({ lat, lng }), destinationFacilityId: uuid.optional(), destination: z.object({ lat, lng }).optional(),
-  avoid: z.array(z.object({ lat, lng, radiusM: z.number().int().min(50).max(5000) }).strict()).max(10).default([]) }).strict()
+  avoid: z.array(z.object({ lat, lng, radiusM: z.number().int().min(50).max(5000) }).strict()).max(10).default([]), travel: z.enum(['auto', 'motor_scooter', 'pedestrian']).default('auto') }).strict()
   .refine(v => v.destinationFacilityId || v.destination, { message: 'destinationFacilityId or destination required' });
 
 export function routingRoutes(d: Deps): Router {
@@ -107,7 +109,7 @@ export function routingRoutes(d: Deps): Router {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), d.config.routing.timeoutMs);
     let route, plan: RoutePlan | null = null;
     try {
-      if (d.routing.plan) { plan = await d.routing.plan([b.origin.lat, b.origin.lng], [dest!.lat, dest!.lng], b.avoid); if (!plan) return void res.status(422).json({ success: false, availability: 'no_data', reason: 'no_road_connection', routeAvailable: false, error: { code: 'no_road_connection', message: 'No route on the stored main roads joins these two places outside the areas you closed.' } }); route = plan.options[0]; }
+      if (d.routing.plan) { plan = await d.routing.plan([b.origin.lat, b.origin.lng], [dest!.lat, dest!.lng], b.avoid, b.travel); if (!plan) return void res.status(422).json({ success: false, availability: 'no_data', reason: 'no_road_connection', routeAvailable: false, error: { code: 'no_road_connection', message: 'No route on the stored roads joins these two places outside the areas you closed.' } }); route = plan.options[0]; }
       else route = await d.routing.route([b.origin.lat, b.origin.lng], [dest!.lat, dest!.lng], ctl.signal);
     }
     catch { return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'routing_provider_failed', routeAvailable: false, message: 'Routing service did not return a route. No substitute route is offered.' }); }
@@ -128,14 +130,21 @@ export function routingRoutes(d: Deps): Router {
         ? 'This route crosses a known hazard boundary. Do not use it.'
         : 'Ordinary navigation route. Road closures, flooding and other hazards may not be reflected. Follow official instructions.',
       provider: d.routing.name, distanceKm: Math.round(route.distanceM / 100) / 10, durationMin: Math.round(route.durationS / 60), geometry: route.geometry,
-      ...(plan ? { startGapM: plan.startGapM, endGapM: plan.endGapM, roadsHeld: 'main_roads_only', closuresKnown: false, options: plan.options.map((o, i) => ({ kind: o.kind, distanceKm: Math.round(o.distanceM / 100) / 10, durationMin: Math.max(1, Math.round(o.durationS / 60)), geometry: o.geometry, lowKm: o.lowKm, radar2015Km: o.radar2015Km, lowestGroundM: o.lowestGroundM, steps: o.steps, crossesKnownHazard: (i ? others[i - 1].hit : hit) > 0, safe: false })) } : {}),
+      ...(plan ? { startGapM: plan.startGapM, endGapM: plan.endGapM, roadsHeld: plan.roads ?? 'main_roads_only', closuresKnown: false, options: plan.options.map((o, i) => ({ kind: o.kind, distanceKm: Math.round(o.distanceM / 100) / 10, durationMin: Math.max(1, Math.round(o.durationS / 60)), geometry: o.geometry, lowKm: o.lowKm, radar2015Km: o.radar2015Km, lowestGroundM: o.lowestGroundM, steps: o.steps, crossesKnownHazard: (i ? others[i - 1].hit : hit) > 0, safe: false })) } : {}),
     });
+  }));
+  /** How far one can get on open roads. It knows nothing about water, closures or traffic. */
+  r.post('/reach', wrap(async (req, res) => {
+    const b = z.object({ at: z.object({ lat, lng }).strict(), minutes: z.array(z.number().int().min(2).max(60)).min(1).max(3), travel: z.enum(['auto', 'motor_scooter', 'pedestrian']).default('auto') }).strict().parse(req.body);
+    if (!d.routing?.reach) throw new HttpError(503, 'reach_unavailable', 'The street routing engine is not running on this server.');
+    try { res.json({ success: true, safe: false, warning: 'Reach on open roads without traffic. Flooding and closures are not known.', data: await d.routing.reach([b.at.lat, b.at.lng], b.minutes, b.travel) }); } catch { throw new HttpError(503, 'reach_unavailable', 'The street routing engine is not running on this server.'); }
   }));
   return r;
 }
 
 const simBody = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('terrain_scenario'), params: scenarioSchema }).strict(), z.object({ kind: z.literal('cascade'), params: cascadeSchema }).strict(), z.object({ kind: z.literal('studio'), params: studioSchema }).strict(),
+  z.object({ kind: z.literal('response'), params: responseSchema }).strict(), z.object({ kind: z.literal('cyclone'), params: cycloneSchema }).strict(),
 ]);
 const decision = z.object({ preset: z.enum(PRESETS).nullable(), target: z.string().trim().min(1).max(200), units: z.array(z.string().trim().min(1).max(200)).max(20), note: z.string().trim().max(500).default('') }).strict();
 
@@ -147,9 +156,12 @@ export function simulationRoutes(d: Deps): Router {
 
   r.post('/run', wrap(async (req, res) => {
     const b = simBody.parse(req.body);
-    const twin = await loadTwin();
-    if (!twin) return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'terrain_not_installed', error: { code: 'terrain_not_installed', message: 'The terrain and map layers are not installed on this server.' } });
-    const result = b.kind === 'terrain_scenario' ? runScenario(twin, b.params) : b.kind === 'cascade' ? runCascade(twin, b.params) : { ...runStudio(twin, b.params), sensors: virtualSensors(twin, b.params) };
+    const needsGround = b.kind !== 'response' && b.kind !== 'cyclone', twin = await loadTwin();
+    if (!twin && needsGround) return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'terrain_not_installed', error: { code: 'terrain_not_installed', message: 'The terrain and map layers are not installed on this server.' } });
+    const service = (f: (q: any) => Promise<any>): Promise<any> => d.db.withContext({ kind: 'service' }, f);
+    const sites = async () => (await service(q => q.query(`SELECT id, kind, name, ST_Y(location) AS lat, ST_X(location) AS lng FROM osm_places WHERE kind IN ('waterworks','telecom','rail') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint(80.17, 13.05), 4326), 0.4)`))).rows;
+    const storm = async (p: import('../../shared/cyclone.js').CycloneInput) => { const t = (await service(q => q.query(`SELECT observed_at AS at, ST_Y(location) AS lat, ST_X(location) AS lng, coalesce((properties->>'windNewDelhiKt')::float, (properties->>'windUsaKt')::float) AS kt FROM hazard_records WHERE kind='cyclone_position' AND properties->>'sid'=$1 ORDER BY observed_at`, [p.sid]))).rows.map((x: any) => ({ ...x, at: new Date(x.at).toISOString() })); if (!t.some((x: any) => x.kt !== null)) throw new HttpError(404, 'no_wind', 'No wind is recorded for this storm. Choose another one.'); const track = moveTrack(t, p); return { track, towns: townWinds(track, p.radiusKm) }; };
+    const result = b.kind === 'response' ? runResponse(b.params) : b.kind === 'cyclone' ? await storm(b.params) : b.kind === 'terrain_scenario' ? runScenario(twin!, b.params) : b.kind === 'cascade' ? runCascade({ ...twin!, sites: await sites() }, b.params) : { ...runStudio(twin!, b.params), sensors: virtualSensors(twin!, b.params) };
     const id = await d.db.withContext(userCtx(req), async q => {
       const ins = await q.query('INSERT INTO simulation.runs (created_by, kind, seed, params, result) VALUES (auth.uid(),$1,$2,$3,$4) RETURNING id', [b.kind, 0, JSON.stringify(b.params), JSON.stringify(result)]);
       await auditIn(q, { actorId: req.principal!.id, action: 'simulation.run', targetType: 'simulation_run', targetId: ins.rows[0].id, outcome: 'success', requestId: req.requestId, meta: { kind: b.kind } });

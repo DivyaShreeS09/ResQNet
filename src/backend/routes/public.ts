@@ -29,6 +29,7 @@ export function publicRoutes(d: Deps): Router {
         simulation: d.config.simulationEnabled,
         ai: d.ai ? d.ai.name : 'none',
         routing: Boolean(d.routing),
+        openData: d.config.openData.enabled,
         sms: d.providers.sms.name !== 'disabled',
         cellBroadcast: d.providers.cell_broadcast.name !== 'disabled',
         push: d.providers.push.name !== 'disabled',

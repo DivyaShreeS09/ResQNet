@@ -1,11 +1,7 @@
 import type { PlaceHit, Scenario, ScenarioResult, TwinData } from '../shared/twin.js';
-
+import { cellAt, metres } from '../shared/geo.js';
+export { metres };
 const R = 6371008.8, rad = Math.PI / 180;
-export function metres(aLat: number, aLng: number, bLat: number, bLng: number): number {
-  const s = Math.sin((bLat - aLat) * rad / 2) ** 2 + Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin((bLng - aLng) * rad / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(s));
-}
-const cellAt = (d: TwinData, lat: number, lng: number) => { const x = Math.floor((lng - d.west) / d.stepDeg), y = Math.floor((d.north - lat) / d.stepDeg); return x < 0 || y < 0 || x >= d.width || y >= d.height ? -1 : y * d.width + x; };
 
 /** The sea is the zero-height area joined to the east edge. Returns which cells it is, and which cells at or below `level` it can reach through other such cells. */
 export function spreadFromSea(d: TwinData, level: number): { sea: Uint8Array; joined: Uint8Array } {

@@ -41,10 +41,11 @@ test.afterAll(async () => {                                                     
 });
 
 test.describe('hydrology validation workspace (real acquired National Water Data Portal records)', () => {
-  test('a citizen has no hydrology tab and the API refuses them', async ({ page }) => {
+  test('a citizen sees the public timeline but no gauge records, and the API refuses them', async ({ page }) => {
     const email = await makeUser('hydro-citizen');
     await signIn(page, email);
-    await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /Hydrology/ })).toHaveCount(0);
+    await page.goto('/app/history/hydrology'); await expect(page.getByRole('main')).toContainText('Timeline');   // the public part of the section
+    await expect(page.getByRole('tab', { name: /River and rain gauges/ })).toHaveCount(0); await expect(page.getByTestId('hydrology-panel')).toHaveCount(0);
     const status = await page.evaluate(async () => (await fetch('/api/validation/hydrology/overview')).status);
     expect(status).toBe(401);                                                    // the page's own fetch carries no token: unauthenticated
   });
@@ -108,7 +109,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
     await page.screenshot({ path: path.join(SHOTS, 'hydrology-04-chennai-rainfall.png') });
 
     // The map is drawn from local layers: no tile image, and no request left this machine at any point.
-    await expect(panel.getByTestId('basemap-status')).toContainText('Offline map: local layers loaded');
+    await expect(panel.getByTestId('basemap-status')).toContainText('Map drawn from the copy on this server');
     await expect(page.locator('.leaflet-tile')).toHaveCount(0);
     expect(external, `requests that tried to leave the machine: ${external.join(', ')}`).toEqual([]);
 
@@ -179,7 +180,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
     test.skip(!hasData, 'resqnet_validation holds no imported hydrology snapshots');
     await page.setViewportSize({ width: 390, height: 844 });
     const panel = await adminOnHydrology(page, 'hydro-admin3');
-    await expect(panel.getByTestId('basemap-status')).toContainText('Offline map: local layers loaded');
+    await expect(panel.getByTestId('basemap-status')).toContainText('Map drawn from the copy on this server');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, 'page must not scroll sideways').toBeLessThanOrEqual(1);
     await panel.getByRole('tab', { name: 'Stations and series' }).focus();

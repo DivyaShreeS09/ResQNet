@@ -6,7 +6,7 @@ import { cellAt, crossings, pond } from './water.js';
 type Node = Pick<Asset, 'id' | 'kind' | 'name' | 'lat' | 'lng' | 'groundM' | 'assumed'> & { line?: [number, number][] };
 interface Edge extends Link { effect: 'FAILED' | 'DISRUPTED' | null }   // null: the place is only put at risk
 interface Hit { atMin: number; reason: Reason }
-const HORIZON = 1440, ORDER: Record<string, 1 | 2 | 3> = { hospital: 1, fire_station: 1, power_substation: 1, relief: 2, bridge: 2, road: 2, water: 2, police: 2, telecom: 2, drain: 3, power_plant: 3 };
+const HORIZON = 1440, ORDER: Record<string, 1 | 2 | 3> = { hospital: 1, fire_station: 1, power_substation: 1, relief: 2, bridge: 2, road: 2, water: 2, police: 2, station: 2, telecom: 2, drain: 3, power_plant: 3 };
 
 /** Real mapped places around the chosen point, plus three services that are not mapped and are marked as assumed. */
 function build(d: TwinData, s: CascadeInput): { nodes: Node[]; edges: Edge[] } {
@@ -17,15 +17,16 @@ function build(d: TwinData, s: CascadeInput): { nodes: Node[]; edges: Edge[] } {
   const roads: Node[] = [...byName].sort((a, b) => b[1].km - a[1].km).slice(0, 4).map(([name, e]) => { const p = e.line.reduce((a, b) => (far({ lat: a[1], lng: a[0] }) <= far({ lat: b[1], lng: b[0] }) ? a : b)); return { id: `road/${name}`, kind: 'road', name, lat: p[1], lng: p[0], groundM: ground(p[1], p[0]), assumed: false, line: e.line }; });
   const bridges: Node[] = crossings(d).filter(c => roads.some(x => x.name === c.name) && far(c) <= r).slice(0, 2).map(c => ({ id: `bridge/${c.name}`, kind: 'bridge', name: c.name, lat: c.lat, lng: c.lng, groundM: ground(c.lat, c.lng), assumed: false }));
   const subs = pick('power_substation', of('power_substation'), 4, Math.max(r, 6000)), plants = pick('power_plant', of('power_plant').filter(p => p.name && !/solar|wind/i.test(p.name)), 1, 60_000), hosp = pick('hospital', of('hospital'), 6), pol = pick('police', of('police'), 2), fire = pick('fire_station', of('fire_station'), 1, Math.max(r, 8000)), relief = pick('relief', d.buildings ?? [], 2, Math.max(r, 6000));
-  const assumed = (kind: AssetKind): Node => ({ id: `assumed/${kind}`, kind, name: null, ...s.at, groundM: null, assumed: true }), tel = assumed('telecom'), wat = assumed('water'), drain = assumed('drain');
+  const assumed = (kind: AssetKind): Node => ({ id: `assumed/${kind}`, kind, name: null, ...s.at, groundM: null, assumed: true }), site = (kind: AssetKind, k: string) => pick(kind, (d.sites ?? []).filter(p => p.kind === k), 1, 12_000)[0] ?? assumed(kind), tel = site('telecom', 'telecom'), wat = site('water', 'waterworks'), rail = pick('station', (d.sites ?? []).filter(p => p.kind === 'rail'), 2), drain = assumed('drain');
   const edges: Edge[] = [], near = (p: Node, from: Node[]) => from.length ? from.reduce((a, b) => (metres(p.lat, p.lng, a.lat, a.lng) <= metres(p.lat, p.lng, b.lat, b.lng) ? a : b)) : null;
   const link = (from: Node | null, to: Node, kind: Dependency, hours: number, effect: Edge['effect']) => { if (from) edges.push({ from: from.id, to: to.id, kind, bufferMin: Math.round(hours * 60), effect }); };
   for (const x of subs) link(plants[0] ?? null, x, 'feed', 0, null);
   for (const x of [...hosp, ...pol, ...fire, ...relief]) { link(near(x, subs), x, 'power', x.kind === 'hospital' ? s.backupHours : x.kind === 'relief' ? 0 : 2, x.kind === 'hospital' ? 'FAILED' : 'DISRUPTED'); link(near(x, roads), x, 'access', 0, 'DISRUPTED'); if (x.kind !== 'relief') link(tel, x, 'telecom', 0, 'DISRUPTED'); if (x.kind === 'hospital' || x.kind === 'relief') link(wat, x, 'water', x.kind === 'hospital' ? 12 : 6, 'DISRUPTED'); }
+  for (const x of rail) { link(near(x, subs), x, 'power', 1, 'FAILED'); link(near(x, roads), x, 'access', 0, 'DISRUPTED'); }
   link(near(tel, subs), tel, 'power', 4, 'FAILED'); link(near(wat, subs), wat, 'power', 0, 'FAILED'); link(near(drain, subs), drain, 'power', 0, 'FAILED');
   if (s.hazard === 'flood' || s.hazard === 'cyclone') { const low = [...roads].sort((a, b) => (a.groundM ?? 99) - (b.groundM ?? 99))[0]; if (low) link(drain, low, 'drainage', 1, 'DISRUPTED'); }
   for (const b of bridges) link(b, roads.find(x => x.name === b.name)!, 'crossing', 0, 'DISRUPTED');
-  return { nodes: [...subs, ...plants, ...bridges, ...roads, tel, wat, drain, ...hosp, ...fire, ...pol, ...relief], edges };
+  return { nodes: [...subs, ...plants, ...bridges, ...roads, ...rail, tel, wat, drain, ...hosp, ...fire, ...pol, ...relief], edges };
 }
 
 /** What the hazard itself does to each place, and when. */

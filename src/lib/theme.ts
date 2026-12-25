@@ -7,7 +7,8 @@ try { const x = localStorage.getItem(KEY); if (x === 'light' || x === 'dark') th
 export const isDark = () => theme === 'dark' || (theme === 'system' && media.matches);
 const apply = () => { document.documentElement.dataset.mode = isDark() ? 'dark' : 'light'; document.documentElement.style.colorScheme = theme === 'system' ? 'light dark' : theme; subs.forEach(f => f()); };
 apply(); media.addEventListener('change', apply);
-export const setTheme = (x: Theme) => { theme = x; try { if (x === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, x); } catch { /* applies until reload */ } apply(); };
+export const setTheme = (x: Theme) => { if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => change(x)); else change(x); };   // the two looks cross-fade
+const change = (x: Theme) => { theme = x; try { if (x === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, x); } catch { /* applies until reload */ } apply(); };
 export const onTheme = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useTheme = () => useSyncExternalStore(onTheme, () => theme);
 export const useDark = () => useSyncExternalStore(onTheme, isDark);

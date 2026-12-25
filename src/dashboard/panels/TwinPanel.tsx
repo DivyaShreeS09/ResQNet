@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Box, House, Layers, Minus, Plus, RotateCcw, RotateCw, Square } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -12,13 +13,14 @@ import { createTwin, type Picked, type Twin } from '../../lib/twinScene';
 
 type Tool = 'look' | 'zone' | 'team';
 const EMPTY: Scenario = { name: 'Drill 1', waterLevelM: null, zones: [], offline: [], teams: [] };
-const DRAPE: [string, string][] = [['roads', 'Roads'], ['water', 'Rivers and lakes'], ['rail', 'Railways'], ['buildings', 'Public buildings']];
+const DRAPE: [string, string][] = [['photo', 'Satellite photo'], ['roads', 'Roads'], ['water', 'Rivers and lakes'], ['rail', 'Railways'], ['buildings', 'Public buildings']];
 
 /** Real terrain and mapped places in 3D. Scenarios are drawn by a person and stay in the simulation store. */
+const City3D = lazy(() => import('./City3D'));
 export default function TwinPanel() {
   const { may, config } = useAuth(); const drills = may('simulation.access') && Boolean(config?.features.simulation);
-  const el = useRef<HTMLDivElement>(null); const twin = useRef<Twin | null>(null); const [terrain, setTerrain] = useState<Terrain | null>(null); const [err, setErr] = useState<string | null>(null); const [ready, setReady] = useState(false);
-  const [scale, setScale] = useState(12); const [drape, setDrape] = useState(new Set(DRAPE.map(d => d[0]))); const [kinds, setKinds] = useState(new Set(['hospital', 'power_substation', 'fire_station'])); const [picked, setPicked] = useState<Picked | null>(null);
+  const el = useRef<HTMLDivElement>(null); const twin = useRef<Twin | null>(null); const [terrain, setTerrain] = useState<Terrain | null>(null); const [err, setErr] = useState<string | null>(null); const [ready, setReady] = useState(false), [photo, setPhoto] = useState<string | null>(null);
+  const [scale, setScale] = useState(12), [wide] = useState(() => matchMedia('(min-width: 64rem)').matches); const [drape, setDrape] = useState(new Set(DRAPE.map(d => d[0]))); const [kinds, setKinds] = useState(new Set(['hospital', 'power_substation', 'fire_station'])); const [picked, setPicked] = useState<Picked | null>(null);
   const [tool, setTool] = useState<Tool>('look'); const [sc, setSc] = useState<Scenario>(EMPTY); const [zone, setZone] = useState<{ kind: (typeof ZONE_KINDS)[number]; radiusM: number }>({ kind: 'flooded area', radiusM: 2000 }); const [res, setRes] = useState<ScenarioResult | null>(null);
   const place = useRef<(lat: number, lng: number) => void>(() => {}); const edit = (s: Partial<Scenario>) => { setSc(x => ({ ...x, ...s })); setRes(null); };
   const add = (lat: number, lng: number, as: Tool) => { if (lat < 12.76 || lat > 13.35 || lng < 79.95 || lng > 80.39) return; if (as === 'zone' && sc.zones.length < 10) edit({ zones: [...sc.zones, { ...zone, lat, lng }] }); if (as === 'team' && sc.teams.length < 20) edit({ teams: [...sc.teams, { label: `Team ${sc.teams.length + 1}`, lat, lng }] }); };
@@ -27,7 +29,7 @@ export default function TwinPanel() {
   useEffect(() => {
     let live = true;
     loadTerrain().then(async x => { if (!live || !el.current) return; setTerrain(x);
-      try { const s = await createTwin(el.current, x, { onPick: setPicked, onGround: (a, b) => place.current(a, b) }); if (!live) { s.dispose(); return; } twin.current = s; setReady(true); } catch (e) { setErr(t('The 3D view cannot run in this browser ({0}).{1}', [(e as Error).message, drills ? ` ${t('The scenario tools below still work.')}` : ''])); }
+      try { const s = await createTwin(el.current, x, { onPick: setPicked, onGround: (a, b) => place.current(a, b) }); if (!live) { s.dispose(); return; } twin.current = s; setPhoto(s.photoDate); setReady(true); } catch (e) { setErr(t('The 3D view cannot run in this browser ({0}).{1}', [(e as Error).message, drills ? ` ${t('The scenario tools below still work.')}` : ''])); }
     }, e => live && setErr((e as Error).message));
     return () => { live = false; twin.current?.dispose(); twin.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -37,26 +39,31 @@ export default function TwinPanel() {
   useEffect(() => { twin.current?.setScenario(sc); }, [ready, sc]);
   const flip = (s: Set<string>, k: string) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; };
   const Check = ({ k, label, s, set, colour }: { k: string; label: string; s: Set<string>; set: (x: Set<string>) => void; colour?: string; key?: string }) => <label className="flex items-center gap-1.5"><input type="checkbox" checked={s.has(k)} onChange={() => set(flip(s, k))} />{colour && <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: colour }} />}{label}</label>;
+  const hot = sc.waterLevelM !== null || sc.zones.length > 0 || sc.offline.length > 0; const group = 'flex flex-col overflow-hidden rounded-lg border border-op-border bg-surface/95 shadow-lg';
   return <div className="space-y-4">
-    <header><h2 className="text-lg font-semibold">{t('Digital twin of the Chennai area')}</h2><p className="text-sm text-text-muted">{t('Real terrain and mapped places. Heights are stretched {0} times so that flat land can be read. It shows no current conditions.', [scale])}</p></header>
-    {err && <p role="alert" className="border border-warning/40 p-3 text-sm">{err}</p>}
-    <div className="panel flex flex-wrap gap-x-5 gap-y-2 p-3 text-sm">{DRAPE.map(([k, l]) => <Check key={k} k={k} label={t(l)} s={drape} set={setDrape} />)}{Object.entries(PLACE_KINDS).map(([k, v]) => <Check key={k} k={k} label={t(v.label)} s={kinds} set={setKinds} colour={v.colour} />)}
-      <label className="flex items-center gap-2">{t('Height stretch')}<input type="range" min={1} max={40} value={scale} onChange={e => setScale(+e.target.value)} /></label></div>
-    <div className="relative"><div ref={el} role="application" aria-label={t('3D terrain of the Chennai area. Drag to turn, scroll to zoom.')} data-testid="twin" data-ready={ready} className="h-[62vh] min-h-80 w-full overflow-hidden border border-op-border bg-bg" />
-      {!ready && !err && <p role="status" className="absolute inset-0 grid place-items-center text-sm">{t('Building the terrain…')}</p>}
-      <div className="absolute right-2 top-2 flex flex-col gap-1">{([['+', 'Zoom in', 'in'], ['−', 'Zoom out', 'out'], ['⟲', 'Turn left', 'left'], ['⟳', 'Turn right', 'right'], ['▦', 'View from above', 'top'], ['⌂', 'Reset view', 'reset']] as const).map(([s, l, c]) => <button key={c} aria-label={t(l)} title={t(l)} disabled={!ready} onClick={() => twin.current?.camera(c)} className="h-9 w-9 border border-op-border bg-surface text-lg leading-none hover:border-brand">{s}</button>)}</div>
-      {(sc.waterLevelM !== null || sc.zones.length > 0 || sc.offline.length > 0) && <p className="absolute bottom-2 left-2 bg-info px-2 py-1 text-xs font-bold text-ink">{t('HYPOTHETICAL SCENARIO')}</p>}</div>
-    <p role="status" className="min-h-5 text-sm">{picked ? <><b>{picked.name ?? t('Unnamed')}</b> ({nice(picked.kind)}). {t(MAPPED)} {drills && picked.kind.startsWith('power_') && <button className="underline" onClick={() => edit({ offline: sc.offline.includes(picked.id) ? sc.offline.filter(x => x !== picked.id) : [...sc.offline, picked.id].slice(0, 100) })}>{sc.offline.includes(picked.id) ? t('Switch it back on') : t('Switch it off in the scenario')}</button>}</> : tool === 'look' ? t('Select a dot to see its name.') : t('Select the ground to place a {0}.', [t(tool)])}</p>
-    <p className="text-xs text-text-muted">{t('Terrain: {0}.', [terrain?.source ?? 'Copernicus DEM GLO-30'])} {t(terrain?.note ?? '')} {t('Roads, water, buildings and places © OpenStreetMap contributors (ODbL).')}</p>
-    {drills ? <Drill {...{ sc, edit, zone, setZone, tool, setTool, add, res, setRes }} load={s => { setSc(s); setRes(null); }} /> : <p className="text-sm text-text-muted">{t('What-if scenarios are for signed-in authority staff.')}</p>}
-  </div>;
+    <header className="px-4 pt-4 lg:px-6"><h2 className="sr-only">{t('Digital twin of the Chennai area')}</h2><p className="text-sm text-text-muted">{t('Real terrain and mapped places. Heights are stretched {0} times so that flat land can be read. It shows no current conditions.', [scale])}</p></header>
+    {err && <p role="alert" className="mx-4 border border-warning/40 p-3 text-sm lg:mx-6">{err}</p>}
+    <div className="relative border-y border-op-border"><div ref={el} role="application" aria-label={t('3D terrain of the Chennai area. Drag to turn, scroll to zoom.')} data-testid="twin" data-ready={ready} className="twin-stage h-[62vh] min-h-96 w-full overflow-hidden lg:h-[calc(100vh-15.5rem)] lg:min-h-[34rem]" />
+      {!ready && !err && <div role="status" className="absolute inset-0 grid place-content-center justify-items-center gap-3 text-sm"><Box size={34} aria-hidden className="text-brand motion-safe:animate-pulse" />{t('Building the terrain…')}</div>}
+      <div className="lg:absolute lg:left-4 lg:top-4 lg:w-60"><details open={wide} className="border-t border-op-border bg-surface p-3 text-[13px] lg:rounded-lg lg:border lg:bg-surface/95 lg:shadow-lg"><summary className="flex cursor-pointer list-none items-center gap-2 font-semibold"><Layers size={16} aria-hidden className="text-brand" />{t('Layers and legend')}</summary>
+        <fieldset className="mt-3 grid gap-2 max-lg:grid-cols-2"><legend className="micro mb-2 text-text-muted">{t('Surface')}</legend>{DRAPE.map(([k, l]) => <Check key={k} k={k} label={t(l)} s={drape} set={setDrape} />)}</fieldset>
+        <fieldset className="mt-4 grid gap-2 max-lg:grid-cols-2"><legend className="micro mb-2 text-text-muted">{t('Mapped places')}</legend>{Object.entries(PLACE_KINDS).map(([k, v]) => <Check key={k} k={k} label={t(v.label)} s={kinds} set={setKinds} colour={v.colour} />)}</fieldset>
+        <label className="mt-4 block border-t border-op-border pt-3"><span className="flex justify-between"><span>{t('Height stretch')}</span><b className="font-mono">×{scale}</b></span><input type="range" min={1} max={40} value={scale} onChange={e => setScale(+e.target.value)} className="mt-1 w-full" /></label>
+        {!drape.has('photo') && <div className="mt-3"><span aria-hidden className="block h-2 rounded-full bg-[linear-gradient(90deg,#264642,#3a5c48,#687a52,#968a5c,#a87a54,#d6c8ba)]" /><p className="mt-1 flex justify-between text-xs text-text-muted"><span>0 m</span><span>{t("150 m and above")}</span></p></div>}</details></div>
+      <div className="absolute right-3 top-3 space-y-2 lg:right-4 lg:top-4">{([[[Plus, 'Zoom in', 'in'], [Minus, 'Zoom out', 'out']], [[RotateCcw, 'Turn left', 'left'], [RotateCw, 'Turn right', 'right']], [[Square, 'View from above', 'top'], [House, 'Reset view', 'reset']]] as const).map((g, i) => <div key={i} className={group}>{g.map(([I, l, c]) => <button key={c} aria-label={t(l)} title={t(l)} disabled={!ready} onClick={() => twin.current?.camera(c)} className="grid h-10 w-10 place-items-center -outline-offset-2 hover:bg-surface-2 hover:text-brand"><I size={17} aria-hidden /></button>)}</div>)}</div>
+      {hot && <p className="absolute left-3 top-3 rounded-md bg-gold px-3 py-1.5 text-xs font-bold text-ink lg:left-1/2 lg:top-4 lg:-translate-x-1/2">{t('HYPOTHETICAL SCENARIO')}</p>}
+      <p role="status" className="border-t border-op-border bg-surface px-4 py-2.5 text-sm lg:absolute lg:bottom-4 lg:left-1/2 lg:w-max lg:max-w-[60%] lg:-translate-x-1/2 lg:rounded-lg lg:border lg:bg-surface/95 lg:shadow-lg">{picked ? <><b>{picked.name ?? t('Unnamed')}</b> ({nice(picked.kind)}). {t(MAPPED)} {drills && picked.kind.startsWith('power_') && <button className="underline" onClick={() => edit({ offline: sc.offline.includes(picked.id) ? sc.offline.filter(x => x !== picked.id) : [...sc.offline, picked.id].slice(0, 100) })}>{sc.offline.includes(picked.id) ? t('Switch it back on') : t('Switch it off in the scenario')}</button>}</> : tool === 'look' ? t('Select a dot to see its name.') : t('Select the ground to place a {0}.', [t(tool)])}</p></div>
+    <div className="space-y-4 px-4 pb-5 lg:px-6">
+    <p className="text-xs text-text-muted">{t('Terrain: {0}.', [terrain?.source ?? 'Copernicus DEM GLO-30'])} {t(terrain?.note ?? '')} {t('Roads, water, buildings and places © OpenStreetMap contributors (ODbL).')} {photo && t('Satellite photo of {0}: contains modified Copernicus Sentinel data 2026.', [photo])}</p>
+    {drills ? <Drill {...{ sc, edit, zone, setZone, tool, setTool, add, res, setRes }} load={s => { setSc(s); setRes(null); }} /> : <p className="text-sm text-text-muted">{t('What-if scenarios are for signed-in authority staff.')}</p>}</div>
+  <div className="px-4 pb-5 lg:px-6"><Suspense fallback={<p role="status">{t('Loading…')}</p>}><City3D /></Suspense></div></div>;
 }
 
 interface Run { id: string; params: Scenario; createdAt: string }
 function Drill({ sc, edit, zone, setZone, tool, setTool, add, res, setRes, load }: { sc: Scenario; edit: (s: Partial<Scenario>) => void; zone: { kind: (typeof ZONE_KINDS)[number]; radiusM: number }; setZone: (z: { kind: (typeof ZONE_KINDS)[number]; radiusM: number }) => void; tool: Tool; setTool: (x: Tool) => void; add: (lat: number, lng: number, as: Tool) => void; res: ScenarioResult | null; setRes: (r: ScenarioResult | null) => void; load: (s: Scenario) => void }) {
   const runs = useListing<Run>('/simulation/runs'); const a = useAction(runs.reload); const [at, setAt] = useState({ lat: '13.05', lng: '80.24' }); const ok = sc.waterLevelM !== null || sc.zones.length > 0 || sc.offline.length > 0;
-  return <section aria-labelledby="dr-h" className="space-y-4 border-2 border-info/60 p-4 text-sm"><div className="flex flex-wrap items-center gap-2"><h3 id="dr-h" className="text-base font-semibold">{t('What-if scenario')}</h3><StateBadge state="simulated" /></div>
-    <p className="font-semibold text-info">{t(SIMULATION_BANNER)}</p>
+  return <section aria-labelledby="dr-h" className="panel space-y-4 border-gold/60! p-5 text-sm"><div className="flex flex-wrap items-center gap-2"><h3 id="dr-h" className="text-base font-semibold">{t('What-if scenario')}</h3><StateBadge state="simulated" /></div>
+    <p className="font-semibold text-gold">{t(SIMULATION_BANNER)}</p>
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="space-y-2"><label className="block">{t('Scenario name')}<input maxLength={80} className={field} value={sc.name} onChange={e => edit({ name: e.target.value })} /></label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={sc.waterLevelM !== null} onChange={e => edit({ waterLevelM: e.target.checked ? 3 : null })} />{t('Show ground below a chosen level')}</label>

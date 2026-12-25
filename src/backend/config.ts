@@ -37,6 +37,10 @@ const schema = z.object({
   OLLAMA_MODEL: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(20000),
 
+  OPEN_DATA_ENABLED: bool,                             // weather, satellite and hazard data from open sources (src/backend/open/cache.ts)
+  OPEN_DATA_DIR: z.string().optional(),                // where fetched copies are kept, so the last known data survives a restart or a lost connection
+  MAPS_DIR: z.string().optional(),                     // tamilnadu.pmtiles: the detailed street map
+  ROUTING_VALHALLA_URL: z.string().url().optional(),   // street routing engine run by this deployment
   ROUTING_OSRM_URL: z.string().url().optional(),
   ROUTING_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(8000),
 });
@@ -56,7 +60,9 @@ export interface AppConfig {
   training: boolean;
   demo: boolean;
   ai: { provider: 'none' | 'gemini' | 'ollama'; geminiKey?: string; geminiModel?: string; ollamaUrl?: string; ollamaModel?: string; timeoutMs: number };
-  routing: { osrmUrl?: string; timeoutMs: number };
+  openData: { enabled: boolean; dir: string | null };
+  mapsDir?: string;
+  routing: { osrmUrl?: string; valhallaUrl?: string; timeoutMs: number };
 }
 
 /** A folder made for publication lists every file it may hold (scripts/science/publishable.mjs). One file that is not listed, or no list, and the demonstration refuses the folder. */
@@ -81,12 +87,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     training: e.TRAINING_MODE ?? false,
     demo: e.DEMO_MODE ?? false,
     ai: { provider: e.AI_PROVIDER, geminiKey: e.GEMINI_API_KEY, geminiModel: e.GEMINI_MODEL, ollamaUrl: e.OLLAMA_BASE_URL, ollamaModel: e.OLLAMA_MODEL, timeoutMs: e.AI_TIMEOUT_MS },
-    routing: { osrmUrl: e.ROUTING_OSRM_URL, timeoutMs: e.ROUTING_TIMEOUT_MS },
+    openData: { enabled: e.OPEN_DATA_ENABLED ?? false, dir: e.OPEN_DATA_DIR ?? null }, mapsDir: e.MAPS_DIR,
+    routing: { osrmUrl: e.ROUTING_OSRM_URL, valhallaUrl: e.ROUTING_VALHALLA_URL, timeoutMs: e.ROUTING_TIMEOUT_MS },
   };
   if (cfg.ai.provider === 'gemini' && (!cfg.ai.geminiKey || !cfg.ai.geminiModel)) throw new Error('AI_PROVIDER=gemini requires GEMINI_API_KEY and GEMINI_MODEL');
   if (cfg.ai.provider === 'ollama' && (!cfg.ai.ollamaUrl || !cfg.ai.ollamaModel)) throw new Error('AI_PROVIDER=ollama requires OLLAMA_BASE_URL and OLLAMA_MODEL');
   if (cfg.demo) {   // fail closed: a public demonstration must not be able to reach government files, live sources or outside services
-    const bad = [cfg.training && 'TRAINING_MODE', env.SCIENCE_DIR && !publishable(env.SCIENCE_DIR) && 'SCIENCE_DIR', cfg.ingestDatabaseUrl && 'INGEST_DATABASE_URL', env.INGEST_WORKER_ENABLED === 'true' && 'INGEST_WORKER_ENABLED', cfg.routing.osrmUrl && 'ROUTING_OSRM_URL', cfg.ai.provider !== 'none' && 'AI_PROVIDER'].filter(Boolean);
+    const bad = [cfg.training && 'TRAINING_MODE', env.SCIENCE_DIR && !publishable(env.SCIENCE_DIR) && 'SCIENCE_DIR', cfg.ingestDatabaseUrl && 'INGEST_DATABASE_URL', env.INGEST_WORKER_ENABLED === 'true' && 'INGEST_WORKER_ENABLED', cfg.openData.enabled && 'OPEN_DATA_ENABLED', cfg.routing.osrmUrl && 'ROUTING_OSRM_URL', cfg.routing.valhallaUrl && 'ROUTING_VALHALLA_URL', cfg.ai.provider !== 'none' && 'AI_PROVIDER'].filter(Boolean);
     if (bad.length) throw new Error(`DEMO_MODE cannot be combined with ${bad.join(', ')}`);
   }
   if (prod) {

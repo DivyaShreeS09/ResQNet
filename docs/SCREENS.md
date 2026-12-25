@@ -26,9 +26,9 @@ Taken on 25 December 2026 from the training copy, 1440 by 900. **Areas, people, 
 
 ## Command centre
 
-### Dashboard
+### Command Centre
 
-![Dashboard, dark and light](screenshots/pages/home.jpg)
+![Command Centre, dark and light](screenshots/pages/home.jpg)
 
 ### Map
 
@@ -147,3 +147,17 @@ Taken on 25 December 2026 from the training copy, 1440 by 900. **Areas, people, 
 ### Audit history
 
 ![Audit history, dark and light](screenshots/pages/audit.jpg)
+
+## Phone
+
+The same app at 390 by 844.
+
+![Phone pages, dark](screenshots/phone-dark.jpg)
+
+![Phone pages, light](screenshots/phone-light.jpg)
+
+## Landing page, full length
+
+| Dark | Light |
+|---|---|
+| ![Landing page, dark](screenshots/landing-full-dark.jpg) | ![Landing page, light](screenshots/landing-full-light.jpg) |

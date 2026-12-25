@@ -34,7 +34,7 @@ Checked on 24 and 25 December 2026 from [Render's documentation](https://render.
 | Cascading impact, all six disasters, compared responses, report | River and rain gauges. The files may not be republished |
 | Simulation Studio and its virtual sensors | Hazard records (storm tracks, earthquakes, heat detections) and matching a storm by its wind. Not imported there |
 | Routes on the stored road map | The river-gap model study. Made from the gauge files |
-| Matching with past events, and the decision knowledge base | Live weather, alerts or sensor feeds. None is connected anywhere, also not locally |
+| Matching with past events, and the decision knowledge base | Weather, daily and Sentinel-2 pictures, street map, place search and road routing for all of Tamil Nadu. They need outside calls, about 1 GB of files and a routing program, so demonstration mode keeps them off. They work on the local copy |
 | The three-agent plan, written by its fixed rules | SMS, push and cell broadcast. Off everywhere |
 | Incidents, reports, fleet, inventory, shelters, hospitals, notifications in the app, roles, audit history | New accounts and photos. Closed on purpose in a public demonstration |
 | Past events, satellite studies (2015 and 2019), heat and rain study, analytics | |
@@ -56,7 +56,7 @@ The assistant uses `qwen3:8b` through Ollama, which needs several gigabytes of m
 - Database settings: turn on "Enforce SSL" and download the CA certificate.
 - Copy the *Session pooler* address (Render cannot reach the direct IPv6 address).
 
-**2. Map archive.** In the same Supabase project, create a **public** Storage bucket and upload `ResQNet-data/release/resqnet-basemap-1.1.0.tar.gz`. Use its public address as `BASEMAP_URL`. SHA-256: `fdab5506b57e41b250de6f1eb3bdd144d81fc45189ff52e53dcd2e76581fb920`
+**2. Map archive.** In the same Supabase project, create a **public** Storage bucket and upload `ResQNet-data/release/resqnet-basemap-1.2.0.tar.gz`. Use its public address as `BASEMAP_URL`. SHA-256: `6e8b7344aae8ede6dbc13342e49ba0d3a0ae8099fd468afad8e363728163bb34`
 
 It holds only redistributable layers and studies, with their credits, and was made by [publishable.mjs](../scripts/science/publishable.mjs). A file attached to a release of this repository would not work: the repository is private, so Render could not download it. Without the archive the server does not start, because `SCIENCE_DIR` in [render.yaml](../render.yaml) points into it.
 

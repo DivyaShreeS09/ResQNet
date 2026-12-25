@@ -1,15 +1,19 @@
 import L from 'leaflet';
 import { api } from './api';
-import { nice } from './i18n';
+import { nice, onLang, t, type Lang } from './i18n';
+import type { Streets } from './streetMap';
 import { isDark as siteDark, onTheme } from './theme';
 
 type FC = GeoJSON.FeatureCollection;
 const get = (k: string) => api<FC>(`/basemap/${k}`, { auth: false });
 const ROAD: Record<string, number> = { motorway: 2.6, trunk: 2.2, primary: 1.6, secondary: 1, tertiary: 0.5 };
 const INK = {
-  light: { land: '#f5f7f4', border: '#a9bac8', coast: '#7990a5', river: '#5b9cc9', lake: '#a9cfe6', road: '#9fadb9', town: '#5b7085' },
-  dark: { land: '#141b23', border: '#33414e', coast: '#5f7486', river: '#3a80ab', lake: '#1d4560', road: '#4b5b69', town: '#8995a1' },
+  light: { land: '#eef3ec', border: '#a3b8c9', coast: '#1693b8', river: '#3b93c4', lake: '#9fd0e8', road: '#c99a45', town: '#3f5a74', photoRoad: '#ffd894', photoWater: '#8fd8f2' },
+  dark: { land: '#0f2233', border: '#2b4a66', coast: '#27c4e8', river: '#1f8fb8', lake: '#124766', road: '#8d713f', town: '#9ab0c8', photoRoad: '#f4b247', photoWater: '#27c4e8' },
 };
+interface Photo { date: string; credit: string; wide: { file: string; bounds: L.LatLngBoundsLiteral }; detail: { file: string; bounds: L.LatLngBoundsLiteral } }
+/** Date of the satellite photo behind the Chennai maps, or null when this server does not hold one. */
+export const loadPhoto = () => api<Photo>('/basemap/satellite', { auth: false }).catch(() => null);
 export type MapStyle = 'auto' | 'light' | 'dark';
 let style: MapStyle = 'auto'; const restyle = new Set<() => void>();
 /** The map can be light or dark on its own, as in the original map styles. */
@@ -19,7 +23,7 @@ export const setMapStyle = (s: MapStyle) => { style = s; restyle.forEach(f => f(
 const isDark = () => (style === 'auto' ? siteDark() : style === 'dark');
 const ink = () => INK[isDark() ? 'dark' : 'light'];
 /** Colour for records drawn on the map, readable on either background. */
-export const mark = () => (isDark() ? '#74b0e0' : '#1d5f96');
+export const mark = () => (isDark() ? '#5fd6f2' : '#0b5f8f');
 /** Thin dark edge that keeps any dot visible on light and dark land. */
 export const EDGE = '#0a1b2d';
 
@@ -27,29 +31,52 @@ export const EDGE = '#0a1b2d';
 const canvasClass = L.Canvas.prototype as unknown as { _ctx?: unknown; _redraw(): void }; const redraw = canvasClass._redraw;
 canvasClass._redraw = function () { if (this._ctx) redraw.call(this); };
 
+export interface StreetInfo { minZoom: number; maxZoom: number; bounds: [number, number, number, number]; dataTime: string | null; attribution: string }
+let info: Promise<StreetInfo | null> | null = null;
+/** The street map this server holds, or null. Asked once for each visit. */
+export const streetInfo = () => (info ??= api<{ data: StreetInfo | null }>('/basemap/tiles/info', { auth: false }).then(r => r.data, () => { info = null; return null; }));
+const canDraw = () => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return Boolean(c); } catch { return false; } };
+export interface LocalLayers { date: string | null; show: (on: boolean) => void; streets: Streets | null }
+/** Streets, buildings, shops and names for all of Tamil Nadu. Null when the file is not installed or this browser cannot draw it; the older layers are used then. */
+async function addStreetLayers(m: L.Map, chennai: boolean): Promise<LocalLayers | null> {
+  const x = await streetInfo(); if (!x || !canDraw()) return null; const photo = chennai ? await loadPhoto() : null, lib = await import('./streetMap').catch(() => null); if (!lib || !m.getPane('mapPane')?.isConnected) return null;
+  let shown = Boolean(photo); const pic = photo && { wide: { url: `${location.origin}/api/basemap/${photo.wide.file}`, bounds: photo.wide.bounds as [[number, number], [number, number]] }, detail: { url: `${location.origin}/api/basemap/${photo.detail.file}`, bounds: photo.detail.bounds as [[number, number], [number, number]] } };
+  const look = () => ({ dark: isDark(), lang: document.documentElement.lang as Lang, photo: shown ? pic : null }); let s: Streets; try { s = await lib.addStreets(m, look()); } catch { return null; }
+  m.attributionControl.setPrefix(false).addAttribution(x.attribution); const credit = photo && t('Satellite photo of {0}: {1}', [photo.date, photo.credit]); if (credit) m.attributionControl.addAttribution(credit);
+  const redo = () => { m.getContainer().classList.toggle('map-dark', isDark()); s.redo(look()); }, off = [onTheme(redo), onLang(redo)]; restyle.add(redo); m.on('unload', () => { off.forEach(f => f()); restyle.delete(redo); }); m.getContainer().dataset.streets = 'on'; redo();
+  return { date: photo?.date ?? null, streets: s, show: on => { if (credit && on !== shown) m.attributionControl[on ? 'addAttribution' : 'removeAttribution'](credit); shown = on && Boolean(pic); redo(); } };
+}
 /** Draws map layers stored on the ResQNet server. No tile server is contacted. Rejects when the layers are not installed. */
-export async function addLocalLayers(m: L.Map, chennai = false): Promise<void> {
+export async function addLocalLayers(m: L.Map, chennai = false): Promise<LocalLayers | null> {
+  const detailed = await addStreetLayers(m, chennai); if (detailed) return detailed; if (!m.getPane('mapPane')?.isConnected) return null;
   const pane = (name: string, z: string) => { const p = m.createPane(name); p.style.zIndex = z; p.style.pointerEvents = 'none'; return L.canvas({ padding: 0.3, pane: name }); };   // below the markers, so they cannot swallow their clicks
-  const ground = pane('land', '330'), lines = pane('base', '350');   // terrain shading goes between the two
+  const ground = pane('land', '330'); m.createPane('photo').style.zIndex = '335'; const lines = pane('base', '350');   // terrain shading goes between the two
   const [states, lakes, rivers, coast, places] = await Promise.all(['states', 'lakes', 'rivers', 'coast', 'places'].map(get));
-  if (!m.getPane('base')) return;   // the page was left while the layers were loading
+  if (!m.getPane('base')) return null;   // the page was left while the layers were loading
+  let shown = false;
   const drawn: [L.GeoJSON, () => L.StyleFunction | L.PathOptions][] = [];
   const add = (g: FC, renderer: L.Renderer, style: () => L.PathOptions | L.StyleFunction) => { drawn.push([L.geoJSON(g, { style: style(), interactive: false, renderer } as L.GeoJSONOptions).addTo(m), style]); };
   m.attributionControl.setPrefix(false).addAttribution('Natural Earth (public domain, generalised; not verified boundaries)');
   add(states, ground, () => ({ color: ink().border, weight: 0.8, fillColor: ink().land, fillOpacity: 1 }));
-  add(lakes, lines, () => ({ color: ink().river, weight: 0.5, fillColor: ink().lake, fillOpacity: 1 })); add(rivers, lines, () => ({ color: ink().river, weight: 1 })); add(coast, lines, () => ({ color: ink().coast, weight: 1 }));
+  add(lakes, lines, () => ({ color: ink().river, weight: 0.5, fillColor: ink().lake, fillOpacity: 1 })); add(rivers, lines, () => ({ color: ink().river, weight: 1 })); add(coast, lines, () => ({ color: ink().coast, weight: 1.2, opacity: shown ? 0 : 1 }));   // too coarse to lie on a photo
   const towns = () => ({ color: ink().town, fillColor: ink().town, fillOpacity: 1, weight: 1 });
   drawn.push([L.geoJSON(places, { pointToLayer: (_f, ll) => L.circleMarker(ll, { ...towns(), radius: 2, interactive: false, renderer: lines }), interactive: false }).addTo(m), towns]);
-  const redo = () => drawn.forEach(([l, s]) => l.setStyle(s())), off = onTheme(redo); restyle.add(redo); m.on('unload', () => { off(); restyle.delete(redo); });
-  if (!chennai) return;
+  const redo = () => { m.getContainer().classList.toggle('map-dark', isDark()); drawn.forEach(([l, s]) => l.setStyle(s())); }, off = onTheme(redo); restyle.add(redo); m.on('unload', () => { off(); restyle.delete(redo); });
+  redo(); if (!chennai) return null;
   // The state map still works when the Chennai street layers are not installed.
-  const street = await Promise.allSettled(['osm-waterbodies', 'osm-waterways', 'osm-roads'].map(get));
-  if (!m.getPane('base')) return;
-  const [bodies, ways, roads] = street.map(s => (s.status === 'fulfilled' ? s.value : null));
-  if (bodies) add(bodies, lines, () => ({ color: ink().river, weight: 0.5, fillColor: ink().lake, fillOpacity: 1 }));
-  if (ways) add(ways, lines, () => ({ color: ink().river, weight: 1 }));
-  if (roads) add(roads, lines, () => f => ({ color: ink().road, weight: ROAD[f?.properties?.c] ?? 0.5 }));
+  const [photo, ...street] = await Promise.all([loadPhoto(), ...['osm-waterbodies', 'osm-waterways', 'osm-roads'].map(k => get(k).catch(() => null))]);
+  if (!m.getPane('base')) return null;
+  const [bodies, ways, roads] = street;
+  if (bodies) add(bodies, lines, () => ({ color: shown ? ink().photoWater : ink().river, weight: 0.5, fillColor: ink().lake, fillOpacity: shown ? 0.12 : 1 }));
+  if (ways) add(ways, lines, () => ({ color: shown ? ink().photoWater : ink().river, weight: 1, opacity: shown ? 0.7 : 1 }));
+  if (roads) add(roads, lines, () => f => ({ color: shown ? ink().photoRoad : ink().road, weight: ROAD[f?.properties?.c] ?? 0.5, opacity: shown ? (f?.properties?.c === 'tertiary' ? 0.45 : 0.85) : 1 }));
   if (roads || ways || bodies) m.attributionControl.addAttribution('Chennai roads and water © OpenStreetMap contributors (ODbL)');
+  if (!photo) return null;
+  // A dated satellite photo under the roads. The sharp one is fetched only when somebody zooms in.
+  const pic = (x: Photo['wide']) => { const l = L.imageOverlay(`/api/basemap/${x.file}`, x.bounds, { pane: 'photo', className: 'map-photo', interactive: false, attribution: t('Satellite photo of {0}: {1}', [photo.date, photo.credit]) }); l.on('add', () => l.getElement()!.classList.remove('leaflet-image-layer')); return l; };
+  const wide = pic(photo.wide), fine = pic(photo.detail); const near = () => { if (shown && m.getZoom() >= 13) fine.addTo(m); else fine.remove(); }; m.on('zoomend', near);
+  const show = (on: boolean) => { shown = on; m.getContainer().classList.toggle('map-sea', on); if (on) wide.addTo(m); else wide.remove(); near(); redo(); }; show(true);
+  return { date: photo.date, show, streets: null };
 }
 
 /** An incident on a map. A labelled button, not a coloured dot, so it can be read and reached with the keyboard. */

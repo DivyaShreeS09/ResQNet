@@ -38,3 +38,10 @@ export async function apiBlobUrl(path: string): Promise<string> {
 }
 
 export interface Listing<T> { availability: 'available' | 'no_data' | 'unavailable'; reason?: string; data: T[]; asOf?: string }
+
+/** Reads an answer that arrives as one JSON object a line, so each part can be shown when it is ready. */
+export async function apiLines<T>(path: string, body: unknown, on: (x: T) => void, signal?: AbortSignal): Promise<void> {
+  const t = await tokenProvider(); const res = await fetch(`/api${path}`, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(body) }).catch(() => { throw new ApiError(0, 'network_unreachable', tr('Could not reach the ResQNet server. Check your connection.')); });
+  if (!res.ok || !res.body) { const j = await res.json().catch(() => null); throw new ApiError(res.status, j?.error?.code ?? 'http_error', j?.error?.message ? said(j.error.message) : tr('The request failed ({0}).', [res.status])); }
+  const r = res.body.getReader(), dec = new TextDecoder(); let left = ''; for (;;) { const { done, value } = await r.read(); left += dec.decode(value, { stream: !done }); const lines = left.split('\n'); left = lines.pop()!; for (const l of lines) if (l) on(JSON.parse(l)); if (done) break; }
+}

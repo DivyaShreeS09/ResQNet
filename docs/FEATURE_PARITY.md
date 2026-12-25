@@ -20,11 +20,11 @@ Original files are in `src/dashboard/components` unless another folder is named.
 
 | Original | Release 1.0 | Now | Status |
 |---|---|---|---|
-| Landing page: story, workflow, two entry cards, map (`landing/LandingPage`) | Replaced by a plain page | Original story, layout and branding. The map is real and its incident is marked as an example. Claims that were not true were reworded | Improved |
+| Landing page: story, workflow, two entry cards, map (`landing/LandingPage`) | Replaced by a plain page | Original story, layout and branding. The map is real and its incident is marked as an example. Claims that were not true were reworded. The present design adds a Chennai scene, hazard landscape, layer stack and page previews; both entry cards remain | Improved |
 | Dark command-centre look, sidebar, name and logo | Replaced by a generic layout | Restored, with a matching light mode | Improved |
 | Header: pilot region, role, connection light (`Header`) | Reduced | Restored. The role comes from the account and cannot be picked from a list | Improved |
 | Critical-alert box and alert banner (`AlertNotificationBanner`) | Removed | Bell list and banner built from official alerts, critical incidents and staff notices on record | Improved |
-| Dashboard: figures, AI summary, map, cascade card, agent feed (`DashboardOverview`) | Simplified | All sections restored; every figure comes from records. Rainfall shows "Not known" without a live gauge | Improved |
+| Dashboard, now labelled Command Centre: figures, AI summary, map, cascade card, agent feed (`DashboardOverview`) | Simplified | All sections restored; every figure comes from records. Rainfall shows "Not known" without a live gauge | Improved |
 | Five roles: authority, fire and rescue, traffic, medical, citizen | Replaced by real roles | Roles for state, district and local authorities, emergency responders, medical staff, shelter managers, volunteers and NGOs, each given for an area. Staff can preview the citizen view | Improved; fire and traffic police share the responder role |
 | Settings: radar sync, model temperature, database sync, update rate (`SettingsPanel`) | Removed | Language, colours, live updates, reload rate, AI on or off, and the true state of every service. Randomness is fixed on the server so that results can be repeated | Partly: radar sync is blocked |
 
@@ -48,7 +48,7 @@ Original files are in `src/dashboard/components` unless another folder is named.
 
 | Original | Release 1.0 | Now (`components/RoutePlanner`) | Status |
 |---|---|---|---|
-| Start and destination, route on the map, turn-by-turn list | Switched off without a provider | Works on mapped main roads in Chennai, on the server itself | Improved |
+| Start and destination, route on the map, turn-by-turn list | Switched off without a provider | Works on all mapped streets of Tamil Nadu, on the server itself | Improved |
 | Alternative routes | Removed | Up to three, compared by time, low ground, and water seen in 2015 | Improved |
 | Avoid hazards | Removed | Draw circles to avoid; the engine goes around them or says there is no way | Improved |
 | Safety score, "safe route" label | Removed | **Not restored.** No data can support it. The facts above are shown instead | Partly |
@@ -121,10 +121,11 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | Live updates by event stream (`useSSEStream`) | Partly | Incidents, figures and notices update by themselves; access is checked | Improved |
 | Analytics hub (`AnalyticsHub`, written but never shown in the original) | Removed | `SensorsPanel`: the state of every feed, and gauge records | Improved |
 | ESP32 and LoRaWAN sensor design | Removed | Shown in the app and in [SENSORS.md](SENSORS.md), with an exercise that produces readings | Training; devices are blocked |
-| Weather radar, live river level | Invented | Past government readings only | Blocked |
-| Sentinel and NASA images (`backend/satelliteService`) | Separate studies | Studies kept and shown on the map | Improved; live images are blocked |
+| Weather radar | Invented | **Not restored.** No free authorised source | Blocked |
+| Live river level | Invented | Past government readings, and modelled flow marked as a model | Partly |
+| Sentinel and NASA images (`backend/satelliteService`) | Separate studies | NASA pictures for every day, Sentinel-2 pictures by place and date with water and plant maps, and a comparison of two dates | Improved |
 | Traffic card in the analytics hub | Removed | **Not restored.** Its figures were invented and there is no free authorised source | Blocked |
-| Weather: OpenWeatherMap with a key, otherwise a fixed 85 mm/h | Removed | **Not restored.** Shows "Not known" until an authorised source is connected | Blocked |
+| Weather: OpenWeatherMap with a key, otherwise a fixed 85 mm/h | Removed | Forecast for any place, state maps, 35 years of modelled rain and modelled river flow, from Open-Meteo without a key. Marked as a model, never as a measurement or an official forecast | Improved |
 | "Average response speed-up" | Removed | **Not restored.** Nobody measured it | Partly |
 
 ## Server functions
@@ -134,8 +135,8 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | `GET /api/health`, `/events` | Kept; the staff event stream needs sign-in |
 | `GET /api/hospitals`, `/shelters` | `/api/facilities` and `/api/facility-admin` |
 | `GET /api/resources`, `GET` and `POST /api/reports` | Kept, with access checks |
-| `GET /api/risk`, `/gis/satellite/*` | `/api/alerts/active` for risk zones; `/api/intel` for stored satellite studies |
-| `GET /api/weather` | `/api/observations`; empty until a source is approved |
+| `GET /api/risk`, `/gis/satellite/*` | `/api/alerts/active` for risk zones; `/api/open/satellite` for pictures; `/api/intel` for stored studies |
+| `GET /api/weather` | `/api/open/weather` for model forecasts; `/api/observations` for approved measurements, empty until a source is approved |
 | `POST /api/ai/evacuation-route`, `GET /api/evacuation` | `POST /api/routing/route` |
 | `POST /api/ai/cascading-impact`, `/ai/simulate`, `GET /api/simulations` | `POST /api/simulation/run`, `GET /api/simulation/runs` |
 | `POST /api/ai/scenario-match`, `GET /api/decision-knowledge` | `POST /api/simulation/match` |
@@ -144,13 +145,39 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | `POST /api/notifications/sms/send`, `/fcm/*` | Off. Staff notices: `/api/notifications` |
 | `POST /api/auth/login`, `/auth/switch-role` | Real sign-in service. **Role switching is not restored**: it let anyone become an administrator |
 
+## Unavailable before, and now
+
+"Before" is the version of 24 December 2026. The open sources can be switched off with `OPEN_DATA_ENABLED`; each page then says so.
+
+| Before | Now | Source and what it cannot tell |
+|---|---|---|
+| Map stopped at main roads around Chennai | Streets, buildings, shops and names in English and Tamil for all of Tamil Nadu | OpenStreetMap, stored here. Made by volunteers; places can be missing |
+| No place search | Streets, places, hospitals, shops and coordinates; address of any point; what is near | OpenStreetMap, about 421,000 names |
+| Routes on Chennai main roads | Routes on all streets of Tamil Nadu by car, two-wheeler or on foot, with other ways and turns | Valhalla, run here. No traffic, closures or flooding; never called safe |
+| Weather "Not known" | Now, 48 hours, 7 days, heat, wind, air quality; past days since 1991 | Open-Meteo models and ERA5. Not measurements |
+| River flow blocked | Modelled flow for a week | GloFAS. No danger level is given |
+| One stored satellite photo | A picture for each day; Sentinel-2 by place and date; change in water between two dates | NASA GIBS, Copernicus. Cloud hides the ground |
+| Heat detections from a stored file | The last 7 days, plus the stored records | NASA FIRMS. May be crop burning or industry |
+| Gauge records in lists | Station search, missing days, comparison with a weather model | 328,377 government readings, not approved; authorised accounts only |
+| Assistant needs an account and a model | Seven agents for everyone, with sources, checks and gaps; the model only words the answer for staff | All of the above |
+| What-if tools on rain only | Also a response planner and a cyclone path from recorded storms | Your own numbers; not forecasts |
+| Stock chosen by hand | Free stock matched to open incidents by priority and distance | Suggests only; nothing is reserved or sent |
+| 3D terrain only | Also streets and buildings in 3D | Most building heights are not mapped and are drawn 5 m high |
+| Preparing for a disaster: phone numbers | Also a kept checklist and nearby places, without an account or connection | District numbers from government pages |
+
+| | |
+|---|---|
+| ![Street search in Chennai](screenshots/new/map-streets.jpg) | ![Madurai in Tamil](screenshots/new/map-madurai-tamil.jpg) |
+| ![Weather for Coimbatore](screenshots/new/weather.jpg) | ![Satellite picture of 24 December 2026](screenshots/new/satellite.jpg) |
+| ![Agents answering with their sources](screenshots/new/agents.jpg) | ![Timeline of past events](screenshots/new/timeline.jpg) |
+
 ## What cannot be completed without someone else
 
 | Capability | What is missing |
 |---|---|
 | SMS, push messages, cell broadcast | An authorised provider and government approval |
-| Live alerts, weather, radar, river and dam levels | Written permission from the publishers |
-| Live satellite detection | A provider account and checking against ground truth |
+| Official live alerts, weather radar, measured river and dam levels | Written permission from the publishers |
+| Automatic flood detection from satellites | Checking against ground truth. Water maps are drawn, but never called a flood |
 | Physical sensors | Devices, sites, calibration and an owner |
 | Moving vehicle positions, traffic, road closures | Trackers or an authorised feed |
 | People affected, damage, casualties, confidence | Population data and events with known outcomes |
@@ -165,7 +192,7 @@ Left: original. Right: now. **The original's figures were invented. The present 
 | Original | Now |
 |---|---|
 | ![Original landing page](comparison/old-landing.jpg) | ![Landing page now](comparison/new-landing.jpg) |
-| ![Original dashboard](comparison/old-home.jpg) | ![Dashboard now](comparison/new-home.jpg) |
+| ![Original dashboard](comparison/old-home.jpg) | ![Command Centre now](comparison/new-home.jpg) |
 | ![Original map](comparison/old-map.jpg) | ![Map now](comparison/new-map.jpg) |
 | ![Original cascading analysis](comparison/old-cascading.jpg) | ![Cascading analysis now](comparison/new-cascading.jpg) |
 | ![Original Authority HQ](comparison/old-authority.jpg) | ![Authority HQ now](comparison/new-authority.jpg) |

@@ -46,6 +46,15 @@ services:
     ports:
       - "127.0.0.1:${AUTH_PORT:-9999}:9999"
 
+  streets:                      # road routing for Tamil Nadu; build the tiles first, see README
+    profiles: ["streets"]
+    image: ghcr.io/valhalla/valhalla:latest
+    command: ["valhalla_service", "/v/valhalla.json", "2"]
+    volumes:
+      - ${VALHALLA_DIR:-./valhalla}:/v:ro
+    ports:
+      - "127.0.0.1:8002:8002"
+
   app:
     profiles: ["app"]            # docker compose --profile app --profile auth up --build
     build: .
