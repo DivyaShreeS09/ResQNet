@@ -1,0 +1,15 @@
+name: Live demonstration
+# Twice a week: does the public demonstration still answer? The visit also keeps its free database from being paused after a quiet week.
+on:
+  schedule: [{ cron: '20 3 * * 1,4' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Page, server, database and sign-in service answer
+        run: |
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 15 --max-time 90 https://resqnet-tn.vercel.app/api/ready | grep '"ready":true'
+          curl -fsS https://resqnet-tn.vercel.app/app | grep -i resqnet

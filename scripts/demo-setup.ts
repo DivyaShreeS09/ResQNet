@@ -18,27 +18,60 @@ import { checkDemo } from './demo-check';
 import { addPracticeData } from './practice-data.mjs';
 import { seedEvents } from './seed-events';
 
-const need = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} is required`); return v; };
+const need = (k: string) => {
+  const v = process.env[k];
+  if (!v) throw new Error(`${k} is required`);
+  return v;
+};
 async function main() {
-  const url = need('DATABASE_ADMIN_URL'), pw = need('DEMO_API_PASSWORD'), invited = ['AUTH_ADMIN_URL', 'AUTH_SERVICE_KEY', 'DEMO_ACCOUNTS_FILE'].some(k => process.env[k]);
-  const auth = invited ? { url: need('AUTH_ADMIN_URL').replace(/\/$/, ''), key: need('AUTH_SERVICE_KEY') } : null, out = invited ? path.resolve(need('DEMO_ACCOUNTS_FILE')) : '';
-  if (!/^[A-Za-z0-9_-]{24,}$/.test(pw)) throw new Error('DEMO_API_PASSWORD must be at least 24 letters, digits, - or _');
-  if (invited && !path.relative(process.cwd(), out).startsWith('..') && !path.isAbsolute(path.relative(process.cwd(), out))) throw new Error('DEMO_ACCOUNTS_FILE must be outside the repository');
+  const url = need('DATABASE_ADMIN_URL'),
+    pw = need('DEMO_API_PASSWORD'),
+    invited = ['AUTH_ADMIN_URL', 'AUTH_SERVICE_KEY', 'DEMO_ACCOUNTS_FILE'].some(k => process.env[k]);
+  const auth = invited
+      ? { url: need('AUTH_ADMIN_URL').replace(/\/$/, ''), key: need('AUTH_SERVICE_KEY') }
+      : null,
+    out = invited ? path.resolve(need('DEMO_ACCOUNTS_FILE')) : '';
+  if (!/^[A-Za-z0-9_-]{24,}$/.test(pw))
+    throw new Error('DEMO_API_PASSWORD must be at least 24 letters, digits, - or _');
+  if (
+    invited &&
+    !path.relative(process.cwd(), out).startsWith('..') &&
+    !path.isAbsolute(path.relative(process.cwd(), out))
+  )
+    throw new Error('DEMO_ACCOUNTS_FILE must be outside the repository');
   const c = new pg.Client({ connectionString: url });
   await c.connect();
   try {
-    if ((await c.query(`SELECT to_regclass('public.profiles') AS t`)).rows[0].t) for (const t of ['profiles', 'reports', 'data_records', 'hydro_observations', 'hazard_records'])
-      if ((await c.query(`SELECT 1 FROM ${t} LIMIT 1`)).rowCount) throw new Error(`This database is not empty (${t}). The demonstration needs its own new database.`);
+    if ((await c.query(`SELECT to_regclass('public.profiles') AS t`)).rows[0].t)
+      for (const t of ['profiles', 'reports', 'data_records', 'hydro_observations', 'hazard_records'])
+        if ((await c.query(`SELECT 1 FROM ${t} LIMIT 1`)).rowCount)
+          throw new Error(`This database is not empty (${t}). The demonstration needs its own new database.`);
     // Hosted Supabase may give its public API roles every right on new tables. The migrations grant exactly what each role needs.
-    for (const kind of ['TABLES', 'SEQUENCES', 'FUNCTIONS']) await c.query(`ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON ${kind} FROM anon, authenticated, service_role`);
+    for (const kind of ['TABLES', 'SEQUENCES', 'FUNCTIONS'])
+      await c.query(
+        `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON ${kind} FROM anon, authenticated, service_role`,
+      );
     console.log(`Migrations applied: ${(await migrate(url)).length}`);
-    if (!(await c.query(`SELECT 1 FROM pg_roles WHERE rolname = 'resqnet_api'`)).rowCount) await c.query('CREATE ROLE resqnet_api LOGIN NOINHERIT NOBYPASSRLS');
-    await c.query(`ALTER ROLE resqnet_api PASSWORD '${pw}'`);   // checked above: letters, digits, - and _ only
+    if (!(await c.query(`SELECT 1 FROM pg_roles WHERE rolname = 'resqnet_api'`)).rowCount)
+      await c.query('CREATE ROLE resqnet_api LOGIN NOINHERIT NOBYPASSRLS');
+    await c.query(`ALTER ROLE resqnet_api PASSWORD '${pw}'`); // checked above: letters, digits, - and _ only
     await c.query('GRANT anon, authenticated, service_role TO resqnet_api');
-    console.log(`Past events with their public sources: ${await seedEvents(c, false)}`);   // needed by scenario matching and the planning agent
+    console.log(`Past events with their public sources: ${await seedEvents(c, false)}`); // needed by scenario matching and the planning agent
     const { password, lines } = await addPracticeData(c, auth, 'DEMO');
-    if (invited) fs.writeFileSync(out, `ResQNet demonstration accounts. They open only made-up areas. Give them only to people you invite.\nPassword for all: ${password}\n\n${lines.join('\n')}\n`, { mode: 0o600 });
-    console.log(await checkDemo(c, invited)); console.log(invited ? `Ready. Practice accounts are listed in ${out}` : 'Ready. It holds no accounts.');
-  } finally { await c.end(); }
+    if (invited)
+      fs.writeFileSync(
+        out,
+        `ResQNet demonstration accounts. They open only made-up areas. Give them only to people you invite.\nPassword for all: ${password}\n\n${lines.join('\n')}\n`,
+        { mode: 0o600 },
+      );
+    await c.query(fs.readFileSync(path.join(import.meta.dirname, 'demo-reset.sql'), 'utf8'));
+    console.log(await checkDemo(c, invited));
+    console.log(invited ? `Ready. Practice accounts are listed in ${out}` : 'Ready. It holds no accounts.');
+  } finally {
+    await c.end();
+  }
 }
-main().catch(e => { console.error(e.message); process.exit(1); });
+main().catch(e => {
+  console.error(e.message);
+  process.exit(1);
+});

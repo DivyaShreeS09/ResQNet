@@ -1,0 +1,11 @@
+.git
+.env*
+backups
+docs
+infra
+node_modules
+dist
+scripts
+supabase
+test-results*
+tests

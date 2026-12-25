@@ -1,28 +1,33 @@
-# Public DEMONSTRATION only (made-up data). Nothing deploys by itself: a person creates the service and starts every deploy. Steps: docs/DEPLOYMENT.md
+# The API of the public demonstration (made-up records and open data). The pages are served by Vercel (vercel.json).
+# FILES_URL and MAPS_URL are the public Storage folder of the demonstration's Supabase project. Steps: docs/DEPLOYMENT.md
 services:
   - type: web
-    name: resqnet-demo
+    name: resqnet-api
     runtime: docker
+    dockerfilePath: ./infra/render/Dockerfile
     plan: free
     region: singapore
     branch: main
     autoDeployTrigger: "off"
     healthCheckPath: /api/health
     envVars:
-      - { key: NODE_ENV, value: production }
-      - { key: DEMO_MODE, value: "true" }          # refuses to start together with live sources, unlisted analysis files, outside routing or AI
+      # Used while building: the map archive and the road file, checked against these sums.
+      - { key: FILES_URL, value: https://cdfiovneguebieujtpwm.supabase.co/storage/v1/object/public/maps }
+      - { key: BASEMAP_SHA256, value: 6e8b7344aae8ede6dbc13342e49ba0d3a0ae8099fd468afad8e363728163bb34 }
+      - { key: STREETS_SHA256, value: ccc655be743c0a6750e4beb836c3fa32f5e94141ed14d91e6266f15a0f3dbb62 }
+      - { key: DEMO_MODE, value: "true" }          # refuses to start with restricted data, live sources or AI
       - { key: SIMULATION_ENABLED, value: "true" }
-      - { key: SCIENCE_DIR, value: /app/basemap/science }   # openly licensed satellite and climate studies from the same archive as the map
-      - { key: AI_PROVIDER, value: none }
+      - { key: AI_PROVIDER, value: none }          # a free service has no room for the local model; fixed rules answer instead
       - { key: INGEST_WORKER_ENABLED, value: "false" }
-      - { key: TRUST_PROXY, value: "1" }           # one proxy in front, so request limits see the real address
+      - { key: OPEN_DATA_ENABLED, value: "true" }
+      - { key: OPEN_DATA_DIR, value: /app/open-cache }
+      - { key: MAPS_URL, value: https://cdfiovneguebieujtpwm.supabase.co/storage/v1/object/public/maps }
+      - { key: ROUTING_VALHALLA_URL, value: http://127.0.0.1:8002 }
+      - { key: TRUST_PROXY, value: "1" }           # proxies in front, so request limits see the visitor's address
       - { key: AUTH_AUDIENCE, value: authenticated }
-      - { key: NODE_EXTRA_CA_CERTS, value: /etc/secrets/supabase-ca.crt }   # upload as a Secret File; the connection stays verified
+      - { key: AUTH_ISSUER, value: https://cdfiovneguebieujtpwm.supabase.co/auth/v1 }
+      - { key: AUTH_PUBLIC_URL, value: https://cdfiovneguebieujtpwm.supabase.co/auth/v1 }
+      - { key: AUTH_JWKS_URL, value: https://cdfiovneguebieujtpwm.supabase.co/auth/v1/.well-known/jwks.json }
       # Asked for in the dashboard. Never write these values in this file.
-      - { key: DATABASE_URL, sync: false }          # resqnet_api role only, never the owner
-      - { key: AUTH_ISSUER, sync: false }
-      - { key: AUTH_JWKS_URL, sync: false }
-      - { key: AUTH_PUBLIC_URL, sync: false }
       - { key: AUTH_PUBLIC_ANON_KEY, sync: false }  # public by design
-      - { key: BASEMAP_URL, sync: false }
-      - { key: BASEMAP_SHA256, sync: false }
+      - { key: DATABASE_URL, sync: false }          # the limited role resqnet_api, never the owner
