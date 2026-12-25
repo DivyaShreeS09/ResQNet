@@ -33,3 +33,5 @@ ResQNet-data/
 accounts*.txt
 *-accounts.txt
 .vercel/
+supabase/.temp/
+supabase/.branches/
