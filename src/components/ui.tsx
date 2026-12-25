@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Equal, FlaskConical, OctagonAlert, X } from 'lucide
 import { nice, t } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { useListing } from '../lib/useApi';
+import { RESEARCH_ONLY } from '../shared/twin';
 
 export const field = 'mt-1 block w-full text-sm';
 export const btn = 'min-h-9 border border-op-border bg-surface px-3 py-1.5 text-xs font-semibold hover:border-brand hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50';
@@ -16,7 +17,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 /** The square panel heading used across the command screens. */
 export const Head = ({ icon: Icon, title, id, children }: { icon: typeof X; title: string; id?: string; children?: React.ReactNode }) => <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-op-border pb-3"><Icon size={17} aria-hidden className="shrink-0 text-brand" /><h2 id={id} className="text-[15px] font-semibold tracking-tight">{title}</h2>{children && <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>}</div>;
 /** Marks everything that comes from a scenario, so it can never be read as a real situation. */
-export const Hypothetical = ({ children }: { children?: React.ReactNode }) => <p role="note" className="flex items-start gap-2 border border-warning/50 bg-warning/10 px-3 py-2 text-sm"><FlaskConical size={16} aria-hidden className="mt-0.5 shrink-0 text-warning" /><span><b className="micro text-warning">{t('Exercise')}</b> {children ?? t('Hypothetical scenario on real terrain and mapped places. Not a forecast and not a flood extent.')}</span></p>;
+export const Hypothetical = ({ children, checked }: { children?: React.ReactNode; checked?: string }) => <p role="note" className="flex items-start gap-2 border border-warning/50 bg-warning/10 px-3 py-2 text-sm"><FlaskConical size={16} aria-hidden className="mt-0.5 shrink-0 text-warning" /><span><b className="micro text-warning">{t('Exercise')}</b> {children ?? t('Hypothetical scenario on real terrain and mapped places. Not a forecast and not a flood extent.')} <b data-testid="research-only">{t(RESEARCH_ONLY)}</b>{checked && <> {checked}</>}</span></p>;
 export const Range = ({ label, unit, value, min, max, step, onChange }: { label: string; unit: string; value: number; min: number; max: number; step: number; onChange: (n: number) => void }) => <label className="block text-sm"><span className="flex items-baseline justify-between gap-3"><span>{label}</span><b className="font-mono tabular-nums text-brand">{value} {unit}</b></span><input type="range" className="mt-1 w-full" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /><span aria-hidden className="flex justify-between font-mono text-[11px] text-text-muted"><span>{min}</span><span>{max} {unit}</span></span></label>;
 
 export interface Area { id: string; name: string; level: string; parentId: string | null }

@@ -8,7 +8,8 @@ import { useListing } from '../../lib/useApi';
 import { btn, field, primary, useAction} from '../../components/ui';
 import { StateBadge } from '../../components/Provenance';
 import { MAPPED, PLACE_KINDS } from '../../shared/places';
-import { SIMULATION_BANNER, ZONE_KINDS, type Scenario, type ScenarioResult } from '../../shared/twin';
+import Wait from '../../components/Wait';
+import { RESEARCH_ONLY, SIMULATION_BANNER, ZONE_KINDS, type Scenario, type ScenarioResult } from '../../shared/twin';
 import { createTwin, type Picked, type Twin } from '../../lib/twinScene';
 
 type Tool = 'look' | 'zone' | 'team';
@@ -56,14 +57,14 @@ export default function TwinPanel() {
     <div className="space-y-4 px-4 pb-5 lg:px-6">
     <p className="text-xs text-text-muted">{t('Terrain: {0}.', [terrain?.source ?? 'Copernicus DEM GLO-30'])} {t(terrain?.note ?? '')} {t('Roads, water, buildings and places © OpenStreetMap contributors (ODbL).')} {photo && t('Satellite photo of {0}: contains modified Copernicus Sentinel data 2026.', [photo])}</p>
     {drills ? <Drill {...{ sc, edit, zone, setZone, tool, setTool, add, res, setRes }} load={s => { setSc(s); setRes(null); }} /> : <p className="text-sm text-text-muted">{t('What-if scenarios are for signed-in authority staff.')}</p>}</div>
-  <div className="px-4 pb-5 lg:px-6"><Suspense fallback={<p role="status">{t('Loading…')}</p>}><City3D /></Suspense></div></div>;
+  <div className="px-4 pb-5 lg:px-6"><Suspense fallback={<Wait what="3D streets" />}><City3D /></Suspense></div></div>;
 }
 
 interface Run { id: string; params: Scenario; createdAt: string }
 function Drill({ sc, edit, zone, setZone, tool, setTool, add, res, setRes, load }: { sc: Scenario; edit: (s: Partial<Scenario>) => void; zone: { kind: (typeof ZONE_KINDS)[number]; radiusM: number }; setZone: (z: { kind: (typeof ZONE_KINDS)[number]; radiusM: number }) => void; tool: Tool; setTool: (x: Tool) => void; add: (lat: number, lng: number, as: Tool) => void; res: ScenarioResult | null; setRes: (r: ScenarioResult | null) => void; load: (s: Scenario) => void }) {
   const runs = useListing<Run>('/simulation/runs'); const a = useAction(runs.reload); const [at, setAt] = useState({ lat: '13.05', lng: '80.24' }); const ok = sc.waterLevelM !== null || sc.zones.length > 0 || sc.offline.length > 0;
   return <section aria-labelledby="dr-h" className="panel space-y-4 border-gold/60! p-5 text-sm"><div className="flex flex-wrap items-center gap-2"><h3 id="dr-h" className="text-base font-semibold">{t('What-if scenario')}</h3><StateBadge state="simulated" /></div>
-    <p className="font-semibold text-gold">{t(SIMULATION_BANNER)}</p>
+    <p className="font-semibold text-gold">{t(SIMULATION_BANNER)} {t(RESEARCH_ONLY)}</p>
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="space-y-2"><label className="block">{t('Scenario name')}<input maxLength={80} className={field} value={sc.name} onChange={e => edit({ name: e.target.value })} /></label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={sc.waterLevelM !== null} onChange={e => edit({ waterLevelM: e.target.checked ? 3 : null })} />{t('Show ground below a chosen level')}</label>

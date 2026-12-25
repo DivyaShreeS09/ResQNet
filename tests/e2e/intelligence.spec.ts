@@ -1,8 +1,8 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import pg from 'pg';
 import path from 'node:path';
-import { dbUrl } from './helpers';
+import { cable, dbUrl, test } from './helpers';
 
 // Real records in the local validation database (historical, unapproved). Needs BASEMAP_DIR and SCIENCE_DIR; skips without them.
 const AUTH = 'http://127.0.0.1:9999', SECRET = 'local-dev-jwt-secret-change-me-0123456789', password = 'correct-horse-battery-1';
@@ -91,8 +91,16 @@ test('public map is drawn from local layers with attribution, and a report writt
   await context.setOffline(false); await page.evaluate(() => window.dispatchEvent(new Event('online'))); await expect(list).toContainText('Received by ResQNet', { timeout: 15_000 }); await list.getByRole('button', { name: 'Check status' }).click(); await expect(list).toContainText('No person has reviewed it yet'); await expect(list).toContainText('1 photo(s) stored');
   expect(await sql('SELECT 1 FROM reports WHERE description=$1', [text])).toHaveLength(1);
 });
-test('the app opens again with no connection, and nothing outside this machine was contacted', async ({ page, context, browserName }) => {
-  test.skip(browserName !== 'chromium', 'offline reload is only simulated reliably in Chromium');
-  await block(page); await page.goto('/app/map'); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await context.setOffline(true); await page.reload();
-  await expect(page.getByText('Could not reach the server')).toBeVisible(); await expect(page.locator('.leaflet-container').first()).toBeVisible(); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await page.goto('/app/report'); await expect(page.getByRole('button', { name: 'Send report' })).toBeVisible(); await context.setOffline(false); expect(external).toEqual([]);
+test('the app opens again with no connection, and nothing outside this machine was contacted', async ({ page }, info) => {
+  const line = await cable(info.project.use.baseURL!); await block(page); await page.goto(`${line.url}/app/map`); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await line.pull(); await page.reload();
+  await expect(page.getByText('Could not reach the server')).toBeVisible(); await expect(page.locator('.leaflet-container').first()).toBeVisible(); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await page.goto(`${line.url}/app/report`); await expect(page.getByRole('button', { name: 'Send report' })).toBeVisible(); expect(external).toEqual([]);
+});
+
+// Firefox ended once while the heavy pages were open, on a computer with about 340 MB of memory free. The cause was never proven.
+test('the heavy pages open again and again without a crash, and a page that ends abnormally leaves a note', async ({ page }) => {
+  test.setTimeout(150_000); await block(page); let crashed = false; page.on('crash', () => { crashed = true; });
+  for (let n = 0; n < 4; n++) for (const [path, ready] of [['map', page.getByTestId('map-local')], ['twin', page.locator('[data-testid=twin][data-ready=true]')], ['shelters', page.locator('main h1')], ['history/timeline', page.locator('main h1')]] as const) { await page.goto(`/app/${path}`); await expect(ready).toBeVisible({ timeout: 30_000 }); }
+  expect(crashed).toBe(false); expect(await page.evaluate(() => sessionStorage.getItem('resqnet-faults'))).toBeNull();
+  await page.addInitScript(() => sessionStorage.setItem('resqnet-open', '/app/twin')); await page.goto('/app/settings'); await expect(page.getByText('Faults noted in this tab: 1.', { exact: false })).toBeVisible();   // the mark a crash would leave
+  const note = await page.evaluate(() => sessionStorage.getItem('resqnet-faults')!); expect(note).toContain('page ended without closing'); expect(note).toContain('/app/twin');
 });

@@ -19,7 +19,7 @@ interface Stock { id: string; label: string; quantity: number; allocated: number
 
 export default function IncidentsPanel() {
   const { may } = useAuth(); const l = useListing<Incident>('/incidents'); const [open, setOpen] = useState<string | null>(new URLSearchParams(window.location.search).get('id')); const [show, setShow] = useState('open'); const [adding, setAdding] = useState(false); const live = useLiveState(); const [tick, setTick] = useState(0);
-  useLive(e => { if (e.startsWith('incident.')) { void l.reload(); setTick(x => x + 1); } });
+  useLive(e => { if (e === 'connected' || e.startsWith('incident.')) { void l.reload(); setTick(x => x + 1); } });
   const rows = l.value?.data ?? []; const match = (i: Incident) => show === 'all' || (show === 'closed' ? i.status === 'closed' : show === 'mine' ? i.assignedToMe && i.status !== 'closed' : show === 'unassigned' ? !i.assignedTo && i.status !== 'closed' : i.status !== 'closed');
   return <section aria-labelledby="ip-h" className="space-y-3">
     <div className="flex flex-wrap items-center gap-3"><h2 id="ip-h" className="text-lg font-semibold">{t('Incidents')}</h2><span className="text-xs text-text-muted">{live === 'open' ? t('Updates arrive automatically.') : t('Automatic updates are not connected; reload to refresh.')}</span>{may('incidents.manage') && <button className={`${primary} ml-auto`} onClick={() => setAdding(!adding)}>{adding ? t('Cancel') : t('New incident')}</button>}</div>

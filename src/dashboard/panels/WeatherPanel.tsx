@@ -4,7 +4,6 @@ import { CloudRain, Droplets, Gauge, History, Map as MapIcon, Megaphone, Thermom
 import { t, useLang } from '../../lib/i18n';
 import { useGet } from '../../lib/useApi';
 import { download } from '../../lib/download';
-import { EDGE } from '../../lib/localMap';
 import { useDark } from '../../lib/theme';
 import LocalMap from '../../components/LocalMap';
 import Chart from '../../components/Chart';

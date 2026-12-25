@@ -2,7 +2,6 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { ADMIN_URL, INGEST_URL, admin, resetFixtures } from '../helpers/env';
 import { createDb, type Db } from '../../src/backend/db/db.js';
 import { importHydroFile } from '../../src/backend/ingest/hydro.js';

@@ -10,12 +10,14 @@ import { cleanImage } from '../services/images.js';
 import { clampInt, idParam, lat, lng, phone, userCtx, type Deps } from './shared.js';
 
 
+/** Drops control characters and marks that reverse the reading direction. The report itself is never refused for them. */
+const text = (max: number) => z.string().max(max * 2).transform(s => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '')).pipe(z.string().trim().min(1).max(max));
 const createSchema = z.object({
   hazardType: z.enum(HAZARD_TYPES),
   severity: z.enum(['low', 'medium', 'high', 'critical']),
-  description: z.string().trim().min(1).max(2000),
+  description: text(2000),
   location: z.object({ lat, lng }).optional(),
-  locationText: z.string().trim().min(1).max(300).optional(),
+  locationText: text(300).optional(),
   contactPhone: phone.optional(),
   /** A secret made on the sender's device. Only its hash is stored; it lets someone without an account follow the report. */
   trackingCode: z.string().regex(/^[a-f0-9]{32}$/).optional(),
@@ -32,6 +34,7 @@ const triageSchema = z.object({
 const sha = (v: string | Buffer) => createHash('sha256').update(v).digest('hex');
 const trackingCode = z.string().regex(/^[a-f0-9]{32}$/);
 const MAX_PHOTOS = 3;
+const DAY_BYTES = 500_000_000;   // all photos of one day together, so nobody can fill the disk. The report itself is always kept.
 
 // Contact details are limited to the reporter and to responders with triage authority over the row's area.
 const SELECT = `SELECT id, hazard_type AS "hazardType", reported_severity AS severity, description, status, area_id AS "areaId",
@@ -84,6 +87,19 @@ export function reportRoutes(d: Deps): Router {
     res.json({ success: true, data: row, message: row.reviewedAt ? 'A person has looked at this report.' : 'Received and stored. No person has reviewed it yet.', notice: 'ResQNet does not send responders. In danger, call 112.' });
   }));
 
+  /** The sender takes back the phone number and photos. The report stays, because others may depend on it. */
+  r.post('/withdraw-details', wrap(async (req, res) => {
+    const b = z.object({ trackingCode }).strict().parse(req.body);
+    const n = await d.db.withContext({ kind: 'service' }, async q => {
+      const row = (await q.query('UPDATE reports SET contact_phone=NULL WHERE tracking_hash=$1 RETURNING id', [sha(b.trackingCode)])).rows[0]; if (!row) return null;
+      const photos = (await q.query('DELETE FROM report_attachments WHERE report_id=$1', [row.id])).rowCount;
+      await auditIn(q, { actorId: null, action: 'report.details_withdrawn', targetType: 'report', targetId: row.id, outcome: 'success', requestId: req.requestId, meta: { photos } });
+      return photos;
+    });
+    if (n === null) throw notFound('Report');
+    res.json({ success: true, photosRemoved: n });
+  }));
+
   /** One photo per request, raw body. Allowed for the sender (tracking code or own account). Camera and location metadata is removed. */
   r.post('/:id/photos', express.raw({ type: ['image/jpeg', 'image/png'], limit: '3mb' }), wrap(async (req, res) => {
     if (d.config.demo) throw new HttpError(400, 'demo_no_personal_details', 'This is a demonstration. It does not accept phone numbers or photos.');
@@ -96,10 +112,12 @@ export function reportRoutes(d: Deps): Router {
       await q.query('SELECT 1 FROM reports WHERE id=$1 FOR UPDATE', [id]);                       // serialises uploads so the photo limit holds
       const h = sha(img.data); if ((await q.query('SELECT 1 FROM report_attachments WHERE report_id=$1 AND sha256=$2', [id, h])).rowCount) return 'duplicate';
       if ((await q.query('SELECT count(*)::int n FROM report_attachments WHERE report_id=$1', [id])).rows[0].n >= MAX_PHOTOS) return 'full';
+      if (Number((await q.query(`SELECT coalesce(sum(bytes),0) n FROM report_attachments WHERE created_at > now() - interval '1 day'`)).rows[0].n) + img.data.length > (d.photoDayBytes ?? DAY_BYTES)) return 'day';
       await q.query('INSERT INTO report_attachments (report_id, mime, sha256, bytes, data) VALUES ($1,$2,$3,$4,$5)', [id, img.mime, h, img.data.length, img.data]);
       await auditIn(q, { actorId: req.principal?.id ?? null, action: 'report.photo_added', targetType: 'report', targetId: id, outcome: 'success', requestId: req.requestId, meta: { bytes: img.data.length } });
       return 'stored';
     });
+    if (out === 'day') throw new HttpError(503, 'photo_store_full', 'Your report is stored. Photos cannot be taken right now; this page will try again.', { retryAfterSeconds: 3600 });
     if (out === 'full') throw new HttpError(409, 'too_many_photos', `A report can hold ${MAX_PHOTOS} photos.`);
     res.status(out === 'stored' ? 201 : 200).json({ success: true, duplicate: out === 'duplicate' });
   }));

@@ -12,7 +12,7 @@ import { go } from '../../lib/router';
 import { heightAt, loadTerrain, OFFLINE_LAYERS, type Terrain } from '../../lib/terrain';
 
 import { useDark } from '../../lib/theme';
-import { btn, field, Hypothetical, useAction } from '../../components/ui';
+import { btn, Hypothetical, useAction } from '../../components/ui';
 import { drawRoute, RouteCard, useRoutePlan, type Destination } from '../../components/RoutePlanner';
 import { STUDIO_START, type StudioResult } from '../../shared/studio';
 import { MAPPED, PLACE_KINDS } from '../../shared/places';
@@ -68,7 +68,8 @@ export default function MapPanel() {
     const g = routes.current; if (!g) return; g.clearLayers(); const step = minute ? studio?.steps.find(s => s.min === minute) : null, half = (studio?.tileDeg ?? 0) / 2;
     step?.tiles.forEach(x => L.rectangle([[x.lat - half, x.lng - half], [x.lat + half, x.lng + half]], { stroke: false, fillColor: mark(), fillOpacity: 0.12 + 0.6 * x.share }).bindTooltip(text(t('Exercise: modelled water on {0}% of this square', [Math.round(100 * x.share)]))).addTo(g));
     drawRoute(g, plan, dark, Boolean(plan.aim || ruler)); if (ruler?.length) { L.polyline(ruler, { color: '#d9a24a', weight: 3, dashArray: '6 6' }).addTo(g); ruler.forEach(p => L.circleMarker(p, { radius: 4, color: EDGE, weight: 1, fillColor: '#d9a24a', fillOpacity: 1, interactive: false }).addTo(g)); }
-  }, [plan.from, plan.to, plan.avoid, plan.aim, plan.reply, plan.chosen, ruler, minute, studio, dark, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [plan.from, plan.to, plan.avoid, plan.aim, plan.reply, plan.reach, plan.chosen, ruler, minute, studio, dark, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (map.current && plan.reach) map.current.fitBounds(L.geoJSON(plan.reach.data).getBounds(), { padding: [30, 30], paddingTopLeft: matchMedia('(min-width: 1280px)').matches ? [440, 30] : [30, 30] }); }, [plan.reach]);
   useEffect(() => { const m = map.current, o = plan.options[0]; if (m && o) m.fitBounds(L.latLngBounds(o.geometry.coordinates.map(([x, y]) => [y, x] as [number, number])), { maxZoom: 15, padding: [60, 60], paddingTopLeft: matchMedia('(min-width: 1280px)').matches ? [440, 60] : [40, 40] }); }, [plan.reply]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {   // optional layers are fetched when first switched on
     const m = map.current; if (!m) return; const have = extra.current; for (const [k, l] of have) { l.remove(); have.delete(k); }

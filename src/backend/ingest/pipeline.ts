@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto';
 import type { Db, Queryable } from '../db/db.js';
-import { safeFetch, SourceFetchError, type SafeFetchOptions, type FetchErrorClass } from './net.js';
+import { safeFetch, SourceFetchError, type SafeFetchOptions } from './net.js';
 import { refreshHydroResources, HydroRefreshError } from './hydro-refresh.js';
 import { XmlError } from './xml.js';
 import { parseCap, extractCapLinks, CapError } from './cap.js';
@@ -171,7 +170,6 @@ async function recordRaw(db: Db, src: SourceConfig, runId: string, hash: string,
     `INSERT INTO raw_payloads (run_id, source_id, content_hash, content_type, size_bytes, body) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (source_id, content_hash) DO NOTHING`,
     [runId, src.id, hash, contentType, body.length, keep ? body : null]));
 }
-void createHash;
 
 /** data.gov.in style paginated JSON API. Records are mapped through a human-reviewed field_map, then validated like any observation. */
 async function restApi(db: Db, src: SourceConfig, runId: string, now: Date, o: RunOptions, fo: Fo, c: Counts, meta: RunMeta, token: string | undefined, note: (r: { status: number; bytes: number; digest: string }) => void) {

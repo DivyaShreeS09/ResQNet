@@ -6,7 +6,18 @@ export const NEARBY = {
 } as const;
 /** Volunteers also tag eye, skin, tooth, physiotherapy and traditional-medicine centres as hospitals. They stay on the map and in search, but are never offered as the nearest hospital.
  * Read by PostgreSQL and by the browser. shortcut: goes by the name only; replace it when an official list of emergency hospitals can be used. */
-export const NOT_EMERGENCY = 'physio|dental|dentist|skin|cosmet|derma|hair|eye|netral|optic|siddha|sidha|vaidya|ayur|homeo|homoeo|unani|veterin|animal|fertil|ivf|acupunct|naturopath|addict|rehab|psychi|slimming|blood bank|^(?!.*hospital).*(diagnos|scan |laborat)';
+export const NOT_EMERGENCY = 'physio|dental|dentist|skin|cosmet|derma|hair|eye|netral|nethra|optic|siddha|sidha|vaidya|ayur|homeo|homoeo|unani|veterin|animal|fertil|ivf|women|children|child h|cancer|oncolog|urolog|kidney|diabet|acupunct|naturopath|addict|rehab|psychi|slimming|blood bank|^(?!.*hospital).*(diagnos|scan |laborat)';
 const special = new RegExp(NOT_EMERGENCY, 'i'); export const emergencyLikely = (name: string | null | undefined) => !name || !special.test(name);
+/** Sorts a mapped hospital by its map tags first and its name second. Null when neither says anything. Used when the map is loaded (scripts/acquire/import-places.mjs). */
+export type Care = 'emergency' | 'public' | 'basic' | 'special';
+export function careOf(name: string | null | undefined, tag: Record<string, string | undefined> = {}): Care | null {
+  const n = name ?? '', spec = (tag['healthcare:speciality'] ?? '').toLowerCase(), who = `${tag['operator:type'] ?? ''} ${tag.operator ?? ''}`;
+  if (!emergencyLikely(n) || (spec && !/general|multi|community|emergency|trauma|accident|surgery|cardio/.test(spec))) return 'special';
+  if (tag.emergency === 'yes') return 'emergency'; if (tag.emergency === 'no') return 'special';
+  if (/primary health|\bu?phc\b|health (sub-? ?)?cent|dispensary|nursing home|\bclinic\b|maternity|sub-? ?cent(re|er)|ஆரம்ப சுகாதார/i.test(n)) return 'basic';
+  if (/\bE\.? ?S\.? ?I\b|railway|prison|jail|police|leprosy|\btb\b|tubercul|sanator|mental/i.test(n)) return null;
+  return /\bgov(t|\w*ment)?\b|\bG\.? ?H\.?(\s|$)|அரசு|head ?quarters hospital|\bta?h?[la]+u[kq]a?(?:h)? .*hospital|district .*hospital/i.test(n) || /gov(t|ern)|department of (health|medical)/i.test(who) ? 'public' : null;
+}
+export const CARE = { emergency: 'Marked as taking emergencies', public: 'Government hospital', basic: 'Small centre: basic care', special: 'Special care only' } as const;
 export type NearbyKind = keyof typeof NEARBY;
-export interface PlaceHit { id: string; kind: string; detail: string | null; name: string; nameTa: string | null; address: string | null; phone: string | null; hours: string | null; lat: number; lng: number; metres: number | null; area?: string | null }
+export interface PlaceHit { id: string; kind: string; detail: string | null; name: string; nameTa: string | null; address: string | null; phone: string | null; hours: string | null; lat: number; lng: number; metres: number | null; area?: string | null; care?: Care | null }

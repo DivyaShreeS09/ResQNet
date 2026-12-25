@@ -93,6 +93,8 @@ describe('authorization and jurisdiction through the API', () => {
     expect((await request(strict).post(`/api/admin/assignments/${id}/verify`).set(await bearer(ID.admin2)).send(note)).status).toBe(200);
     await c2();
     expect((await request(app).get('/api/me').set(await bearer(ID.citizen1))).body.assignments[0]).toMatchObject({ roleKey: 'shelter_manager', areaId: AREA.distA });
+    const revoke = async (who: string) => (await request(app).post(`/api/admin/assignments/${id}/revoke`).set(await bearer(who))).status; expect(await revoke(ID.citizen1)).toBe(403); expect(await revoke(ID.admin1)).toBe(200); expect(await revoke(ID.admin1)).toBe(404);
+    expect((await request(app).get('/api/me').set(await bearer(ID.citizen1))).body.assignments, 'a taken-back role stops at once').toEqual([]);
   });
   it('operational roles need a jurisdiction; unknown roles/areas/fields are rejected', async () => {
     const h = await bearer(ID.admin1);
@@ -337,6 +339,15 @@ describe('routing never asserts safety and never invents a route', () => {
     const r = await request(x.app).post('/api/routing/route').send(rb);
     expect(r.body.classification).toBe('intersects_known_hazard'); expect(r.body.safe).toBe(false); await x.close();
   });
+  it('10-minute reach is never called safe, says when it touches a known hazard, and is refused without the engine or a road', async () => {
+    const box = (features: unknown[]) => ({ ...provider(), reach: async () => ({ type: 'FeatureCollection', features }) }), area = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[80.2, 13], [80.25, 13], [80.25, 13.05], [80.2, 13.05], [80.2, 13]]] } }, ask = { at: { lat: 13.02, lng: 80.22 }, minutes: [10] };
+    const none = await buildApp({ routing: provider() } as any); expect((await request(none.app).post('/api/routing/reach').send(ask)).body.error.code).toBe('reach_unavailable'); expect((await request(none.app).get('/api/config/public')).body.features.reach).toBe(false); await none.close();
+    const speck = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[82.5, 12.5009], [82.4992, 12.5008], [82.4992, 12.4992], [82.5008, 12.4992], [82.5008, 12.5008], [82.5, 12.5009]]] } };   // what the engine really sent for a point in the open sea
+    for (const found of [[], [speck]]) { const sea = await buildApp({ routing: box(found) } as any); expect((await request(sea.app).post('/api/routing/reach').send(ask)).body.error.code).toBe('no_road_near'); await sea.close(); }
+    const x = await buildApp({ routing: box([area]) } as any); expect((await request(x.app).get('/api/config/public')).body.features.reach).toBe(true); expect((await request(x.app).post('/api/routing/reach').send(ask)).body).toMatchObject({ safe: false, reviewedByOfficial: false, closuresKnown: false, crossesKnownHazard: false, hazardInformation: 'unavailable', warning: expect.stringContaining('Flooding and closures are not known') });
+    const sid = (await admin(c => c.query(`INSERT INTO data_sources (organisation,name,classification,licence,is_synthetic) VALUES ('t','hz','official_reference','open_licence_confirmed',false) RETURNING id`))).rows[0].id; await admin(c => c.query(`INSERT INTO data_records (source_id,record_type,payload,geom,schema_version,verification,licence,observed_at,expires_at) VALUES ($1,'hazard_boundary','{}',ST_SetSRID(ST_MakeEnvelope(80.21,13.01,80.23,13.03),4326),'1','verified','open_licence_confirmed',now()-interval '2h',now()+interval '1h')`, [sid]));
+    expect((await request(x.app).post('/api/routing/reach').send(ask)).body).toMatchObject({ safe: false, crossesKnownHazard: true }); expect((await request(x.app).post('/api/routing/reach').send({ ...ask, minutes: [90] })).status).toBe(422); await x.close();
+  });
   it('validates coordinates', async () => {
     const x = await buildApp({ routing: provider() } as any);
     expect((await request(x.app).post('/api/routing/route').send({ origin: { lat: 99, lng: 80 }, destination: rb.destination })).status).toBe(422); await x.close();
@@ -352,7 +363,7 @@ describe('simulation is authorised, labelled and isolated', () => {
     expect((await request(app).post('/api/simulation/run').set(await bearer(ID.volunteerA)).send(sim)).status).toBe(403);
   });
   it('is clearly marked and stored only in the simulation schema', async () => {
-    const r = await request(app).post('/api/simulation/run').set(await simUser()).send(sim);
+    const r = await request(app).post('/api/simulation/run').set(await simUser()).send(sim); expect(r.body).toMatchObject({ use: 'education_and_research_only', restriction: expect.stringContaining('has not been validated') });
     expect(r.status).toBe(200); expect(r.headers['x-resqnet-mode']).toBe('simulation');
     expect(r.body).toMatchObject({ mode: 'simulation', isSimulation: true }); expect(r.body.banner).toMatch(/^SIMULATION/);
     expect((await admin(c => c.query('SELECT count(*)::int n FROM simulation.runs'))).rows[0].n).toBe(1);
@@ -406,6 +417,7 @@ describe('platform hardening', () => {
       const ok = await request(d).post('/api/reports').send({ ...body, demoAcknowledged: true }); expect(ok.status).toBe(201); expect(ok.body.message).toContain('DEMONSTRATION'); expect(ok.headers['x-robots-tag']).toContain('noindex');
       expect((await request(d).post('/api/reports/' + ok.body.id + '/photos').set('Content-Type', 'image/png').send(Buffer.from('x'))).body.error.code).toBe('demo_no_personal_details');
       expect((await request(d).get('/api/config/public')).body.demo).toBe(true);
+      for (const p of ['/imports/preview', '/verify']) expect((await request(d).post('/api/admin/data' + p).set(await bearer(ID.stateAuth)).send({})).body.error.code).toBe('demo_no_imports');
     } finally { await close(); }
   });
   it('public config exposes capabilities truthfully and no secrets', async () => {
@@ -454,6 +466,12 @@ describe('server-sent events', () => {
     expect(text(b)).not.toMatch(/report\.created/); expect(text(pub)).not.toMatch(/report\.created/);
     expect(text(a)).not.toMatch(/90000|Water entering|contact/);
     for (const x of [a, b, st, pub]) x.req.destroy(); s.closeAllConnections(); s.close();
+  });
+  it('visitors cannot take the places staff need: they fill at most half', async () => {
+    const { createEventHub } = await import('../../src/backend/services/events.js'); const hub = createEventHub({} as never, { total: 4, perUser: 5, heartbeatMs: 60_000 });
+    const res = () => { const r = { code: 200, writeHead() { return r; }, write() { return true; }, end() {}, status(c: number) { r.code = c; return r; }, set() { return r; }, json() { return r; } }; return r; }, req = { on() {} };
+    const seen = [0, 1, 2].map(() => { const r = res(); hub.open(req as never, r as never); return r.code; }), staff = res(); hub.open(req as never, staff as never, { id: 'x', tokenExp: Date.now() / 1000 + 60, assignments: [] } as never);
+    expect(seen).toEqual([200, 200, 503]); expect(staff.code).toBe(200); hub.closeAll();
   });
   it('closes streams when the token expires', async () => {
     const { s, port } = await listen(app);

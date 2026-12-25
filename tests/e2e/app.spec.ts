@@ -1,9 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { SignJWT } from 'jose';
 import pg from 'pg';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { dbUrl } from './helpers';
+import { dbUrl, test } from './helpers';
 
 const AUTH = 'http://127.0.0.1:9999';
 const SECRET = 'local-dev-jwt-secret-change-me-0123456789';
@@ -89,7 +89,18 @@ test.describe('public experience', () => {
     await expect(box).toHaveAttribute('aria-invalid', 'true'); expect(await box.evaluate((e: HTMLTextAreaElement) => e.validationMessage)).toMatch(/[\u0B80-\u0BFF]/);
   });
 
+  // Once, on the phone profile in Tamil, this page stayed on "Loading…" after all its files had arrived. The cause was never proven.
+  test('the relief centre page opens every time, and a page file that never arrives is reported instead of loading for ever', async ({ page, browser }, info) => {
+    test.setTimeout(90_000); await page.goto('/'); await page.getByRole('button', { name: 'தமிழ்' }).click(); await expect(page.locator('html')).toHaveAttribute('lang', 'ta'); const took: number[] = [];
+    for (let i = 0; i < 15; i++) { const at = Date.now(); await page.goto('/app/shelters'); await expect(page.locator('main h1')).toHaveText('தங்குமிடங்கள்', { timeout: 5000 }); took.push(Date.now() - at); }
+    expect(await page.evaluate(() => sessionStorage.getItem('resqnet-faults')), `opened in ${took.join(', ')} ms`).toBeNull();
+    const c = await browser.newContext({ serviceWorkers: 'block', baseURL: info.project.use.baseURL }), p = await c.newPage(); await p.route(/assets\/ReadyPanel/, () => {}); await p.goto('/app/report/ready');
+    await expect(p.getByText('This is taking longer than it should.', { exact: false })).toContainText('112', { timeout: 15_000 }); await expect(p.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect.poll(() => p.evaluate(() => sessionStorage.getItem('resqnet-faults'))).toMatch(/still loading.*browser draws: yes/); await c.close();
+  });
+
   test('the chosen colour mode is kept, and public pages have no accessibility violations in either mode', async ({ page }) => {
+    test.setTimeout(120_000);   // twenty pages, each with a full check
     const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
     for (const mode of ['dark', 'light']) {
       await page.goto('/app'); await page.getByLabel('Colours').selectOption(mode); await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-mode', mode);

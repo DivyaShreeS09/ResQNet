@@ -4,7 +4,6 @@ import L from 'leaflet';
 import { api } from '../../lib/api';
 import { addLocalLayers } from '../../lib/localMap';
 import { Status, useGet } from '../../lib/useApi';
-import { btn } from '../../components/ui';
 import { isDark, useDark } from '../../lib/theme';
 import Chart from '../../components/Chart';
 import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';

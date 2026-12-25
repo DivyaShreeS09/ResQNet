@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Fuel, Phone, RefreshCw, Truck, Users, Wrench } from 'lucide-react';
+import { Fuel, Phone, RefreshCw, Users, Wrench } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';

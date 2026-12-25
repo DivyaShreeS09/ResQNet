@@ -33,7 +33,7 @@ import { aiRoutes, routingRoutes, simulationRoutes, eventRoutes } from './routes
 
 export interface Overrides {
   db?: Db; ingestDb?: Db; verifier?: TokenVerifier; ai?: AiProvider | null; routing?: RoutingProvider | null; providers?: ProviderRegistry;
-  now?: () => Date; openFetch?: typeof fetch; limits?: Partial<Record<'global' | 'reports' | 'track' | 'staff' | 'routing' | 'ai' | 'admin' | 'imagery' | 'tiles', { windowMs: number; max: number }>>;
+  now?: () => Date; photoDayBytes?: number; openFetch?: typeof fetch; limits?: Partial<Record<'global' | 'reports' | 'track' | 'staff' | 'routing' | 'ai' | 'admin' | 'imagery' | 'tiles', { windowMs: number; max: number }>>;
 }
 
 const DEFAULT_LIMITS = {
@@ -71,7 +71,7 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
   const routing = o.routing !== undefined ? o.routing : config.routing.valhallaUrl ? createStreets(config.routing.valhallaUrl, process.env.BASEMAP_DIR ? createLocalRoads() : null) : config.routing.osrmUrl ? createOsrmProvider(config.routing.osrmUrl) : process.env.BASEMAP_DIR ? createLocalRoads() : null;
   const providers = o.providers ?? defaultProviders(n => { void hub.publish({ type: 'notification.published', audience: 'scoped', permission: 'notifications.read', areaId: n.areaId, data: { id: n.id, title: n.title } }); });
   const ingestDb = o.ingestDb ?? createDb(config.ingestDatabaseUrl);
-  const deps: Deps = { config, db, ingestDb, audit, hub, ai, routing, providers, now: o.now ?? (() => new Date()), openFetch: o.openFetch };
+  const deps: Deps = { config, db, ingestDb, audit, hub, ai, routing, providers, now: o.now ?? (() => new Date()), openFetch: o.openFetch, photoDayBytes: o.photoDayBytes };
   const L = { ...DEFAULT_LIMITS, ...o.limits };
 
   const app = express();
@@ -108,7 +108,7 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
   app.use('/api/admin', lim(L.admin, 'admin', undefined, 'admin', true), authn, adminRoutes(deps));
   // Sign-in is checked first so the right allowance applies. Forged tokens are still held back by the per-address limit above.
   const intake = lim(L.reports, 'report', 'Your report was NOT submitted. If anyone is in danger call 112, or retry after the delay.'), track = lim(L.track, 'status', 'Your report is still stored. Retry shortly.', 'report-track'), staff = lim(L.staff, 'staff', 'Retry shortly.', 'staff', false, true);
-  app.use('/api/reports', authn, (req, res, next) => (req.principal && holdsPermission(req.principal, 'reports.read') ? staff : req.path === '/track' ? track : intake)(req, res, next), reportRoutes(deps));
+  app.use('/api/reports', authn, (req, res, next) => (req.principal && holdsPermission(req.principal, 'reports.read') ? staff : ['/track', '/withdraw-details'].includes(req.path) ? track : intake)(req, res, next), reportRoutes(deps));
   app.use('/api/incidents', authn, (req, res, next) => (req.principal ? staff(req, res, next) : next()), incidentRoutes(deps));
   const ops = opsRoutes(deps);
   app.use('/api/facility-admin', authn, ops.facilities);

@@ -1,5 +1,25 @@
 # Technical notes
 
+## Architecture
+
+```
+Browser: React pages, Leaflet and MapLibre maps, three.js
+  service worker    keeps the pages and saved map areas for use without a connection
+  device storage    unsent reports, checklist, settings, fault record
+      │  HTTPS; a signed token for people who sign in
+Express API (one process)
+  checks            request limits → token → role and area → input
+  modules           reports and incidents · places, routes, reach · agents · simulations · imports · open sources
+      │                          │                       │                        │
+PostgreSQL 17 + PostGIS     Sign-in service         Optional, on the same       Optional, open sources
+limited role, row-level     (Supabase Auth)         computer: Valhalla          by a fixed list of hosts:
+security, audit chain                               (routes), Ollama (AI)       weather, satellite, quakes
+```
+
+- **Only the database and the sign-in service are required.** When an optional part is missing, the page says what is missing or uses a simpler stored source. Nothing is made up in its place.
+- **Three kinds of record never mix:** official records (reviewed, licence checked), open sources (shown with name, time and kind) and simulations (own schema, own marking).
+- **Three copies, three databases:** the full version on the owner's computer (it holds restricted gauge readings), the practice copy, and the public demonstration, which is built from nothing.
+
 ## Access control
 
 - Every permission comes from a role held for an area. A role for a district also covers the areas inside it.
@@ -17,11 +37,14 @@
 - The gauge files contain no government station number. Stations get a provisional number, and each reading links to the version of the station in the file that supplied it. Possible duplicate stations are listed for review and never merged automatically.
 - If the publisher changes or withdraws a reading, the earlier value is kept and the change is queued for review.
 - Gauge files contain no zero-rainfall rows, so dry weather and a silent gauge look the same.
+- **Importing a file** has a page of its own under *Data and administration*. It needs the right to import for that area. The file is first checked without storing anything; then the same file is stored as "unverified"; then a different person with the right to verify, for the same area, confirms it. An import can be withdrawn; nothing is deleted. Records whose licence is not confirmed stay off the public pages even after that. A public demonstration refuses every import.
 - Refreshing uses strict TLS, conditional requests and the portal's requested 10-second delay. It runs by hand; no source is switched on.
 
 ## Simulation, cascading and routes
 
-All of these run on the server from stored files: ground heights on a grid of about 100 m, OpenStreetMap places and roads, and the 2015 radar study. The heights include roofs and trees. Results are exercises.
+All of these run on the server from stored files: ground heights on a grid of about 100 m, OpenStreetMap places and roads, and the 2015 radar study. The heights include roofs and trees.
+
+**For education and research only.** None of these models has been validated for real emergencies; [READINESS.md](READINESS.md#2-simulations-against-real-events) shows how each one did against real events. The server adds the restriction to every simulation answer (`use: education_and_research_only`), the pages show it above every result, exported files carry it, and only signed-in staff with the simulation right can run them. An agent never uses a simulation as evidence.
 
 **Water scenario** (`src/simulation/water.ts`, `studio.ts`). Rain that the drains cannot carry fills the lowest ground first, in squares of about 1.1 km. River water above the channel's capacity spreads along the Adyar. A high tide reduces drainage. There is no flow between squares, soil, pumps or measured drain capacity. The drain and river capacities are assumptions, and staff can change them.
 
@@ -54,9 +77,11 @@ The street map is one PMTiles file built from OpenStreetMap with Planetiler and 
 
 Valhalla works out up to three ways by car, two-wheeler or on foot and keeps out of places the person marks. It has no traffic, closure or flood data, so every answer says that and none is called safe. If Valhalla is off, the stored main-road graph is used.
 
+**10-minute area.** On the citizen page and the map, a person can see where ten minutes by car, two-wheeler or on foot could take them if every road were open and empty. It is drawn as a dashed estimate, compared with known hazard boundaries, and never called safe. It needs Valhalla; without it the page says so.
+
 ## Agents
 
-A question goes to the agents it concerns; they run side by side and each has its own tools.
+A question is read twice: by word rules, and by the local model if it is loaded. The model first decides whether somebody is in trouble, then picks labels and subjects from closed lists; it can add a call for help but never remove one. If it is slow or absent, the rules decide alone. The question then goes to the agents it concerns; they run side by side and each has its own tools.
 
 | Agent | Tools |
 |---|---|
@@ -68,12 +93,12 @@ A question goes to the agents it concerns; they run side by side and each has it
 | Citizen report | Counts and groups of nearby reports in the person's own area (staff) |
 | Checking | Source on every finding, age, more than one kind of source, sources that disagree, forbidden claims |
 
-A tool that fails leaves a stated gap. Questions about safety, a coming flood, evacuation or dispatch get a fixed refusal and the known facts. The local model may word the answer for staff; a sentence without a valid citation, or with a number not in the cited finding, is removed. Without the model the findings are shown as they are.
+A tool that fails leaves a stated gap. Questions about safety, a coming flood, evacuation or dispatch get a fixed refusal and the known facts. For any other question the local model may word the answer for staff; a sentence without a valid citation, or with a number not in the cited finding, is removed. Without the model the findings are shown as they are.
 
 ## Planning scenarios
 
 - **Shelters, rescue and supplies** counts people hour by hour from numbers the user enters. Needs per person follow the Sphere Handbook 2018.
-- **Cyclone path** moves a recorded NOAA track. Wind follows a modified Rankine vortex (exponent 0.6). It leaves out rain, surge and slowing over land.
+- **Cyclone path** moves a recorded NOAA track. Wind follows a modified Rankine vortex (exponent 0.52, fitted on storms before 2018). It leaves out rain, surge and slowing over land.
 - **Stock and needs** gives the most urgent incident the nearest matching free stock. It reserves nothing.
 
 ## Satellite pictures
@@ -109,8 +134,42 @@ The Red Hills figure for June 2019 may be too low: a dark area in the image was 
 
 - **No flood prediction model exists.** No dated, located flood records with suitable terms were found.
 - A test of filling gaps in river records gained only 1 to 3% over a straight line, so the model is not used.
-- The assistant uses `qwen3:8b` through Ollama. The server rejects an answer if a citation does not exist or a number is not in the cited record. It cannot check that the wording follows from the record, so the record is shown beside each sentence.
+- The assistant uses `qwen3:8b` through Ollama. The server rejects an answer if a citation does not exist or a number is not in the cited record. Every meaningful word, unit and "no" must also come from the record; a sentence that fails is replaced by the record. This compares words, not meaning, so the record is shown beside each sentence.
 
-## Load test
+## Performance
 
-`scripts/load-test.mts` runs a private copy of the API against a local database. Previous result on one laptop, up to 50 users: no failures, slowest 95th percentile 323 ms.
+Measured on 26 December 2026 with [load-test.mts](../scripts/load-test.mts), with nothing else heavy running. Each row ran for 6 seconds: that many users ask again as soon as they get an answer, without pausing, so one of them does the work of many real visitors.
+
+| Request | Users at once | Answers per second | Half within (ms) | 95% within (ms) | Slowest (ms) |
+|---|---|---|---|---|---|
+| Time series, daily | 20 | 358 | 50 | 89 | 258 |
+| Level change over 1, 6, 24 h | 5 | 102 | 45 | 66 | 151 |
+| Rain gauges on a day (spatial) | 10 | 493 | 12 | 56 | 142 |
+| Quality dashboard | 10 | 385 | 21 | 58 | 143 |
+| Workspace overview | 5 | 28 | 181 | 207 | 325 |
+| Heat detections, 5,000 points | 5 | 46 | 101 | 186 | 263 |
+| Event register | 10 | 424 | 18 | 58 | 198 |
+| Chennai road layer (offline map) | 20 | 147 | 103 | 122 | 1,582 |
+| Public map data | 50 | 2,780 | 18 | 22 | 30 |
+
+**28,575 requests, 0 failed.** The test raises the request limits only inside its own process. With the limits as shipped, 10 of 70 quick requests were blocked, as they should be.
+
+| Memory | At rest | Under this load |
+|---|---|---|
+| App | 44 MB | 305 MB, including the program that sends the requests |
+| Database | 466 MB | up to 553 MB. On 25 December, after days of use, up to 1.4 GB |
+| Route engine | 97 MB (limited to 1.5 GB) | not part of this test |
+| Sign-in service | 17 MB | not part of this test |
+| AI model on the graphics card | about 6 GB when loaded | not part of this test |
+
+**Computer:** Intel Core i7-14650HX (16 cores, 24 threads), 16 GB of memory, NVIDIA GeForce RTX 5060 Laptop with 8 GB, NVMe disk, Windows 11, Node 26, PostgreSQL 17 in Docker with 7.6 GB for all containers. The database used up to about 7 processor threads.
+
+**What this does not show:** the sender, app and database shared one laptop, so there was no network delay, and a small free host will be much slower. Six seconds a row is not hours of use. Sending photos, AI answers, map tiles and many open live connections were not measured. Repeat it with `BASEMAP_DIR=… npx tsx scripts/load-test.mts <out.json>`.
+
+## When a page fails in the browser
+
+Two faults were seen once and never explained: a Firefox page that ended during the 3D test, and a phone page that stayed on "Loading…". To catch them if they come back:
+
+- **In the app** (`src/lib/diagnostics.ts`): each tab keeps up to 40 fault notes: script errors, page files that did not arrive, pages still loading after ten seconds (and whether the browser was still drawing), and pages that ended without closing, which is what a crash leaves. Notes hold the page, time, memory and kind of fault. E-mail addresses, positions, long numbers and tokens are removed, and nothing is sent anywhere. A person can download the record under *Settings*.
+- **For the person using it** (`src/components/Wait.tsx`): after ten seconds "Loading…" says that something is wrong, repeats 112 and offers to try again. A stored sign-in that does not answer no longer keeps the public pages closed.
+- **In the tests** (`tests/e2e/helpers.ts`): every browser test keeps a diary with free memory, crashed pages and failed requests, and prints it on failure. One test opens the relief centre page 15 times in Tamil; another opens the heaviest pages 16 times in each of the three browsers.

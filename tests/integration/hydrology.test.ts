@@ -184,21 +184,18 @@ describe('publication gate', () => {
 const REAL = process.env.NWDP_DIR; const have = (f: string) => REAL !== undefined && fs.existsSync(path.join(REAL, f));
 const F = { rain26: 'rainfall_tel_hr_tamil_nadu_sw_gw_tn_2026_2030.csv', rwl26: 'rwl_tel_hr_tamil_nadu_sw_gw_27_2026_2030.csv' };
 describe('real acquired files (National Water Data Portal downloads; skipped unless NWDP_DIR is set)', () => {
-  it.skipIf(!have(F.rain26) || !have(F.rwl26))('the 2026 snapshots match their recorded hashes and reconcile exactly: 30,272 + 26,483 = 56,755 observations, nothing rejected, nothing duplicated', async () => {
-    const rain = path.join(REAL!, F.rain26), rwl = path.join(REAL!, F.rwl26);
-    expect(sha(rain)).toBe('eeaaebae4cec7c8474a41948af87d2b653e6262a82624233cf145162e8d33691'); expect(sha(rwl)).toBe('df5cba5db594f5464a32a1559452755ad937f1be56c5f125b38edeaa29112077');
-    const s1 = await mkSource('rain'); const s2 = await mkSource('river'); const when = new Date('2026-12-15T06:00:00Z');
-    const a = await importHydroFile(db, { sourceId: s1, quantity: 'rainfall_mm', filePath: rain, fileName: F.rain26, sourceUrl: 'https://nwdp.nwic.gov.in/x', retrievedAt: when });
-    const b = await importHydroFile(db, { sourceId: s2, quantity: 'river_water_level_m', filePath: rwl, fileName: F.rwl26, sourceUrl: 'https://nwdp.nwic.gov.in/y', retrievedAt: when });
-    expect(a).toMatchObject({ status: 'complete', rowsTotal: 30272, imported: 30272, duplicate: 0, rejected: 0 });
-    expect(b).toMatchObject({ status: 'complete', rowsTotal: 26483, imported: 26483, duplicate: 0, rejected: 0 });
-    expect((await q1('SELECT count(*)::int n FROM hydro_observations'))[0].n).toBe(56755);
-    expect((await q1(`SELECT quantity, count(*)::int stations, count(DISTINCT lgd_district_code)::int districts FROM hydro_stations GROUP BY 1 ORDER BY 1`))).toEqual([{ quantity: 'rainfall_mm', stations: 143, districts: 36 }, { quantity: 'river_water_level_m', stations: 4, districts: 4 }]);
-    expect((await q1(`SELECT count(*)::int n FROM hydro_observations o JOIN hydro_stations s ON s.id = o.station_id WHERE s.district_name ILIKE 'chennai'`))[0].n).toBe(7453);
-    expect((await q1(`SELECT min(observed_local)::text a, max(observed_local)::text b FROM hydro_observations`))[0]).toEqual({ a: '2026-01-01 00:00:00', b: '2026-12-14 23:00:00' });
-    expect((await q1(`SELECT count(*)::int n FROM hydro_observations WHERE value = 0`))[0].n).toBe(0);            // the source publishes no zero rainfall rows
+  // The portal revises these files (30,272 rainfall rows on 15 December 2026, 30,492 on 24 December), so the import is compared with a separate, plain reading of whichever copy is there.
+  it.skipIf(!have(F.rain26) || !have(F.rwl26))('every row of the 2026 files is stored exactly once with the published value, and nothing is rejected', async () => {
+    const plain = (file: string) => { const [head, ...rows] = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map(x => x.split(',')); expect(rows.every(r => r.length === head.length)).toBe(true); const at = head.indexOf('Data Acquisition Time');
+      return { rows: rows.length, sum: rows.reduce((n, r) => n + Number(r.at(-1)), 0), stations: new Set(rows.map(r => [r[1], r[16], r[17]].join())).size, days: new Set(rows.map(r => r[at].slice(0, 10))).size, districts: new Set(rows.map(r => r[5])).size, chennai: rows.filter(r => /^chennai$/i.test(r[6])).length }; };
+    const files = [['rain', 'rainfall_mm', F.rain26], ['river', 'river_water_level_m', F.rwl26]] as const; let chennai = 0, total = 0;
+    for (const [src, quantity, name] of files) {
+      const file = path.join(REAL!, name), p = plain(file), sourceId = await mkSource(src), load = () => importHydroFile(db, { sourceId, quantity, filePath: file, fileName: name, sourceUrl: 'https://nwdp.nwic.gov.in/x', retrievedAt: new Date('2026-12-24T01:03:38Z') });
+      expect(p.rows).toBeGreaterThan(20_000); expect(await load()).toMatchObject({ status: 'complete', rowsTotal: p.rows, imported: p.rows, duplicate: 0, rejected: 0 }); expect((await load()).status).toBe('already_imported');
+      const d = (await q1(`SELECT count(*)::int n, sum(o.value)::float8 v, count(DISTINCT s.id)::int st, count(DISTINCT o.observed_local::date)::int days, count(DISTINCT s.lgd_district_code)::int di, min(observed_local)::text a, max(observed_local)::text b FROM hydro_observations o JOIN hydro_stations s ON s.id=o.station_id WHERE s.quantity=$1`, [quantity]))[0];
+      expect(d).toMatchObject({ n: p.rows, st: p.stations, days: p.days, di: p.districts }); expect(d.v).toBeCloseTo(p.sum, 1); expect(d.a >= '2026-01-01' && d.b < '2027-01-01').toBe(true); chennai += p.chennai; total += p.rows;
+    }
+    expect((await q1(`SELECT count(*)::int n FROM hydro_observations o JOIN hydro_stations s ON s.id = o.station_id WHERE s.district_name ILIKE 'chennai'`))[0].n).toBe(chennai); expect((await q1('SELECT count(*)::int n FROM hydro_observations'))[0].n).toBe(total);
     expect((await q1(`SELECT count(*)::int n FROM hydro_observations WHERE 'implausible_rainfall_needs_review' = ANY(flags)`))[0].n).toBeGreaterThan(0);
-    const again = await importHydroFile(db, { sourceId: s1, quantity: 'rainfall_mm', filePath: rain, fileName: F.rain26, sourceUrl: 'https://nwdp.nwic.gov.in/x', retrievedAt: when });
-    expect(again.status).toBe('already_imported'); expect((await q1('SELECT count(*)::int n FROM hydro_observations'))[0].n).toBe(56755);
   }, 120_000);
 });

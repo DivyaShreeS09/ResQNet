@@ -11,7 +11,6 @@ export const MAX_IMPORT_BYTES = 5_000_000, MAX_ROWS = 20_000;
 export class ImportError extends Error { constructor(public code: string, m: string) { super(m); } }
 
 const LEVELS = ['state', 'district', 'taluk', 'urban_local_body', 'ward', 'village'] as const;
-const RANK: Record<string, number> = { state: 1, district: 2, taluk: 3, urban_local_body: 3, ward: 4, village: 5 };
 const FACILITY_KINDS = ['shelter', 'hospital', 'fire_station', 'police_station', 'health_centre', 'coordination_centre', 'other'];
 
 /** Minimal RFC 4180 parser (quotes, escaped quotes, CRLF). Bounded; no dependency. */
@@ -56,7 +55,6 @@ async function inScope(q: Queryable, scope: string | null, areaId: string | null
 
 async function validateRows(q: Queryable, kind: ImportKind, rows: any[], sourceId: string, now: Date, scope: string | null = null): Promise<Row[]> {
   const out: Row[] = []; const seen = new Set<string>(); const okCodes = new Set<string>();   // parents must precede children in the file
-  const src = (await q.query('SELECT * FROM data_sources WHERE id = $1', [sourceId])).rows[0];
   const defs = kind === 'data_records' ? (await q.query('SELECT id, record_type, value_bounds, schema_version FROM dataset_definitions WHERE source_id = $1', [sourceId])).rows : [];
   for (let index = 0; index < rows.length; index++) {
     const r = rows[index], reasons: string[] = [];
@@ -117,7 +115,7 @@ async function validateRows(q: Queryable, kind: ImportKind, rows: any[], sourceI
     }
     out.push({ index, ok: reasons.length === 0, reasons, data: r });
   }
-  void src; return out;
+  return out;
 }
 
 export interface Preview { batchId: string; contentHash: string; total: number; valid: number; invalid: number; duplicates: number; sample: { index: number; reasons: string[] }[]; message: string }

@@ -26,17 +26,17 @@ AI-assisted disaster command centre and citizen portal for Tamil Nadu, starting 
 | Resources, Shelters, Hospitals | Keep stock, crews, beds, food and power up to date; set stock aside without promising it twice |
 | Authority HQ | Let three agents rank records, plan and check; read why; approve by hand |
 | Simulations | Change rain, dam release, drains, tide and bridges; match a situation to past disasters |
-| Reports | Citizens find routes and report without an account or a connection |
+| Reports | Citizens find routes, see where ten minutes of travel could take them, and report without an account or a connection |
 | 3D digital twin | Explore Chennai's terrain, roads, water and hospitals |
 | Sensors, history, satellite, assistant | Study gauges, past disasters and radar maps; ask questions answered only from stored facts |
-| Data and administration | See sources, data quality, roles that need two administrators, and the audit history |
+| Data and administration | See sources and data quality; import a publisher's file, which a second person must verify; roles that need two administrators; audit history |
 
 | | |
 |---|---|
 | ![Cascading analysis](docs/screenshots/03-cascading.jpg) | ![Authority HQ](docs/screenshots/04-authority.jpg) |
 | ![Simulation Studio](docs/screenshots/05-simulation.jpg) | ![Map in Tamil](docs/screenshots/02-map-tamil.jpg) |
 
-Simulations, drills and cascading analysis are **exercises on real terrain and mapped places**. They are not forecasts, and the app says so on each page.
+Simulations, drills and cascading analysis are **for education and research only**. They run on real terrain and mapped places, but none has been validated for real emergencies, and one (the sea-level drill) showed no skill when tested. Every page, every answer of the server and every exported file says so.
 
 [Every original feature and what happened to it](docs/FEATURE_PARITY.md), with pictures side by side.
 
@@ -45,12 +45,12 @@ Simulations, drills and cascading analysis are **exercises on real terrain and m
 - **No official live feed.** Weather, river flow and pictures come from open models and satellites and are labelled so. No official alert or river gauge is connected. An empty map does not mean there is no hazard.
 - **No predictions.** There is no flood forecast, damage estimate or count of people affected.
 - **No dispatch.** A received report does not mean anyone has read it or that help is coming.
-- **No safe-route advice.** The route finder uses stored main roads and knows nothing about closures or flooding today. No route is ever labelled safe.
+- **No safe-route advice.** Neither the route finder nor the 10-minute area knows about closures or flooding today. Nothing is ever labelled safe.
 - **No connected sensors.** The [sensor design](docs/SENSORS.md) is included; no device exists.
 - **No approved government dataset.** Files that were downloaded are held for checking, are visible only to authorised staff, and are not in this repository.
 - **No Hindi.** The Tamil text has not been reviewed by an independent native speaker.
 
-The full list, with test results, is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). The [final review](docs/FINAL_REVIEW.md) explains what each engine calculates, and [every page](docs/SCREENS.md) is shown in dark and light.
+**[Readiness report](docs/READINESS.md):** what was tested against unseen questions and real events, and what is still missing. The full list is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). The [final review](docs/FINAL_REVIEW.md) explains what each engine calculates, and [every page](docs/SCREENS.md) is shown in dark and light.
 
 ## How it is built
 
@@ -102,7 +102,7 @@ Maps, satellite studies and the 3D view need two folders that are not in the rep
 
 **Training copy.** With an imported `resqnet_validation` database, `npm run build && npm run training:setup && npm run training:start` starts a practice copy with made-up people and areas.
 
-**Public demonstration.** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) explains `DEMO_MODE` and free hosting.
+**Public demonstration.** It has its own database with made-up records and no accounts. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) explains it, `DEMO_MODE` and free hosting.
 
 ## Tests
 
@@ -112,6 +112,7 @@ npm run test:unit
 npm run test:integration   # needs the db container; uses its own database
 npm run build && BASEMAP_DIR=<folder> SCIENCE_DIR=<folder> npm run test:e2e
 npm audit
+node scripts/release-check.mjs   # before every push: no restricted names, phone numbers or passwords
 ```
 
 Browser tests use throw-away databases, copied from `resqnet_validation` or the database named in `E2E_TEMPLATE`. Without the two folders or Ollama, the tests that need them are skipped, not passed.

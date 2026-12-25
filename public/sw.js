@@ -6,7 +6,10 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const page = e.request.mode === 'navigate', file = u.pathname.startsWith('/assets/') || u.pathname.startsWith('/brand/') || u.pathname.startsWith('/api/basemap/'); if (!page && !file) return;
   if (u.pathname.startsWith('/api/basemap/tiles/') && u.pathname !== '/api/basemap/tiles/info') return void e.respondWith(caches.open(TILES).then(async c => { const old = await c.match(e.request); if (old) return old; const r = await fetch(e.request); if (r.ok) { const copy = r.clone(); e.waitUntil(c.put(e.request, copy).then(async () => { if (Math.random() < 0.01) { const ks = await c.keys(); await Promise.all(ks.slice(0, Math.max(0, ks.length - MOST)).map(k => c.delete(k))); } }).catch(() => {})); } return r; }).catch(() => Response.error()));
-  // Newest copy first; the kept copy is used only when the network fails.
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(SHELL).then(c => c.put(page ? '/app' : e.request, copy))); } return r; })
-    .catch(async () => (await caches.match(page ? '/app' : e.request)) ?? Response.error()));
+  // App files carry a fingerprint in their name and never change, so the kept copy is used at once: with no connection each try would cost seconds.
+  if (u.pathname.startsWith('/assets/')) return void e.respondWith(caches.match(e.request).then(old => old ?? fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(SHELL).then(c => c.put(e.request, copy))); } return r; })));
+  // Everything else: newest copy first. The kept copy is used when the network fails, and for the page also when it does not answer within 4 seconds.
+  const net = fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(SHELL).then(c => c.put(page ? '/app' : e.request, copy))); } return r; }), kept = () => caches.match(page ? '/app' : e.request);
+  const slow = page ? new Promise(ok => setTimeout(ok, 4000)).then(kept).then(r => r ?? net) : net;
+  e.respondWith(Promise.race([net, slow]).catch(async () => (await kept()) ?? Response.error()));
 });

@@ -53,7 +53,7 @@ Return JSON: {"target": ref, "rationale": string, "uncertainty": string, "action
 /** Agent 3: fixed rules, written separately from the planner, that see only the plan and the evidence. A failed action is removed, not repaired. */
 export function verify(d: Draft, ev: Evidence[], ranked: Ranked[]): { checks: { k: Check; ok: boolean }[]; kept: PlanAction[]; rationale: string | null; removed: number } {
   const by = new Map(ev.map(e => [e.ref, e])), facts = ev.map(e => ({ id: e.ref, topic: e.kind, text: `${e.ref} ${e.text}`, source: '' })), bad = new Set<Check>();
-  const sound = (text: string, refs: string[], also = '') => groundStatements({ statements: [{ text, factIds: refs }], notAnswerable: null } as never, facts.map(f => ({ ...f, text: `${f.text} ${also}` }))).kept.length > 0;
+  const sound = (text: string, refs: string[], also = '') => groundStatements({ statements: [{ text, factIds: refs }], notAnswerable: null } as never, facts.map(f => ({ ...f, text: `${f.text} ${also}` })), false).kept.length > 0;
   const kept = d.actions.filter(a => {
     if (!a.refs.some(r => by.get(r) && by.get(r)!.kind !== 'history') || a.refs.some(r => !by.has(r))) { bad.add('cited'); return false; }
     if (a.stockRef || a.quantity) { const s = a.stockRef ? by.get(a.stockRef) : null; if (!s || s.kind !== 'stock' || !Number.isInteger(a.quantity) || a.quantity! < 1 || a.quantity! > (s.free ?? 0)) { bad.add('stock'); return false; } }

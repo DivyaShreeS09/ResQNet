@@ -1,13 +1,14 @@
 // Made-up areas, people, incidents, stock and reports for the training copy and the public demonstration. Everything is marked EXERCISE.
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
-/** c: open database connection with owner rights. auth: { url, key } of the sign-in service and its service key. Returns the random password and the account list. */
+/** c: open database connection with owner rights. auth: { url, key } of the sign-in service and its service key; null makes no accounts, only one label that cannot sign in. Returns the random password and the account list. */
 export async function addPracticeData(c, auth, tag) {
   const one = async (q, p) => (await c.query(q, p)).rows[0]?.id;
   const area = (level, name, parent, box) => one(`INSERT INTO admin_areas (level, name, parent_id, geom, verification) VALUES ($1,$2,$3, CASE WHEN $4::float8[] IS NOT NULL THEN ST_Multi(ST_MakeEnvelope(($4)[1],($4)[2],($4)[3],($4)[4],4326)) END, $5) RETURNING id`, [level, name, parent, box, box ? 'verified' : 'unverified']);
   const state = await area('state', `${tag} State (made up)`, null, null), north = await area('district', `${tag} North (made up)`, state, [80.10, 13.05, 80.35, 13.30]), south = await area('district', `${tag} South (made up)`, state, [80.10, 12.80, 80.35, 13.05]);
-  const password = `Drill-${randomBytes(9).toString('base64url')}`, stamp = Date.now().toString(36), id = {}, lines = [];
-  for (const [key, name, role, where, what] of [['citizen', 'Trainee Citizen', null, null, 'reports and tracking'], ['responder', 'Trainee Responder', 'emergency_responder', north, 'incidents in the north'], ['district', 'Trainee District Officer', 'district_authority', north, 'incidents, stock, drills, assistant in the north'], ['south', 'Trainee South Officer', 'district_authority', south, 'the same in the south; cannot see the north'],
+  const password = !auth ? null : `Drill-${randomBytes(9).toString('base64url')}`, stamp = Date.now().toString(36), id = {}, lines = [];
+  if (!auth) { const nobody = randomUUID(); await c.query(`INSERT INTO profiles (id, email, display_name, status, deactivated_at) VALUES ($1, NULL, 'Practice desk (nobody)', 'deactivated', now())`, [nobody]); id.state = nobody; }   // incidents need an author
+  else for (const [key, name, role, where, what] of [['citizen', 'Trainee Citizen', null, null, 'reports and tracking'], ['responder', 'Trainee Responder', 'emergency_responder', north, 'incidents in the north'], ['district', 'Trainee District Officer', 'district_authority', north, 'incidents, stock, drills, assistant in the north'], ['south', 'Trainee South Officer', 'district_authority', south, 'the same in the south; cannot see the north'],
     ['state', 'Trainee State Officer', 'state_authority', state, 'everything operational, and places unmatched reports'], ['admin', 'Trainee Administrator', 'system_admin', null, 'people, areas, data quality, audit'], ['admin2', 'Trainee Second Administrator', 'system_admin', null, 'verifies roles the first one creates'],
     ['research', 'Trainee Researcher', 'research_analyst', state, 'past and unreviewed records, drills, assistant; no reports or incidents']]) {
     const email = `${key}-${stamp}@training.invalid`; const r = await fetch(`${auth.url}/admin/users`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${auth.key}`, apikey: auth.key }, body: JSON.stringify({ email, password, email_confirm: true }) }); if (!r.ok) throw new Error(`The sign-in service answered ${r.status}`);

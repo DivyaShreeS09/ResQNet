@@ -5,7 +5,7 @@ import { api, apiBlobUrl } from '../../lib/api';
 import { EDGE, mark } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
 import { useAuth } from '../../lib/auth';
-import { btn, field, primary } from '../../components/ui';
+import { btn } from '../../components/ui';
 import { Status, useGet } from '../../lib/useApi';
 import type { HazardCapability } from '../../shared/hazards';
 
@@ -150,6 +150,6 @@ export function Assistant() {
     <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void ask(q); }}><label className="grow">{t('Question')}<input required minLength={3} maxLength={400} value={q} onChange={e => setQ(e.target.value)} className="w-full" /></label><button disabled={busy} className="self-end rounded-md bg-brand px-4 py-2 font-semibold text-ink disabled:opacity-60">{t('Ask')}</button></form>
     <div className="flex flex-wrap gap-2">{ASK.map(x => <button key={x} disabled={busy} onClick={() => void ask(x)} className={btn}>{t(x)}</button>)}</div>
     {busy && <p role="status">{t('Reading the evidence. This can take a minute.')}</p>}{err && <p role="alert">{err}</p>}
-    {a && <div role="status" className="space-y-3" data-testid="ai-answer">{a.answered ? <ol className="space-y-3">{a.statements.map((s, i) => <li key={i} className="panel p-3"><p lang="en">{s.text}</p><ul className="mt-2 space-y-1 text-xs text-text-muted">{s.facts.map(f => <li key={f.id}>{t('Fact: {0}', [f.text])} <b>{t('Source:')}</b> {f.source}</li>)}</ul></li>)}</ol> : <p>{t(a.notAnswerable ?? '')}</p>}
+    {a && <div role="status" className="space-y-3" data-testid="ai-answer">{a.answered ? <ol className="space-y-3">{a.statements.map((s, i) => <li key={i} className="panel p-3">{s.text !== s.facts[0]?.text && <p lang="en">{s.text}</p>}<ul className="mt-2 space-y-1 text-xs text-text-muted">{s.facts.map(f => <li key={f.id}>{t('Fact: {0}', [f.text])} <b>{t('Source:')}</b> {f.source}</li>)}</ul></li>)}</ol> : <p>{t(a.notAnswerable ?? '')}</p>}
       {a.removed.length > 0 && <p className="text-xs text-warning">{t('{0} AI sentence(s) were removed:', [a.removed.length])} {[...new Set(a.removed.map(r => t(r.reason)))].join('; ')}.</p>}<p className="text-xs text-text-muted">{t('AI-written by {0}, not official. A person must check it.', [a.model])}</p></div>}</div>;
 }

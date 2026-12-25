@@ -43,6 +43,27 @@ describe('citizen report follow-up', () => {
     const more = await Promise.all([1, 2, 3, 4].map(n => photo(id, jpeg(n), CODE))); expect(more.map(r => r.status).sort()).toEqual([201, 201, 409, 409]);
     const rows = await q1<{ data: Buffer }>('SELECT data FROM report_attachments'); expect(rows).toHaveLength(3); expect(rows.every(r => !r.data.toString('latin1').includes('GPSINFO'))).toBe(true);
   });
+  it('the sender can take back the phone number and photos with the code; the report stays; the removal is on record', async () => {
+    const id = (await send({ trackingCode: CODE, contactPhone: '+919999999999' })).body.id; await photo(id, jpeg(), CODE);
+    const back = (trackingCode: string) => request(app).post('/api/reports/withdraw-details').send({ trackingCode });
+    expect((await back(OTHER)).status).toBe(404); expect((await q1('SELECT contact_phone p FROM reports'))[0].p).toBe('+919999999999');
+    expect((await back(CODE)).body).toEqual({ success: true, photosRemoved: 1 });
+    expect(await q1('SELECT contact_phone p, description d FROM reports')).toEqual([{ p: null, d: base.description }]); expect(await q1('SELECT 1 FROM report_attachments')).toHaveLength(0);
+    expect(await q1(`SELECT 1 FROM audit_log WHERE action='report.details_withdrawn' AND target_id=$1`, [id])).toHaveLength(1);
+  });
+  it('odd characters never lose a report and a reused code is refused plainly, not as a server error', async () => {
+    const r = await send({ trackingCode: CODE, description: 'Water\u0000 at \u202Ejunction\u0007 வெள்ளம்', clientRequestId: 'web-aaaaaaaa' }); expect(r.status).toBe(201);
+    expect((await q1('SELECT description d FROM reports'))[0].d).toBe('Water at junction வெள்ளம்');
+    expect((await send({ trackingCode: CODE, clientRequestId: 'web-bbbbbbbb' })).status).toBe(409); expect((await send({ description: '\u0000\u0007' })).status).toBe(422); expect((await send({ description: 'x'.repeat(2001) })).status).toBe(422);
+  });
+  it('photos stop at the daily total for everyone, and the report itself is still taken', async () => {
+    const small = await buildApp({ ai: null, photoDayBytes: 20 } as never);
+    try {
+      const id = (await send({ trackingCode: CODE })).body.id, up = (n: number) => request(small.app).post(`/api/reports/${id}/photos`).set('Content-Type', 'image/jpeg').set('X-Tracking-Code', CODE).send(jpeg(n));
+      expect((await up(1)).status).toBe(201); const full = await up(2); expect(full.status).toBe(503); expect(full.body.error.message).toMatch(/report is stored/);
+      expect((await request(small.app).post('/api/reports').send(base)).status).toBe(201);
+    } finally { await small.close(); }
+  });
   it('case, photos and duplicate links stay inside the jurisdiction; suggestions need same type, 500 m and 6 hours; a person links them', async () => {
     const [a, b, far, otherType] = await Promise.all([send({ trackingCode: CODE }), send(), send(), send({ hazardType: 'fire' })]).then(x => x.map(r => r.body.id));
     await place(a, AREA.distA); await place(b, AREA.distA, 13.002); await place(far, AREA.distA, 13.02); await place(otherType, AREA.distA); await photo(a, jpeg(), CODE);

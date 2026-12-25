@@ -1,8 +1,8 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { hermetic, person, signIn, sql, type Person } from './helpers';
+import { hermetic, person, signIn, sql, test, type Person } from './helpers';
 
 // The features of the original ResQNet, used the way a person would. Areas, people and stock are invented and live only in this project's throw-away database.
 test.skip(!process.env.BASEMAP_DIR || !process.env.SCIENCE_DIR, 'BASEMAP_DIR and SCIENCE_DIR are not set');
@@ -45,9 +45,9 @@ test('cascading analysis: time steps, a switched-off place, compared responses, 
 });
 
 test('simulation studio runs, exports, and matching finds the real 2015 floods', async ({ page }) => {
-  const bad = watch(page); await signIn(page, top); const before = (await sql('SELECT count(*)::int n FROM incidents'))[0].n; await page.goto('/app/simulation'); const s = page.getByTestId('studio'); await expect(s.getByTestId('studio-result')).toContainText('Squares with modelled water', { timeout: 30_000, ignoreCase: true });
+  const bad = watch(page); await signIn(page, top); const before = (await sql('SELECT count(*)::int n FROM incidents'))[0].n; await page.goto('/app/simulation'); const s = page.getByTestId('studio'); await expect(s.getByTestId('research-only')).toContainText('For education and research only'); await expect(s.getByTestId('studio-result')).toContainText('Squares with modelled water', { timeout: 30_000, ignoreCase: true });
   await s.getByLabel(/^Rainfall rate/).fill('150'); await s.getByLabel('Adyar bridges').selectOption('closed'); await s.getByRole('button', { name: 'Run what-if simulation' }).click(); await expect(s.getByTestId('studio-result')).toContainText('150 mm/h falls'); await expect(s.getByTestId('studio-result')).toContainText('The number of people is not estimated'); await expect(s.getByText(/Adyar bridges closed by you/)).toBeVisible();
-  const [d] = await Promise.all([page.waitForEvent('download'), s.getByRole('button', { name: 'Export' }).click()]); expect(JSON.parse(fs.readFileSync((await d.path())!, 'utf8')).notice).toContain('not a forecast'); await shot(page, 'studio');
+  const [d] = await Promise.all([page.waitForEvent('download'), s.getByRole('button', { name: 'Export' }).click()]); expect(JSON.parse(fs.readFileSync((await d.path())!, 'utf8')).notice).toMatch(/not a forecast.*education and research only/); await shot(page, 'studio');
   await page.goto('/app/simulation/knowledge'); const k = page.getByTestId('knowledge'); await k.getByRole('button', { name: 'Run scenario matching' }).click(); await expect(k.getByTestId('matches')).toContainText('2015-1'); await expect(k.getByText('not what will happen now', { exact: false })).toBeVisible(); await expect(k.getByTestId('runs')).toContainText('Water scenario'); await shot(page, 'knowledge'); expect((await sql('SELECT count(*)::int n FROM incidents'))[0].n).toBe(before); await noOverflow(page); expect(bad).toEqual([]);
 });
 
@@ -96,4 +96,28 @@ test('restored pages have no accessibility violations in dark or light, and Tami
   for (const mode of ['dark', 'light']) { await page.goto('/app'); await page.getByLabel('Colours').first().selectOption(mode); for (const p of PAGES) { await page.goto(p); await expect(page.getByRole('main')).toBeVisible(); await page.waitForTimeout(900); await page.evaluate(`${axe};0`);
     expect.soft(await page.evaluate(async () => (await (window as unknown as { axe: { run: (d: Document) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run(document)).violations.map(v => `${v.id}: ${v.nodes[0].target}`)), `${mode} ${p}`).toEqual([]); } }
   await page.getByRole('button', { name: 'தமிழ்' }).first().click(); for (const p of PAGES) { await page.goto(p); await page.waitForTimeout(1200); expect.soft(await page.evaluate(() => [...((window as unknown as { untranslated?: Set<string> }).untranslated ?? [])]), p).toEqual([]); expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(1); }
+});
+
+test('ten minutes from a place is drawn as an estimate, never as a safe area; without the engine the page says so', async ({ page }) => {
+  const bad = watch(page); await page.goto('/app/report'); const e = page.getByTestId('route-engine'); await expect(e.getByText('The 10-minute area needs the street routing engine.', { exact: false })).toBeVisible(); await expect(e.getByRole('button', { name: /minutes can take you/ })).toHaveCount(0);
+  // The engine's own answer is tested in tests/integration; here a fixed square stands in for it, because browser tests run without the engine.
+  await page.route('**/api/config/public', async x => { const a = await x.fetch(), j = await a.json(); j.features.reach = true; await x.fulfill({ response: a, json: j }); }); let sent: any, hazard = false;
+  await page.route('**/api/routing/reach', x => { sent = x.request().postDataJSON(); const { lat, lng } = sent.at, d = 0.03; return x.fulfill({ json: { success: true, safe: false, crossesKnownHazard: hazard, data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[lng - d, lat - d], [lng + d, lat - d], [lng + d, lat + d], [lng - d, lat + d], [lng - d, lat - d]]] } }] } } }); });
+  await page.reload(); await e.getByRole('button', { name: 'Show where 10 minutes can take you' }).click(); const r = page.getByTestId('reach-result'); await expect(r).toContainText('An estimate, not a safe area. Flooding, closed roads and traffic are not known.'); await expect(r).toContainText('Nobody has confirmed that they are open'); expect(sent.minutes).toEqual([10]); expect((await r.innerText()).toLowerCase()).not.toMatch(/you are safe|safe zone|verified safe/); await shot(page, 'reach'); await noOverflow(page);
+  await e.getByText('On foot').click(); await expect(r).toHaveCount(0); hazard = true; await e.getByRole('button', { name: 'Show where 10 minutes can take you' }).click(); await expect(r).toContainText('Part of this area lies in a known hazard boundary. Do not go there.'); expect(sent.travel).toBe('pedestrian'); await r.getByRole('button', { name: 'Remove the area' }).click(); await expect(r).toHaveCount(0); expect(bad).toEqual([]);
+});
+
+test('a dataset file is checked, stored as unverified, verified by a second person and withdrawn', async ({ page, browser }) => {
+  test.setTimeout(90_000); const bad = watch(page), first = await person('Test Importer', [['system_admin', null]]), n = Date.now(); await sql(`INSERT INTO data_sources (organisation, name, classification, is_synthetic, licence) VALUES ('TEST Agency',$1,'official_reference',false,'unknown')`, [`TEST places ${n}`]);
+  await signIn(page, officer); await page.goto('/app/data'); await expect(page.getByRole('tab', { name: 'Data coverage' })).toBeVisible(); await expect(page.getByRole('tab', { name: 'Import data' })).toHaveCount(0); await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, first); await page.goto('/app/data/import'); const p = page.getByTestId('imports'); await expect(p.getByRole('note')).toContainText('Imported records are not official approval'); const file = (rows: string) => ({ name: 'places.csv', mimeType: 'text/csv', buffer: Buffer.from(`name,kind,official_identifier,lat,lng\n${rows}`) });
+  await p.getByLabel('Publisher and dataset').selectOption({ label: `TEST Agency: TEST places ${n}` }); await expect(p).toContainText('Licence: Licence unconfirmed'); await p.getByLabel(/^File/).setInputFiles(file(`TEST Hospital ${n},hospital,H${n},13.05,80.25\nTEST No place,hospital,,99,80`)); await p.getByLabel('Version or date of the file').fill('2026-12');
+  await p.getByRole('button', { name: 'Check the file' }).click(); await expect(p.getByTestId('import-preview')).toHaveCount(0); await p.getByLabel(/I have permission to store this file/).check(); await p.getByRole('button', { name: 'Check the file' }).click();   // the right to reuse must be confirmed first
+  const seen = p.getByTestId('import-preview'); await expect(seen).toContainText('2 rows: 1 can be imported, 1 cannot'); await expect(seen).toContainText('Nothing has been stored yet.'); await expect(seen).toContainText('Row 2: missing official identifier'); await shot(page, 'import'); await noOverflow(page); expect((await sql('SELECT count(*)::int n FROM facilities WHERE official_identifier=$1', [`H${n}`]))[0].n).toBe(0);
+  await seen.getByRole('button', { name: 'Import 1 rows as unverified' }).click(); await expect(p).toContainText('Stored as unverified: 1. Set aside for review: 1.'); await expect(p.getByTestId('import-batch').filter({ hasText: `TEST places ${n}` })).toContainText('1 rows wait for a second person'); await expect(p.getByRole('button', { name: /: verify$/ })).toHaveCount(0);
+  const open = async () => ((await (await page.request.get('/api/facilities')).json()).data as { name: string }[]).some(f => f.name === `TEST Hospital ${n}`); expect(await open()).toBe(false);
+  const b = await (await browser.newContext()).newPage(), bad2 = watch(b); await signIn(b, top); await b.goto('/app/data/import'); const row = b.getByTestId('import-batch').filter({ hasText: `TEST places ${n}` });
+  await row.getByLabel(/What did you compare it with/).fill('TEST compared with the published list'); await row.getByRole('button', { name: /: verify$/ }).click(); await expect(row).toContainText('nothing waits for a check'); expect(await open()).toBe(false);   // verified, but nobody has confirmed the licence
+  await sql("UPDATE data_sources SET licence='open_licence_confirmed' WHERE name=$1", [`TEST places ${n}`]); expect(await open()).toBe(true);
+  page.once('dialog', d => void d.accept()); await p.getByTestId('import-batch').filter({ hasText: `TEST places ${n}` }).getByRole('button', { name: 'Withdraw this import' }).click(); await expect(p.getByTestId('import-batch').filter({ hasText: `TEST places ${n}` })).toContainText('withdrawn'); expect(await open()).toBe(false); expect([...bad, ...bad2]).toEqual([]); await b.context().close();
 });

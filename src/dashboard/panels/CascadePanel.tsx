@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Award, Download, FileText, GitBranch, Info, Pause, Play, Printer, RotateCcw, SlidersHorizontal, TriangleAlert, Zap } from 'lucide-react';
-import { nice, t } from '../../lib/i18n';
+import { t } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { download } from '../../lib/download';
 import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
+import { RESEARCH_ONLY } from '../../shared/twin';
 import { btn, field, Head, Hypothetical, Modal, primary, Range, useAction } from '../../components/ui';
-import { ASSET_LABELS, CASCADE_ASSUMPTIONS, CONTROLS, DEPENDENCIES, DISASTER_LABELS, DISASTERS, FRAMES, HILLS, LEVELS, PLACES, STATUS_LABELS, STRATEGIES, WHY, type Asset, type AssetKind, type AssetStatus, type CascadeInput, type CascadeResult, type Disaster, type Reason, type Strategy } from '../../shared/cascade';
+import { ASSET_LABELS, CASCADE_ASSUMPTIONS, CONTROLS, DEPENDENCIES, DISASTER_LABELS, DISASTERS, FRAMES, HILLS, LEVELS, PLACES, STATUS_LABELS, STRATEGIES, WHY, type AssetKind, type AssetStatus, type CascadeInput, type CascadeResult, type Disaster, type Reason, type Strategy } from '../../shared/cascade';
 
 const DOT: Record<AssetStatus, string> = { OPERATIONAL: 'bg-safe', AT_RISK: 'bg-warning', DISRUPTED: 'bg-warning', CRITICAL: 'bg-critical', FAILED: 'bg-critical' }, BOX: Record<AssetStatus, string> = { OPERATIONAL: 'border-op-border', AT_RISK: 'border-warning border-dashed', DISRUPTED: 'border-warning', CRITICAL: 'border-critical', FAILED: 'border-critical bg-critical/15!' };
 const INK: Record<AssetStatus, string> = { OPERATIONAL: '#5cb57a', AT_RISK: '#e0b96a', DISRUPTED: '#d9a24a', CRITICAL: '#ea7676', FAILED: '#d4403f' };
@@ -27,14 +28,14 @@ export default function CascadePanel() {
   useEffect(() => run(start('flood'), true), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!playing) return; const i = setInterval(() => setFrame(f => { if (f >= FRAMES.length - 1) { setPlaying(false); return f; } return f + 1; }), 3000); return () => clearInterval(i); }, [playing]);
   const now = r?.assets.map(a => a.frames[frame]) ?? [], count = (k: AssetStatus[]) => now.filter(x => k.includes(x)).length; const shown = r?.impacts.filter(x => x.atMin <= FRAMES[frame] && (x.effect === 'FAILED' || x.level > 1)) ?? []; const dirty = JSON.stringify(s) !== JSON.stringify(ran); const best = r?.strategies[0];
-  const report = () => download(`resqnet-cascade-exercise-${ran.hazard}.json`, { notice: 'EXERCISE. Hypothetical scenario on mapped places and assumed links. Not a forecast.', scenario: ran, operatorNotes: note, assumptions: CASCADE_ASSUMPTIONS, dependencies: DEPENDENCIES, result: r });
+  const report = () => download(`resqnet-cascade-exercise-${ran.hazard}.json`, { notice: `EXERCISE. Hypothetical scenario on mapped places and assumed links. Not a forecast. ${RESEARCH_ONLY}`, scenario: ran, operatorNotes: note, assumptions: CASCADE_ASSUMPTIONS, dependencies: DEPENDENCIES, result: r });
   const TABS: [string, string, typeof Zap][] = [['graph', t('Dependency graph and cascades ({0})', [r?.impacts.length ?? 0]), GitBranch], ['strategies', t('Response strategy optimiser ({0})', [r?.strategies.length ?? 0]), Award], ['whatif', t('What-if scenario lab'), SlidersHorizontal], ['report', t('Explainable AI report'), FileText]];
   const move = (e: React.KeyboardEvent, i: number) => { const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (n === null) return; e.preventDefault(); const k = TABS[(n + TABS.length) % TABS.length][0]; setTab(k); document.getElementById(`cas-${k}`)?.focus(); };
   return <div className="space-y-4" data-testid="cascade">
     <header className="flex flex-wrap items-center gap-x-3 gap-y-3"><div className="grow basis-80"><h2 className="text-lg font-semibold">{t('AI multi-disaster cascading impact analysis')}</h2><p className="text-[13px] text-text-muted">{t('How one failure leads to the next, and which response saves the most.')}</p></div>
       <label className="sr-only" htmlFor="cas-h">{t('Disaster')}</label><select id="cas-h" className="text-sm font-semibold" value={s.hazard} onChange={e => { const h = e.target.value as Disaster, own = startAt(s.hazard), moved = s.at.lat !== own.lat || s.at.lng !== own.lng; run({ ...start(h), at: moved ? s.at : startAt(h), radiusKm: s.radiusKm }, true); }}>{DISASTERS.map(d => <option key={d} value={d}>{t(DISASTER_LABELS[d])}</option>)}</select>
       <button className={btn} onClick={() => setPlan(true)}><Info size={13} aria-hidden className="inline" /> {t('Infographic architecture')}</button><button className={btn} onClick={() => setTab('whatif')}><SlidersHorizontal size={13} aria-hidden className="inline" /> {t('What-if lab')}</button><button className={btn} disabled={!r} onClick={report}><Download size={13} aria-hidden className="inline" /> {t('Export report')}</button></header>
-    <Hypothetical />
+    <Hypothetical checked={t('Cascades could not be compared with any real event, because no suitable record is published.')} />
     <section aria-label={t('Scenario timeline')} className="panel flex flex-wrap items-center gap-3 p-3"><button className={btn} aria-label={playing ? t('Pause') : t('Play the timeline')} onClick={() => { if (!playing && frame === FRAMES.length - 1) setFrame(0); setPlaying(!playing); }}>{playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}</button><button className={btn} aria-label={t('Back to the start')} onClick={() => { setPlaying(false); setFrame(0); }}><RotateCcw size={16} aria-hidden /></button>
       <p className="w-32 text-xs"><span className="block text-text-muted">{t('Time in the scenario')}</span><b className="text-sm">{frame ? t('{0} after the start', [span(FRAMES[frame])]) : t('Start')}</b></p>
       <div role="group" aria-label={t('Time in the scenario')} className="timeline flex grow basis-96 overflow-x-auto">{FRAMES.map((m, i) => <button key={m} aria-pressed={i === frame} onClick={() => { setPlaying(false); setFrame(i); }} className={`timeline-stop ${i <= frame ? 'done' : ''} ${i === frame ? 'now' : ''}`}><span aria-hidden className="timeline-dot" />{span(m)}<span className="block text-[11px] text-text-muted">{t('{0} failed', [r?.failed[i] ?? '–'])}</span></button>)}</div>

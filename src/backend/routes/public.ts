@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { wrap, badRequest } from '../errors.js';
 import { available, unavailableList } from '../../shared/provenance.js';
-import { callerCtx, clampInt, uuid, type Deps } from './shared.js';
+import { clampInt, uuid, type Deps } from './shared.js';
 
 export function publicRoutes(d: Deps): Router {
   const r = Router();
@@ -29,6 +29,7 @@ export function publicRoutes(d: Deps): Router {
         simulation: d.config.simulationEnabled,
         ai: d.ai ? d.ai.name : 'none',
         routing: Boolean(d.routing),
+        reach: Boolean(d.routing?.reach),
         openData: d.config.openData.enabled,
         sms: d.providers.sms.name !== 'disabled',
         cellBroadcast: d.providers.cell_broadcast.name !== 'disabled',

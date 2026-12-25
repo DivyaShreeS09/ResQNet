@@ -19,6 +19,7 @@ export interface Deps {
   routing: RoutingProvider | null;
   providers: ProviderRegistry;
   now: () => Date;
+  photoDayBytes?: number;   // tests use a small one
   openFetch?: typeof fetch;   // tests pass a stand-in, so they never reach the network
   open?: { src: import('../open/sources.js').OpenSources; cache: import('../open/cache.js').OpenCache } | null;   // set by openRoutes; null when switched off
 }

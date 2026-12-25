@@ -80,12 +80,13 @@ export default function ReportForm() {
 
 const describe = (x: Track) => [`${nice(x.status)}.`, x.reviewedAt ? t('Reviewed by a person on {0}.', [when(x.reviewedAt)]) : t('No person has reviewed it yet.'), !x.routed && t('Not matched to a district.'), x.photos > 0 && t('{0} photo(s) stored.', [x.photos]), t('ResQNet does not send responders.')].filter(Boolean).join(' ');
 const track = (trackingCode: string) => api<{ data: Track }>('/reports/track', { method: 'POST', body: { trackingCode }, auth: false }).then(x => describe(x.data), e => (e as Error).message);
+const withdraw = (trackingCode: string) => api('/reports/withdraw-details', { method: 'POST', body: { trackingCode }, auth: false }).then(() => t('Your phone number and photos were deleted from ResQNet. The report itself stays.'), e => (e as Error).message);
 
 function DeviceReport({ r, onSend, onForget }: { r: SavedReport; onSend: () => Promise<void>; onForget: () => void; key?: string }) {
   const [msg, setMsg] = useState<string | null>(null); const [sure, setSure] = useState(false); const waiting = r.state === 'queued' || r.photos.length > 0;   return <li className="border border-op-border p-3 text-sm"><b>{nice(r.hazardType)}</b> <span className="text-text-muted">{when(r.savedAt)}</span>
     <p className={r.state === 'received' ? '' : 'text-warning'}>{t(STATE[r.state])}{r.problem ? ` ${t(r.problem)}` : ''}</p>{msg && <p role="status">{t('Status: {0}', [msg])}</p>}
     {r.state === 'received' && <details className="text-xs text-text-muted"><summary>{t('Tracking code')}</summary><code className="break-all">{r.code}</code><p>{t('Anyone with this code can see the status. Keep it private.')}</p></details>}
-    <div className="mt-2 flex flex-wrap gap-2">{waiting && <button className={btn} onClick={() => void onSend()}>{t('Send now')}</button>}{r.state === 'received' && <button className={btn} onClick={async () => setMsg(await track(r.code))}>{t('Check status')}</button>}
+    <div className="mt-2 flex flex-wrap gap-2">{waiting && <button className={btn} onClick={() => void onSend()}>{t('Send now')}</button>}{r.state === 'received' && <button className={btn} onClick={async () => setMsg(await track(r.code))}>{t('Check status')}</button>}{r.state === 'received' && <button className={btn} onClick={async () => setMsg(await withdraw(r.code))}>{t('Delete my phone number and photos')}</button>}
       {sure ? <><button className={btn} onClick={onForget}>{r.state === 'queued' ? t('Yes, delete the unsent report') : t('Yes, remove from this device')}</button><button className={btn} onClick={() => setSure(false)}>{t('Keep')}</button></> : <button className={btn} onClick={() => setSure(true)}>{t('Remove')}</button>}</div></li>;
 }
 function CodeLookup() {

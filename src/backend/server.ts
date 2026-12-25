@@ -4,10 +4,12 @@ import express from 'express';
 import { loadConfig } from './config.js';
 import { createApp } from './app.js';
 import { log } from './logger.js';
+import { heldBack } from './services/publicGuard.js';
 
 async function main() {
   const config = loadConfig();
   const { app, deps } = createApp(config);
+  if (config.demo) { const bad = await heldBack(deps.db); if (bad.length) throw new Error(`DEMO_MODE refuses this database. It holds: ${bad.join(', ')}`); }
 
   if (config.env === 'production' || process.env.SERVE_DIST === 'true') {   // prebuilt bundle (Docker); otherwise Vite dev middleware
     const dist = path.join(process.cwd(), 'dist');
@@ -28,7 +30,7 @@ async function main() {
   const server = app.listen(config.port, process.env.HOST ?? '::', () => log.info('server_listening', { port: config.port, env: config.env, ai: deps.ai?.name ?? 'none', routing: Boolean(deps.routing) }));
   /** Keeps the shared open data fresh, one source after another, so pages open at once and still have a copy when a source is down. */
   const refresh = async () => { const o = deps.open?.src; if (!o) return; for (const f of [o.state, () => o.weather(13.0827, 80.2707), o.rivers, o.sea, o.quakes, o.alerts, o.fires, () => o.air(13.0827, 80.2707), () => o.normal(13.0827, 80.2707)]) await f().catch(() => undefined); await deps.open!.cache.prune(); };
-  if (deps.open) void refresh(); const again = deps.open ? setInterval(() => void refresh(), 30 * 60_000) : null; again?.unref();
+  void deps.ai?.warm?.(); if (deps.open) void refresh(); const again = deps.open ? setInterval(() => void refresh(), 30 * 60_000) : null; again?.unref();
   const shutdown = () => { if (again) clearInterval(again); stopScheduler(); deps.hub.closeAll(); server.close(() => { void deps.db.close().finally(() => process.exit(0)); }); setTimeout(() => process.exit(1), 10_000).unref(); };
   process.on('SIGTERM', shutdown); process.on('SIGINT', shutdown);
 }

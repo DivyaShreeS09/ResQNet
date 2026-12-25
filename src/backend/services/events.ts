@@ -20,11 +20,12 @@ export function createEventHub(db: Db, limits = { total: 1000, perUser: 5, heart
   function remove(c: Client) { clearInterval(c.timer); if (c.expiry) clearTimeout(c.expiry); clients.delete(c); }
 
   function open(req: Request, res: Response, principal?: Principal): boolean {
-    if (clients.size >= limits.total) { res.status(503).set('Retry-After', '30').json({ success: false, error: { code: 'too_many_connections', message: 'Event stream is at capacity, retry shortly', retryAfterSeconds: 30 } }); return false; }
+    // Visitors can fill at most half of the places, so staff can always connect.
+    if (clients.size >= limits.total || (!principal && [...clients].filter(c => !c.principal).length >= limits.total / 2)) { res.status(503).set('Retry-After', '30').json({ success: false, error: { code: 'too_many_connections', message: 'Event stream is at capacity, retry shortly', retryAfterSeconds: 30 } }); return false; }
     if (principal && [...clients].filter(c => c.principal?.id === principal.id).length >= limits.perUser) {
       res.status(429).set('Retry-After', '10').json({ success: false, error: { code: 'too_many_streams', message: 'Too many open event streams for this account', retryAfterSeconds: 10 } }); return false;
     }
-    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write(`retry: 5000\nevent: connected\ndata: ${JSON.stringify({ at: new Date().toISOString(), scope: principal ? 'private' : 'public' })}\n\n`);
     const c: Client = { res, principal, timer: setInterval(() => { try { res.write(': hb\n\n'); } catch { remove(c); } }, limits.heartbeatMs) };
     if (principal) {

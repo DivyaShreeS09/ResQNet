@@ -1,6 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import path from 'node:path';
-import { hermetic, person, signIn, sql, type Person } from './helpers';
+import { cable, hermetic, person, signIn, sql, test, type Person } from './helpers';
 
 // Whole workflows in a real browser. Areas, people and stock are invented and live only in this project's throw-away database.
 test.skip(!process.env.BASEMAP_DIR || !process.env.SCIENCE_DIR, 'BASEMAP_DIR and SCIENCE_DIR are not set');
@@ -20,11 +20,11 @@ test('a report made from the map becomes an incident, is worked on by two people
   await expect(page.getByText('Location 13.0800, 80.2700 will be sent')).toBeVisible(); await page.getByLabel('What is happening?').fill(text); await page.getByRole('button', { name: 'Send report' }).click(); await expect(page.getByText(/RECEIVED by ResQNet/)).toBeVisible();
 
   const a = await (await browser.newContext()).newPage(), b = await (await browser.newContext()).newPage(); const errs = [watch(a), watch(b)]; await signIn(a, chief); await signIn(b, officer);
-  await a.goto('/app'); await expect(a.getByRole('button', { name: /citizen reports nobody has read/ })).toContainText('1'); await b.goto('/app/operations/incidents');
+  await a.goto('/app'); await expect(a.getByRole('button', { name: /citizen reports nobody has read/ })).toContainText('1'); await b.goto('/app/operations/incidents'); const tab = await b.context().newPage(); await tab.goto('/app/operations/incidents');
   await a.goto('/app/resources/inventory'); await a.getByRole('button', { name: 'Add', exact: true }).click(); const f = a.getByRole('form', { name: 'Add resource' }); await f.getByLabel('Name').fill('TEST boats'); await f.getByLabel('Kind').fill('boat'); await f.getByLabel('Quantity').fill('5'); await f.getByLabel('Unit').fill('boats'); await f.getByLabel('Area').selectOption({ label: 'TEST North (district)' }); await f.getByRole('button', { name: 'Save' }).click(); await expect(a.getByTestId('inventory')).toContainText('TEST boats');
   await a.goto('/app/operations/reports'); const item = a.getByRole('listitem').filter({ hasText: text }).first(); await item.getByRole('button', { name: 'Open case' }).click(); await item.getByRole('button', { name: 'Open an incident from this report' }).click(); await item.getByLabel('Title').fill('TEST flooded road'); await item.getByRole('button', { name: 'Open incident', exact: true }).click();
   const d = a.getByTestId('incident-detail'); await expect(d).toContainText('TEST flooded road'); await expect(d).toContainText(text); await expect(a.getByText(/does not contact|not contact|Nobody is sent|not dispatch/i).first()).toBeVisible();
-  await expect(b.getByTestId('incident-list')).toContainText('TEST flooded road', { timeout: 15_000 });                                  // reaches the colleague without a reload
+  await expect(b.getByTestId('incident-list')).toContainText('TEST flooded road', { timeout: 15_000 }); await expect(tab.getByTestId('incident-list')).toContainText('TEST flooded road', { timeout: 15_000 }); await tab.close();   // reaches the colleague, in both tabs, without a reload
   await d.getByLabel('Assigned to').selectOption({ label: 'Test Officer, emergency responder' }); await expect(d).toContainText('assigned to Test Officer'); await d.getByLabel('Resource').selectOption({ index: 1 }); await d.getByLabel('Quantity').fill('3'); await d.getByRole('button', { name: 'Set aside' }).click(); await expect(d).toContainText('3 boats, TEST boats'); await shot(a, '03-incident');
   await b.goto('/app/map?at=13.08,80.27'); await expect(b.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await expect(b.getByLabel('Open incidents (1)')).toBeChecked(); await b.waitForTimeout(500); const box = (await b.locator('.leaflet-container').boundingBox())!; await b.mouse.click(box.x + box.width / 2, box.y + box.height / 2);   // the marker on the map opens the incident
   const e = b.getByTestId('incident-detail'); await expect(e).toContainText('allocated 3 boats'); await e.getByRole('textbox', { name: 'Note' }).fill('TEST pumps working'); await e.getByRole('button', { name: 'Add note' }).click(); await expect(e.getByTestId('incident-history')).toContainText('TEST pumps working'); await expect(d.getByTestId('incident-history')).toContainText('TEST pumps working', { timeout: 15_000 });
@@ -41,14 +41,13 @@ test('a report outside every verified boundary waits for the state authority, wh
   await item.getByLabel('Title').fill('TEST placed by hand'); await item.getByLabel(/^Area/).selectOption({ label: 'TEST South (district)' }); await item.getByRole('button', { name: 'Open incident', exact: true }).click(); await expect(page.getByTestId('incident-detail')).toContainText('TEST South'); expect((await sql('SELECT area_id FROM reports WHERE description=$1', [text]))[0].area_id).toBe(south);
 });
 
-test('map layers, search and the offline copy', async ({ page, context, browserName }) => {
+test('map layers, search and the offline copy', async ({ page }, info) => {
   const ext = await hermetic(page), bad = watch(page); await page.goto('/app/map'); await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 }); await page.locator('summary', { hasText: 'Map layers' }).click(); for (const l of ['Hospitals', 'Power substations', 'Terrain shading', 'District outlines (unverified)', 'Railways', 'Public building outlines']) await page.getByRole('checkbox', { name: l }).check();
   await expect(page.locator('.leaflet-image-layer')).toHaveCount(1); await expect(page.getByRole('note').filter({ hasText: 'not verified government boundaries' })).toBeVisible(); await page.getByLabel(/^Search streets, places/).fill('apollo'); await page.getByTestId('map-search').getByRole('button').first().click(); await expect(page.getByTestId('map-spot')).toContainText('Apollo'); await page.waitForTimeout(800); await shot(page, '02-map', false);
   await page.getByLabel(/^Search streets, places/).fill('13.05, 80.21'); await page.getByRole('button', { name: /Go to these coordinates/ }).click(); await expect(page.getByTestId('map-spot')).toContainText('13.05000, 80.21000'); expect(ext).toEqual([]); expect(bad).toEqual([]);
-  test.skip(browserName !== 'chromium', 'offline reload is only simulated reliably in Chromium');
-  await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.locator('summary', { hasText: 'Map layers' }).click(); await page.getByRole('button', { name: /Save map for offline use/ }).click(); await expect(page.getByText('Saved. The map and 3D view open without a connection')).toBeVisible({ timeout: 30_000 });
+  const line = await cable(info.project.use.baseURL!); await page.goto(`${line.url}/app/map`); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.locator('summary', { hasText: 'Map layers' }).click(); await page.getByRole('button', { name: /Save map for offline use/ }).click(); await expect(page.getByText('Saved. The map and 3D view open without a connection')).toBeVisible({ timeout: 30_000 });
   const kept = await page.evaluate(async () => { const c = await caches.open((await caches.keys()).find(k => k.startsWith('resqnet-shell-'))!); return (await c.keys()).map(k => new URL(k.url).pathname); }); expect(kept).toContain('/api/basemap/terrain-grid.bin'); expect(kept.some(k => /TwinPanel/.test(k))).toBe(true); expect(kept.filter(k => k.startsWith('/api/') && !k.startsWith('/api/basemap/'))).toEqual([]);
-  await context.setOffline(true); await page.reload(); await expect(page.getByText('Could not reach the server')).toBeVisible(); await context.setOffline(false);
+  await line.pull(); await page.reload(); await expect(page.getByText('Could not reach the server')).toBeVisible();
 });
 
 test('the 3D twin draws real terrain; a scenario is labelled hypothetical and leaves operational records alone', async ({ page }) => {
@@ -61,7 +60,7 @@ test('the 3D twin draws real terrain; a scenario is labelled hypothetical and le
 });
 
 test('every workspace and tab opens for each role without errors, broken calls or sideways scrolling', async ({ page }) => {
-  test.setTimeout(240_000); const bad = watch(page); await hermetic(page); const seen: Record<string, string[]> = {};
+  test.setTimeout(360_000); const bad = watch(page); await hermetic(page); const seen: Record<string, string[]> = {};
   for (const [who, p] of [['citizen', null], ['responder', officer], ['district', chief], ['state', top], ['admin', admin]] as const) {
     if (p) await signIn(page, p); await page.goto('/app'); const nav = page.getByRole('navigation', { name: 'Sections' }); await expect(nav).toBeVisible(); await expect(page.getByTestId('hazard-grid')).toBeVisible(); if (p && p !== admin) await expect(page.getByRole('heading', { name: 'Your area now' })).toBeVisible(); await shot(page, `01-home-${who}`); seen[who] = [];
     for (const [i, name] of (await nav.locator('button > span:nth-of-type(1)').allTextContents()).entries()) {

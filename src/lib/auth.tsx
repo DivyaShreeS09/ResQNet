@@ -2,10 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { GoTrueClient, type Session } from '@supabase/auth-js';
 import { go } from './router';
 import { t } from './i18n';
+import { noteFault } from './diagnostics';
 import { api, setAuthExpiredHandler, setTokenProvider } from './api';
 
 export interface Assignment { roleKey: string; areaId: string | null; permissions?: string[] }
-export interface PublicConfig { environment: string; training: boolean; demo: boolean; auth: { enabled: boolean; url?: string; anonKey?: string }; features: { simulation: boolean; ai: string; routing: boolean; openData: boolean; sms: boolean; cellBroadcast: boolean; push: boolean }; notice: string }
+export interface PublicConfig { environment: string; training: boolean; demo: boolean; auth: { enabled: boolean; url?: string; anonKey?: string }; features: { simulation: boolean; ai: string; routing: boolean; reach: boolean; openData: boolean; sms: boolean; cellBroadcast: boolean; push: boolean }; notice: string }
 interface Me { id: string; email: string | null; displayName: string | null; assignments: Assignment[] }
 
 interface Ctx {
@@ -47,15 +48,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthExpiredHandler(() => { if (session.current) { setExpired(true); setMe(null); void sb.current?.signOut(); } });
     (async () => {
       try {
-        const cfg: PublicConfig = await api('/config/public', { auth: false });
+        const cfg: PublicConfig = await api('/config/public', { auth: false, signal: AbortSignal.timeout(8000) });
         setConfig(cfg);
         if (cfg.auth.enabled && cfg.auth.url) {
           // url is the auth server base (hosted Supabase: https://<ref>.supabase.co/auth/v1; local GoTrue: its root). The anon key is public by design.
           const client = new GoTrueClient({ url: cfg.auth.url, headers: cfg.auth.anonKey ? { apikey: cfg.auth.anonKey } : {}, persistSession: true, autoRefreshToken: true, storageKey: STORE });
           sb.current = client;
-          const { data } = await client.getSession(); session.current = data.session;
+          // A stored sign-in that does not answer must not keep the public pages closed; a late answer still arrives through the listener below.
+          const held = await Promise.race([client.getSession().then(x => x.data.session), new Promise<undefined>(r => setTimeout(r, 6000))]); if (held === undefined) noteFault('sign-in check slow'); session.current = held ?? null;
           client.onAuthStateChange((_e, s) => { session.current = s; if (s) void loadMe(); else setMe(null); });
-          if (data.session) await loadMe();
+          if (held) await loadMe();
         }
       } catch (e) { setConfigError((e as Error).message); }
       finally { setLoading(false); }

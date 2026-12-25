@@ -14,3 +14,21 @@ skills-lock.json
 test-results*/
 playwright-report/
 backups/
+
+# Data never belongs here: raw government files, map archives, database copies, practice passwords (tests/unit/repository.test.ts checks this)
+*.csv
+*.dump
+*.pmtiles
+*.geojson
+*.parquet
+*.tif
+*.tiff
+*.nc
+*.sqlite
+*.gz
+*.zip
+*.xlsx
+*.onnx
+ResQNet-data/
+accounts*.txt
+*-accounts.txt

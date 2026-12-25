@@ -15,10 +15,10 @@ export const setAuthExpiredHandler = (f: () => void) => { onAuthExpired = f; };
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; auth?: boolean; signal?: AbortSignal } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  const file = opts.body instanceof Blob; if (opts.body !== undefined) headers['Content-Type'] = file ? 'application/octet-stream' : 'application/json';
   if (opts.auth !== false) { const t = await tokenProvider(); if (t) headers.Authorization = `Bearer ${t}`; }
   let res: Response;
-  try { res = await fetch(`/api${path}`, { method: opts.method ?? 'GET', headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined, signal: opts.signal }); }
+  try { res = await fetch(`/api${path}`, { method: opts.method ?? 'GET', headers, body: file ? opts.body as Blob : opts.body !== undefined ? JSON.stringify(opts.body) : undefined, signal: opts.signal }); }
   catch { throw new ApiError(0, 'network_unreachable', tr('Could not reach the ResQNet server. Check your connection.')); }
   let json: any = null;
   try { json = await res.json(); } catch { /* non-JSON body */ }

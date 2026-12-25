@@ -9,13 +9,13 @@ import { lat, lng, userCtx, type Deps } from './shared.js';
 
 export function analysisRoutes(d: Deps): Router {
   const r = Router(); const anyArea = async (req: import('express').Request, p: string) => Boolean(req.principal) && (await d.db.withContext(userCtx(req), q => q.query('SELECT app.has_any_permission($1) AS ok', [p]))).rows[0].ok === true;
-  /** Open to everyone. Visitors get findings from public sources in fixed wording; staff also get their own records and may use the local model. Answers come one JSON object a line. */
+  /** Open to everyone. Visitors get findings from public sources in fixed wording; staff also get their own records and may let the local model word the answer. A model on this computer may also sort the question; it writes nothing. Answers come one JSON object a line. */
   r.post('/ask', wrap(async (req, res) => {
     const b = z.object({ question: z.string().trim().min(3).max(400), lat, lng, name: z.string().trim().max(120).default(''), useModel: z.boolean().default(false) }).strict().parse(req.body);
     const id = req.principal?.id, [ai, reports, stock, intel, hydrology] = await Promise.all([anyArea(req, 'ai.use'), anyArea(req, 'reports.read'), anyArea(req, 'resources.read'), anyArea(req, 'intel.read'), id ? userMay(d.db, id, 'hydrology.validation.read', null) : false]);
     res.set({ 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); const service = <T,>(f: (q: any) => Promise<T>) => d.db.withContext({ kind: 'service' }, f);
     if (id) await d.audit.record({ actorId: id, action: 'ai.analysis', outcome: 'success', requestId: req.requestId, meta: { model: b.useModel && ai } });   // the question itself is not kept
-    await analyse(b, { open: d.open?.src ?? null, service, caller: f => (id ? d.db.withContext(userCtx(req), f) : service(f)), routing: d.routing, twin: await loadTwin(), now: d.now, may: { reports, stock, hydrology: Boolean(hydrology), intel } }, b.useModel && ai ? d.ai : null, d.config.ai.timeoutMs, e => { res.write(`${JSON.stringify(e)}\n`); });
+    await analyse(b, { open: d.open?.src ?? null, service, caller: f => (id ? d.db.withContext(userCtx(req), f) : service(f)), routing: d.routing, twin: await loadTwin(), now: d.now, may: { reports, stock, hydrology: Boolean(hydrology), intel } }, b.useModel && ai ? d.ai : null, d.config.ai.timeoutMs, e => { res.write(`${JSON.stringify(e)}\n`); }, d.ai);
     res.end();
   }));
   r.use(requireAuth);

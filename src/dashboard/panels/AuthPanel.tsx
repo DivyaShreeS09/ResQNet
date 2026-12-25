@@ -4,7 +4,7 @@ import { nice, t } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
 import { Logo } from '../../components/Chrome';
-import { btn, field, primary, useAction } from '../../components/ui';
+import { field, primary, useAction } from '../../components/ui';
 
 /** Lets staff choose the name colleagues see on incidents. */
 export function AccountPanel() {

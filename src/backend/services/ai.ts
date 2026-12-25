@@ -14,7 +14,10 @@ import { log } from '../logger.js';
 export interface AiProvider {
   name: string;
   model: string;
-  generateJson(req: { system: string; user: string }, signal: AbortSignal): Promise<string>;
+  /** `shape` is a JSON schema a local model is held to while it writes. */
+  generateJson(req: { system: string; user: string; shape?: object }, signal: AbortSignal): Promise<string>;
+  /** Loads a local model into memory. Never tied to one request: Ollama drops a half-loaded model when the request that asked for it is given up. */
+  warm?(): Promise<void>;
 }
 
 export type AiResult<T> =
@@ -33,15 +36,20 @@ export function createAiProvider(cfg: AppConfig['ai']): AiProvider | null {
     };
   }
   if (cfg.provider === 'ollama') {
+    let loading: Promise<void> | null = null;
     return {
       name: 'ollama', model: cfg.ollamaModel!,
-      async generateJson({ system, user }, signal) {
+      async generateJson({ system, user, shape }, signal) {
         const r = await fetch(new URL('/api/generate', cfg.ollamaUrl!), {
           method: 'POST', headers: { 'content-type': 'application/json' }, signal,
-          body: JSON.stringify({ model: cfg.ollamaModel, system, prompt: user, stream: false, format: 'json', think: false, options: { temperature: 0, num_ctx: 8192 } }),
+          body: JSON.stringify({ model: cfg.ollamaModel, system, prompt: user, stream: false, format: shape ?? 'json', think: false, keep_alive: '30m', options: { temperature: 0, num_ctx: 8192 } }),
         });
         if (!r.ok) throw new Error(`ollama_http_${r.status}`);
         return ((await r.json()) as { response?: string }).response ?? '';
+      },
+      warm() {
+        return loading ??= fetch(new URL('/api/generate', cfg.ollamaUrl!), { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(120_000), body: JSON.stringify({ model: cfg.ollamaModel, keep_alive: '30m', options: { num_ctx: 8192 } }) })
+          .then(async r => { await r.arrayBuffer(); }, () => log.warn('ai_model_not_loaded', { provider: 'ollama' })).finally(() => { loading = null; });
       },
     };
   }
@@ -49,7 +57,7 @@ export function createAiProvider(cfg: AppConfig['ai']): AiProvider | null {
 }
 
 export async function runStructured<T>(
-  provider: AiProvider | null, timeoutMs: number, req: { system: string; user: string }, schema: z.ZodType<T>, retries = 1,
+  provider: AiProvider | null, timeoutMs: number, req: { system: string; user: string; shape?: object }, schema: z.ZodType<T>, retries = 1,
 ): Promise<AiResult<T>> {
   if (!provider) return { status: 'unavailable', reason: 'no_ai_provider_configured' };
   let last: AiResult<T> = { status: 'unavailable', reason: 'provider_error' };
@@ -95,7 +103,6 @@ export const briefSchema = z.object({
   })).max(15),
   dataGaps: z.array(z.string().max(200)).max(10),
 });
-export type Brief = z.infer<typeof briefSchema>;
 
 export const assistSchema = z.object({
   suggestedHazardType: z.enum(['waterlogging', 'flood', 'road_blocked', 'trapped_persons', 'medical_emergency', 'fire', 'building_collapse', 'power_outage', 'gas_leak', 'landslide', 'storm_damage', 'other']),
@@ -103,4 +110,3 @@ export const assistSchema = z.object({
   clarifyingQuestions: z.array(z.string().max(200)).max(5),
   uncertainty: z.string().min(1).max(300),
 });
-export type Assist = z.infer<typeof assistSchema>;

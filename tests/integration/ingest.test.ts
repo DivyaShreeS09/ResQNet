@@ -309,7 +309,6 @@ const feat = (props: Record<string, unknown>, geometry: unknown) => ({ type: 'Fe
 const bnd = (level: string, code: string, name: string, geometry: unknown, parent?: string) => feat({ level, code_system: 'TESTSYS', official_code: code, name, ...(parent ? { parent_code: parent } : {}) }, geometry);
 const importer = (kind: string, format: string, srcId: string) => `/api/admin/data/imports/preview?kind=${kind}&format=${format}&sourceId=${srcId}&datasetVersion=test-v1`;
 const post = async (app: Express, path: string, who: string, buf?: Buffer) => request(app).post(path).set(await bearer(who)).set('Content-Type', 'application/octet-stream').send(buf ?? Buffer.alloc(0));
-const grant = (user: string, role: string, area: string | null) => admin(c => c.query(`INSERT INTO user_role_assignments (user_id,role_key,area_id,status,created_by,verified_by,verified_at,verification_note) VALUES ($1,$2,$3,'active',$4,$5,now(),'fixture')`, [user, role, area, ID.admin1, ID.admin2]));
 
 const loadAndCommit = async (src: string, file: Buffer, who = ID.admin1) => {
   const p = await post(app, importer('admin_boundaries', 'geojson', src), who, file);

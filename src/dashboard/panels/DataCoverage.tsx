@@ -15,7 +15,7 @@ const ACCESS: Record<string, string> = {
   unverified: 'Not verified', homepage_only: 'Website loads; no dataset verified', dataset_accessible: 'Dataset reachable', requires_credentials: 'Needs an API key',
   requires_approval: 'Needs approval', blocked: 'Blocked (site fails strict TLS or access)', retired: 'Retired',
 };
-const LICENCE: Record<string, string> = { unknown: 'Licence unconfirmed', open_licence_confirmed: 'Open licence confirmed', restricted: 'Restricted', permission_required: 'Permission required', permission_granted: 'Permission granted' };
+export const LICENCE: Record<string, string> = { unknown: 'Licence unconfirmed', open_licence_confirmed: 'Open licence confirmed', restricted: 'Restricted', permission_required: 'Permission required', permission_granted: 'Permission granted' };
 
 interface Src { id: string; organisation: string; name: string; classification: string; website?: string; access_status: string; access_verified_on?: string; licence: string; licence_note?: string; known_limitations?: string; enabled: boolean }
 interface Evidence { slug: string; title: string; authority: string; landing_url: string; format?: string; temporal_class: string; licence: string; attribution?: string; record_count?: number | null; limitations?: string; access_verified: boolean; licence_checked: boolean; downloaded: boolean; schema_validated: boolean; quality_validated: boolean; imported: boolean; approved: boolean; approved_for: string[]; blocked: boolean; rejected: boolean; publication_date?: string | null }

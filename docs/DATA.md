@@ -34,6 +34,16 @@ These may be redistributed with attribution. They are context only and are never
 | Streets, buildings, 421,000 named places and road routing for all of Tamil Nadu, with Tamil names where volunteers added them | OpenStreetMap contributors, extract by Geofabrik; map schema © OpenMapTiles (CC BY 4.0) | ODbL 1.0 |
 | Ground height and shading | Copernicus DEM GLO-30 (DLR, Airbus, EU, ESA) | Free, with the stated credit |
 
+## What the public demonstration holds
+
+| Held | Where it comes from | Terms |
+|---|---|---|
+| 3 areas, 3 incidents with 3 notes, 5 stock entries, 4 centres, 3 reports, one author label that cannot sign in | Written for ResQNet by [practice-data.mjs](../scripts/practice-data.mjs), marked "EXERCISE" or "made up" | Part of this project |
+| 8 past disasters with 10 references | Facts typed from the public pages they cite, by [seed-events.ts](../scripts/seed-events.ts) | Facts with their source; no tables or pictures copied |
+| Map layers, terrain and satellite studies | The archive described in [DEPLOYMENT.md](DEPLOYMENT.md): Natural Earth, OpenStreetMap, Copernicus | Listed above; the credit file is inside the archive |
+
+It holds no government readings, relief-centre lists, accounts, telephone numbers, e-mail addresses or keys. [demo-check.ts](../scripts/demo-check.ts) proves this each time: a table that is not on its list must be empty.
+
 ## Government of India and Tamil Nadu data held for checking
 
 Not published, not approved, visible only to authorised staff.

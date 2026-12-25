@@ -21,7 +21,7 @@ export function MyReports() {
 export function TriageQueue() {
   const { may, token } = useAuth(); const l = useListing<Rep>('/reports');
   const [err, setErr] = useState<string | null>(null); const [live, setLive] = useState('connecting'); const [open, setOpen] = useState<string | null>(null); const [filter, setFilter] = useState('open');
-  useEffect(() => openStream('/events/private', token, e => { if (e === 'report.created') void l.reload(); }, setLive as any), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => openStream('/events/private', token, e => { if (e === 'connected' || e === 'report.created') void l.reload(); }, setLive as any), []); // eslint-disable-line react-hooks/exhaustive-deps
   const mayTriage = may('reports.triage');
   const act = async (f: () => Promise<unknown>) => { setErr(null); try { await f(); await l.reload(); } catch (e) { setErr((e as Error).message); } };
   const shown = (r: Rep) => filter === 'all' || (filter === 'open' ? !['resolved', 'dismissed'].includes(r.status) && !r.duplicateOf : ['resolved', 'dismissed'].includes(r.status) || Boolean(r.duplicateOf));

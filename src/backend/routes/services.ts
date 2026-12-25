@@ -8,7 +8,7 @@ import { briefPrompt, collectFacts, evidenceSchema, EVIDENCE_SYSTEM, groundBrief
 import { userMay } from '../auth/scope.js';
 import { lat, lng, idParam, userCtx, uuid, type Deps } from './shared.js';
 import { runScenario } from '../../simulation/twin.js';
-import { scenarioSchema, SIMULATION_BANNER } from '../../shared/twin.js';
+import { scenarioSchema, SIM_MARK } from '../../shared/twin.js';
 import { loadTwin } from '../services/twinData.js';
 import type { RoutePlan } from '../services/routing.js';
 import { runCascade } from '../../simulation/cascade.js';
@@ -61,10 +61,10 @@ export function aiRoutes(d: Deps): Router {
     const out = await runStructured(d.ai, d.config.ai.timeoutMs, { system: EVIDENCE_SYSTEM, user }, evidenceSchema);
     await d.audit.record({ actorId: req.principal!.id, action: 'ai.evidence_question', outcome: out.status === 'ok' ? 'success' : 'failure', requestId: req.requestId, meta: { status: out.status } });
     if (out.status !== 'ok') return void res.status(503).json({ success: false, availability: 'unavailable', reason: out.reason, error: { code: 'ai_' + out.status, message: 'AI assistance is unavailable. Use the event, satellite and hydrology pages directly.' } });
-    const g = groundStatements(out.data, facts);
+    const g = groundStatements(out.data, facts), statements = [...g.kept, ...g.instead.map(f => ({ text: f.text, facts: [f] }))];   // a removed sentence is replaced by the fact it was about
     res.json({ success: true, aiGenerated: true, humanReviewRequired: true, official: false, disclaimer: DISCLAIMER, provider: out.provider, model: out.model,
-      statements: g.kept, removed: g.removed, answered: g.kept.length > 0,
-      notAnswerable: g.kept.length ? null : 'The information ResQNet holds does not answer this question.' });
+      statements, removed: g.removed, answered: statements.length > 0,
+      notAnswerable: statements.length ? null : 'The information ResQNet holds does not answer this question.' });
   }));
 
   /** Evidence, planning and verification as three separate steps. Live mode reads only what the caller may see; drill mode uses made-up records. Nothing is changed. */
@@ -74,7 +74,7 @@ export function aiRoutes(d: Deps): Router {
     const { evidence, past } = await d.db.withContext(userCtx(req), async q => ({ evidence: b.mode === 'drill' ? DRILLS[b.preset] : await collectEvidence(q, d.now()), past: (await q.query(PAST_EVENTS)).rows }));   // past events are empty for people who may not read them
     const plan = await command(evidence, b.mode, b.useModel ? d.ai : null, d.config.ai.timeoutMs, d.now(), past);
     await d.audit.record({ actorId: req.principal!.id, action: 'ai.command_plan', outcome: 'success', requestId: req.requestId, meta: { mode: b.mode, madeBy: plan.madeBy, records: evidence.length, failedChecks: plan.checks.filter(c => !c.ok).length } });
-    res.json({ success: true, aiGenerated: plan.madeBy !== 'rules', humanReviewRequired: true, official: false, isSimulation: b.mode === 'drill', disclaimer: DISCLAIMER, plan });
+    res.json({ success: true, aiGenerated: plan.madeBy !== 'rules', humanReviewRequired: true, official: false, isSimulation: b.mode === 'drill', ...(b.mode === 'drill' ? SIM_MARK : {}), disclaimer: DISCLAIMER, plan });
   }));
 
   r.post('/report-assist/:id', requirePermission('ai.use', d.audit), wrap(async (req, res) => {
@@ -97,6 +97,11 @@ const routeBody = z.object({ origin: z.object({ lat, lng }), destinationFacility
 
 export function routingRoutes(d: Deps): Router {
   const r = Router();
+  /** Compares a line or an area with the verified, unexpired hazard boundaries that are really in the database. */
+  const check = async (geometry: unknown) => (await d.db.withContext({ kind: 'anon' }, q => q.query(
+    `SELECT count(*)::int AS total,
+            count(*) FILTER (WHERE ST_Intersects(geom, ST_SetSRID(ST_GeomFromGeoJSON($1),4326)))::int AS hit
+     FROM public_data_records WHERE record_type = 'hazard_boundary' AND verification = 'verified' AND geom IS NOT NULL AND expires_at IS NOT NULL AND expires_at > now()`, [JSON.stringify(geometry)]))).rows[0] as { total: number; hit: number };
   r.post('/route', wrap(async (req, res) => {
     const b = routeBody.parse(req.body);
     if (!d.routing) return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'routing_provider_not_configured', routeAvailable: false, message: 'No route could be computed. Do not rely on this service for evacuation; follow official instructions or call 112.' });
@@ -114,11 +119,6 @@ export function routingRoutes(d: Deps): Router {
     }
     catch { return void res.status(503).json({ success: false, availability: 'unavailable', reason: 'routing_provider_failed', routeAvailable: false, message: 'Routing service did not return a route. No substitute route is offered.' }); }
     finally { clearTimeout(t); }
-    // Compare against verified, unexpired hazard boundaries that actually exist in the database.
-    const check = async (geometry: unknown) => (await d.db.withContext({ kind: 'anon' }, q => q.query(
-      `SELECT count(*)::int AS total,
-              count(*) FILTER (WHERE ST_Intersects(geom, ST_SetSRID(ST_GeomFromGeoJSON($1),4326)))::int AS hit
-       FROM public_data_records WHERE record_type = 'hazard_boundary' AND verification = 'verified' AND geom IS NOT NULL AND expires_at IS NOT NULL AND expires_at > now()`, [JSON.stringify(geometry)]))).rows[0] as { total: number; hit: number };
     const { total, hit } = await check(route.geometry); const others = plan ? await Promise.all(plan.options.slice(1).map(o => check(o.geometry))) : [];
     const classification = hit > 0 ? 'intersects_known_hazard' : 'hazard_information_incomplete';
     res.json({
@@ -137,7 +137,11 @@ export function routingRoutes(d: Deps): Router {
   r.post('/reach', wrap(async (req, res) => {
     const b = z.object({ at: z.object({ lat, lng }).strict(), minutes: z.array(z.number().int().min(2).max(60)).min(1).max(3), travel: z.enum(['auto', 'motor_scooter', 'pedestrian']).default('auto') }).strict().parse(req.body);
     if (!d.routing?.reach) throw new HttpError(503, 'reach_unavailable', 'The street routing engine is not running on this server.');
-    try { res.json({ success: true, safe: false, warning: 'Reach on open roads without traffic. Flooding and closures are not known.', data: await d.routing.reach([b.at.lat, b.at.lng], b.minutes, b.travel) }); } catch { throw new HttpError(503, 'reach_unavailable', 'The street routing engine is not running on this server.'); }
+    const data = await d.routing.reach([b.at.lat, b.at.lng], b.minutes, b.travel).catch(() => { throw new HttpError(503, 'reach_unavailable', 'The street routing engine is not running on this server.'); });
+    const wide = (f: GeoJSON.Feature) => { const p = ((f.geometry as GeoJSON.Polygon).coordinates.flat(3) as number[]), lngs = p.filter((_, i) => i % 2 === 0); return Math.max(...lngs) - Math.min(...lngs) > 0.002; };   // with no road near, the engine answers with a square 180 m wide around the point
+    const areas = data.features.filter(f => /Polygon$/.test(f.geometry?.type) && wide(f)); if (!areas.length) throw new HttpError(422, 'no_road_near', 'No mapped road was found near this place.');
+    const known = await Promise.all(areas.map(f => check(f.geometry))), total = Math.max(...known.map(k => k.total)), hit = known.some(k => k.hit > 0);
+    res.json({ success: true, safe: false, reviewedByOfficial: false, closuresKnown: false, trafficKnown: false, hazardInformation: total ? 'partial' : 'unavailable', crossesKnownHazard: hit, warning: 'Reach on open roads without traffic. Flooding and closures are not known.', data: { type: 'FeatureCollection', features: areas } });
   }));
   return r;
 }
@@ -167,7 +171,7 @@ export function simulationRoutes(d: Deps): Router {
       await auditIn(q, { actorId: req.principal!.id, action: 'simulation.run', targetType: 'simulation_run', targetId: ins.rows[0].id, outcome: 'success', requestId: req.requestId, meta: { kind: b.kind } });
       return ins.rows[0].id as string;
     });
-    res.json({ success: true, mode: 'simulation', isSimulation: true, runId: id, banner: SIMULATION_BANNER, result });
+    res.json({ success: true, ...SIM_MARK, runId: id, result });
   }));
 
   /** Past events and storms that resemble a described scenario. Read-only; similarity is arithmetic on recorded fields. */
@@ -176,7 +180,7 @@ export function simulationRoutes(d: Deps): Router {
     const { events, storms } = await d.db.withContext({ kind: 'service' }, async q => ({
       events: (await q.query(PAST_EVENTS)).rows,
       storms: (await q.query(`SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(coalesce((properties->>'windNewDelhiKt')::float, (properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(80.27, 13.08), 4326)::geography)) / 1000)::int AS "nearestKm" FROM hazard_records WHERE kind = 'cyclone_position' GROUP BY 1`)).rows }));
-    res.json({ success: true, mode: 'simulation', held: { events: events.length, storms: storms.length }, events: matchEvents(b, events), storms: matchStorms(b, storms) });
+    res.json({ success: true, ...SIM_MARK, held: { events: events.length, storms: storms.length }, events: matchEvents(b, events), storms: matchStorms(b, storms) });
   }));
   /** The outcome of an exercise. It is stored with the simulations and changes no stock, incident or message. */
   r.post('/decisions', wrap(async (req, res) => {
@@ -184,12 +188,12 @@ export function simulationRoutes(d: Deps): Router {
     const id = await d.db.withContext(userCtx(req), async q => {
       const ins = await q.query('INSERT INTO simulation.runs (created_by, kind, seed, params, result) VALUES (auth.uid(),$1,0,$2,$3) RETURNING id', ['exercise_decision', JSON.stringify(b), JSON.stringify({ exercise: true })]);
       await auditIn(q, { actorId: req.principal!.id, action: 'simulation.exercise_decision', targetType: 'simulation_run', targetId: ins.rows[0].id, outcome: 'success', requestId: req.requestId, meta: { preset: b.preset, units: b.units.length } }); return ins.rows[0].id as string; });
-    res.status(201).json({ success: true, mode: 'simulation', id, message: 'Recorded as an exercise. Nobody has been contacted and no stock has moved.' });
+    res.status(201).json({ success: true, ...SIM_MARK, id, message: 'Recorded as an exercise. Nobody has been contacted and no stock has moved.' });
   }));
 
   r.get('/runs', wrap(async (req, res) => {
     const rows = await d.db.withContext(userCtx(req), q => q.query('SELECT id, kind, params, created_at AS "createdAt" FROM simulation.runs ORDER BY created_at DESC LIMIT 50'));
-    res.json({ success: true, mode: 'simulation', data: rows.rows });
+    res.json({ success: true, ...SIM_MARK, data: rows.rows });
   }));
   return r;
 }

@@ -3,11 +3,12 @@ import LandingPage from './landing/LandingPage';
 import { AuthProvider, useAuth } from './lib/auth';
 import { t, useLang } from './lib/i18n';
 import { Logo } from './components/Chrome';
+import Wait from './components/Wait';
 import { go, usePath } from './lib/router';
 const DashboardApp = lazy(() => import('./dashboard/DashboardApp'));
 
 /** Shown while the application code is fetched. */
-const Splash = () => <div role="status" className="grid min-h-screen place-items-center"><span className="text-center"><span className="block motion-safe:animate-pulse"><Logo kind="emblem" className="mx-auto h-28 w-28" /></span><span className="text-sm text-text-muted">{t('Loading…')}</span></span></div>;
+const Splash = () => <Wait what="application" className="grid min-h-screen place-content-center text-center"><span><span className="block motion-safe:animate-pulse"><Logo kind="emblem" className="mx-auto h-28 w-28" /></span><span className="text-sm text-text-muted">{t('Loading…')}</span></span></Wait>;
 /** On every page, and it cannot be closed: nobody may mistake practice data for the real thing. */
 function PracticeBanner() {
   const { config } = useAuth(); const text = config?.demo ? t('DEMONSTRATION. Areas, people, incidents and stock here are made up. Reports reach nobody. In danger, call 112.') : config?.training ? t('TRAINING COPY. Areas, accounts, incidents and stock here are made up for practice.') : null;

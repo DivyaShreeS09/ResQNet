@@ -4,8 +4,8 @@ import { requireAuth, requirePermission } from '../auth/middleware.js';
 import { requireScope, requireTechnical } from '../auth/scope.js';
 import { auditIn } from '../audit.js';
 import { HttpError, notFound, wrap, badRequest, forbidden } from '../errors.js';
-import { available, unavailableList } from '../../shared/provenance.js';
-import { idParam, uuid, lat, lng, userCtx, clampInt, type Deps } from './shared.js';
+import { available } from '../../shared/provenance.js';
+import { idParam, uuid, lat, lng, clampInt, type Deps } from './shared.js';
 import type { Queryable } from '../db/db.js';
 import { runSource, storeObservation, type SourceConfig } from '../ingest/pipeline.js';
 import { previewImport, commitImport, rollbackImport, ImportError, type ImportKind, type ImportFormat } from '../ingest/importer.js';
@@ -231,6 +231,7 @@ export function dataAdminRoutes(d: Deps): Router {
 
   // ---- authorised manual imports (raw bytes, never JSON-wrapped; size capped here and again by the importer)
   const body = raw({ type: 'application/octet-stream', limit: '5mb' });
+  if (d.config.demo) r.use(['/imports', '/verify'], (_req, _res, next) => next(new HttpError(403, 'demo_no_imports', 'A public demonstration holds only made-up and openly licensed records. Nothing can be imported here.')));
   const q4 = z.object({ kind: z.enum(['admin_boundaries', 'facilities', 'data_records']), format: z.enum(['csv', 'json', 'geojson']), sourceId: uuid, filename: z.string().max(200).optional(), datasetVersion: z.string().max(60).optional(), scopeAreaId: uuid.optional() }).strict();
   const fail = (e: unknown): never => { if (e instanceof ImportError) throw new HttpError(422, e.code, e.message); throw e; };
   r.post('/imports/preview', ...scoped('data.import', async req => (typeof req.query.scopeAreaId === 'string' && uuid.safeParse(req.query.scopeAreaId).success ? req.query.scopeAreaId : null)), body, wrap(async (req, res) => {
@@ -245,7 +246,7 @@ export function dataAdminRoutes(d: Deps): Router {
     try { res.json({ success: true, ...(await rollbackImport(d.db, { batchId: idParam(req), userId: req.principal!.id })) }); } catch (e) { fail(e); }
   }));
   r.get('/imports', need('data.import'), wrap(async (req, res) => {
-    const rows = await d.db.withContext({ kind: 'service' }, q => q.query(`SELECT id, source_id AS "sourceId", kind, format, filename, dataset_version AS "datasetVersion", status, created_by AS "createdBy", created_at AS "createdAt", committed_at AS "committedAt", scope_area_id AS "scopeAreaId", summary FROM import_batches WHERE app.user_may($1, 'data.import', scope_area_id) ORDER BY created_at DESC LIMIT 100`, [req.principal!.id]));
+    const rows = await d.db.withContext({ kind: 'service' }, q => q.query(`SELECT id, source_id AS "sourceId", kind, format, filename, dataset_version AS "datasetVersion", status, created_by AS "createdBy", created_at AS "createdAt", committed_at AS "committedAt", scope_area_id AS "scopeAreaId", summary, (SELECT count(*) FROM (SELECT import_batch_id, verification FROM admin_areas UNION ALL SELECT import_batch_id, verification FROM facilities UNION ALL SELECT import_batch_id, verification FROM data_records) x WHERE x.import_batch_id = import_batches.id AND x.verification = 'unverified')::int AS waiting FROM import_batches WHERE app.user_may($1, 'data.import', scope_area_id) ORDER BY created_at DESC LIMIT 100`, [req.principal!.id]));
     res.json(available(rows.rows, undefined, 'no_imports_yet'));
   }));
 
@@ -272,4 +273,3 @@ export function dataAdminRoutes(d: Deps): Router {
   }));
   return r;
 }
-void unavailableList;

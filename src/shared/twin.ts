@@ -31,3 +31,6 @@ export interface TwinData {
   radar2015?: { width: number; height: number; stepDeg: number; mask: Uint8Array };                 // where radar saw new open water in November and December 2015; same corner as the terrain
 }
 export const SIMULATION_BANNER = 'SIMULATION. Hypothetical scenario on real terrain and mapped places. Not a forecast, not a flood extent, not for operational decisions.';
+/** Sent with every simulation answer and written into every exported file. */
+export const RESEARCH_ONLY = 'For education and research only. The model has not been validated for real emergencies. Do not use it to warn people, order an evacuation or send help.';
+export const SIM_MARK = { mode: 'simulation', isSimulation: true, use: 'education_and_research_only', banner: SIMULATION_BANNER, restriction: RESEARCH_ONLY } as const;

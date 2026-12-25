@@ -9,7 +9,6 @@
     "build": "vite build && esbuild src/backend/server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
     "test:unit": "node scripts/vitest.mjs run -c vitest.unit.config.ts",
@@ -24,6 +23,7 @@
     "events:seed": "tsx scripts/seed-events.ts",
     "registry:seed": "tsx scripts/seed-source-registry.ts",
     "demo:setup": "tsx scripts/demo-setup.ts",
+    "demo:check": "tsx scripts/demo-check.ts",
     "db:backup-drill": "node scripts/backup-drill.mjs"
   },
   "dependencies": {

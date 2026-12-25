@@ -52,7 +52,7 @@ describe('agents', () => {
   const of = (l: any[], t: string) => l.filter(x => x.type === t);
   it('answers a visitor from public sources, refuses to call a place safe, and keeps private records out', async () => {
     await admin(c => c.query(`INSERT INTO reports (hazard_type, reported_severity, description, location, area_id) VALUES ('flood','high','TEST private words', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), $1)`, [AREA.distA]));
-    const { lines } = await ask(null, 'Is it safe here? Any hospital, rain or reports now?'); expect(of(lines, 'plan')[0].refused).toMatch(/Nobody can call a place/); const agents = of(lines, 'agent'), found = agents.flatMap((a: any) => a.findings);
+    const { lines } = await ask(null, 'Is it safe here? Any hospital, rain or reports now?'); expect(of(lines, 'plan')[0].refused.join()).toMatch(/Nobody can call a place/); const agents = of(lines, 'agent'), found = agents.flatMap((a: any) => a.findings);
     expect(found.some((f: any) => f.v.includes('TEST Clinic One'))).toBe(true); expect(found.every((f: any) => f.source)).toBe(true); expect(found.some((f: any) => f.nature === 'citizen')).toBe(false); expect(JSON.stringify(lines)).not.toContain('private words');
     expect(of(lines, 'check')).toHaveLength(1); expect(of(lines, 'answer')[0].by).toBe('rules'); expect(lines.at(-1).type).toBe('end');
   });
@@ -82,4 +82,11 @@ describe('researcher role', () => {
   it('reads unreviewed gauge records and sees no reports, incidents or people', async () => {
     const rows = (await admin(c => c.query(`SELECT permission_key p FROM role_permissions WHERE role_key='research_analyst' ORDER BY 1`))).rows.map((x: any) => x.p); expect(rows).toEqual(['ai.use', 'hydrology.validation.read', 'intel.read', 'simulation.access']);
   });
+});
+
+it('counts a tsunami height only where one was written down', async () => {
+  await admin(async c => { const id = (await c.query(`INSERT INTO data_sources (organisation, name, classification, is_synthetic) VALUES ('TEST Agency','TEST waves','third_party_observation',false) RETURNING id`)).rows[0].id;
+    await c.query(`INSERT INTO hazard_records (source_id, record_id, kind, observed_on, location, properties) SELECT $1, 'w'||i, 'tsunami_observation', '2004-12-26', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), CASE WHEN i = 1 THEN '{"heightM":3}' ELSE '{}' END::jsonb FROM generate_series(1,3) i`, [id]); });
+  const r = await request(app).post('/api/analysis/ask').send({ question: 'What happened in the 2004 tsunami?', lat: 13.1, lng: 80.2 }).buffer(true).parse((res, cb) => { let t = ''; res.on('data', d => (t += d)); res.on('end', () => cb(null, t)); });
+  const waves = String(r.body).split('\n').find(l => l.includes('water heights were measured')); expect(waves).toContain('"v":[1,3]');
 });

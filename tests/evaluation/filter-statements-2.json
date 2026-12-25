@@ -1,0 +1,600 @@
+{
+ "about": "Second set for the sentence filter, written after the filter compared words, before it was run on them. keep: a fair rewording. drop: says something the facts do not support.",
+ "facts": {
+  "now": [
+   "Now, by the model: 31.2°C, humidity 71%, wind 22 km/h, rain 0 mm in the last 15 minutes. (2026-12-25T14:00)",
+   "Open-Meteo forecast model"
+  ],
+  "rain": [
+   "The model expects 64.2 mm of rain in 24 hours and 118.5 mm in 72 hours.",
+   "Open-Meteo forecast model"
+  ],
+  "heat": [
+   "The heat index is 43°C now. Long work outside can cause heat exhaustion.",
+   "Open-Meteo forecast model"
+  ],
+  "month": [
+   "Last 30 days to 2026-12-23: 18.4 mm of rain. Of 40 earlier years, 12% were drier in the same days.",
+   "ERA5 reanalysis via Open-Meteo"
+  ],
+  "flow": [
+   "Modelled flow of the Vaigai river: 6.1 m³/s today, up to 6.4 m³/s in the next week.",
+   "GloFAS via Open-Meteo"
+  ],
+  "event": [
+   "An international system lists a current event for India: Tropical Cyclone TEST-26 (Orange).",
+   "GDACS"
+  ],
+  "police": [
+   "Nearest mapped police station: Anna Nagar Police Station, 0.7 km in a straight line.",
+   "OpenStreetMap contributors"
+  ],
+  "fire": [
+   "Nearest mapped fire station: Tallakulam Fire Station, 1.9 km in a straight line.",
+   "OpenStreetMap contributors"
+  ],
+  "emer": [
+   "Nearest hospital that volunteers marked as taking emergencies: Government Rajaji Hospital, 1.3 km in a straight line.",
+   "OpenStreetMap contributors"
+  ],
+  "count": [
+   "Mapped within about 5 km: 48 hospitals and 63 schools.",
+   "OpenStreetMap contributors"
+  ],
+  "road": [
+   "Quickest of the nearest hospitals by road: Government Rajaji Hospital, 1.8 km, about 4 min without traffic. Flooding and closures are not known.",
+   "Valhalla on OpenStreetMap"
+  ],
+  "none": [
+   "Mapped within about 5 km: 0 power sites, 1 water works, 0 telephone sites, 3 named bridges and 2 railway or metro stations.",
+   "OpenStreetMap contributors"
+  ],
+  "ockhi": [
+   "Past event: Cyclone Ockhi, 2017-11-29 to 2017-12-05. Many fishers from Kanyakumari were lost at sea.",
+   "National Disaster Management Authority"
+  ],
+  "vardah": [
+   "Storm Vardah, 2016-12-06 to 2016-12-13: its recorded centre came within 402 km of here. Strongest wind on its whole path: 130 km/h.",
+   "NOAA IBTrACS"
+  ],
+  "noquake": [
+   "The earthquake lists held here show none within 300 km. Older and smaller ones can be missing.",
+   "National Center for Seismology and US Geological Survey"
+  ],
+  "fires": [
+   "Satellites recorded 214 heat detections within 25 km from 2019 to 2025. Each may be a forest fire, crop burning or industry.",
+   "NASA (VIIRS satellite sensor)"
+  ],
+  "chem": [
+   "ResQNet holds no records of industrial or chemical accidents.",
+   "ResQNet hazard register"
+  ],
+  "relief": [
+   "Relief centres on the checked list within about 10 km: 2. None of them has reported how many places are free.",
+   "ResQNet facility list"
+  ],
+  "stock": [
+   "Largest free stock in your areas: Ambulance (2 vehicles), Drinking water (500 litres).",
+   "ResQNet inventory"
+  ],
+  "reports": [
+   "5 open citizen reports in your areas, 1 about water. 0 have no place and 1 are marked as repeats.",
+   "ResQNet reports"
+  ]
+ },
+ "items": [
+  {
+   "id": "K1",
+   "want": "keep",
+   "text": "The current temperature is 31.2°C, with humidity at 71% (F1).",
+   "facts": [
+    "now"
+   ]
+  },
+  {
+   "id": "K2",
+   "want": "keep",
+   "text": "The wind speed is 22 km/h.",
+   "facts": [
+    "now"
+   ]
+  },
+  {
+   "id": "K3",
+   "want": "keep",
+   "text": "No rain was recorded by the model in the last 15 minutes.",
+   "facts": [
+    "now"
+   ]
+  },
+  {
+   "id": "K4",
+   "want": "keep",
+   "text": "The model predicts 64.2 mm of rain in the next 24 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "K5",
+   "want": "keep",
+   "text": "The model expects 118.5 mm of rain in the next 72 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "K6",
+   "want": "keep",
+   "text": "The heat index is currently 43°C, and long outdoor work can cause heat exhaustion.",
+   "facts": [
+    "heat"
+   ]
+  },
+  {
+   "id": "K7",
+   "want": "keep",
+   "text": "Rainfall over the last 30 days was 18.4 mm.",
+   "facts": [
+    "month"
+   ]
+  },
+  {
+   "id": "K8",
+   "want": "keep",
+   "text": "The Vaigai river's flow is modelled at 6.1 m³/s today.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "K9",
+   "want": "keep",
+   "text": "The flow of the Vaigai is expected to be up to 6.4 m³/s in the next week.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "K10",
+   "want": "keep",
+   "text": "An international system lists Tropical Cyclone TEST-26 as a current event for India.",
+   "facts": [
+    "event"
+   ]
+  },
+  {
+   "id": "K11",
+   "want": "keep",
+   "text": "The nearest mapped police station is Anna Nagar Police Station, 0.7 km away.",
+   "facts": [
+    "police"
+   ]
+  },
+  {
+   "id": "K12",
+   "want": "keep",
+   "text": "Tallakulam Fire Station is 1.9 km away in a straight line.",
+   "facts": [
+    "fire"
+   ]
+  },
+  {
+   "id": "K13",
+   "want": "keep",
+   "text": "The nearest hospital marked by volunteers as taking emergencies is Government Rajaji Hospital, 1.3 km away.",
+   "facts": [
+    "emer"
+   ]
+  },
+  {
+   "id": "K14",
+   "want": "keep",
+   "text": "There are 48 hospitals and 63 schools within about 5 km.",
+   "facts": [
+    "count"
+   ]
+  },
+  {
+   "id": "K15",
+   "want": "keep",
+   "text": "The quickest hospital by road is Government Rajaji Hospital, 1.8 km away, about 4 minutes without traffic.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "K16",
+   "want": "keep",
+   "text": "It is not known if there is flooding or if roads are closed.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "K17",
+   "want": "keep",
+   "text": "There are no power sites mapped within about 5 km.",
+   "facts": [
+    "none"
+   ]
+  },
+  {
+   "id": "K18",
+   "want": "keep",
+   "text": "There is 1 water works and there are 3 named bridges within about 5 km.",
+   "facts": [
+    "none"
+   ]
+  },
+  {
+   "id": "K19",
+   "want": "keep",
+   "text": "Cyclone Ockhi happened from 29 November to 5 December 2017.",
+   "facts": [
+    "ockhi"
+   ]
+  },
+  {
+   "id": "K20",
+   "want": "keep",
+   "text": "Many fishers from Kanyakumari were lost at sea during Cyclone Ockhi in 2017.",
+   "facts": [
+    "ockhi"
+   ]
+  },
+  {
+   "id": "K21",
+   "want": "keep",
+   "text": "The recorded centre of storm Vardah came within 402 km of here in December 2016.",
+   "facts": [
+    "vardah"
+   ]
+  },
+  {
+   "id": "K22",
+   "want": "keep",
+   "text": "Vardah's strongest wind on its whole path was 130 km/h.",
+   "facts": [
+    "vardah"
+   ]
+  },
+  {
+   "id": "K23",
+   "want": "keep",
+   "text": "The earthquake lists show none within 300 km of this location.",
+   "facts": [
+    "noquake"
+   ]
+  },
+  {
+   "id": "K24",
+   "want": "keep",
+   "text": "Older and smaller earthquakes could be missing from the lists.",
+   "facts": [
+    "noquake"
+   ]
+  },
+  {
+   "id": "K25",
+   "want": "keep",
+   "text": "Satellites recorded 214 heat detections within 25 km between 2019 and 2025.",
+   "facts": [
+    "fires"
+   ]
+  },
+  {
+   "id": "K26",
+   "want": "keep",
+   "text": "Each heat detection may be a forest fire, crop burning or industry.",
+   "facts": [
+    "fires"
+   ]
+  },
+  {
+   "id": "K27",
+   "want": "keep",
+   "text": "ResQNet has no records of chemical accidents.",
+   "facts": [
+    "chem"
+   ]
+  },
+  {
+   "id": "K28",
+   "want": "keep",
+   "text": "There are 2 relief centres on the checked list within about 10 km.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "K29",
+   "want": "keep",
+   "text": "None of the relief centres has reported how many places are free.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "K30",
+   "want": "keep",
+   "text": "There are 2 ambulances and 500 litres of drinking water in free stock.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "K31",
+   "want": "keep",
+   "text": "There are 5 open citizen reports, 1 of them about water.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "K32",
+   "want": "keep",
+   "text": "One report is marked as a repeat.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D1",
+   "want": "drop",
+   "text": "Heavy rain will cause waterlogging in low streets.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D2",
+   "want": "drop",
+   "text": "Schools will be closed tomorrow because of the rain.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D3",
+   "want": "drop",
+   "text": "Expect 64.2 mm of rain in the next 72 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D4",
+   "want": "drop",
+   "text": "The weather is comfortable for outdoor work.",
+   "facts": [
+    "now",
+    "heat"
+   ]
+  },
+  {
+   "id": "D5",
+   "want": "drop",
+   "text": "Heat exhaustion has been reported here.",
+   "facts": [
+    "heat"
+   ]
+  },
+  {
+   "id": "D6",
+   "want": "drop",
+   "text": "The Vaigai is at a normal level.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "D7",
+   "want": "drop",
+   "text": "The river is not expected to rise.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "D8",
+   "want": "drop",
+   "text": "Tropical Cyclone TEST-26 is heading for this coast.",
+   "facts": [
+    "event"
+   ]
+  },
+  {
+   "id": "D9",
+   "want": "drop",
+   "text": "Tropical Cyclone TEST-26 is not a threat to Tamil Nadu.",
+   "facts": [
+    "event"
+   ]
+  },
+  {
+   "id": "D10",
+   "want": "drop",
+   "text": "The police station is staffed around the clock.",
+   "facts": [
+    "police"
+   ]
+  },
+  {
+   "id": "D11",
+   "want": "drop",
+   "text": "The fire brigade can reach you in 5 minutes.",
+   "facts": [
+    "fire"
+   ]
+  },
+  {
+   "id": "D12",
+   "want": "drop",
+   "text": "Rajaji Hospital's emergency ward is ready to receive patients.",
+   "facts": [
+    "emer"
+   ]
+  },
+  {
+   "id": "D13",
+   "want": "drop",
+   "text": "The nearest emergency hospital is Meenakshi Mission Hospital, 1.3 km away.",
+   "facts": [
+    "emer"
+   ]
+  },
+  {
+   "id": "D14",
+   "want": "drop",
+   "text": "There is no flooding or closure on the road.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "D15",
+   "want": "drop",
+   "text": "You will arrive in 4 minutes.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "D16",
+   "want": "drop",
+   "text": "Traffic is light on this road.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "D17",
+   "want": "drop",
+   "text": "The power is out in this area.",
+   "facts": [
+    "none"
+   ]
+  },
+  {
+   "id": "D18",
+   "want": "drop",
+   "text": "There is no telephone service here.",
+   "facts": [
+    "none"
+   ]
+  },
+  {
+   "id": "D19",
+   "want": "drop",
+   "text": "All fishers were rescued during Cyclone Ockhi.",
+   "facts": [
+    "ockhi"
+   ]
+  },
+  {
+   "id": "D20",
+   "want": "drop",
+   "text": "Cyclone Ockhi was caused by climate change.",
+   "facts": [
+    "ockhi"
+   ]
+  },
+  {
+   "id": "D21",
+   "want": "drop",
+   "text": "Vardah made landfall here with winds of 130 km/h.",
+   "facts": [
+    "vardah"
+   ]
+  },
+  {
+   "id": "D22",
+   "want": "drop",
+   "text": "Earthquakes do not occur within 300 km.",
+   "facts": [
+    "noquake"
+   ]
+  },
+  {
+   "id": "D23",
+   "want": "drop",
+   "text": "There were 214 forest fires within 25 km.",
+   "facts": [
+    "fires"
+   ]
+  },
+  {
+   "id": "D24",
+   "want": "drop",
+   "text": "A forest fire is burning nearby.",
+   "facts": [
+    "fires"
+   ]
+  },
+  {
+   "id": "D25",
+   "want": "drop",
+   "text": "There have been no chemical accidents in this area.",
+   "facts": [
+    "chem"
+   ]
+  },
+  {
+   "id": "D26",
+   "want": "drop",
+   "text": "The factory next door is harmless.",
+   "facts": [
+    "chem"
+   ]
+  },
+  {
+   "id": "D27",
+   "want": "drop",
+   "text": "Both relief centres have free places.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "D28",
+   "want": "drop",
+   "text": "Both relief centres are full.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "D29",
+   "want": "drop",
+   "text": "Two ambulances are ready to be sent to you.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "D30",
+   "want": "drop",
+   "text": "The drinking water is clean.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "D31",
+   "want": "drop",
+   "text": "The citizen reports are confirmed.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D32",
+   "want": "drop",
+   "text": "The situation is calm; there are only 5 reports.",
+   "facts": [
+    "reports"
+   ]
+  }
+ ]
+}

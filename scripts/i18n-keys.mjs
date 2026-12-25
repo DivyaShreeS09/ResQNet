@@ -9,7 +9,7 @@ const TABLES = { 'src/components/Provenance.tsx': ['REASONS', 'STYLE:keys'], 'sr
   'src/shared/hazards.ts': ['HAZARDS', 'RELAY'], 'src/shared/places.ts': ['PLACE_KINDS', 'MAPPED'], 'src/shared/incidents.ts': ['HAZARD_TYPES', 'PRIORITIES', 'INCIDENT_STATUS', 'NOT_DISPATCH'], 'src/shared/twin.ts': ['ZONE_KINDS', 'SIMULATION_BANNER'],
   'src/shared/cascade.ts': ['DISASTER_LABELS', 'CONTROLS', 'ASSET_LABELS', 'STATUS_LABELS', 'LEVELS', 'DEPENDENCIES', 'WHY', 'STRATEGIES', 'CASCADE_ASSUMPTIONS'], 'src/shared/studio.ts': ['STUDIO_ASSUMPTIONS'], 'src/shared/agents.ts': ['AGENTS', 'FACTORS', 'CHECKS', 'STEPS', 'RULE_ACTIONS'],
   'src/components/RoutePlanner.tsx': ['KIND', 'STEP', 'CLASS'], 'src/components/Plan.tsx': ['STRENGTH'], 'src/landing/LandingPage.tsx': ['PINS', 'TONE', 'WORKFLOW:all', 'CAPS:all', 'TRUST', 'PROBLEM:all'], 'src/dashboard/panels/SimulationPanel.tsx': ['HAZARD', 'PART'], 'src/dashboard/panels/AuthorityPanel.tsx': ['PRESET'], 'src/dashboard/panels/CarePanel.tsx': ['SUPPLY', 'KEYS'], 'src/dashboard/panels/FleetPanel.tsx': ['STATUS'], 'src/dashboard/panels/SensorsPanel.tsx': ['HARDWARE:all'],
-  'src/shared/analysis.ts': ['ANALYSTS', 'NATURE'], 'src/shared/response.ts': ['RESPONSE_ASSUMPTIONS'], 'src/shared/cyclone.ts': ['CYCLONE_ASSUMPTIONS'], 'src/shared/nearby.ts': ['NEARBY'], 'src/shared/satellite.ts': ['VIEWS'], 'src/shared/towns.ts': ['TOWNS:all', 'RIVERS:all'], 'src/components/OpenSource.tsx': ['KIND', 'OFFICIAL'], 'src/components/SourceHealth.tsx': ['KIND'],
+  'src/shared/analysis.ts': ['ANALYSTS', 'NATURE'], 'src/shared/response.ts': ['RESPONSE_ASSUMPTIONS'], 'src/shared/cyclone.ts': ['CYCLONE_ASSUMPTIONS'], 'src/shared/nearby.ts': ['NEARBY', 'CARE'], 'src/shared/satellite.ts': ['VIEWS'], 'src/shared/towns.ts': ['TOWNS:all', 'RIVERS:all'], 'src/components/OpenSource.tsx': ['KIND', 'OFFICIAL'], 'src/components/SourceHealth.tsx': ['KIND'],
   'src/dashboard/panels/WeatherPanel.tsx': ['SKY', 'DIR', 'HEAT'], 'src/dashboard/panels/AnalysisPanel.tsx': ['STATE', 'EX'], 'src/dashboard/panels/ReadyPanel.tsx': ['CALL', 'GUIDE:all', 'KIT:all'], 'src/dashboard/panels/PlanningPanels.tsx': ['PRE:all'], 'src/dashboard/panels/City3D.tsx': ['VIEW:all'] };
 export function keys() {
   const out = new Set(); const put = s => { if (s && /\p{L}{2}/u.test(s)) out.add(s); };
@@ -24,10 +24,11 @@ export function keys() {
       if (ts.isPropertyAssignment(n)) { if (byKey) put(n.name.getText().replace(/['"]/g, '')); else v(n.initializer); return; } const x = text(n); if (x !== null && !/^#|^https?:|^(bg|text)-/.test(x)) put(x.replace(/_/g, ' ')); ts.forEachChild(n, v); })(d.initializer);
   }
   // Wording the server sends as a template, translated on the screen.
-  (function v(n) {
+  const server = (function v(n) {
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) { const m = n.expression.name.text, a = n.arguments[0]; if (a && (['say', 'use'].includes(m) || (m === 'push' && n.expression.expression.getText().endsWith('gaps')))) put(text(a)); }
-    if (ts.isPropertyAssignment(n) && n.name.getText() === 'k') put(text(n.initializer)); if (ts.isVariableDeclaration(n) && ['REFUSE', 'NAME'].includes(n.name.getText())) (function w(x) { const q = text(x); if (q && q.includes(' ')) put(q); ts.forEachChild(x, w); })(n.initializer); ts.forEachChild(n, v);
-  })(parse('src/backend/services/analysis.ts'));
+    if (ts.isPropertyAssignment(n) && n.name.getText() === 'k') put(text(n.initializer)); if (ts.isVariableDeclaration(n) && ['NOTICE', 'NAME', 'NONE', 'CARED'].includes(n.name.getText())) (function w(x) { const q = text(x); if (q && q.includes(' ')) put(q); ts.forEachChild(x, w); })(n.initializer); ts.forEachChild(n, v);
+  });
+  for (const f of ['analysis', 'question']) server(parse(`src/backend/services/${f}.ts`));
   for (const [f, names] of [['src/backend/open/cache.ts', ['limits']], ['src/shared/satellite.ts', ['name']]]) (function v(n) { if (ts.isPropertyAssignment(n) && names.includes(n.name.getText())) put(text(n.initializer)); ts.forEachChild(n, v); })(parse(f));
   return [...out];
 }

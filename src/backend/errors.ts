@@ -9,7 +9,6 @@ export const notFound = (what = 'Resource') => new HttpError(404, 'not_found', `
 export const forbidden = (msg = 'You do not have permission for this action') => new HttpError(403, 'forbidden', msg);
 export const unauthenticated = (msg = 'Authentication required', code = 'unauthenticated') => new HttpError(401, code, msg);
 export const badRequest = (msg: string, extra?: Record<string, unknown>) => new HttpError(400, 'invalid_request', msg, extra);
-export const unavailable = (code: string, msg: string) => new HttpError(503, code, msg);
 
 /** Wrap async route handlers so rejections reach the error handler. */
 export const wrap = (fn: (...a: Parameters<RequestHandler>) => Promise<unknown>): RequestHandler => (req, res, next) => { fn(req, res, next).catch(next); };
@@ -33,6 +32,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if ((err as { type?: string }).type === 'entity.parse.failed') {
     return void res.status(400).json({ success: false, error: { code: 'invalid_json', message: 'Malformed JSON body' } });
   }
+  const code = (err as { code?: string }).code;
+  if (code === '22021' || code === '22P05') return void res.status(400).json({ success: false, error: { code: 'invalid_text', message: 'The text holds characters that cannot be stored' } });
+  if (code === '23505') return void res.status(409).json({ success: false, error: { code: 'already_exists', message: 'This was already stored' } });
   // Never leak internals (SQL text, stack traces) to clients.
   log.error('unhandled_error', { path: req.path, method: req.method, error: (err as Error)?.message });
   res.status(500).json({ success: false, error: { code: 'internal_error', message: 'Unexpected server error' } });

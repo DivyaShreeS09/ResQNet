@@ -6,7 +6,7 @@ import type { Deps } from './shared.js';
 
 const lat = z.coerce.number().min(6).max(37.5), lng = z.coerce.number().min(68).max(97.5);
 const SOURCE = { name: 'OpenStreetMap', attribution: '© OpenStreetMap contributors (ODbL)', note: 'Added by volunteers. Not checked by any authority. A place may have moved or closed.' };
-const COL = `p.id, p.kind, p.detail, p.name, p.name_ta AS "nameTa", p.address, p.phone, p.hours, ST_Y(p.location) AS lat, ST_X(p.location) AS lng`;
+const COL = `p.id, p.kind, p.detail, p.name, p.name_ta AS "nameTa", p.address, p.phone, p.hours, p.care, ST_Y(p.location) AS lat, ST_X(p.location) AS lng`;
 /** Search, nearby places and addresses, answered from this server's own copy of the map. Searches and positions are not logged and not sent to anyone. */
 export function placeRoutes(d: Deps): Router {
   const r = Router(); const q = (sql: string, v: unknown[]) => d.db.withContext({ kind: 'service' }, c => c.query(sql, v));
@@ -21,7 +21,7 @@ export function placeRoutes(d: Deps): Router {
   }));
   r.get('/nearby', wrap(async (req, res) => {
     const b = z.object({ lat, lng, kind: z.string().max(200).transform(s => s.split(',')).pipe(z.array(z.enum(Object.keys(NEARBY) as [NearbyKind, ...NearbyKind[]])).min(1).max(8)), km: z.coerce.number().min(0.2).max(50).default(5), limit: z.coerce.number().int().min(1).max(200).default(20) }).parse(req.query);
-    const rows = (await q(`SELECT ${COL}, round(ST_Distance(p.location::geography, h.g::geography))::int AS metres FROM osm_places p, (SELECT ST_SetSRID(ST_MakePoint($2, $1), 4326) AS g) h WHERE p.kind <> 'street' AND p.kind = ANY($3) AND ST_DWithin(p.location, h.g, $4 / 108.0) AND ST_DWithin(p.location::geography, h.g::geography, $4 * 1000) ORDER BY (p.kind = 'hospital' AND p.name ~* '${NOT_EMERGENCY}'), p.location <-> h.g LIMIT $5`, [b.lat, b.lng, b.kind, b.km, b.limit])).rows;
+    const rows = (await q(`SELECT ${COL}, round(ST_Distance(p.location::geography, h.g::geography))::int AS metres FROM osm_places p, (SELECT ST_SetSRID(ST_MakePoint($2, $1), 4326) AS g) h WHERE p.kind <> 'street' AND p.kind = ANY($3) AND ST_DWithin(p.location, h.g, $4 / 108.0) AND ST_DWithin(p.location::geography, h.g::geography, $4 * 1000) ORDER BY (p.kind = 'hospital' AND (coalesce(p.care, '') = 'special' OR p.name ~* '${NOT_EMERGENCY}')), p.location <-> h.g LIMIT $5`, [b.lat, b.lng, b.kind, b.km, b.limit])).rows;
     res.set('Cache-Control', 'no-store').json({ success: true, availability: rows.length ? 'available' : 'no_data', source: SOURCE, data: rows });
   }));
   r.get('/reverse', wrap(async (req, res) => {

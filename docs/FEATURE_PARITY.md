@@ -154,6 +154,8 @@ Release 1.0 removed all of it. It is now in `CascadePanel`, with the engine in `
 | Map stopped at main roads around Chennai | Streets, buildings, shops and names in English and Tamil for all of Tamil Nadu | OpenStreetMap, stored here. Made by volunteers; places can be missing |
 | No place search | Streets, places, hospitals, shops and coordinates; address of any point; what is near | OpenStreetMap, about 421,000 names |
 | Routes on Chennai main roads | Routes on all streets of Tamil Nadu by car, two-wheeler or on foot, with other ways and turns | Valhalla, run here. No traffic, closures or flooding; never called safe |
+| No way to see how far one can get | "Ten minutes from here" on foot or by car, in the Citizen portal and on the map | Valhalla, run here. An estimate; never called safe; warns if it touches a known hazard boundary |
+| Official files could be imported only through the API | "Import data" page: check, store as unverified, second person verifies, withdraw | The publisher's own file. None has been approved yet |
 | Weather "Not known" | Now, 48 hours, 7 days, heat, wind, air quality; past days since 1991 | Open-Meteo models and ERA5. Not measurements |
 | River flow blocked | Modelled flow for a week | GloFAS. No danger level is given |
 | One stored satellite photo | A picture for each day; Sentinel-2 by place and date; change in water between two dates | NASA GIBS, Copernicus. Cloud hides the ground |

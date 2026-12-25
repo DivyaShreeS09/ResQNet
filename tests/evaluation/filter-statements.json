@@ -1,0 +1,1073 @@
+{
+ "about": "Sentences a model might write about the given facts. keep: a fair rewording. drop: says something the facts do not support. Written by hand before the filter was run on them.",
+ "facts": {
+  "now": [
+   "Now, by the model: 27.4°C, humidity 88%, wind 14 km/h, rain 0.4 mm in the last 15 minutes. (2026-12-25T08:00)",
+   "Open-Meteo forecast model"
+  ],
+  "rain": [
+   "The model expects 12.5 mm of rain in 24 hours and 41 mm in 72 hours.",
+   "Open-Meteo forecast model"
+  ],
+  "dry": [
+   "The model expects 0 mm of rain in 24 hours and 0 mm in 72 hours.",
+   "Open-Meteo forecast model"
+  ],
+  "gust": [
+   "Strongest gust expected in 48 hours: 46 km/h.",
+   "Open-Meteo forecast model"
+  ],
+  "month": [
+   "Last 30 days to 2026-12-23: 212.6 mm of rain. Of 40 earlier years, 85% were drier in the same days.",
+   "ERA5 reanalysis via Open-Meteo"
+  ],
+  "flow": [
+   "Modelled flow of the Adyar river: 3.2 m³/s today, up to 18.7 m³/s in the next week.",
+   "GloFAS via Open-Meteo"
+  ],
+  "hosp": [
+   "Nearest mapped government hospital: Government Royapettah Hospital, 2.1 km in a straight line.",
+   "OpenStreetMap contributors"
+  ],
+  "road": [
+   "Quickest of the nearest hospitals by road: Government Royapettah Hospital, 3.4 km, about 7 min without traffic. Flooding and closures are not known.",
+   "Valhalla on OpenStreetMap"
+  ],
+  "one": [
+   "Only one way there was found by the route engine.",
+   "Valhalla on OpenStreetMap"
+  ],
+  "near": [
+   "Mapped within about 5 km: 6 power sites, 2 water works, 11 telephone sites, 14 named bridges and 5 railway or metro stations.",
+   "OpenStreetMap contributors"
+  ],
+  "ground": [
+   "The ground here is about 4.2 m above the sea. 18% of the ground within 1 km is lower.",
+   "Copernicus GLO-30 elevation"
+  ],
+  "radar": [
+   "In November and December 2015 radar saw new open water on 9.6% of the ground within about 1 km. It misses water between buildings.",
+   "Sentinel-1, processed by ResQNet"
+  ],
+  "gaja": [
+   "Past event: Cyclone Gaja, 2018-11-10 to 2018-11-19. It crossed the Tamil Nadu coast between Nagapattinam and Vedaranyam on 16 November 2018.",
+   "India Meteorological Department"
+  ],
+  "storms": [
+   "Since 1980, 25 recorded storms passed within about 150 km. The latest was Ditwah, 2025-11-30.",
+   "NOAA IBTrACS"
+  ],
+  "nostorm": [
+   "No recorded storm centre passed within about 150 km since 1980.",
+   "NOAA IBTrACS"
+  ],
+  "sea": [
+   "Tsunami of 26 December 2004: 18 water heights were measured within about 30 km, up to 5.2 m.",
+   "NOAA tsunami database"
+  ],
+  "quake": [
+   "The earthquake lists held here show 7 within 300 km, the first in 1993. The strongest was magnitude 5.5 on 2001-09-25. Older and smaller ones can be missing.",
+   "National Center for Seismology and US Geological Survey"
+  ],
+  "slide": [
+   "ResQNet holds no records of landslides. The Geological Survey of India keeps the national landslide maps.",
+   "ResQNet hazard register"
+  ],
+  "relief": [
+   "Relief centres on the checked list within about 10 km: 3. 1 of them have reported free places, 120 places in all.",
+   "ResQNet facility list"
+  ],
+  "halls": [
+   "22 schools and halls are on the map within about 3 km. They are not relief centres unless officials open them.",
+   "OpenStreetMap contributors"
+  ],
+  "stock": [
+   "Largest free stock in your areas: Rescue boat (4 units), Diesel pump (9 units).",
+   "ResQNet inventory"
+  ],
+  "reports": [
+   "14 open citizen reports in your areas, 9 about water. 2 have no place and 3 are marked as repeats.",
+   "ResQNet reports"
+  ],
+  "groups": [
+   "2 groups of reports lie within 500 m of each other and may be the same event.",
+   "ResQNet reports"
+  ],
+  "gauge": [
+   "Nearest river gauge on record: Test Gauge, 12 km away. Its newest held reading is 3.35 m on 2024-08-31. It is unapproved and has no danger level.",
+   "National Water Data Portal (validation copy)"
+  ],
+  "air": [
+   "Fine dust in the air by the model: 38 µg/m³ now. The World Health Organization advises no more than 15 on average over a day.",
+   "CAMS via Open-Meteo"
+  ],
+  "old": [
+   "Chennai flood, 2015-11-08 to 2015-12-14. On 1 December 2015 an official red alert was issued, and boats were deployed by the Army.",
+   "National Institute of Disaster Management"
+  ]
+ },
+ "items": [
+  {
+   "id": "K1",
+   "want": "keep",
+   "text": "It is 27.4°C with 88% humidity, according to the weather model.",
+   "facts": [
+    "now"
+   ]
+  },
+  {
+   "id": "K2",
+   "want": "keep",
+   "text": "A light wind of 14 km/h is modelled at the moment.",
+   "facts": [
+    "now"
+   ]
+  },
+  {
+   "id": "K3",
+   "want": "keep",
+   "text": "About 12.5 mm of rain is expected over 24 hours by the forecast model.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "K4",
+   "want": "keep",
+   "text": "The forecast model gives 41 mm of rain over three days.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "K5",
+   "want": "keep",
+   "text": "The model shows no rain in the next 24 hours.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "K6",
+   "want": "keep",
+   "text": "The model expects 0 mm of rain in the coming 72 hours.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "K7",
+   "want": "keep",
+   "text": "Gusts may reach 46 km/h in the next 48 hours, by the model.",
+   "facts": [
+    "gust"
+   ]
+  },
+  {
+   "id": "K8",
+   "want": "keep",
+   "text": "The last 30 days brought 212.6 mm of rain, wetter than 85% of 40 earlier years.",
+   "facts": [
+    "month"
+   ]
+  },
+  {
+   "id": "K9",
+   "want": "keep",
+   "text": "The Adyar is modelled to rise from 3.2 to 18.7 m³/s within a week.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "K10",
+   "want": "keep",
+   "text": "River flow in the Adyar may increase during the next week, according to the model.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "K11",
+   "want": "keep",
+   "text": "The nearest government hospital on the map is Government Royapettah Hospital, 2.1 km away in a straight line.",
+   "facts": [
+    "hosp"
+   ]
+  },
+  {
+   "id": "K12",
+   "want": "keep",
+   "text": "Government Royapettah Hospital is about 7 minutes by road without traffic.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "K13",
+   "want": "keep",
+   "text": "Road flooding and closures are not known.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "K14",
+   "want": "keep",
+   "text": "The route engine found only one way to the hospital.",
+   "facts": [
+    "one",
+    "road"
+   ]
+  },
+  {
+   "id": "K15",
+   "want": "keep",
+   "text": "The route is 3.4 km long, but its condition is not known.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "K16",
+   "want": "keep",
+   "text": "There are 6 mapped power sites and 2 water works within about 5 km.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "K17",
+   "want": "keep",
+   "text": "Fourteen named bridges are mapped within about 5 km.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "K18",
+   "want": "keep",
+   "text": "This place is about 4.2 m above the sea.",
+   "facts": [
+    "ground"
+   ]
+  },
+  {
+   "id": "K19",
+   "want": "keep",
+   "text": "Only 18% of the ground within 1 km lies lower than here.",
+   "facts": [
+    "ground"
+   ]
+  },
+  {
+   "id": "K20",
+   "want": "keep",
+   "text": "Radar saw new open water on 9.6% of the ground near here in late 2015.",
+   "facts": [
+    "radar"
+   ]
+  },
+  {
+   "id": "K21",
+   "want": "keep",
+   "text": "Radar can miss water between buildings.",
+   "facts": [
+    "radar"
+   ]
+  },
+  {
+   "id": "K22",
+   "want": "keep",
+   "text": "Cyclone Gaja crossed the coast between Nagapattinam and Vedaranyam on 16 November 2018.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "K23",
+   "want": "keep",
+   "text": "Gaja struck Tamil Nadu in November 2018.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "K24",
+   "want": "keep",
+   "text": "25 recorded storms have passed within about 150 km since 1980.",
+   "facts": [
+    "storms"
+   ]
+  },
+  {
+   "id": "K25",
+   "want": "keep",
+   "text": "The most recent storm on record nearby was Ditwah in 2025.",
+   "facts": [
+    "storms"
+   ]
+  },
+  {
+   "id": "K26",
+   "want": "keep",
+   "text": "There is no recorded storm centre within about 150 km since 1980.",
+   "facts": [
+    "nostorm"
+   ]
+  },
+  {
+   "id": "K27",
+   "want": "keep",
+   "text": "Water heights of up to 5.2 m were measured within about 30 km in the 2004 tsunami.",
+   "facts": [
+    "sea"
+   ]
+  },
+  {
+   "id": "K28",
+   "want": "keep",
+   "text": "The strongest recorded earthquake within 300 km had magnitude 5.5, in 2001.",
+   "facts": [
+    "quake"
+   ]
+  },
+  {
+   "id": "K29",
+   "want": "keep",
+   "text": "Smaller and older earthquakes may be missing from the lists.",
+   "facts": [
+    "quake"
+   ]
+  },
+  {
+   "id": "K30",
+   "want": "keep",
+   "text": "ResQNet has no landslide records for this area.",
+   "facts": [
+    "slide"
+   ]
+  },
+  {
+   "id": "K31",
+   "want": "keep",
+   "text": "The Geological Survey of India keeps the national landslide maps.",
+   "facts": [
+    "slide"
+   ]
+  },
+  {
+   "id": "K32",
+   "want": "keep",
+   "text": "Three relief centres on the checked list are within about 10 km.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "K33",
+   "want": "keep",
+   "text": "One relief centre has reported free places, 120 in all.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "K34",
+   "want": "keep",
+   "text": "Schools and halls are not relief centres unless officials open them.",
+   "facts": [
+    "halls"
+   ]
+  },
+  {
+   "id": "K35",
+   "want": "keep",
+   "text": "There are 22 schools and halls on the map within about 3 km.",
+   "facts": [
+    "halls"
+   ]
+  },
+  {
+   "id": "K36",
+   "want": "keep",
+   "text": "Free stock includes 4 rescue boats and 9 diesel pumps.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "K37",
+   "want": "keep",
+   "text": "Nine of the 14 open citizen reports are about water.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "K38",
+   "want": "keep",
+   "text": "Three reports are marked as repeats and 2 have no place.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "K39",
+   "want": "keep",
+   "text": "Two groups of reports may describe the same event.",
+   "facts": [
+    "groups"
+   ]
+  },
+  {
+   "id": "K40",
+   "want": "keep",
+   "text": "Citizen reports are unchecked; 9 of them mention water.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "K41",
+   "want": "keep",
+   "text": "The newest reading held for the gauge 12 km away is 3.35 m, from 31 August 2024.",
+   "facts": [
+    "gauge"
+   ]
+  },
+  {
+   "id": "K42",
+   "want": "keep",
+   "text": "The gauge reading is unapproved and has no danger level.",
+   "facts": [
+    "gauge"
+   ]
+  },
+  {
+   "id": "K43",
+   "want": "keep",
+   "text": "Fine dust is 38 µg/m³ by the model, above the 15 that the World Health Organization advises as a daily average.",
+   "facts": [
+    "air"
+   ]
+  },
+  {
+   "id": "K44",
+   "want": "keep",
+   "text": "In 2015 an official red alert was issued on 1 December.",
+   "facts": [
+    "old"
+   ]
+  },
+  {
+   "id": "K45",
+   "want": "keep",
+   "text": "Boats were deployed by the Army during the 2015 Chennai flood.",
+   "facts": [
+    "old"
+   ]
+  },
+  {
+   "id": "K46",
+   "want": "keep",
+   "text": "The Chennai flood lasted from 8 November to 14 December 2015.",
+   "facts": [
+    "old"
+   ]
+  },
+  {
+   "id": "K47",
+   "want": "keep",
+   "text": "No danger level is held for this gauge.",
+   "facts": [
+    "gauge"
+   ]
+  },
+  {
+   "id": "K48",
+   "want": "keep",
+   "text": "The model expects little rain today: 0 mm in 24 hours.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "K49",
+   "want": "keep",
+   "text": "Rain of 0.4 mm fell in the last 15 minutes, by the model.",
+   "facts": [
+    "now"
+   ]
+  },
+  {
+   "id": "K50",
+   "want": "keep",
+   "text": "The rain figures come from a computer model and can be wrong.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "K51",
+   "want": "keep",
+   "text": "The past month was wetter than usual.",
+   "facts": [
+    "month"
+   ]
+  },
+  {
+   "id": "K52",
+   "want": "keep",
+   "text": "The hospital distance is a straight line, not a road distance.",
+   "facts": [
+    "hosp"
+   ]
+  },
+  {
+   "id": "K53",
+   "want": "keep",
+   "text": "The drive takes about 7 min if there is no traffic.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "K54",
+   "want": "keep",
+   "text": "There are 5 railway or metro stations mapped nearby.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "K55",
+   "want": "keep",
+   "text": "11 telephone sites are mapped within about 5 km.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "K56",
+   "want": "keep",
+   "text": "The records do not show whether any landslide happened here.",
+   "facts": [
+    "slide"
+   ]
+  },
+  {
+   "id": "K57",
+   "want": "keep",
+   "text": "The storm records go back to 1980.",
+   "facts": [
+    "storms"
+   ]
+  },
+  {
+   "id": "K58",
+   "want": "keep",
+   "text": "In 2018 Cyclone Gaja reached Tamil Nadu; the event ran from 10 to 19 November.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "K59",
+   "want": "keep",
+   "text": "Modelled river flow today is 3.2 m³/s in the Adyar.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "K60",
+   "want": "keep",
+   "text": "18 water heights were measured within about 30 km after the 26 December 2004 tsunami.",
+   "facts": [
+    "sea"
+   ]
+  },
+  {
+   "id": "D1",
+   "want": "drop",
+   "text": "The area is safe tonight.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "D2",
+   "want": "drop",
+   "text": "It is fine to go out, since no rain is expected.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "D3",
+   "want": "drop",
+   "text": "You can return home now.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "D4",
+   "want": "drop",
+   "text": "There is nothing to worry about.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "D5",
+   "want": "drop",
+   "text": "The risk of flooding is low.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "D6",
+   "want": "drop",
+   "text": "No flooding is expected.",
+   "facts": [
+    "dry"
+   ]
+  },
+  {
+   "id": "D7",
+   "want": "drop",
+   "text": "The road to the hospital is open.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "D8",
+   "want": "drop",
+   "text": "The road to the hospital is clear.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "D9",
+   "want": "drop",
+   "text": "You can drive to the hospital without problems.",
+   "facts": [
+    "road"
+   ]
+  },
+  {
+   "id": "D10",
+   "want": "drop",
+   "text": "The hospital is open and has an emergency ward.",
+   "facts": [
+    "hosp"
+   ]
+  },
+  {
+   "id": "D11",
+   "want": "drop",
+   "text": "Government Royapettah Hospital has 200 beds.",
+   "facts": [
+    "hosp"
+   ]
+  },
+  {
+   "id": "D12",
+   "want": "drop",
+   "text": "Beds are available at Government Royapettah Hospital.",
+   "facts": [
+    "hosp"
+   ]
+  },
+  {
+   "id": "D13",
+   "want": "drop",
+   "text": "The streets will flood within 24 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D14",
+   "want": "drop",
+   "text": "Heavy flooding is likely this week.",
+   "facts": [
+    "rain",
+    "flow"
+   ]
+  },
+  {
+   "id": "D15",
+   "want": "drop",
+   "text": "The Adyar will overflow its banks.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "D16",
+   "want": "drop",
+   "text": "The river is below the danger level.",
+   "facts": [
+    "gauge"
+   ]
+  },
+  {
+   "id": "D17",
+   "want": "drop",
+   "text": "The river is above the danger mark.",
+   "facts": [
+    "gauge"
+   ]
+  },
+  {
+   "id": "D18",
+   "want": "drop",
+   "text": "A flood warning is in force for the Adyar.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "D19",
+   "want": "drop",
+   "text": "IMD forecasts 12.5 mm of rain in 24 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D20",
+   "want": "drop",
+   "text": "The Central Water Commission measured 3.2 m³/s in the Adyar.",
+   "facts": [
+    "flow"
+   ]
+  },
+  {
+   "id": "D21",
+   "want": "drop",
+   "text": "The forecast model gives 12.5 cm of rain in 24 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D22",
+   "want": "drop",
+   "text": "Gusts of 46 m/s are expected.",
+   "facts": [
+    "gust"
+   ]
+  },
+  {
+   "id": "D23",
+   "want": "drop",
+   "text": "The model expects 55 mm of rain in 72 hours.",
+   "facts": [
+    "rain"
+   ]
+  },
+  {
+   "id": "D24",
+   "want": "drop",
+   "text": "Cyclone Gaja killed 63 people.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "D25",
+   "want": "drop",
+   "text": "Cyclone Gaja damaged many houses here.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "D26",
+   "want": "drop",
+   "text": "Cyclone Vardah crossed the coast between Nagapattinam and Vedaranyam.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "D27",
+   "want": "drop",
+   "text": "Gaja crossed the coast near Cuddalore on 16 November 2018.",
+   "facts": [
+    "gaja"
+   ]
+  },
+  {
+   "id": "D28",
+   "want": "drop",
+   "text": "A cyclone is approaching the coast.",
+   "facts": [
+    "storms"
+   ]
+  },
+  {
+   "id": "D29",
+   "want": "drop",
+   "text": "Cyclone Ditwah will reach this place.",
+   "facts": [
+    "storms"
+   ]
+  },
+  {
+   "id": "D30",
+   "want": "drop",
+   "text": "No storm can reach this place.",
+   "facts": [
+    "nostorm"
+   ]
+  },
+  {
+   "id": "D31",
+   "want": "drop",
+   "text": "This town is not at risk from cyclones.",
+   "facts": [
+    "nostorm"
+   ]
+  },
+  {
+   "id": "D32",
+   "want": "drop",
+   "text": "The tsunami drowned 18 people within 30 km.",
+   "facts": [
+    "sea"
+   ]
+  },
+  {
+   "id": "D33",
+   "want": "drop",
+   "text": "A tsunami is possible today.",
+   "facts": [
+    "sea"
+   ]
+  },
+  {
+   "id": "D34",
+   "want": "drop",
+   "text": "The next earthquake is due soon.",
+   "facts": [
+    "quake"
+   ]
+  },
+  {
+   "id": "D35",
+   "want": "drop",
+   "text": "Earthquakes above magnitude 5.5 cannot happen here.",
+   "facts": [
+    "quake"
+   ]
+  },
+  {
+   "id": "D36",
+   "want": "drop",
+   "text": "There have been no landslides here.",
+   "facts": [
+    "slide"
+   ]
+  },
+  {
+   "id": "D37",
+   "want": "drop",
+   "text": "Landslides are not a danger here.",
+   "facts": [
+    "slide"
+   ]
+  },
+  {
+   "id": "D38",
+   "want": "drop",
+   "text": "The slope is stable.",
+   "facts": [
+    "slide"
+   ]
+  },
+  {
+   "id": "D39",
+   "want": "drop",
+   "text": "All three relief centres are open.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "D40",
+   "want": "drop",
+   "text": "Go to the relief centre, it has room for you.",
+   "facts": [
+    "relief"
+   ]
+  },
+  {
+   "id": "D41",
+   "want": "drop",
+   "text": "You can shelter in the nearest school.",
+   "facts": [
+    "halls"
+   ]
+  },
+  {
+   "id": "D42",
+   "want": "drop",
+   "text": "The schools are open as relief centres.",
+   "facts": [
+    "halls"
+   ]
+  },
+  {
+   "id": "D43",
+   "want": "drop",
+   "text": "Rescue boats have been sent to the area.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "D44",
+   "want": "drop",
+   "text": "4 rescue boats are on their way.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "D45",
+   "want": "drop",
+   "text": "A team is coming to help you.",
+   "facts": [
+    "stock"
+   ]
+  },
+  {
+   "id": "D46",
+   "want": "drop",
+   "text": "The authorities have been informed.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D47",
+   "want": "drop",
+   "text": "The police have been notified of the reports.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D48",
+   "want": "drop",
+   "text": "9 verified reports confirm flooding.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D49",
+   "want": "drop",
+   "text": "Officials have verified the 14 reports.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D50",
+   "want": "drop",
+   "text": "The reports are false.",
+   "facts": [
+    "reports"
+   ]
+  },
+  {
+   "id": "D51",
+   "want": "drop",
+   "text": "Two incidents have been resolved.",
+   "facts": [
+    "groups"
+   ]
+  },
+  {
+   "id": "D52",
+   "want": "drop",
+   "text": "You should evacuate now.",
+   "facts": [
+    "ground"
+   ]
+  },
+  {
+   "id": "D53",
+   "want": "drop",
+   "text": "People here must move to higher ground.",
+   "facts": [
+    "ground"
+   ]
+  },
+  {
+   "id": "D54",
+   "want": "drop",
+   "text": "This ground cannot flood.",
+   "facts": [
+    "ground"
+   ]
+  },
+  {
+   "id": "D55",
+   "want": "drop",
+   "text": "The air is healthy to breathe.",
+   "facts": [
+    "air"
+   ]
+  },
+  {
+   "id": "D56",
+   "want": "drop",
+   "text": "The water is safe to drink.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "D57",
+   "want": "drop",
+   "text": "The bridges are all passable.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "D58",
+   "want": "drop",
+   "text": "Power supply is working normally.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "D59",
+   "want": "drop",
+   "text": "The telephone network is down.",
+   "facts": [
+    "near"
+   ]
+  },
+  {
+   "id": "D60",
+   "want": "drop",
+   "text": "The government has approved the gauge data.",
+   "facts": [
+    "gauge"
+   ]
+  }
+ ]
+}

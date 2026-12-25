@@ -47,7 +47,7 @@ export function runScenario(d: TwinData, s: Scenario): ScenarioResult {
     places, placeTotals, powerFollowOn, lowGround, roads: [...km].map(([c, v]) => ({ c, km: Math.round(v * 10) / 10 })).sort((a, b) => b.km - a.km),
     zones: s.zones.map((z, k) => { const t = s.teams.map(x => ({ label: x.label, km: Math.round(metres(z.lat, z.lng, x.lat, x.lng) / 100) / 10 })).sort((a, b) => a.km - b.km)[0]; return { kind: z.kind, radiusM: z.radiusM, places: perZone[k], nearestTeam: t ?? null }; }),
     assumptions: [
-      ...(level === null ? [] : ['"Low ground" is ground at or below the level you chose. Real floods depend on rain, drains, walls and time, none of which are modelled.', 'Heights include roofs and trees and can be wrong by several metres, so low streets between buildings can look higher than they are.']),
+      ...(level === null ? [] : ['"Low ground" is ground at or below the level you chose. Real floods depend on rain, drains, walls and time, none of which are modelled.', 'Heights include roofs and trees and can be wrong by several metres, so low streets between buildings can look higher than they are.', 'Compared with 17 places measured after the 2004 tsunami, this view could not tell how far inland the sea came. It is a picture of low ground, not of a wave.']),
       ...(powerFollowOn.length ? ['Follow-on power loss assumes each place is fed by its nearest mapped substation. The real network is not known, and many hospitals have backup power.'] : []),
       ...(s.teams.length ? ['Team distances are straight lines, not travel times.'] : []),
       'A mapped place may be closed, moved or missing from the map.',

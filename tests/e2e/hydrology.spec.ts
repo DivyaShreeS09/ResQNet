@@ -1,9 +1,9 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import pg from 'pg';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { dbUrl } from './helpers';
+import { dbUrl, test } from './helpers';
 
 const AUTH = 'http://127.0.0.1:9999';
 const SECRET = 'local-dev-jwt-secret-change-me-0123456789';

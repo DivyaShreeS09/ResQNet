@@ -2,6 +2,8 @@
 
 25 December 2026. Compared with the original project, commit `7b6498e`. Nothing has been pushed or deployed.
 
+> **Later checks are in [READINESS.md](READINESS.md)**: unseen agent questions, simulations compared with real events, the reporting audit and the response exercise. Where the two differ, that report is right.
+
 **Result: every original page and feature is accounted for.** The intelligent features calculate their results; none is a fixed picture. A few original figures were not restored, because nothing can support them. ResQNet is suitable for training, research and a demonstration, **not for real emergencies**.
 
 ## 1. Feature parity
@@ -69,7 +71,7 @@ Measured by [engine-check.mts](../scripts/science/engine-check.mts) on the real 
 | Match: city flood in December / tsunami in June | Chennai floods and Michaung 0.84 / tsunami of 2004 0.75 |
 | Drill normal / moderate / flood | Target INC-1 with 15 points / INC-2 with 50 / INC-1 with 100, with three different plans |
 
-These show that the engines are consistent. **They do not show that the results match a real disaster**; no such comparison exists.
+These show that the engines are consistent. They do not show that the results match a real disaster. [That comparison](READINESS.md#2-simulations-against-real-events) was made later, with mixed results.
 
 ## 3. Original and present version
 
@@ -113,7 +115,7 @@ Some passes are also weaker than they look. In one plan the model followed a pla
 **Remaining limits**
 
 - The checks on GitHub have not run on this version. They run only after a push.
-- No engine has been compared with a real disaster. Drain capacity, delays and travel speeds are assumptions.
+- The rain, wind and sea engines have since been compared with real events, with mixed results; the cascade engine has not. Drain capacity, delays and travel speeds are assumptions.
 - Links between substations, roads and hospitals are assumed from distance, not taken from network plans.
 - Routes know nothing about closures, traffic or one-way streets.
 - No native speaker has reviewed the Tamil texts. No screen-reader user, outside security tester or official has reviewed ResQNet.

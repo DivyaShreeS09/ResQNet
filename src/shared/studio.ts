@@ -10,7 +10,7 @@ export const STUDIO_START: StudioInput = { rainMmHr: 110, releaseM3s: 1800, bloc
 export const POND_M = 0.3;   // water at least this deep is counted
 export const STUDIO_ASSUMPTIONS = [
   'Rain that the drains cannot carry runs to the lowest ground inside each square of about 1.2 km². Water does not flow between squares.', 'Release above what the channel is assumed to carry is spread over the squares the Adyar crosses.',
-  'High tide is assumed to stop drains in squares whose ground averages 3 m or less.', 'Ground heights include roofs and trees and can be wrong by several metres, so the squares show where to look, not where water will be.', 'Drain and channel capacity are your assumptions. No official figure is held.',
+  'High tide is assumed to stop drains in squares whose ground averages 3 m or less.', 'Ground heights include roofs and trees and can be wrong by several metres, so the squares show where to look, not where water will be.', 'Compared with radar pictures of the 2015 floods, the marked ground held water 2 to 3 times more often than ground picked by chance, but about 6 in 7 marked spots showed none. Use it to choose where to look first.', 'Drain and channel capacity are your assumptions. No official figure is held.',
 ] as const;
 export interface Tile { lat: number; lng: number; share: number; meanM: number }
 export interface StudioResult {
