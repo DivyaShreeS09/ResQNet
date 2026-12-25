@@ -1,8 +1,18 @@
 export type Channel = 'in_app' | 'push' | 'sms' | 'cell_broadcast';
 export type ProviderState = 'disabled' | 'submitted' | 'provider_accepted' | 'failed';
 
-export interface OutboundNotification { id: string; channel: Channel; title: string; body: string; areaId: string }
-export interface ProviderResult { state: ProviderState; reason?: string; providerRef?: string }
+export interface OutboundNotification {
+  id: string;
+  channel: Channel;
+  title: string;
+  body: string;
+  areaId: string;
+}
+export interface ProviderResult {
+  state: ProviderState;
+  reason?: string;
+  providerRef?: string;
+}
 
 /**
  * Delivery provider contract. A provider reports what it KNOWS:
@@ -18,9 +28,14 @@ export interface NotificationProvider {
 
 /** Default for every channel that has no approved provider: nothing leaves the system. */
 export class DisabledProvider implements NotificationProvider {
-  constructor(public channel: Channel, private why = 'no_authorized_provider_configured') {}
+  constructor(
+    public channel: Channel,
+    private why = 'no_authorized_provider_configured',
+  ) {}
   name = 'disabled';
-  async submit(): Promise<ProviderResult> { return { state: 'disabled', reason: this.why }; }
+  async submit(): Promise<ProviderResult> {
+    return { state: 'disabled', reason: this.why };
+  }
 }
 
 /**
@@ -32,8 +47,12 @@ export class InAppFeedProvider implements NotificationProvider {
   channel: Channel = 'in_app';
   constructor(private publish: (n: OutboundNotification) => void) {}
   async submit(n: OutboundNotification): Promise<ProviderResult> {
-    try { this.publish(n); return { state: 'submitted' }; }
-    catch { return { state: 'failed', reason: 'publish_error' }; }
+    try {
+      this.publish(n);
+      return { state: 'submitted' };
+    } catch {
+      return { state: 'failed', reason: 'publish_error' };
+    }
   }
 }
 
@@ -44,6 +63,9 @@ export function defaultProviders(publish: (n: OutboundNotification) => void): Pr
     in_app: new InAppFeedProvider(publish),
     push: new DisabledProvider('push'),
     sms: new DisabledProvider('sms', 'sms_requires_authorized_provider_and_approval'),
-    cell_broadcast: new DisabledProvider('cell_broadcast', 'cell_broadcast_requires_authorized_provider_and_approval'),
+    cell_broadcast: new DisabledProvider(
+      'cell_broadcast',
+      'cell_broadcast_requires_authorized_provider_and_approval',
+    ),
   };
 }

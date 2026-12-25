@@ -9,12 +9,24 @@ import { log } from '../logger.js';
 export function startScheduler(db: Db, tickMs = 60_000): () => void {
   let busy = false;
   const tick = async () => {
-    if (busy) return; busy = true;
+    if (busy) return;
+    busy = true;
     try {
-      const ids = await db.withContext({ kind: 'worker' }, async q => (await q.query('SELECT id FROM data_sources WHERE enabled = true')).rows.map(r => r.id as string));
-      for (const id of ids) { const r = await runSource(db, id, { trigger: 'scheduled' }); if (r.errorClass && r.errorClass !== 'rate_limited') log.warn('scheduled_ingest', { sourceId: id, status: r.status, class: r.errorClass }); }
-    } catch (e) { log.error('scheduler_tick_failed', { error: (e as Error).message }); } finally { busy = false; }
+      const ids = await db.withContext({ kind: 'worker' }, async q =>
+        (await q.query('SELECT id FROM data_sources WHERE enabled = true')).rows.map(r => r.id as string),
+      );
+      for (const id of ids) {
+        const r = await runSource(db, id, { trigger: 'scheduled' });
+        if (r.errorClass && r.errorClass !== 'rate_limited')
+          log.warn('scheduled_ingest', { sourceId: id, status: r.status, class: r.errorClass });
+      }
+    } catch (e) {
+      log.error('scheduler_tick_failed', { error: (e as Error).message });
+    } finally {
+      busy = false;
+    }
   };
-  const t = setInterval(() => void tick(), tickMs); t.unref();
+  const t = setInterval(() => void tick(), tickMs);
+  t.unref();
   return () => clearInterval(t);
 }

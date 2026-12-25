@@ -12,16 +12,19 @@ import { unauthenticated, HttpError } from '../errors.js';
 export interface Deps {
   config: AppConfig;
   db: Db;
-  ingestDb: Db;   // least-privilege ingestion role (or an unavailable stub)
+  ingestDb: Db; // least-privilege ingestion role (or an unavailable stub)
   audit: Audit;
   hub: EventHub;
   ai: AiProvider | null;
   routing: RoutingProvider | null;
   providers: ProviderRegistry;
   now: () => Date;
-  photoDayBytes?: number;   // tests use a small one
-  openFetch?: typeof fetch;   // tests pass a stand-in, so they never reach the network
-  open?: { src: import('../open/sources.js').OpenSources; cache: import('../open/cache.js').OpenCache } | null;   // set by openRoutes; null when switched off
+  photoDayBytes?: number; // tests use a small one
+  openFetch?: typeof fetch; // tests pass a stand-in, so they never reach the network
+  open?: {
+    src: import('../open/sources.js').OpenSources;
+    cache: import('../open/cache.js').OpenCache;
+  } | null; // set by openRoutes; null when switched off
 }
 
 export const userCtx = (req: Request): DbContext => {

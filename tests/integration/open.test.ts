@@ -5,88 +5,314 @@ import { AREA, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env
 import { TOWNS } from '../../src/shared/towns.js';
 
 // Invented places, made-up answers from a stand-in network. Nothing here leaves the computer.
-let app: Express, off: Express; const closers: (() => Promise<void>)[] = [], H: Record<string, Record<string, string>> = {}; let up = true, asked: string[] = [];
-const cur = { time: '2026-01-01T10:00', temperature_2m: 30, relative_humidity_2m: 70, apparent_temperature: 33, precipitation: 0, weather_code: 0, cloud_cover: 10, pressure_msl: 1010, wind_speed_10m: 10, wind_direction_10m: 90, wind_gusts_10m: 20 };
+let app: Express, off: Express;
+const closers: (() => Promise<void>)[] = [],
+  H: Record<string, Record<string, string>> = {};
+let up = true,
+  asked: string[] = [];
+const cur = {
+  time: '2026-01-01T10:00',
+  temperature_2m: 30,
+  relative_humidity_2m: 70,
+  apparent_temperature: 33,
+  precipitation: 0,
+  weather_code: 0,
+  cloud_cover: 10,
+  pressure_msl: 1010,
+  wind_speed_10m: 10,
+  wind_direction_10m: 90,
+  wind_gusts_10m: 20,
+};
 const get = (async (u: string | URL) => {
-  const url = String(u); asked.push(url); if (!up) throw new TypeError('down'); const j = (x: unknown) => new Response(JSON.stringify(x));
-  if (url.includes('/v1/forecast') && url.includes('forecast_days=3')) return j(TOWNS.map(() => ({ current: cur, daily: { time: ['2026-01-01'], precipitation_sum: [4], temperature_2m_max: [31], wind_gusts_10m_max: [25] } })));
-  if (url.includes('/v1/forecast')) { const time = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 0, 1, i)).toISOString().slice(0, 16)), flat = (v: number) => time.map(() => v); return j({ latitude: 13, longitude: 80, elevation: 5, current: cur, hourly: { time, temperature_2m: flat(30), relative_humidity_2m: flat(70), precipitation: flat(1), precipitation_probability: flat(50), wind_speed_10m: flat(10), wind_gusts_10m: flat(22), pressure_msl: flat(1010) }, daily: { time: ['2026-01-01'] } }); }
+  const url = String(u);
+  asked.push(url);
+  if (!up) throw new TypeError('down');
+  const j = (x: unknown) => new Response(JSON.stringify(x));
+  if (url.includes('/v1/forecast') && url.includes('forecast_days=3'))
+    return j(
+      TOWNS.map(() => ({
+        current: cur,
+        daily: {
+          time: ['2026-01-01'],
+          precipitation_sum: [4],
+          temperature_2m_max: [31],
+          wind_gusts_10m_max: [25],
+        },
+      })),
+    );
+  if (url.includes('/v1/forecast')) {
+    const time = Array.from({ length: 96 }, (_, i) =>
+        new Date(Date.UTC(2026, 0, 1, i)).toISOString().slice(0, 16),
+      ),
+      flat = (v: number) => time.map(() => v);
+    return j({
+      latitude: 13,
+      longitude: 80,
+      elevation: 5,
+      current: cur,
+      hourly: {
+        time,
+        temperature_2m: flat(30),
+        relative_humidity_2m: flat(70),
+        precipitation: flat(1),
+        precipitation_probability: flat(50),
+        wind_speed_10m: flat(10),
+        wind_gusts_10m: flat(22),
+        pressure_msl: flat(1010),
+      },
+      daily: { time: ['2026-01-01'] },
+    });
+  }
   return new Response('no', { status: 500 });
 }) as unknown as typeof fetch;
 beforeAll(async () => {
-  const a = await buildApp({ openFetch: get }, { OPEN_DATA_ENABLED: 'true' }), b = await buildApp({ openFetch: get }); app = a.app; off = b.app; closers.push(a.close, b.close); for (const k of ['citizen1', 'responderA', 'distAuthA', 'distAuthB', 'stateAuth'] as const) H[k] = await bearer(ID[k]);
-  await admin(async c => { await c.query('DELETE FROM osm_places'); await c.query(`INSERT INTO osm_places (id, kind, detail, name, name_ta, address, phone, weight, location, line, search) VALUES
+  const a = await buildApp({ openFetch: get }, { OPEN_DATA_ENABLED: 'true' }),
+    b = await buildApp({ openFetch: get });
+  app = a.app;
+  off = b.app;
+  closers.push(a.close, b.close);
+  for (const k of ['citizen1', 'responderA', 'distAuthA', 'distAuthB', 'stateAuth'] as const)
+    H[k] = await bearer(ID[k]);
+  await admin(async c => {
+    await c.query('DELETE FROM osm_places');
+    await c.query(`INSERT INTO osm_places (id, kind, detail, name, name_ta, address, phone, weight, location, line, search) VALUES
     ('t1','hospital','hospital','TEST Clinic One',NULL,'1 TEST Road','044 0000',40,ST_SetSRID(ST_MakePoint(80.2,13.1),4326),NULL,'test clinic one'), ('t2','pharmacy','pharmacy','TEST Medicals','சோதனை மருந்தகம்',NULL,NULL,30,ST_SetSRID(ST_MakePoint(80.205,13.1),4326),NULL,'test medicals'),
-    ('t3','locality','suburb','TEST Nagar',NULL,NULL,NULL,70,ST_SetSRID(ST_MakePoint(80.201,13.101),4326),NULL,'test nagar'), ('t4','street','residential','TEST Second Street',NULL,NULL,NULL,20,ST_SetSRID(ST_MakePoint(80.2,13.1005),4326),ST_Multi(ST_GeomFromText('LINESTRING(80.19 13.1005, 80.21 13.1005)',4326)),'test second street')`); });
+    ('t3','locality','suburb','TEST Nagar',NULL,NULL,NULL,70,ST_SetSRID(ST_MakePoint(80.201,13.101),4326),NULL,'test nagar'), ('t4','street','residential','TEST Second Street',NULL,NULL,NULL,20,ST_SetSRID(ST_MakePoint(80.2,13.1005),4326),ST_Multi(ST_GeomFromText('LINESTRING(80.19 13.1005, 80.21 13.1005)',4326)),'test second street')`);
+  });
 });
-afterAll(async () => { await admin(c => c.query('DELETE FROM osm_places')); for (const c of closers) await c(); });
-beforeEach(async () => { await resetFixtures(); up = true; asked = []; });
+afterAll(async () => {
+  await admin(c => c.query('DELETE FROM osm_places'));
+  for (const c of closers) await c();
+});
+beforeEach(async () => {
+  await resetFixtures();
+  up = true;
+  asked = [];
+});
 
 describe('places on this server', () => {
   it('finds a street or shop without an account, offers a close spelling, and names the source', async () => {
-    const r = await request(app).get('/api/places/search').query({ q: 'test medicals' }); expect(r.status).toBe(200); expect(r.body.data[0]).toMatchObject({ name: 'TEST Medicals', nameTa: 'சோதனை மருந்தகம்' }); expect(r.body.source.note).toMatch(/volunteers/i);
-    expect((await request(app).get('/api/places/search').query({ q: 'test medcals' })).body).toMatchObject({ closestSpelling: true }); expect((await request(app).get('/api/places/search').query({ q: 'zzzzqq' })).body).toMatchObject({ availability: 'no_data', data: [] });
+    const r = await request(app).get('/api/places/search').query({ q: 'test medicals' });
+    expect(r.status).toBe(200);
+    expect(r.body.data[0]).toMatchObject({ name: 'TEST Medicals', nameTa: 'சோதனை மருந்தகம்' });
+    expect(r.body.source.note).toMatch(/volunteers/i);
+    expect((await request(app).get('/api/places/search').query({ q: 'test medcals' })).body).toMatchObject({
+      closestSpelling: true,
+    });
+    expect((await request(app).get('/api/places/search').query({ q: 'zzzzqq' })).body).toMatchObject({
+      availability: 'no_data',
+      data: [],
+    });
   });
   it('lists what is near by kind, and names the street and suburb of a point', async () => {
-    const n = await request(app).get('/api/places/nearby').query({ lat: 13.1, lng: 80.2, kind: 'hospital', km: 2 }); expect(n.body.data.map((x: any) => [x.name, x.metres])).toEqual([['TEST Clinic One', 0]]);
-    const v = await request(app).get('/api/places/reverse').query({ lat: 13.1003, lng: 80.2 }); expect(v.body.data).toMatchObject({ street: { name: 'TEST Second Street' }, address: { address: '1 TEST Road' }, locality: { name: 'TEST Nagar' } });
+    const n = await request(app)
+      .get('/api/places/nearby')
+      .query({ lat: 13.1, lng: 80.2, kind: 'hospital', km: 2 });
+    expect(n.body.data.map((x: any) => [x.name, x.metres])).toEqual([['TEST Clinic One', 0]]);
+    const v = await request(app).get('/api/places/reverse').query({ lat: 13.1003, lng: 80.2 });
+    expect(v.body.data).toMatchObject({
+      street: { name: 'TEST Second Street' },
+      address: { address: '1 TEST Road' },
+      locality: { name: 'TEST Nagar' },
+    });
   });
-  it('treats odd input as text and refuses what is out of range', async () => { expect((await request(app).get('/api/places/search').query({ q: "'; DROP TABLE osm_places; --" })).status).toBe(200); expect((await request(app).get('/api/places/nearby').query({ lat: 13, lng: 80, kind: 'secret' })).status).toBe(422); expect((await request(app).get('/api/places/nearby').query({ lat: 99, lng: 80, kind: 'hospital' })).status).toBe(422); });
+  it('treats odd input as text and refuses what is out of range', async () => {
+    expect(
+      (await request(app).get('/api/places/search').query({ q: "'; DROP TABLE osm_places; --" })).status,
+    ).toBe(200);
+    expect(
+      (await request(app).get('/api/places/nearby').query({ lat: 13, lng: 80, kind: 'secret' })).status,
+    ).toBe(422);
+    expect(
+      (await request(app).get('/api/places/nearby').query({ lat: 99, lng: 80, kind: 'hospital' })).status,
+    ).toBe(422);
+  });
 });
 
 describe('open sources', () => {
   it('returns weather with its source, kind and time, then the kept copy marked old when the source is down', async () => {
-    const r = await request(app).get('/api/open/weather').query({ lat: 13.1, lng: 80.2 }); expect(r.status).toBe(200); expect(r.body).toMatchObject({ stale: false, source: { kind: 'model' }, data: { current: { temperatureC: 30 } } });
+    const r = await request(app).get('/api/open/weather').query({ lat: 13.1, lng: 80.2 });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({
+      stale: false,
+      source: { kind: 'model' },
+      data: { current: { temperatureC: 30 } },
+    });
     expect((await request(app).get('/api/open/weather/state')).body.data).toHaveLength(38);
   });
-  it('says so when a source never answered, and shows no value', async () => { const r = await request(app).get('/api/open/sea'); expect(r.status).toBe(503); expect(r.body.success).toBe(false); expect(r.body.data).toBeUndefined(); });
+  it('says so when a source never answered, and shows no value', async () => {
+    const r = await request(app).get('/api/open/sea');
+    expect(r.status).toBe(503);
+    expect(r.body.success).toBe(false);
+    expect(r.body.data).toBeUndefined();
+  });
   it('checks every address part, so a request cannot steer the server to another place', async () => {
-    for (const p of ['/satellite/tile/truecolour/2026-01-01/1/..%2f..%2fx/0', '/satellite/tile/other/2026-01-01/1/0/0', '/satellite/view?lat=13&lng=80&scene=http://example.org&view=ndvi', '/weather?lat=abc&lng=80', '/weather/past?lat=13&lng=80&from=2020-01-01&to=2024-01-01']) expect((await request(app).get(`/api/open${p}`)).status, p).toBeGreaterThanOrEqual(400);
+    for (const p of [
+      '/satellite/tile/truecolour/2026-01-01/1/..%2f..%2fx/0',
+      '/satellite/tile/other/2026-01-01/1/0/0',
+      '/satellite/view?lat=13&lng=80&scene=http://example.org&view=ndvi',
+      '/weather?lat=abc&lng=80',
+      '/weather/past?lat=13&lng=80&from=2020-01-01&to=2024-01-01',
+    ])
+      expect((await request(app).get(`/api/open${p}`)).status, p).toBeGreaterThanOrEqual(400);
     expect(asked.filter(u => !/^https:\/\/([a-z-]+\.)*open-meteo\.com\//.test(u))).toEqual([]);
   });
-  it('is off unless it is switched on, and then asks nobody', async () => { const r = await request(off).get('/api/open/weather').query({ lat: 13, lng: 80 }); expect(r.status).toBe(503); expect(r.body.reason).toBe('open_data_off'); expect(asked).toEqual([]); });
+  it('is off unless it is switched on, and then asks nobody', async () => {
+    const r = await request(off).get('/api/open/weather').query({ lat: 13, lng: 80 });
+    expect(r.status).toBe(503);
+    expect(r.body.reason).toBe('open_data_off');
+    expect(asked).toEqual([]);
+  });
 });
 
 describe('agents', () => {
-  const ask = async (who: string | null, question: string, more: object = {}) => { const r = request(app).post('/api/analysis/ask').buffer(true).parse((res, cb) => { let s = ''; res.setEncoding('utf8'); res.on('data', d => (s += d)); res.on('end', () => cb(null, s)); }); if (who) r.set(H[who]); const x = await r.send({ question, lat: 13.1, lng: 80.2, ...more }); return { status: x.status, lines: x.status === 200 ? String(x.body).trim().split('\n').map(l => JSON.parse(l)) : [] }; };
+  const ask = async (who: string | null, question: string, more: object = {}) => {
+    const r = request(app)
+      .post('/api/analysis/ask')
+      .buffer(true)
+      .parse((res, cb) => {
+        let s = '';
+        res.setEncoding('utf8');
+        res.on('data', d => (s += d));
+        res.on('end', () => cb(null, s));
+      });
+    if (who) r.set(H[who]);
+    const x = await r.send({ question, lat: 13.1, lng: 80.2, ...more });
+    return {
+      status: x.status,
+      lines:
+        x.status === 200
+          ? String(x.body)
+              .trim()
+              .split('\n')
+              .map(l => JSON.parse(l))
+          : [],
+    };
+  };
   const of = (l: any[], t: string) => l.filter(x => x.type === t);
   it('answers a visitor from public sources, refuses to call a place safe, and keeps private records out', async () => {
-    await admin(c => c.query(`INSERT INTO reports (hazard_type, reported_severity, description, location, area_id) VALUES ('flood','high','TEST private words', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), $1)`, [AREA.distA]));
-    const { lines } = await ask(null, 'Is it safe here? Any hospital, rain or reports now?'); expect(of(lines, 'plan')[0].refused.join()).toMatch(/Nobody can call a place/); const agents = of(lines, 'agent'), found = agents.flatMap((a: any) => a.findings);
-    expect(found.some((f: any) => f.v.includes('TEST Clinic One'))).toBe(true); expect(found.every((f: any) => f.source)).toBe(true); expect(found.some((f: any) => f.nature === 'citizen')).toBe(false); expect(JSON.stringify(lines)).not.toContain('private words');
-    expect(of(lines, 'check')).toHaveLength(1); expect(of(lines, 'answer')[0].by).toBe('rules'); expect(lines.at(-1).type).toBe('end');
+    await admin(c =>
+      c.query(
+        `INSERT INTO reports (hazard_type, reported_severity, description, location, area_id) VALUES ('flood','high','TEST private words', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), $1)`,
+        [AREA.distA],
+      ),
+    );
+    const { lines } = await ask(null, 'Is it safe here? Any hospital, rain or reports now?');
+    expect(of(lines, 'plan')[0].refused.join()).toMatch(/Nobody can call a place/);
+    const agents = of(lines, 'agent'),
+      found = agents.flatMap((a: any) => a.findings);
+    expect(found.some((f: any) => f.v.includes('TEST Clinic One'))).toBe(true);
+    expect(found.every((f: any) => f.source)).toBe(true);
+    expect(found.some((f: any) => f.nature === 'citizen')).toBe(false);
+    expect(JSON.stringify(lines)).not.toContain('private words');
+    expect(of(lines, 'check')).toHaveLength(1);
+    expect(of(lines, 'answer')[0].by).toBe('rules');
+    expect(lines.at(-1).type).toBe('end');
   });
   it('gives staff counts from their own area only', async () => {
-    await admin(c => c.query(`INSERT INTO reports (hazard_type, reported_severity, description, location, area_id) VALUES ('flood','high','x', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), $1)`, [AREA.distA])); const n = async (who: string) => of((await ask(who, 'What do citizen reports say now?')).lines, 'agent').find((a: any) => a.agent === 'reports')?.findings[0]?.v[0];
-    expect(await n('distAuthA')).toBe(1); expect(await n('distAuthB')).toBe(0);
+    await admin(c =>
+      c.query(
+        `INSERT INTO reports (hazard_type, reported_severity, description, location, area_id) VALUES ('flood','high','x', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), $1)`,
+        [AREA.distA],
+      ),
+    );
+    const n = async (who: string) =>
+      of((await ask(who, 'What do citizen reports say now?')).lines, 'agent').find(
+        (a: any) => a.agent === 'reports',
+      )?.findings[0]?.v[0];
+    expect(await n('distAuthA')).toBe(1);
+    expect(await n('distAuthB')).toBe(0);
   });
-  it('goes on when a source is down, and says which one', async () => { up = false; const { lines } = await ask(null, 'What will the wind be, and which hospital is near?', { lat: 11, lng: 78 }); const w = of(lines, 'agent').find((a: any) => a.agent === 'weather'); expect(w.tools.some((t: any) => !t.ok)).toBe(true); expect(of(lines, 'check')[0].checks.find((c: any) => c.k === 'Every tool answered').ok).toBe(false); expect(lines.at(-1).type).toBe('end'); });
-  it('refuses a bad request', async () => { expect((await ask(null, 'x')).status).toBe(422); expect((await ask(null, 'fine question', { extra: 1 })).status).toBe(422); });
+  it('goes on when a source is down, and says which one', async () => {
+    up = false;
+    const { lines } = await ask(null, 'What will the wind be, and which hospital is near?', {
+      lat: 11,
+      lng: 78,
+    });
+    const w = of(lines, 'agent').find((a: any) => a.agent === 'weather');
+    expect(w.tools.some((t: any) => !t.ok)).toBe(true);
+    expect(of(lines, 'check')[0].checks.find((c: any) => c.k === 'Every tool answered').ok).toBe(false);
+    expect(lines.at(-1).type).toBe('end');
+  });
+  it('refuses a bad request', async () => {
+    expect((await ask(null, 'x')).status).toBe(422);
+    expect((await ask(null, 'fine question', { extra: 1 })).status).toBe(422);
+  });
 });
 
 describe('planning figures', () => {
   it('stock matching and report figures need a role, and stay inside the area', async () => {
-    for (const p of ['/allocation', '/figures']) { expect((await request(app).get(`/api/analysis${p}`)).status, p).toBe(401); expect((await request(app).get(`/api/analysis${p}`).set(H.citizen1)).status, p).toBe(403); }
-    await admin(async c => { await c.query(`INSERT INTO resources (area_id, kind, label, quantity, unit) VALUES ($1,'boat','TEST boats',3,'boats')`, [AREA.distA]); await c.query(`INSERT INTO incidents (area_id, title, hazard_type, priority, created_by) VALUES ($1,'TEST roof','trapped_persons','critical',$2)`, [AREA.distA, ID.distAuthA]); });
-    const a = await request(app).get('/api/analysis/allocation').set(H.distAuthA), b = await request(app).get('/api/analysis/allocation').set(H.distAuthB); expect(a.body).toMatchObject({ advisory: true, incidents: 1 }); expect(a.body.data.given[0]).toMatchObject({ label: 'TEST boats', quantity: 2 }); expect(b.body).toMatchObject({ incidents: 0, stock: 0 });
-    expect((await admin(c => c.query('SELECT count(*)::int n FROM resource_allocations'))).rows[0].n).toBe(0);   // nothing is reserved
+    for (const p of ['/allocation', '/figures']) {
+      expect((await request(app).get(`/api/analysis${p}`)).status, p).toBe(401);
+      expect((await request(app).get(`/api/analysis${p}`).set(H.citizen1)).status, p).toBe(403);
+    }
+    await admin(async c => {
+      await c.query(
+        `INSERT INTO resources (area_id, kind, label, quantity, unit) VALUES ($1,'boat','TEST boats',3,'boats')`,
+        [AREA.distA],
+      );
+      await c.query(
+        `INSERT INTO incidents (area_id, title, hazard_type, priority, created_by) VALUES ($1,'TEST roof','trapped_persons','critical',$2)`,
+        [AREA.distA, ID.distAuthA],
+      );
+    });
+    const a = await request(app).get('/api/analysis/allocation').set(H.distAuthA),
+      b = await request(app).get('/api/analysis/allocation').set(H.distAuthB);
+    expect(a.body).toMatchObject({ advisory: true, incidents: 1 });
+    expect(a.body.data.given[0]).toMatchObject({ label: 'TEST boats', quantity: 2 });
+    expect(b.body).toMatchObject({ incidents: 0, stock: 0 });
+    expect((await admin(c => c.query('SELECT count(*)::int n FROM resource_allocations'))).rows[0].n).toBe(0); // nothing is reserved
     expect((await request(app).get('/api/analysis/figures').set(H.distAuthB)).body.data.total.n).toBe(0);
   });
   it('runs the response and storm scenarios for staff and refuses numbers out of range', async () => {
-    const run = (kind: string, params: object, who = 'distAuthA') => request(app).post('/api/simulation/run').set(H[who]).send({ kind, params }); const { RESPONSE_START } = await import('../../src/shared/response.js');
-    const r = await run('response', RESPONSE_START); expect(r.status).toBe(200); expect(r.body.result.need).toBe(8000); expect((await run('response', { ...RESPONSE_START, people: -5 })).status).toBe(422); expect((await run('response', RESPONSE_START, 'citizen1')).status).toBe(403); expect((await run('cyclone', { sid: 'NOPE', eastKm: 0, northKm: 0, strengthPct: 100, radiusKm: 40 })).status).toBe(422);
+    const run = (kind: string, params: object, who = 'distAuthA') =>
+      request(app).post('/api/simulation/run').set(H[who]).send({ kind, params });
+    const { RESPONSE_START } = await import('../../src/shared/response.js');
+    const r = await run('response', RESPONSE_START);
+    expect(r.status).toBe(200);
+    expect(r.body.result.need).toBe(8000);
+    expect((await run('response', { ...RESPONSE_START, people: -5 })).status).toBe(422);
+    expect((await run('response', RESPONSE_START, 'citizen1')).status).toBe(403);
+    expect(
+      (await run('cyclone', { sid: 'NOPE', eastKm: 0, northKm: 0, strengthPct: 100, radiusKm: 40 })).status,
+    ).toBe(422);
   });
 });
 
 describe('researcher role', () => {
   it('reads unreviewed gauge records and sees no reports, incidents or people', async () => {
-    const rows = (await admin(c => c.query(`SELECT permission_key p FROM role_permissions WHERE role_key='research_analyst' ORDER BY 1`))).rows.map((x: any) => x.p); expect(rows).toEqual(['ai.use', 'hydrology.validation.read', 'intel.read', 'simulation.access']);
+    const rows = (
+      await admin(c =>
+        c.query(`SELECT permission_key p FROM role_permissions WHERE role_key='research_analyst' ORDER BY 1`),
+      )
+    ).rows.map((x: any) => x.p);
+    expect(rows).toEqual(['ai.use', 'hydrology.validation.read', 'intel.read', 'simulation.access']);
   });
 });
 
 it('counts a tsunami height only where one was written down', async () => {
-  await admin(async c => { const id = (await c.query(`INSERT INTO data_sources (organisation, name, classification, is_synthetic) VALUES ('TEST Agency','TEST waves','third_party_observation',false) RETURNING id`)).rows[0].id;
-    await c.query(`INSERT INTO hazard_records (source_id, record_id, kind, observed_on, location, properties) SELECT $1, 'w'||i, 'tsunami_observation', '2004-12-26', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), CASE WHEN i = 1 THEN '{"heightM":3}' ELSE '{}' END::jsonb FROM generate_series(1,3) i`, [id]); });
-  const r = await request(app).post('/api/analysis/ask').send({ question: 'What happened in the 2004 tsunami?', lat: 13.1, lng: 80.2 }).buffer(true).parse((res, cb) => { let t = ''; res.on('data', d => (t += d)); res.on('end', () => cb(null, t)); });
-  const waves = String(r.body).split('\n').find(l => l.includes('water heights were measured')); expect(waves).toContain('"v":[1,3]');
+  await admin(async c => {
+    const id = (
+      await c.query(
+        `INSERT INTO data_sources (organisation, name, classification, is_synthetic) VALUES ('TEST Agency','TEST waves','third_party_observation',false) RETURNING id`,
+      )
+    ).rows[0].id;
+    await c.query(
+      `INSERT INTO hazard_records (source_id, record_id, kind, observed_on, location, properties) SELECT $1, 'w'||i, 'tsunami_observation', '2004-12-26', ST_SetSRID(ST_MakePoint(80.2,13.1),4326), CASE WHEN i = 1 THEN '{"heightM":3}' ELSE '{}' END::jsonb FROM generate_series(1,3) i`,
+      [id],
+    );
+  });
+  const r = await request(app)
+    .post('/api/analysis/ask')
+    .send({ question: 'What happened in the 2004 tsunami?', lat: 13.1, lng: 80.2 })
+    .buffer(true)
+    .parse((res, cb) => {
+      let t = '';
+      res.on('data', d => (t += d));
+      res.on('end', () => cb(null, t));
+    });
+  const waves = String(r.body)
+    .split('\n')
+    .find(l => l.includes('water heights were measured'));
+  expect(waves).toContain('"v":[1,3]');
 });

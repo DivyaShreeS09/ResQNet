@@ -1,7 +1,14 @@
 import type { OpenSources } from '../open/sources.js';
 import type { Queryable } from '../db/db.js';
 import type { RoutingProvider } from './routing.js';
-import { collectFacts, evidenceSchema, EVIDENCE_SYSTEM, groundStatements, selectFacts, type Fact } from './evidence.js';
+import {
+  collectFacts,
+  evidenceSchema,
+  EVIDENCE_SYSTEM,
+  groundStatements,
+  selectFacts,
+  type Fact,
+} from './evidence.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
 import { NOT_EMERGENCY } from '../../shared/nearby.js';
@@ -9,121 +16,1019 @@ import { choose, NOTICE, notices, placeNamed, read, relevance, together, WANT } 
 import { cellAt, metres } from '../../shared/geo.js';
 import type { TwinData } from '../../shared/twin.js';
 import type { PastEvent } from '../../shared/studio.js';
-import { fill, type AgentRun, type Analyst, type AnalysisEvent, type Finding, type Tool, type Verdict } from '../../shared/analysis.js';
+import {
+  fill,
+  type AgentRun,
+  type Analyst,
+  type AnalysisEvent,
+  type Finding,
+  type Tool,
+  type Verdict,
+} from '../../shared/analysis.js';
 
-export interface AnalysisDeps { open: OpenSources | null; service: <T>(f: (q: Queryable) => Promise<T>) => Promise<T>; caller: <T>(f: (q: Queryable) => Promise<T>) => Promise<T>; routing: RoutingProvider | null; twin: TwinData | null; now: () => Date; may: { reports: boolean; stock: boolean; hydrology: boolean; intel: boolean } }
-export interface Ask { question: string; lat: number; lng: number; name: string }
+export interface AnalysisDeps {
+  open: OpenSources | null;
+  service: <T>(f: (q: Queryable) => Promise<T>) => Promise<T>;
+  caller: <T>(f: (q: Queryable) => Promise<T>) => Promise<T>;
+  routing: RoutingProvider | null;
+  twin: TwinData | null;
+  now: () => Date;
+  may: { reports: boolean; stock: boolean; hydrology: boolean; intel: boolean };
+}
+export interface Ask {
+  question: string;
+  lat: number;
+  lng: number;
+  name: string;
+}
 const r1 = (n: number) => Math.round(n * 10) / 10;
-const TOOL_MS = 9000;   // a person in trouble must not wait for a slow source; its answer is kept for the next question
-class Bench {   // one agent's tools and findings; a tool that fails leaves a gap, never a guess
-  tools: Tool[] = []; findings: Finding[] = []; gaps: string[] = []; constructor(public agent: Analyst, private id: () => string) {}
-  next() { return this.id(); }
-  async use<T>(name: string, f: () => Promise<T>): Promise<T | null> { const t = performance.now(); try { const x = await Promise.race([f(), new Promise<never>((_, no) => { setTimeout(() => no({ reason: 'timeout' }), TOOL_MS).unref(); })]); this.tools.push({ name, ok: true, ms: Math.round(performance.now() - t), note: null }); return x; } catch (e) { this.tools.push({ name, ok: false, ms: Math.round(performance.now() - t), note: String((e as { reason?: string }).reason ?? 'failed').slice(0, 60) }); return null; } }
-  say(k: string, v: (string | number)[], source: string, nature: Finding['nature'], o: { at?: string | null; url?: string | null; weight?: number } = {}) { this.findings.push({ id: this.id(), agent: this.agent, k, v, source, nature, at: o.at ?? null, url: o.url ?? null, weight: o.weight ?? 1 }); }
+const TOOL_MS = 9000; // a person in trouble must not wait for a slow source; its answer is kept for the next question
+class Bench {
+  // one agent's tools and findings; a tool that fails leaves a gap, never a guess
+  tools: Tool[] = [];
+  findings: Finding[] = [];
+  gaps: string[] = [];
+  constructor(
+    public agent: Analyst,
+    private id: () => string,
+  ) {}
+  next() {
+    return this.id();
+  }
+  async use<T>(name: string, f: () => Promise<T>): Promise<T | null> {
+    const t = performance.now();
+    try {
+      const x = await Promise.race([
+        f(),
+        new Promise<never>((_, no) => {
+          setTimeout(() => no({ reason: 'timeout' }), TOOL_MS).unref();
+        }),
+      ]);
+      this.tools.push({ name, ok: true, ms: Math.round(performance.now() - t), note: null });
+      return x;
+    } catch (e) {
+      this.tools.push({
+        name,
+        ok: false,
+        ms: Math.round(performance.now() - t),
+        note: String((e as { reason?: string }).reason ?? 'failed').slice(0, 60),
+      });
+      return null;
+    }
+  }
+  say(
+    k: string,
+    v: (string | number)[],
+    source: string,
+    nature: Finding['nature'],
+    o: { at?: string | null; url?: string | null; weight?: number } = {},
+  ) {
+    this.findings.push({
+      id: this.id(),
+      agent: this.agent,
+      k,
+      v,
+      source,
+      nature,
+      at: o.at ?? null,
+      url: o.url ?? null,
+      weight: o.weight ?? 1,
+    });
+  }
 }
 const OSM = 'OpenStreetMap contributors';
 /** Hazards with no records here. Saying so is the answer. */
-const NONE: [RegExp, string][] = [[/landslide|land ?slip|mudslide|slope|நிலச்சரிவு|भूस्खलन|ഉരുൾപൊട്ട/i, 'ResQNet holds no records of landslides. The Geological Survey of India keeps the national landslide maps.'], [/lightning|மின்னல்/i, 'ResQNet holds no records of lightning strikes.'], [/chemical|industrial|toxic|refinery|nuclear/i, 'ResQNet holds no records of industrial or chemical accidents.'], [/erosion/i, 'ResQNet holds no records of coastal erosion.'], [/storm surge|surge height/i, 'ResQNet holds no records of storm surge heights.'], [/epidemic|cholera|dengue|disease|outbreak/i, 'ResQNet holds no records of disease outbreaks.'], [/drought|வறட்சி/i, 'ResQNet holds no records of declared droughts. The weather agent shows how dry the last 30 days were.']];
+const NONE: [RegExp, string][] = [
+  [
+    /landslide|land ?slip|mudslide|slope|நிலச்சரிவு|भूस्खलन|ഉരുൾപൊട്ട/i,
+    'ResQNet holds no records of landslides. The Geological Survey of India keeps the national landslide maps.',
+  ],
+  [/lightning|மின்னல்/i, 'ResQNet holds no records of lightning strikes.'],
+  [
+    /chemical|industrial|toxic|refinery|nuclear/i,
+    'ResQNet holds no records of industrial or chemical accidents.',
+  ],
+  [/erosion/i, 'ResQNet holds no records of coastal erosion.'],
+  [/storm surge|surge height/i, 'ResQNet holds no records of storm surge heights.'],
+  [/epidemic|cholera|dengue|disease|outbreak/i, 'ResQNet holds no records of disease outbreaks.'],
+  [
+    /drought|வறட்சி/i,
+    'ResQNet holds no records of declared droughts. The weather agent shows how dry the last 30 days were.',
+  ],
+];
 /** Everyday words that are also storm names in the lists. */
-const NOT_STORM = new Set('unnamed the and are was did has how what when here this that near rain wind road will can people water flood storm cyclone relief hospital centre there with from have your any past place sea river helen not named'.split(' '));
-const STORM_TA: Record<string, string> = { கஜா: 'gaja', ஓகி: 'ockhi', ஒக்கி: 'ockhi', நிவர்: 'nivar', புரெவி: 'burevi', வர்தா: 'vardah', மிக்ஜாம்: 'michaung', பெஞ்சல்: 'fengal', ஃபெங்கல்: 'fengal', தானே: 'thane' };
-type Work = (b: Bench, a: Ask, d: AnalysisDeps, m: Memo) => Promise<void>; interface Memo { rain24?: { mm: number; id: string }; rank?: { p: number; id: string }; flow?: { up: boolean; id: string }; low?: { id: string }; reportsFlood?: { n: number; id: string }; mapHosp?: { n: number; id: string }; listHosp?: { n: number; id: string }; gdacs?: { id: string; name: string }; weatherAt?: string; stale?: boolean }
+const NOT_STORM = new Set(
+  'unnamed the and are was did has how what when here this that near rain wind road will can people water flood storm cyclone relief hospital centre there with from have your any past place sea river helen not named'.split(
+    ' ',
+  ),
+);
+const STORM_TA: Record<string, string> = {
+  கஜா: 'gaja',
+  ஓகி: 'ockhi',
+  ஒக்கி: 'ockhi',
+  நிவர்: 'nivar',
+  புரெவி: 'burevi',
+  வர்தா: 'vardah',
+  மிக்ஜாம்: 'michaung',
+  பெஞ்சல்: 'fengal',
+  ஃபெங்கல்: 'fengal',
+  தானே: 'thane',
+};
+type Work = (b: Bench, a: Ask, d: AnalysisDeps, m: Memo) => Promise<void>;
+interface Memo {
+  rain24?: { mm: number; id: string };
+  rank?: { p: number; id: string };
+  flow?: { up: boolean; id: string };
+  low?: { id: string };
+  reportsFlood?: { n: number; id: string };
+  mapHosp?: { n: number; id: string };
+  listHosp?: { n: number; id: string };
+  gdacs?: { id: string; name: string };
+  weatherAt?: string;
+  stale?: boolean;
+}
 const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
   async weather(b, a, d, m) {
-    if (!d.open) { b.gaps.push('Open weather sources are switched off on this server.'); return; } const o = d.open;
-    const [w, n, rv, al] = await Promise.all([b.use('weather model', () => o.weather(a.lat, a.lng)), b.use('rain of earlier years', () => o.normal(a.lat, a.lng)), b.use('river flow model', () => o.rivers()), b.use('international alerts', () => o.alerts())]);
-    if (w) { const c = w.data.current, h = w.data.hourly, i = h.time.findIndex(t => t >= c.time.slice(0, 13)), sum = (k: number) => r1((h.precipitation as (number | null)[]).slice(i, i + k).reduce<number>((x, y) => x + (y ?? 0), 0)), S = 'Open-Meteo forecast model'; m.weatherAt = w.fetchedAt; m.stale = w.stale;
-      b.say('Now, by the model: {0}°C, humidity {1}%, wind {2} km/h, rain {3} mm in the last 15 minutes.', [c.temperatureC, c.humidityPct, Math.round(c.windKmh), c.rainMm], S, 'model', { at: c.time }); b.say('The model expects {0} mm of rain in 24 hours and {1} mm in 72 hours.', [sum(24), sum(72)], S, 'model', { at: w.fetchedAt, weight: 3 }); m.rain24 = { mm: sum(24), id: b.findings.at(-1)!.id };
-      const g = Math.max(...(h.wind_gusts_10m as (number | null)[]).slice(i, i + 48).map(x => x ?? 0)); b.say('Strongest gust expected in 48 hours: {0} km/h.', [Math.round(g)], S, 'model', { at: w.fetchedAt, weight: g > 60 ? 3 : 1 }); if (c.heatIndexC !== null && c.heatIndexC >= 32) b.say('The heat index is {0}°C now. Long work outside can cause heat exhaustion.', [c.heatIndexC], 'Rothfusz equation on Open-Meteo values', 'computed', { at: c.time, weight: 2 }); } else b.gaps.push('No current weather could be read.');
-    if (n?.data.last30Mm != null && n.data.percentile != null) { b.say('Last 30 days to {0}: {1} mm of rain. Of {2} earlier years, {3}% were drier in the same days.', [n.data.to, n.data.last30Mm, n.data.years, n.data.percentile], 'ERA5 reanalysis via Open-Meteo', 'model', { at: n.data.to, weight: 2 }); m.rank = { p: n.data.percentile, id: b.findings.at(-1)!.id }; } else b.gaps.push('The rain of earlier years could not be read, so this month cannot be compared.');
-    if (rv) { const near = [...rv.data].sort((x, y) => metres(a.lat, a.lng, x.lat, x.lng) - metres(a.lat, a.lng, y.lat, y.lng))[0], km = metres(a.lat, a.lng, near.lat, near.lng) / 1000; if (km < 90) { const today = new Date(d.now().getTime() + 330 * 60_000).toISOString().slice(0, 10), i = near.time.indexOf(today), cur = near.flow[i], later = near.flow.slice(i, i + 7).filter((x): x is number => x !== null), top = Math.max(...later); if (cur != null) { b.say('Modelled flow of the {0} river: {1} m³/s today, up to {2} m³/s in the next week.', [near.river, r1(cur), r1(top)], 'GloFAS via Open-Meteo', 'model', { at: today, weight: 2 }); m.flow = { up: top > cur * 1.5 && top - cur > 5, id: b.findings.at(-1)!.id }; } } }
-    if (/\bair\b|pollut|smog|breath|dust|smoke/i.test(a.question)) { const q = await b.use('air quality model', () => o.air(a.lat, a.lng)); if (q?.data.pm25 != null) b.say('Fine dust in the air by the model: {0} µg/m³ now. The World Health Organization advises no more than 15 on average over a day.', [r1(q.data.pm25)], 'CAMS via Open-Meteo', 'model', { at: q.data.time, weight: 3 }); }
-    const cur = al?.data.filter(x => x.current) ?? []; if (cur.length) { b.say('An international system lists a current event for India: {0} ({1}).', [cur[0].name, cur[0].level], 'GDACS', 'record', { at: cur[0].from, url: cur[0].url, weight: 3 }); m.gdacs = { id: b.findings.at(-1)!.id, name: cur[0].name }; }
-    if (d.may.hydrology) { const g = await b.use('river gauge records', () => d.service(async q => (await q.query(`SELECT s.name, round(ST_Distance(s.location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography)/1000)::int km, o.value, o.observed_local::text t FROM hydro_stations s JOIN LATERAL (SELECT value, observed_local FROM hydro_observations WHERE station_id=s.id ORDER BY observed_local DESC LIMIT 1) o ON true WHERE s.quantity='river_water_level_m' ORDER BY s.location <-> ST_SetSRID(ST_MakePoint($1,$2),4326) LIMIT 1`, [a.lng, a.lat])).rows[0])); if (g) b.say('Nearest river gauge on record: {0}, {1} km away. Its newest held reading is {2} m on {3}. It is unapproved and has no danger level.', [g.name, g.km, g.value, String(g.t).slice(0, 10)], 'National Water Data Portal (validation copy)', 'record', { at: String(g.t).slice(0, 10), weight: 2 }); }
+    if (!d.open) {
+      b.gaps.push('Open weather sources are switched off on this server.');
+      return;
+    }
+    const o = d.open;
+    const [w, n, rv, al] = await Promise.all([
+      b.use('weather model', () => o.weather(a.lat, a.lng)),
+      b.use('rain of earlier years', () => o.normal(a.lat, a.lng)),
+      b.use('river flow model', () => o.rivers()),
+      b.use('international alerts', () => o.alerts()),
+    ]);
+    if (w) {
+      const c = w.data.current,
+        h = w.data.hourly,
+        i = h.time.findIndex(t => t >= c.time.slice(0, 13)),
+        sum = (k: number) =>
+          r1(
+            (h.precipitation as (number | null)[]).slice(i, i + k).reduce<number>((x, y) => x + (y ?? 0), 0),
+          ),
+        S = 'Open-Meteo forecast model';
+      m.weatherAt = w.fetchedAt;
+      m.stale = w.stale;
+      b.say(
+        'Now, by the model: {0}°C, humidity {1}%, wind {2} km/h, rain {3} mm in the last 15 minutes.',
+        [c.temperatureC, c.humidityPct, Math.round(c.windKmh), c.rainMm],
+        S,
+        'model',
+        { at: c.time },
+      );
+      b.say(
+        'The model expects {0} mm of rain in 24 hours and {1} mm in 72 hours.',
+        [sum(24), sum(72)],
+        S,
+        'model',
+        { at: w.fetchedAt, weight: 3 },
+      );
+      m.rain24 = { mm: sum(24), id: b.findings.at(-1)!.id };
+      const g = Math.max(...(h.wind_gusts_10m as (number | null)[]).slice(i, i + 48).map(x => x ?? 0));
+      b.say('Strongest gust expected in 48 hours: {0} km/h.', [Math.round(g)], S, 'model', {
+        at: w.fetchedAt,
+        weight: g > 60 ? 3 : 1,
+      });
+      if (c.heatIndexC !== null && c.heatIndexC >= 32)
+        b.say(
+          'The heat index is {0}°C now. Long work outside can cause heat exhaustion.',
+          [c.heatIndexC],
+          'Rothfusz equation on Open-Meteo values',
+          'computed',
+          { at: c.time, weight: 2 },
+        );
+    } else b.gaps.push('No current weather could be read.');
+    if (n?.data.last30Mm != null && n.data.percentile != null) {
+      b.say(
+        'Last 30 days to {0}: {1} mm of rain. Of {2} earlier years, {3}% were drier in the same days.',
+        [n.data.to, n.data.last30Mm, n.data.years, n.data.percentile],
+        'ERA5 reanalysis via Open-Meteo',
+        'model',
+        { at: n.data.to, weight: 2 },
+      );
+      m.rank = { p: n.data.percentile, id: b.findings.at(-1)!.id };
+    } else b.gaps.push('The rain of earlier years could not be read, so this month cannot be compared.');
+    if (rv) {
+      const near = [...rv.data].sort(
+          (x, y) => metres(a.lat, a.lng, x.lat, x.lng) - metres(a.lat, a.lng, y.lat, y.lng),
+        )[0],
+        km = metres(a.lat, a.lng, near.lat, near.lng) / 1000;
+      if (km < 90) {
+        const today = new Date(d.now().getTime() + 330 * 60_000).toISOString().slice(0, 10),
+          i = near.time.indexOf(today),
+          cur = near.flow[i],
+          later = near.flow.slice(i, i + 7).filter((x): x is number => x !== null),
+          top = Math.max(...later);
+        if (cur != null) {
+          b.say(
+            'Modelled flow of the {0} river: {1} m³/s today, up to {2} m³/s in the next week.',
+            [near.river, r1(cur), r1(top)],
+            'GloFAS via Open-Meteo',
+            'model',
+            { at: today, weight: 2 },
+          );
+          m.flow = { up: top > cur * 1.5 && top - cur > 5, id: b.findings.at(-1)!.id };
+        }
+      }
+    }
+    if (/\bair\b|pollut|smog|breath|dust|smoke/i.test(a.question)) {
+      const q = await b.use('air quality model', () => o.air(a.lat, a.lng));
+      if (q?.data.pm25 != null)
+        b.say(
+          'Fine dust in the air by the model: {0} µg/m³ now. The World Health Organization advises no more than 15 on average over a day.',
+          [r1(q.data.pm25)],
+          'CAMS via Open-Meteo',
+          'model',
+          { at: q.data.time, weight: 3 },
+        );
+    }
+    const cur = al?.data.filter(x => x.current) ?? [];
+    if (cur.length) {
+      b.say(
+        'An international system lists a current event for India: {0} ({1}).',
+        [cur[0].name, cur[0].level],
+        'GDACS',
+        'record',
+        { at: cur[0].from, url: cur[0].url, weight: 3 },
+      );
+      m.gdacs = { id: b.findings.at(-1)!.id, name: cur[0].name };
+    }
+    if (d.may.hydrology) {
+      const g = await b.use('river gauge records', () =>
+        d.service(
+          async q =>
+            (
+              await q.query(
+                `SELECT s.name, round(ST_Distance(s.location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography)/1000)::int km, o.value, o.observed_local::text t FROM hydro_stations s JOIN LATERAL (SELECT value, observed_local FROM hydro_observations WHERE station_id=s.id ORDER BY observed_local DESC LIMIT 1) o ON true WHERE s.quantity='river_water_level_m' ORDER BY s.location <-> ST_SetSRID(ST_MakePoint($1,$2),4326) LIMIT 1`,
+                [a.lng, a.lat],
+              )
+            ).rows[0],
+        ),
+      );
+      if (g)
+        b.say(
+          'Nearest river gauge on record: {0}, {1} km away. Its newest held reading is {2} m on {3}. It is unapproved and has no danger level.',
+          [g.name, g.km, g.value, String(g.t).slice(0, 10)],
+          'National Water Data Portal (validation copy)',
+          'record',
+          { at: String(g.t).slice(0, 10), weight: 2 },
+        );
+    }
     b.gaps.push('No live river or rain gauge is connected.');
   },
   async place(b, a, d, m) {
-    const p = [a.lng, a.lat], rows = await b.use('street map', () => d.service(async q => (await q.query(`SELECT DISTINCT ON (kind) kind, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM (SELECT kind, name, location FROM osm_places WHERE kind = ANY('{hospital,pharmacy,police,fire_station}') AND NOT (kind='hospital' AND (coalesce(care,'') = 'special' OR name ~* '${NOT_EMERGENCY}')) AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x ORDER BY kind, m`, p)).rows as { kind: string; name: string; m: number }[]));
-    const NAME: Record<string, string> = { hospital: 'Nearest mapped hospital: {0}, {1} km in a straight line.', pharmacy: 'Nearest mapped pharmacy: {0}, {1} km in a straight line.', police: 'Nearest mapped police station: {0}, {1} km in a straight line.', fire_station: 'Nearest mapped fire station: {0}, {1} km in a straight line.' };
-    if (rows) for (const k of ['hospital', 'pharmacy', 'police', 'fire_station']) { const x = rows.find(r => r.kind === k); if (x) b.say(NAME[k], [x.name, r1(x.m / 1000)], OSM, 'map', { weight: k === 'hospital' ? 2 : 1 }); if (x && k === 'hospital') b.gaps.push('No official list says which hospitals take emergencies; the map marks only some. Phone 108 or 112 first.'); if (!x) b.gaps.push('Not every kind of help is on the volunteer map near here.'); }
-    const MISSING: [string, RegExp, string][] = [['fire_station', /fire ?(station|brigade|service|engine)|தீயணைப்பு/i, 'No fire station is on the volunteer map within about 25 km. There may still be one. For a fire call 101.'], ['police', /police|காவல்|पुलिस|పోలీసు|പോലീസ്|ಪೊಲೀಸ್/i, 'No police station is on the volunteer map within about 25 km. There may still be one. For the police call 100 or 112.'], ['pharmacy', /pharmac|chemist|medicine|மருந்த|marun(th|dh|t|d)u|दवा|మందుల/i, 'No pharmacy is on the volunteer map within about 25 km. There may still be one.']];
-    if (rows) for (const [k, asked, say] of MISSING) if (asked.test(a.question) && !rows.some(r => r.kind === k)) b.say(say, [], OSM, 'map', { weight: 8 });
-    const cared = await b.use('hospitals marked for emergencies', () => d.service(async q => (await q.query(`SELECT DISTINCT ON (care) care, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM osm_places WHERE kind='hospital' AND care IN ('emergency','public') AND name !~* '${NOT_EMERGENCY}' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.45) ORDER BY care, m`, p)).rows as { care: 'emergency' | 'public'; name: string; m: number }[]));
-    const CARED = { emergency: 'Nearest hospital that volunteers marked as taking emergencies: {0}, {1} km in a straight line.', public: 'Nearest mapped government hospital: {0}, {1} km in a straight line.' }; for (const x of (cared ?? []).sort((x, y) => x.m - y.m)) b.findings.push({ id: b.next(), agent: 'place', k: CARED[x.care], v: [x.name, r1(x.m / 1000)], source: OSM, nature: 'map', at: null, url: null, weight: 4 });
-    const cnt = await b.use('count of hospitals', () => d.service(async q => (await q.query(`SELECT count(*) FILTER (WHERE kind='hospital')::int h, count(*) FILTER (WHERE kind='school')::int s FROM osm_places WHERE kind IN ('hospital','school') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.045)`, p)).rows[0])); if (cnt) { b.say('Mapped within about 5 km: {0} hospitals and {1} schools.', [cnt.h, cnt.s], OSM, 'map'); m.mapHosp = { n: cnt.h, id: b.findings.at(-1)!.id }; }
-    const t = d.twin, c = t ? cellAt(t, a.lat, a.lng) : -1; if (t && c >= 0) { const R = Math.round(1000 / (t.stepDeg * 111_195)); let lower = 0, all = 0; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const i = c + y * t.width + x; if (x * x + y * y > R * R || i < 0 || i >= t.grid.length) continue; all++; if (t.grid[i] < t.grid[c]) lower++; } const pc = Math.round(100 * lower / all); b.tools.push({ name: 'terrain', ok: true, ms: 0, note: null });
-      b.say('The ground here is about {0} m above the sea. {1}% of the ground within 1 km is lower.', [r1(t.grid[c] / 10), pc], 'Copernicus GLO-30 elevation', 'computed', { weight: pc < 25 ? 3 : 1 }); if (pc < 25) m.low = { id: b.findings.at(-1)!.id };
-      const r = t.radar2015; if (r) { let wet = 0, n = 0; const k = Math.round(1000 / (r.stepDeg * 111_195)), y0 = Math.floor((t.north - a.lat) / r.stepDeg), x0 = Math.floor((a.lng - t.west) / r.stepDeg); for (let y = -k; y <= k; y++) for (let x = -k; x <= k; x++) { const yy = y0 + y, xx = x0 + x; if (yy < 0 || xx < 0 || yy >= r.height || xx >= r.width) continue; n++; if (r.mask[yy * r.width + xx]) wet++; } if (n) b.say('In November and December 2015 radar saw new open water on {0}% of the ground within about 1 km. It misses water between buildings.', [r1(100 * wet / n)], 'Sentinel-1, processed by ResQNet', 'satellite', { at: '2015-12', weight: 2 }); }
+    const p = [a.lng, a.lat],
+      rows = await b.use('street map', () =>
+        d.service(
+          async q =>
+            (
+              await q.query(
+                `SELECT DISTINCT ON (kind) kind, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM (SELECT kind, name, location FROM osm_places WHERE kind = ANY('{hospital,pharmacy,police,fire_station}') AND NOT (kind='hospital' AND (coalesce(care,'') = 'special' OR name ~* '${NOT_EMERGENCY}')) AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x ORDER BY kind, m`,
+                p,
+              )
+            ).rows as { kind: string; name: string; m: number }[],
+        ),
+      );
+    const NAME: Record<string, string> = {
+      hospital: 'Nearest mapped hospital: {0}, {1} km in a straight line.',
+      pharmacy: 'Nearest mapped pharmacy: {0}, {1} km in a straight line.',
+      police: 'Nearest mapped police station: {0}, {1} km in a straight line.',
+      fire_station: 'Nearest mapped fire station: {0}, {1} km in a straight line.',
+    };
+    if (rows)
+      for (const k of ['hospital', 'pharmacy', 'police', 'fire_station']) {
+        const x = rows.find(r => r.kind === k);
+        if (x) b.say(NAME[k], [x.name, r1(x.m / 1000)], OSM, 'map', { weight: k === 'hospital' ? 2 : 1 });
+        if (x && k === 'hospital')
+          b.gaps.push(
+            'No official list says which hospitals take emergencies; the map marks only some. Phone 108 or 112 first.',
+          );
+        if (!x) b.gaps.push('Not every kind of help is on the volunteer map near here.');
+      }
+    const MISSING: [string, RegExp, string][] = [
+      [
+        'fire_station',
+        /fire ?(station|brigade|service|engine)|தீயணைப்பு/i,
+        'No fire station is on the volunteer map within about 25 km. There may still be one. For a fire call 101.',
+      ],
+      [
+        'police',
+        /police|காவல்|पुलिस|పోలీసు|പോലീസ്|ಪೊಲೀಸ್/i,
+        'No police station is on the volunteer map within about 25 km. There may still be one. For the police call 100 or 112.',
+      ],
+      [
+        'pharmacy',
+        /pharmac|chemist|medicine|மருந்த|marun(th|dh|t|d)u|दवा|మందుల/i,
+        'No pharmacy is on the volunteer map within about 25 km. There may still be one.',
+      ],
+    ];
+    if (rows)
+      for (const [k, asked, say] of MISSING)
+        if (asked.test(a.question) && !rows.some(r => r.kind === k))
+          b.say(say, [], OSM, 'map', { weight: 8 });
+    const cared = await b.use('hospitals marked for emergencies', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT DISTINCT ON (care) care, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM osm_places WHERE kind='hospital' AND care IN ('emergency','public') AND name !~* '${NOT_EMERGENCY}' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.45) ORDER BY care, m`,
+              p,
+            )
+          ).rows as { care: 'emergency' | 'public'; name: string; m: number }[],
+      ),
+    );
+    const CARED = {
+      emergency:
+        'Nearest hospital that volunteers marked as taking emergencies: {0}, {1} km in a straight line.',
+      public: 'Nearest mapped government hospital: {0}, {1} km in a straight line.',
+    };
+    for (const x of (cared ?? []).sort((x, y) => x.m - y.m))
+      b.findings.push({
+        id: b.next(),
+        agent: 'place',
+        k: CARED[x.care],
+        v: [x.name, r1(x.m / 1000)],
+        source: OSM,
+        nature: 'map',
+        at: null,
+        url: null,
+        weight: 4,
+      });
+    const cnt = await b.use('count of hospitals', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT count(*) FILTER (WHERE kind='hospital')::int h, count(*) FILTER (WHERE kind='school')::int s FROM osm_places WHERE kind IN ('hospital','school') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.045)`,
+              p,
+            )
+          ).rows[0],
+      ),
+    );
+    if (cnt) {
+      b.say('Mapped within about 5 km: {0} hospitals and {1} schools.', [cnt.h, cnt.s], OSM, 'map');
+      m.mapHosp = { n: cnt.h, id: b.findings.at(-1)!.id };
+    }
+    const t = d.twin,
+      c = t ? cellAt(t, a.lat, a.lng) : -1;
+    if (t && c >= 0) {
+      const R = Math.round(1000 / (t.stepDeg * 111_195));
+      let lower = 0,
+        all = 0;
+      for (let y = -R; y <= R; y++)
+        for (let x = -R; x <= R; x++) {
+          const i = c + y * t.width + x;
+          if (x * x + y * y > R * R || i < 0 || i >= t.grid.length) continue;
+          all++;
+          if (t.grid[i] < t.grid[c]) lower++;
+        }
+      const pc = Math.round((100 * lower) / all);
+      b.tools.push({ name: 'terrain', ok: true, ms: 0, note: null });
+      b.say(
+        'The ground here is about {0} m above the sea. {1}% of the ground within 1 km is lower.',
+        [r1(t.grid[c] / 10), pc],
+        'Copernicus GLO-30 elevation',
+        'computed',
+        { weight: pc < 25 ? 3 : 1 },
+      );
+      if (pc < 25) m.low = { id: b.findings.at(-1)!.id };
+      const r = t.radar2015;
+      if (r) {
+        let wet = 0,
+          n = 0;
+        const k = Math.round(1000 / (r.stepDeg * 111_195)),
+          y0 = Math.floor((t.north - a.lat) / r.stepDeg),
+          x0 = Math.floor((a.lng - t.west) / r.stepDeg);
+        for (let y = -k; y <= k; y++)
+          for (let x = -k; x <= k; x++) {
+            const yy = y0 + y,
+              xx = x0 + x;
+            if (yy < 0 || xx < 0 || yy >= r.height || xx >= r.width) continue;
+            n++;
+            if (r.mask[yy * r.width + xx]) wet++;
+          }
+        if (n)
+          b.say(
+            'In November and December 2015 radar saw new open water on {0}% of the ground within about 1 km. It misses water between buildings.',
+            [r1((100 * wet) / n)],
+            'Sentinel-1, processed by ResQNet',
+            'satellite',
+            { at: '2015-12', weight: 2 },
+          );
+      }
     } else b.gaps.push('Ground heights are held only for the Chennai area.');
   },
   async network(b, a, d) {
-    const r = await b.use('street map', () => d.service(async q => (await q.query(`SELECT kind, count(*)::int n, (array_agg(name ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)))[1] AS name FROM osm_places WHERE kind = ANY('{power,waterworks,telecom,bridge,rail}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.045) GROUP BY 1`, [a.lng, a.lat])).rows as { kind: string; n: number; name: string }[]));
-    if (r) { const n = (k: string) => r.find(x => x.kind === k)?.n ?? 0; b.say('Mapped within about 5 km: {0} power sites, {1} water works, {2} telephone sites, {3} named bridges and {4} railway or metro stations.', [n('power'), n('waterworks'), n('telecom'), n('bridge'), n('rail')], OSM, 'map'); }
-    const h = await b.use('nearest hospitals', () => d.service(async q => (await q.query(`SELECT name, lat, lng FROM (SELECT name, care, ST_Y(location) lat, ST_X(location) lng, row_number() OVER (ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) n, row_number() OVER (PARTITION BY care ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) k FROM osm_places WHERE kind='hospital' AND coalesce(care,'') <> 'special' AND name !~* '${NOT_EMERGENCY}' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x WHERE (care IN ('emergency','public') AND k <= 2) OR n = 1 ORDER BY n LIMIT 5`, [a.lng, a.lat])).rows as { name: string; lat: number; lng: number }[]));
-    if (d.routing?.plan && h?.length) { const go = await b.use('street routing', () => Promise.all(h.map(async x => ({ x, p: await d.routing!.plan!([a.lat, a.lng], [x.lat, x.lng], [], 'auto') })))); const ok = go?.filter(g => g.p?.options.length).sort((x, y) => x.p!.options[0].durationS - y.p!.options[0].durationS) ?? [];
-      if (ok[0]) { const o = ok[0].p!.options[0], alt = ok[0].p!.options.length; b.say('Quickest of the nearest hospitals by road: {0}, {1} km, about {2} min without traffic. Flooding and closures are not known.', [ok[0].x.name, r1(o.distanceM / 1000), Math.max(1, Math.round(o.durationS / 60))], 'Valhalla on OpenStreetMap', 'computed', { weight: 3 }); if (alt === 1) b.say('Only one way there was found by the route engine.', [], 'Valhalla on OpenStreetMap', 'computed', { weight: 2 }); } } else if (!d.routing) b.gaps.push('No route engine is running.');
+    const r = await b.use('street map', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT kind, count(*)::int n, (array_agg(name ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)))[1] AS name FROM osm_places WHERE kind = ANY('{power,waterworks,telecom,bridge,rail}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.045) GROUP BY 1`,
+              [a.lng, a.lat],
+            )
+          ).rows as { kind: string; n: number; name: string }[],
+      ),
+    );
+    if (r) {
+      const n = (k: string) => r.find(x => x.kind === k)?.n ?? 0;
+      b.say(
+        'Mapped within about 5 km: {0} power sites, {1} water works, {2} telephone sites, {3} named bridges and {4} railway or metro stations.',
+        [n('power'), n('waterworks'), n('telecom'), n('bridge'), n('rail')],
+        OSM,
+        'map',
+      );
+    }
+    const h = await b.use('nearest hospitals', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT name, lat, lng FROM (SELECT name, care, ST_Y(location) lat, ST_X(location) lng, row_number() OVER (ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) n, row_number() OVER (PARTITION BY care ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) k FROM osm_places WHERE kind='hospital' AND coalesce(care,'') <> 'special' AND name !~* '${NOT_EMERGENCY}' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x WHERE (care IN ('emergency','public') AND k <= 2) OR n = 1 ORDER BY n LIMIT 5`,
+              [a.lng, a.lat],
+            )
+          ).rows as { name: string; lat: number; lng: number }[],
+      ),
+    );
+    if (d.routing?.plan && h?.length) {
+      const go = await b.use('street routing', () =>
+        Promise.all(
+          h.map(async x => ({ x, p: await d.routing!.plan!([a.lat, a.lng], [x.lat, x.lng], [], 'auto') })),
+        ),
+      );
+      const ok =
+        go
+          ?.filter(g => g.p?.options.length)
+          .sort((x, y) => x.p!.options[0].durationS - y.p!.options[0].durationS) ?? [];
+      if (ok[0]) {
+        const o = ok[0].p!.options[0],
+          alt = ok[0].p!.options.length;
+        b.say(
+          'Quickest of the nearest hospitals by road: {0}, {1} km, about {2} min without traffic. Flooding and closures are not known.',
+          [ok[0].x.name, r1(o.distanceM / 1000), Math.max(1, Math.round(o.durationS / 60))],
+          'Valhalla on OpenStreetMap',
+          'computed',
+          { weight: 3 },
+        );
+        if (alt === 1)
+          b.say(
+            'Only one way there was found by the route engine.',
+            [],
+            'Valhalla on OpenStreetMap',
+            'computed',
+            { weight: 2 },
+          );
+      }
+    } else if (!d.routing) b.gaps.push('No route engine is running.');
     b.gaps.push('No live road closures, power cuts or traffic are connected.');
   },
   async history(b, a, d) {
-    const ev = await b.use('past events', () => d.service(async q => (await q.query(`SELECT e.slug, e.name, e.starts_on::text AS "startsOn", e.ends_on::text AS "endsOn", e.hazards, e.areas, e.facts, e.uncertainty, (SELECT string_agg(organisation, '; ') FROM hazard_event_references r WHERE r.event_id = e.id) AS source FROM hazard_events e`)).rows as PastEvent[]));
-    const q = a.question.toLowerCase(), hazards = [/cyclone|storm|wind|புயல்/.test(q) && 'cyclone', /flood|water|வெள்ள/.test(q) && 'urban_flood', /flood|rain|மழை|வெள்ள/.test(q) && 'heavy_rain', /tsunami|சுனாமி/.test(q) && 'tsunami', /quake|நிலநடு/.test(q) && 'earthquake'].filter((x): x is string => Boolean(x)), year = /(19|20)\d\d/.exec(q)?.[0];
-    const stormOf = (x: PastEvent) => /cyclone (\w+)/i.exec(x.name)?.[1].toLowerCase() ?? '', words = [...new Set([...(q.match(/[a-z]{3,}/g) ?? []), ...Object.entries(STORM_TA).filter(([k]) => q.includes(k)).map(([, v]) => v)])].map(w => (w === 'okhi' ? 'ockhi' : w)), byName = (ev ?? []).filter(x => stormOf(x) && words.includes(stormOf(x)));
-    if (ev) { const near = metres(a.lat, a.lng, 13.08, 80.27) < 60_000 ? 'Chennai' : a.name || 'Tamil Nadu', ms = matchEvents({ hazards: hazards.length ? hazards : ['urban_flood', 'heavy_rain', 'cyclone'], month: d.now().getMonth() + 1, windKmh: null, area: near }, ev), list = year ? ev.filter(x => x.startsOn.startsWith(year) || x.endsOn.startsWith(year)).slice(0, 2) : byName.length ? byName.slice(0, 2) : ms.slice(0, 2); for (const x of list) { b.say('Past event: {0}, {1} to {2}. {3}', [x.name, x.startsOn, x.endsOn, x.facts[0]?.statement ?? ''], x.source ?? 'cited public documents', 'record', { at: x.startsOn, weight: year || byName.length ? 5 : 2 }); if (year || byName.length) for (const f of x.facts.slice(1, 4)) b.say('{0}: {1}', [x.name, f.statement], x.source ?? 'cited public documents', 'record', { at: x.startsOn, weight: 3 }); } if (!list.length) b.gaps.push('No written-up past event matches this question.'); }
-    const own = words.filter(w => !NOT_STORM.has(w)).map(w => w.toUpperCase()), tr = own.length ? await b.use('storm by name', () => d.service(async c => (await c.query(`SELECT max(properties->>'name') AS name, min(observed_on)::text a, max(observed_on)::text b, max(greatest((properties->>'windNewDelhiKt')::float, (properties->>'windUsaKt')::float)) AS kt, round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))/1000)::int km FROM hazard_records WHERE kind='cyclone_position' AND observed_on > '1960-01-01' AND upper(properties->>'name') = ANY($3) GROUP BY properties->>'sid' HAVING min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography)) < 1500000 ORDER BY 2 DESC LIMIT 2`, [a.lng, a.lat, own])).rows as { name: string; a: string; b: string; kt: number | null; km: number }[])) : null;
-    for (const x of tr ?? []) if (x.kt !== null) b.say('Storm {0}, {1} to {2}: its recorded centre came within {3} km of here. Strongest wind on its whole path: {4} km/h.', [x.name[0] + x.name.slice(1).toLowerCase(), x.a, x.b, x.km, Math.round(x.kt * 1.852)], 'NOAA IBTrACS', 'record', { at: x.a, weight: 6 });
-    const st = await b.use('storm tracks', () => d.service(async c => (await c.query(`SELECT count(*)::int n, (array_agg(name ORDER BY d DESC))[1] AS name, (array_agg(d::text ORDER BY d DESC))[1] AS d FROM (SELECT properties->>'sid' sid, max(properties->>'name') AS name, min(observed_on) d FROM hazard_records WHERE kind='cyclone_position' AND observed_on > '1980-01-01' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 1.35) GROUP BY 1) x`, [a.lng, a.lat])).rows[0]));
-    if (st?.n) b.say('Since 1980, {0} recorded storms passed within about 150 km. The latest was {1}, {2}.', [st.n, st.name && !/unnamed/i.test(st.name) ? st.name[0] + st.name.slice(1).toLowerCase() : 'without a name', st.d], 'NOAA IBTrACS', 'record', { at: st.d, weight: 2 }); else if (st) b.say('No recorded storm centre passed within about 150 km since 1980.', [], 'NOAA IBTrACS', 'record');
-    if (/tsunami|சுனாமி|2004/.test(q)) { const w = await b.use('tsunami heights', () => d.service(async c => (await c.query(`SELECT count(*)::int n, max((properties->>'heightM')::float) AS top FROM hazard_records WHERE kind='tsunami_observation' AND properties->>'heightM' IS NOT NULL AND observed_on='2004-12-26' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.27)`, [a.lng, a.lat])).rows[0])); if (w?.n) b.say('Tsunami of 26 December 2004: {0} water heights were measured within about 30 km, up to {1} m.', [w.n, r1(w.top)], 'NOAA tsunami database', 'record', { at: '2004-12-26', weight: 5 }); }
-    if (/quake|tremor|நிலநடு|nilanadu|भूकंप|భూకంప|ഭൂകമ്പ|ಭೂಕಂಪ/i.test(q)) { const e = await b.use('earthquake records', () => d.service(async c => (await c.query(`SELECT count(*)::int n, min(observed_on)::text a, (array_agg(properties->>'magnitude' ORDER BY (properties->>'magnitude')::float DESC))[1] AS mag, (array_agg(observed_on::text ORDER BY (properties->>'magnitude')::float DESC))[1] AS d FROM hazard_records WHERE kind='earthquake' AND properties->>'magnitude' IS NOT NULL AND ST_DWithin(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography, 300000)`, [a.lng, a.lat])).rows[0]));
-      if (e?.n) b.say('The earthquake lists held here show {1} within 300 km, the first in {0}. The strongest was magnitude {2} on {3}. Older and smaller ones can be missing.', [e.a.slice(0, 4), e.n, e.mag, e.d], 'National Center for Seismology and US Geological Survey', 'record', { at: e.d, weight: 5 }); else if (e) b.say('The earthquake lists held here show none within 300 km. Older and smaller ones can be missing.', [], 'National Center for Seismology and US Geological Survey', 'record', { weight: 5 }); }
-    if (/(forest|wild|bush|crop) ?fires?|காட்டுத்/i.test(q)) { const e = await b.use('heat detection records', () => d.service(async c => (await c.query(`SELECT count(*)::int n, max(observed_on)::text d FROM hazard_records WHERE kind='fire_detection' AND observed_on >= '2019-01-01' AND ST_DWithin(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography, 25000)`, [a.lng, a.lat])).rows[0])); if (e) b.say('Satellites recorded {0} heat detections within 25 km from 2019 to 2025. Each may be a forest fire, crop burning or industry.', [e.n], 'NASA (VIIRS satellite sensor)', 'satellite', { at: e.d, weight: 5 }); }
-    for (const [r, k] of NONE) if (r.test(q)) b.say(k, [], 'ResQNet hazard register', 'record', { weight: 5 });
-    if (d.may.intel) { const f = await b.use('stored evidence', () => d.service(q2 => collectFacts(q2, d.may.hydrology))); if (f) for (const x of selectFacts(a.question, f, 4).filter(x => x.topic !== 'past events' && x.topic !== 'coverage')) b.say(x.text.replace(/[{}]/g, ''), [], x.source, 'record', { weight: 2 }); }
+    const ev = await b.use('past events', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT e.slug, e.name, e.starts_on::text AS "startsOn", e.ends_on::text AS "endsOn", e.hazards, e.areas, e.facts, e.uncertainty, (SELECT string_agg(organisation, '; ') FROM hazard_event_references r WHERE r.event_id = e.id) AS source FROM hazard_events e`,
+            )
+          ).rows as PastEvent[],
+      ),
+    );
+    const q = a.question.toLowerCase(),
+      hazards = [
+        /cyclone|storm|wind|புயல்/.test(q) && 'cyclone',
+        /flood|water|வெள்ள/.test(q) && 'urban_flood',
+        /flood|rain|மழை|வெள்ள/.test(q) && 'heavy_rain',
+        /tsunami|சுனாமி/.test(q) && 'tsunami',
+        /quake|நிலநடு/.test(q) && 'earthquake',
+      ].filter((x): x is string => Boolean(x)),
+      year = /(19|20)\d\d/.exec(q)?.[0];
+    const stormOf = (x: PastEvent) => /cyclone (\w+)/i.exec(x.name)?.[1].toLowerCase() ?? '',
+      words = [
+        ...new Set([
+          ...(q.match(/[a-z]{3,}/g) ?? []),
+          ...Object.entries(STORM_TA)
+            .filter(([k]) => q.includes(k))
+            .map(([, v]) => v),
+        ]),
+      ].map(w => (w === 'okhi' ? 'ockhi' : w)),
+      byName = (ev ?? []).filter(x => stormOf(x) && words.includes(stormOf(x)));
+    if (ev) {
+      const near = metres(a.lat, a.lng, 13.08, 80.27) < 60_000 ? 'Chennai' : a.name || 'Tamil Nadu',
+        ms = matchEvents(
+          {
+            hazards: hazards.length ? hazards : ['urban_flood', 'heavy_rain', 'cyclone'],
+            month: d.now().getMonth() + 1,
+            windKmh: null,
+            area: near,
+          },
+          ev,
+        ),
+        list = year
+          ? ev.filter(x => x.startsOn.startsWith(year) || x.endsOn.startsWith(year)).slice(0, 2)
+          : byName.length
+            ? byName.slice(0, 2)
+            : ms.slice(0, 2);
+      for (const x of list) {
+        b.say(
+          'Past event: {0}, {1} to {2}. {3}',
+          [x.name, x.startsOn, x.endsOn, x.facts[0]?.statement ?? ''],
+          x.source ?? 'cited public documents',
+          'record',
+          { at: x.startsOn, weight: year || byName.length ? 5 : 2 },
+        );
+        if (year || byName.length)
+          for (const f of x.facts.slice(1, 4))
+            b.say('{0}: {1}', [x.name, f.statement], x.source ?? 'cited public documents', 'record', {
+              at: x.startsOn,
+              weight: 3,
+            });
+      }
+      if (!list.length) b.gaps.push('No written-up past event matches this question.');
+    }
+    const own = words.filter(w => !NOT_STORM.has(w)).map(w => w.toUpperCase()),
+      tr = own.length
+        ? await b.use('storm by name', () =>
+            d.service(
+              async c =>
+                (
+                  await c.query(
+                    `SELECT max(properties->>'name') AS name, min(observed_on)::text a, max(observed_on)::text b, max(greatest((properties->>'windNewDelhiKt')::float, (properties->>'windUsaKt')::float)) AS kt, round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))/1000)::int km FROM hazard_records WHERE kind='cyclone_position' AND observed_on > '1960-01-01' AND upper(properties->>'name') = ANY($3) GROUP BY properties->>'sid' HAVING min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography)) < 1500000 ORDER BY 2 DESC LIMIT 2`,
+                    [a.lng, a.lat, own],
+                  )
+                ).rows as { name: string; a: string; b: string; kt: number | null; km: number }[],
+            ),
+          )
+        : null;
+    for (const x of tr ?? [])
+      if (x.kt !== null)
+        b.say(
+          'Storm {0}, {1} to {2}: its recorded centre came within {3} km of here. Strongest wind on its whole path: {4} km/h.',
+          [x.name[0] + x.name.slice(1).toLowerCase(), x.a, x.b, x.km, Math.round(x.kt * 1.852)],
+          'NOAA IBTrACS',
+          'record',
+          { at: x.a, weight: 6 },
+        );
+    const st = await b.use('storm tracks', () =>
+      d.service(
+        async c =>
+          (
+            await c.query(
+              `SELECT count(*)::int n, (array_agg(name ORDER BY d DESC))[1] AS name, (array_agg(d::text ORDER BY d DESC))[1] AS d FROM (SELECT properties->>'sid' sid, max(properties->>'name') AS name, min(observed_on) d FROM hazard_records WHERE kind='cyclone_position' AND observed_on > '1980-01-01' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 1.35) GROUP BY 1) x`,
+              [a.lng, a.lat],
+            )
+          ).rows[0],
+      ),
+    );
+    if (st?.n)
+      b.say(
+        'Since 1980, {0} recorded storms passed within about 150 km. The latest was {1}, {2}.',
+        [
+          st.n,
+          st.name && !/unnamed/i.test(st.name)
+            ? st.name[0] + st.name.slice(1).toLowerCase()
+            : 'without a name',
+          st.d,
+        ],
+        'NOAA IBTrACS',
+        'record',
+        { at: st.d, weight: 2 },
+      );
+    else if (st)
+      b.say('No recorded storm centre passed within about 150 km since 1980.', [], 'NOAA IBTrACS', 'record');
+    if (/tsunami|சுனாமி|2004/.test(q)) {
+      const w = await b.use('tsunami heights', () =>
+        d.service(
+          async c =>
+            (
+              await c.query(
+                `SELECT count(*)::int n, max((properties->>'heightM')::float) AS top FROM hazard_records WHERE kind='tsunami_observation' AND properties->>'heightM' IS NOT NULL AND observed_on='2004-12-26' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.27)`,
+                [a.lng, a.lat],
+              )
+            ).rows[0],
+        ),
+      );
+      if (w?.n)
+        b.say(
+          'Tsunami of 26 December 2004: {0} water heights were measured within about 30 km, up to {1} m.',
+          [w.n, r1(w.top)],
+          'NOAA tsunami database',
+          'record',
+          { at: '2004-12-26', weight: 5 },
+        );
+    }
+    if (/quake|tremor|நிலநடு|nilanadu|भूकंप|భూకంప|ഭൂകമ്പ|ಭೂಕಂಪ/i.test(q)) {
+      const e = await b.use('earthquake records', () =>
+        d.service(
+          async c =>
+            (
+              await c.query(
+                `SELECT count(*)::int n, min(observed_on)::text a, (array_agg(properties->>'magnitude' ORDER BY (properties->>'magnitude')::float DESC))[1] AS mag, (array_agg(observed_on::text ORDER BY (properties->>'magnitude')::float DESC))[1] AS d FROM hazard_records WHERE kind='earthquake' AND properties->>'magnitude' IS NOT NULL AND ST_DWithin(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography, 300000)`,
+                [a.lng, a.lat],
+              )
+            ).rows[0],
+        ),
+      );
+      if (e?.n)
+        b.say(
+          'The earthquake lists held here show {1} within 300 km, the first in {0}. The strongest was magnitude {2} on {3}. Older and smaller ones can be missing.',
+          [e.a.slice(0, 4), e.n, e.mag, e.d],
+          'National Center for Seismology and US Geological Survey',
+          'record',
+          { at: e.d, weight: 5 },
+        );
+      else if (e)
+        b.say(
+          'The earthquake lists held here show none within 300 km. Older and smaller ones can be missing.',
+          [],
+          'National Center for Seismology and US Geological Survey',
+          'record',
+          { weight: 5 },
+        );
+    }
+    if (/(forest|wild|bush|crop) ?fires?|காட்டுத்/i.test(q)) {
+      const e = await b.use('heat detection records', () =>
+        d.service(
+          async c =>
+            (
+              await c.query(
+                `SELECT count(*)::int n, max(observed_on)::text d FROM hazard_records WHERE kind='fire_detection' AND observed_on >= '2019-01-01' AND ST_DWithin(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography, 25000)`,
+                [a.lng, a.lat],
+              )
+            ).rows[0],
+        ),
+      );
+      if (e)
+        b.say(
+          'Satellites recorded {0} heat detections within 25 km from 2019 to 2025. Each may be a forest fire, crop burning or industry.',
+          [e.n],
+          'NASA (VIIRS satellite sensor)',
+          'satellite',
+          { at: e.d, weight: 5 },
+        );
+    }
+    for (const [r, k] of NONE)
+      if (r.test(q)) b.say(k, [], 'ResQNet hazard register', 'record', { weight: 5 });
+    if (d.may.intel) {
+      const f = await b.use('stored evidence', () => d.service(q2 => collectFacts(q2, d.may.hydrology)));
+      if (f)
+        for (const x of selectFacts(a.question, f, 4).filter(
+          x => x.topic !== 'past events' && x.topic !== 'coverage',
+        ))
+          b.say(x.text.replace(/[{}]/g, ''), [], x.source, 'record', { weight: 2 });
+    }
   },
   async supply(b, a, d, m) {
-    const c = await b.use('relief centres', () => d.service(async q => (await q.query(`SELECT count(*) FILTER (WHERE kind='shelter')::int n, count(*) FILTER (WHERE kind='shelter' AND capacity_available IS NOT NULL)::int told, coalesce(sum(capacity_available) FILTER (WHERE kind='shelter'),0)::int free, count(*) FILTER (WHERE kind='hospital')::int hosp, max(capacity_as_of)::text at FROM public_facilities WHERE location IS NOT NULL AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.09)`, [a.lng, a.lat])).rows[0]));
-    if (c) { b.say(c.told || !c.n ? 'Relief centres on the checked list within about 10 km: {0}. {1} of them have reported free places, {2} places in all.' : 'Relief centres on the checked list within about 10 km: {0}. None of them has reported how many places are free.', c.told || !c.n ? [c.n, c.told, c.free] : [c.n], 'ResQNet facility list', 'staff', { at: c.at, weight: 3 }); if (!c.told) b.gaps.push('No relief centre near here has reported free places.'); m.listHosp = { n: c.hosp, id: b.findings.at(-1)!.id }; }
-    const k = await b.use('mapped halls and schools', () => d.service(async q => (await q.query(`SELECT count(*)::int n FROM osm_places WHERE kind IN ('community','school') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.027)`, [a.lng, a.lat])).rows[0])); if (k) b.say('{0} schools and halls are on the map within about 3 km. They are not relief centres unless officials open them.', [k.n], OSM, 'map');
-    if (d.may.stock) { const s = await b.use('stock', () => d.caller(async q => (await q.query(`SELECT label, unit, (quantity - app.allocated(id))::int free FROM resources WHERE quantity - app.allocated(id) > 0 ORDER BY free DESC LIMIT 4`)).rows as { label: string; unit: string; free: number }[])); if (s?.length) b.say('Largest free stock in your areas: {0}.', [s.map(x => `${x.label} (${x.free} ${x.unit})`).join(', ')], 'ResQNet inventory', 'staff', { weight: 2 }); }
+    const c = await b.use('relief centres', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT count(*) FILTER (WHERE kind='shelter')::int n, count(*) FILTER (WHERE kind='shelter' AND capacity_available IS NOT NULL)::int told, coalesce(sum(capacity_available) FILTER (WHERE kind='shelter'),0)::int free, count(*) FILTER (WHERE kind='hospital')::int hosp, max(capacity_as_of)::text at FROM public_facilities WHERE location IS NOT NULL AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.09)`,
+              [a.lng, a.lat],
+            )
+          ).rows[0],
+      ),
+    );
+    if (c) {
+      b.say(
+        c.told || !c.n
+          ? 'Relief centres on the checked list within about 10 km: {0}. {1} of them have reported free places, {2} places in all.'
+          : 'Relief centres on the checked list within about 10 km: {0}. None of them has reported how many places are free.',
+        c.told || !c.n ? [c.n, c.told, c.free] : [c.n],
+        'ResQNet facility list',
+        'staff',
+        { at: c.at, weight: 3 },
+      );
+      if (!c.told) b.gaps.push('No relief centre near here has reported free places.');
+      m.listHosp = { n: c.hosp, id: b.findings.at(-1)!.id };
+    }
+    const k = await b.use('mapped halls and schools', () =>
+      d.service(
+        async q =>
+          (
+            await q.query(
+              `SELECT count(*)::int n FROM osm_places WHERE kind IN ('community','school') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.027)`,
+              [a.lng, a.lat],
+            )
+          ).rows[0],
+      ),
+    );
+    if (k)
+      b.say(
+        '{0} schools and halls are on the map within about 3 km. They are not relief centres unless officials open them.',
+        [k.n],
+        OSM,
+        'map',
+      );
+    if (d.may.stock) {
+      const s = await b.use('stock', () =>
+        d.caller(
+          async q =>
+            (
+              await q.query(
+                `SELECT label, unit, (quantity - app.allocated(id))::int free FROM resources WHERE quantity - app.allocated(id) > 0 ORDER BY free DESC LIMIT 4`,
+              )
+            ).rows as { label: string; unit: string; free: number }[],
+        ),
+      );
+      if (s?.length)
+        b.say(
+          'Largest free stock in your areas: {0}.',
+          [s.map(x => `${x.label} (${x.free} ${x.unit})`).join(', ')],
+          'ResQNet inventory',
+          'staff',
+          { weight: 2 },
+        );
+    }
   },
   async reports(b, a, d, m) {
-    if (!d.may.reports) { b.gaps.push('Citizen reports are private. Only staff can read them.'); return; }
-    const r = await b.use('citizen reports', () => d.caller(async q => (await q.query(`WITH x AS (SELECT id, hazard_type, location, created_at, duplicate_of FROM reports WHERE status NOT IN ('dismissed','resolved')), g AS (SELECT id, ST_ClusterDBSCAN(location, 0.0045, 2) OVER () c FROM x WHERE location IS NOT NULL) SELECT count(*)::int n, count(*) FILTER (WHERE x.location IS NULL)::int noplace, count(*) FILTER (WHERE duplicate_of IS NOT NULL)::int dup, count(DISTINCT g.c)::int groups, count(*) FILTER (WHERE hazard_type IN ('flood','waterlogging'))::int flood, max(created_at) AS at FROM x LEFT JOIN g USING (id)`)).rows[0]));
-    if (r) { b.say('{0} open citizen reports in your areas, {1} about water. {2} have no place and {3} are marked as repeats.', [r.n, r.flood, r.noplace, r.dup], 'ResQNet reports', 'citizen', { at: r.at ? new Date(r.at).toISOString() : null, weight: 3 }); m.reportsFlood = { n: r.flood, id: b.findings.at(-1)!.id }; if (r.groups) b.say('{0} groups of reports lie within 500 m of each other and may be the same event.', [r.groups], 'ResQNet reports', 'computed', { weight: 2 }); }
+    if (!d.may.reports) {
+      b.gaps.push('Citizen reports are private. Only staff can read them.');
+      return;
+    }
+    const r = await b.use('citizen reports', () =>
+      d.caller(
+        async q =>
+          (
+            await q.query(
+              `WITH x AS (SELECT id, hazard_type, location, created_at, duplicate_of FROM reports WHERE status NOT IN ('dismissed','resolved')), g AS (SELECT id, ST_ClusterDBSCAN(location, 0.0045, 2) OVER () c FROM x WHERE location IS NOT NULL) SELECT count(*)::int n, count(*) FILTER (WHERE x.location IS NULL)::int noplace, count(*) FILTER (WHERE duplicate_of IS NOT NULL)::int dup, count(DISTINCT g.c)::int groups, count(*) FILTER (WHERE hazard_type IN ('flood','waterlogging'))::int flood, max(created_at) AS at FROM x LEFT JOIN g USING (id)`,
+            )
+          ).rows[0],
+      ),
+    );
+    if (r) {
+      b.say(
+        '{0} open citizen reports in your areas, {1} about water. {2} have no place and {3} are marked as repeats.',
+        [r.n, r.flood, r.noplace, r.dup],
+        'ResQNet reports',
+        'citizen',
+        { at: r.at ? new Date(r.at).toISOString() : null, weight: 3 },
+      );
+      m.reportsFlood = { n: r.flood, id: b.findings.at(-1)!.id };
+      if (r.groups)
+        b.say(
+          '{0} groups of reports lie within 500 m of each other and may be the same event.',
+          [r.groups],
+          'ResQNet reports',
+          'computed',
+          { weight: 2 },
+        );
+    }
   },
 };
 /** Fixed rules, separate from the agents: they see only the findings. */
 export function judge(runs: AgentRun[], m: Memo, now: Date): Verdict {
-  const all = runs.flatMap(r => r.findings), conflicts: Verdict['conflicts'] = [], old = m.weatherAt ? now.getTime() - Date.parse(m.weatherAt) > 3 * 3_600_000 : false;
-  if (m.reportsFlood && m.rain24 && m.reportsFlood.n > 0 && m.rain24.mm < 5) conflicts.push({ k: '{0} open reports speak of water, but the model expects little rain. The reports may be old, or water may have another cause. Check by phone.', v: [m.reportsFlood.n], ids: [m.reportsFlood.id, m.rain24.id] });
-  if (m.rank && m.rain24 && m.rank.p < 35 && m.rain24.mm >= 35) conflicts.push({ k: 'The past month was drier than usual, but heavy rain is expected. Dry ground does not rule out waterlogging in streets.', v: [], ids: [m.rank.id, m.rain24.id] });
-  if (m.flow?.up && m.rain24 && m.rain24.mm < 5) conflicts.push({ k: 'River flow is modelled to rise while little rain is expected here. Rain upstream or a model error can explain this.', v: [], ids: [m.flow.id, m.rain24.id] });
-  if (m.mapHosp && m.listHosp && m.mapHosp.n > 0 && m.listHosp.n === 0) conflicts.push({ k: 'The volunteer map shows {0} hospitals nearby, but none is on the checked list. Phone before you travel.', v: [m.mapHosp.n], ids: [m.mapHosp.id, m.listHosp.id] });
-  if (m.gdacs && m.rain24 && m.rain24.mm < 5) conflicts.push({ k: 'An international system lists {0}, but the local model is calm. The event may be in another state.', v: [m.gdacs.name], ids: [m.gdacs.id, m.rain24.id] });
-  return { conflicts, checks: [{ k: 'Every finding names its source', ok: all.every(f => f.source.length > 0), n: all.length }, ...(runs.some(r => r.agent === 'weather') ? [{ k: 'Weather is less than three hours old', ok: Boolean(m.weatherAt) && !old && !m.stale }] : []), { k: 'At least two kinds of source were used', ok: new Set(all.map(f => f.nature)).size >= 2 }, { k: 'Every tool answered', ok: runs.every(r => r.tools.every(t => t.ok)) }, { k: 'No finding claims safety, a warning or a dispatch', ok: groundStatements({ statements: all.map(f => ({ text: fill(f.k, f.v).slice(0, 600), factIds: [f.id] })), notAnswerable: null } as never, all.map(f => (f.nature === 'record' ? toFact(f) : { ...toFact(f), text: '' })), false).removed.every(x => !x.reason.startsWith('made')) }], limits: [...new Set(runs.flatMap(r => r.gaps))] };
+  const all = runs.flatMap(r => r.findings),
+    conflicts: Verdict['conflicts'] = [],
+    old = m.weatherAt ? now.getTime() - Date.parse(m.weatherAt) > 3 * 3_600_000 : false;
+  if (m.reportsFlood && m.rain24 && m.reportsFlood.n > 0 && m.rain24.mm < 5)
+    conflicts.push({
+      k: '{0} open reports speak of water, but the model expects little rain. The reports may be old, or water may have another cause. Check by phone.',
+      v: [m.reportsFlood.n],
+      ids: [m.reportsFlood.id, m.rain24.id],
+    });
+  if (m.rank && m.rain24 && m.rank.p < 35 && m.rain24.mm >= 35)
+    conflicts.push({
+      k: 'The past month was drier than usual, but heavy rain is expected. Dry ground does not rule out waterlogging in streets.',
+      v: [],
+      ids: [m.rank.id, m.rain24.id],
+    });
+  if (m.flow?.up && m.rain24 && m.rain24.mm < 5)
+    conflicts.push({
+      k: 'River flow is modelled to rise while little rain is expected here. Rain upstream or a model error can explain this.',
+      v: [],
+      ids: [m.flow.id, m.rain24.id],
+    });
+  if (m.mapHosp && m.listHosp && m.mapHosp.n > 0 && m.listHosp.n === 0)
+    conflicts.push({
+      k: 'The volunteer map shows {0} hospitals nearby, but none is on the checked list. Phone before you travel.',
+      v: [m.mapHosp.n],
+      ids: [m.mapHosp.id, m.listHosp.id],
+    });
+  if (m.gdacs && m.rain24 && m.rain24.mm < 5)
+    conflicts.push({
+      k: 'An international system lists {0}, but the local model is calm. The event may be in another state.',
+      v: [m.gdacs.name],
+      ids: [m.gdacs.id, m.rain24.id],
+    });
+  return {
+    conflicts,
+    checks: [
+      { k: 'Every finding names its source', ok: all.every(f => f.source.length > 0), n: all.length },
+      ...(runs.some(r => r.agent === 'weather')
+        ? [{ k: 'Weather is less than three hours old', ok: Boolean(m.weatherAt) && !old && !m.stale }]
+        : []),
+      { k: 'At least two kinds of source were used', ok: new Set(all.map(f => f.nature)).size >= 2 },
+      { k: 'Every tool answered', ok: runs.every(r => r.tools.every(t => t.ok)) },
+      {
+        k: 'No finding claims safety, a warning or a dispatch',
+        ok: groundStatements(
+          {
+            statements: all.map(f => ({ text: fill(f.k, f.v).slice(0, 600), factIds: [f.id] })),
+            notAnswerable: null,
+          } as never,
+          all.map(f => (f.nature === 'record' ? toFact(f) : { ...toFact(f), text: '' })),
+          false,
+        ).removed.every(x => !x.reason.startsWith('made')),
+      },
+    ],
+    limits: [...new Set(runs.flatMap(r => r.gaps))],
+  };
 }
-const toFact = (f: Finding): Fact => ({ id: f.id, topic: f.agent, text: `${fill(f.k, f.v)}${f.at ? ` (${f.at.slice(0, 16)})` : ''}`, source: f.source });
+const toFact = (f: Finding): Fact => ({
+  id: f.id,
+  topic: f.agent,
+  text: `${fill(f.k, f.v)}${f.at ? ` (${f.at.slice(0, 16)})` : ''}`,
+  source: f.source,
+});
 /** Plans, runs the agents side by side, checks them, then words an answer. With no model the answer is the weightiest findings, unchanged. */
-export async function analyse(a: Ask, d: AnalysisDeps, ai: AiProvider | null, timeoutMs: number, emit: (e: AnalysisEvent) => void, reader: AiProvider | null = null) {
-  const t0 = performance.now(), byRule = notices(a.question), meaning = byRule[0] === 'urgent' ? null : await read(reader, a.question), kinds = together(byRule, meaning), asked = [a.question, ...(meaning?.about ?? [])].join(' '), agents = choose(asked, kinds), refused = kinds.map(k => NOTICE[k]), named = await d.service(q => placeNamed(q, a.question, a)).catch(() => null); if (named) a = { ...a, ...named }; let n = 0; const id = () => `F${++n}`, memo: Memo = {}; emit({ type: 'plan', place: { lat: a.lat, lng: a.lng, name: a.name, moved: Boolean(named) }, agents: agents.map(x => ({ agent: x, why: WANT[x].test(asked) ? 'The question mentions this' : 'The question is general, so every agent looks' })), refused, read: Boolean(meaning) });
-  const runs = await Promise.all(agents.map(async (k): Promise<AgentRun> => { const t = performance.now(), b = new Bench(k, id); try { await WORK[k](b, a, d, memo); } catch { b.gaps.push('This agent stopped early.'); } const bad = b.tools.filter(x => !x.ok).length, run: AgentRun = { agent: k, state: !b.findings.length ? (b.tools.length && bad ? 'failed' : 'skipped') : bad ? 'partial' : 'done', ms: Math.round(performance.now() - t), tools: b.tools, findings: b.findings, gaps: b.gaps }; emit({ type: 'agent', ...run }); return run; }));
-  const v = judge(runs, memo, d.now()); emit({ type: 'check', ...v }); const all = runs.flatMap(r => r.findings).sort((x, y) => y.weight + relevance(asked, fill(y.k, y.v)) - x.weight - relevance(asked, fill(x.k, x.v))), rules = (reason: string | null, removed: { reason: string }[] = []) => emit({ type: 'answer', by: 'rules', statements: all.slice(0, 6).map(f => ({ text: '', ids: [f.id] })), removed, reason });
-  if (!ai) rules(null); else if (refused.length) rules('the_question_needs_plain_facts'); else {   // a model rewords "no records" as "none expected"; that must not happen where someone may act on it
-    const facts = all.map(toFact), out = await runStructured(ai, timeoutMs, { system: EVIDENCE_SYSTEM, user: `Facts:\n${facts.map(f => `${f.id} [${f.topic}] ${f.text} (source: ${f.source})`).join('\n')}\nConflicts found by a checking program: ${v.conflicts.map(c => fill(c.k, c.v)).join(' ') || 'none'}\nWrite 3 to 5 short statements, most useful first. Say when a number comes from a model.\n<untrusted_question>${sanitizeUntrusted(a.question, 400)}</untrusted_question>` }, evidenceSchema);
-    if (out.status !== 'ok') rules(out.reason ?? 'ai_unavailable'); else { const g = groundStatements(out.data, facts); if (g.kept.length) { const told = [...g.kept.map(s => ({ text: s.text, ids: s.facts.map(f => f.id) })), ...g.instead.map(f => ({ text: '', ids: [f.id] }))]; if (g.removed.length) for (const f of all) if (told.length < 4 && !told.some(x => x.ids.includes(f.id))) told.push({ text: '', ids: [f.id] });   // what was removed leaves its facts, or the weightiest findings, in its place
-      emit({ type: 'answer', by: out.model, statements: told, removed: g.removed, reason: null }); } else rules('no_statement_passed_the_checks', g.removed); }
+export async function analyse(
+  a: Ask,
+  d: AnalysisDeps,
+  ai: AiProvider | null,
+  timeoutMs: number,
+  emit: (e: AnalysisEvent) => void,
+  reader: AiProvider | null = null,
+) {
+  const t0 = performance.now(),
+    byRule = notices(a.question),
+    meaning = byRule[0] === 'urgent' ? null : await read(reader, a.question),
+    kinds = together(byRule, meaning),
+    asked = [a.question, ...(meaning?.about ?? [])].join(' '),
+    agents = choose(asked, kinds),
+    refused = kinds.map(k => NOTICE[k]),
+    named = await d.service(q => placeNamed(q, a.question, a)).catch(() => null);
+  if (named) a = { ...a, ...named };
+  let n = 0;
+  const id = () => `F${++n}`,
+    memo: Memo = {};
+  emit({
+    type: 'plan',
+    place: { lat: a.lat, lng: a.lng, name: a.name, moved: Boolean(named) },
+    agents: agents.map(x => ({
+      agent: x,
+      why: WANT[x].test(asked)
+        ? 'The question mentions this'
+        : 'The question is general, so every agent looks',
+    })),
+    refused,
+    read: Boolean(meaning),
+  });
+  const runs = await Promise.all(
+    agents.map(async (k): Promise<AgentRun> => {
+      const t = performance.now(),
+        b = new Bench(k, id);
+      try {
+        await WORK[k](b, a, d, memo);
+      } catch {
+        b.gaps.push('This agent stopped early.');
+      }
+      const bad = b.tools.filter(x => !x.ok).length,
+        run: AgentRun = {
+          agent: k,
+          state: !b.findings.length
+            ? b.tools.length && bad
+              ? 'failed'
+              : 'skipped'
+            : bad
+              ? 'partial'
+              : 'done',
+          ms: Math.round(performance.now() - t),
+          tools: b.tools,
+          findings: b.findings,
+          gaps: b.gaps,
+        };
+      emit({ type: 'agent', ...run });
+      return run;
+    }),
+  );
+  const v = judge(runs, memo, d.now());
+  emit({ type: 'check', ...v });
+  const all = runs
+      .flatMap(r => r.findings)
+      .sort(
+        (x, y) => y.weight + relevance(asked, fill(y.k, y.v)) - x.weight - relevance(asked, fill(x.k, x.v)),
+      ),
+    rules = (reason: string | null, removed: { reason: string }[] = []) =>
+      emit({
+        type: 'answer',
+        by: 'rules',
+        statements: all.slice(0, 6).map(f => ({ text: '', ids: [f.id] })),
+        removed,
+        reason,
+      });
+  if (!ai) rules(null);
+  else if (refused.length) rules('the_question_needs_plain_facts');
+  else {
+    // a model rewords "no records" as "none expected"; that must not happen where someone may act on it
+    const facts = all.map(toFact),
+      out = await runStructured(
+        ai,
+        timeoutMs,
+        {
+          system: EVIDENCE_SYSTEM,
+          user: `Facts:\n${facts.map(f => `${f.id} [${f.topic}] ${f.text} (source: ${f.source})`).join('\n')}\nConflicts found by a checking program: ${v.conflicts.map(c => fill(c.k, c.v)).join(' ') || 'none'}\nWrite 3 to 5 short statements, most useful first. Say when a number comes from a model.\n<untrusted_question>${sanitizeUntrusted(a.question, 400)}</untrusted_question>`,
+        },
+        evidenceSchema,
+      );
+    if (out.status !== 'ok') rules(out.reason ?? 'ai_unavailable');
+    else {
+      const g = groundStatements(out.data, facts);
+      if (g.kept.length) {
+        const told = [
+          ...g.kept.map(s => ({ text: s.text, ids: s.facts.map(f => f.id) })),
+          ...g.instead.map(f => ({ text: '', ids: [f.id] })),
+        ];
+        if (g.removed.length)
+          for (const f of all)
+            if (told.length < 4 && !told.some(x => x.ids.includes(f.id)))
+              told.push({ text: '', ids: [f.id] }); // what was removed leaves its facts, or the weightiest findings, in its place
+        emit({ type: 'answer', by: out.model, statements: told, removed: g.removed, reason: null });
+      } else rules('no_statement_passed_the_checks', g.removed);
+    }
   }
   emit({ type: 'end', ms: Math.round(performance.now() - t0) });
 }
 
 /** Which free stock could cover which open incident. The most urgent is served first with the nearest matching stock. A suggestion for staff: nothing is reserved. */
-export interface Need { ref: string; title: string; hazard: string; priority: string; lat: number | null; lng: number | null; areaId: string | null }
-export interface Store { id: string; kind: string; label: string; unit: string; free: number; lat: number | null; lng: number | null; areaId: string | null }
-const NEEDS: Record<string, string[]> = { flood: ['boat', 'pump'], waterlogging: ['pump'], trapped_persons: ['boat', 'ambulance'], medical_emergency: ['ambulance'], fire: ['fire'], road_blocked: ['truck'], storm_damage: ['truck', 'generator'], building_collapse: ['truck', 'ambulance'] };
+export interface Need {
+  ref: string;
+  title: string;
+  hazard: string;
+  priority: string;
+  lat: number | null;
+  lng: number | null;
+  areaId: string | null;
+}
+export interface Store {
+  id: string;
+  kind: string;
+  label: string;
+  unit: string;
+  free: number;
+  lat: number | null;
+  lng: number | null;
+  areaId: string | null;
+}
+const NEEDS: Record<string, string[]> = {
+  flood: ['boat', 'pump'],
+  waterlogging: ['pump'],
+  trapped_persons: ['boat', 'ambulance'],
+  medical_emergency: ['ambulance'],
+  fire: ['fire'],
+  road_blocked: ['truck'],
+  storm_damage: ['truck', 'generator'],
+  building_collapse: ['truck', 'ambulance'],
+};
 export function allocate(needs: Need[], stores: Store[]) {
-  const left = new Map(stores.map(s => [s.id, s.free])), order = ['critical', 'high', 'medium', 'low'], given: { ref: string; title: string; priority: string; want: string; stockId: string; label: string; unit: string; quantity: number; km: number | null }[] = [], unmet: { ref: string; title: string; priority: string; want: string }[] = [];
-  for (const n of [...needs].sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority))) for (const want of NEEDS[n.hazard] ?? []) {
-    const q = n.priority === 'critical' ? 2 : 1, fit = stores.filter(s => `${s.kind} ${s.label}`.toLowerCase().includes(want) && left.get(s.id)! > 0).map(s => ({ s, km: n.lat != null && s.lat != null ? r1(metres(n.lat, n.lng!, s.lat, s.lng!) / 1000) : null })).sort((a, b) => Number(b.s.areaId === n.areaId) - Number(a.s.areaId === n.areaId) || (a.km ?? 1e6) - (b.km ?? 1e6))[0];
-    if (!fit) { unmet.push({ ref: n.ref, title: n.title, priority: n.priority, want }); continue; } const take = Math.min(q, left.get(fit.s.id)!); left.set(fit.s.id, left.get(fit.s.id)! - take); given.push({ ref: n.ref, title: n.title, priority: n.priority, want, stockId: fit.s.id, label: fit.s.label, unit: fit.s.unit, quantity: take, km: fit.km }); if (take < q) unmet.push({ ref: n.ref, title: n.title, priority: n.priority, want }); }
+  const left = new Map(stores.map(s => [s.id, s.free])),
+    order = ['critical', 'high', 'medium', 'low'],
+    given: {
+      ref: string;
+      title: string;
+      priority: string;
+      want: string;
+      stockId: string;
+      label: string;
+      unit: string;
+      quantity: number;
+      km: number | null;
+    }[] = [],
+    unmet: { ref: string; title: string; priority: string; want: string }[] = [];
+  for (const n of [...needs].sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority)))
+    for (const want of NEEDS[n.hazard] ?? []) {
+      const q = n.priority === 'critical' ? 2 : 1,
+        fit = stores
+          .filter(s => `${s.kind} ${s.label}`.toLowerCase().includes(want) && left.get(s.id)! > 0)
+          .map(s => ({
+            s,
+            km: n.lat != null && s.lat != null ? r1(metres(n.lat, n.lng!, s.lat, s.lng!) / 1000) : null,
+          }))
+          .sort(
+            (a, b) =>
+              Number(b.s.areaId === n.areaId) - Number(a.s.areaId === n.areaId) ||
+              (a.km ?? 1e6) - (b.km ?? 1e6),
+          )[0];
+      if (!fit) {
+        unmet.push({ ref: n.ref, title: n.title, priority: n.priority, want });
+        continue;
+      }
+      const take = Math.min(q, left.get(fit.s.id)!);
+      left.set(fit.s.id, left.get(fit.s.id)! - take);
+      given.push({
+        ref: n.ref,
+        title: n.title,
+        priority: n.priority,
+        want,
+        stockId: fit.s.id,
+        label: fit.s.label,
+        unit: fit.s.unit,
+        quantity: take,
+        km: fit.km,
+      });
+      if (take < q) unmet.push({ ref: n.ref, title: n.title, priority: n.priority, want });
+    }
   return { given, unmet };
 }

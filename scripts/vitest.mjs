@@ -4,5 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
 const cwd = realpathSync.native(process.cwd());
-const r = spawnSync(process.execPath, [path.join(cwd, 'node_modules/vitest/vitest.mjs'), ...process.argv.slice(2)], { cwd, stdio: 'inherit' });
+const r = spawnSync(
+  process.execPath,
+  [path.join(cwd, 'node_modules/vitest/vitest.mjs'), ...process.argv.slice(2)],
+  { cwd, stdio: 'inherit' },
+);
 process.exit(r.status ?? 1);

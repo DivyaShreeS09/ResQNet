@@ -5,6 +5,18 @@ import { createDb } from '../src/backend/db/db.js';
 import { runSource } from '../src/backend/ingest/pipeline.js';
 
 const id = process.argv[2];
-if (!id || !process.env.INGEST_DATABASE_URL) { console.error('usage: INGEST_DATABASE_URL=... npm run ingest:run -- <source-id>'); process.exit(2); }
+if (!id || !process.env.INGEST_DATABASE_URL) {
+  console.error('usage: INGEST_DATABASE_URL=... npm run ingest:run -- <source-id>');
+  process.exit(2);
+}
 const db = createDb(process.env.INGEST_DATABASE_URL);
-runSource(db, id, { trigger: 'manual' }).then(r => { console.log(JSON.stringify(r)); return db.close(); }).then(() => process.exit(0)).catch(e => { console.error(e.message); process.exit(1); });
+runSource(db, id, { trigger: 'manual' })
+  .then(r => {
+    console.log(JSON.stringify(r));
+    return db.close();
+  })
+  .then(() => process.exit(0))
+  .catch(e => {
+    console.error(e.message);
+    process.exit(1);
+  });

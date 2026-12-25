@@ -28,9 +28,14 @@ export function createAiProvider(cfg: AppConfig['ai']): AiProvider | null {
   if (cfg.provider === 'gemini') {
     const client = new GoogleGenAI({ apiKey: cfg.geminiKey! });
     return {
-      name: 'gemini', model: cfg.geminiModel!,
+      name: 'gemini',
+      model: cfg.geminiModel!,
       async generateJson({ system, user }, signal) {
-        const r = await client.models.generateContent({ model: cfg.geminiModel!, contents: user, config: { systemInstruction: system, responseMimeType: 'application/json', abortSignal: signal } });
+        const r = await client.models.generateContent({
+          model: cfg.geminiModel!,
+          contents: user,
+          config: { systemInstruction: system, responseMimeType: 'application/json', abortSignal: signal },
+        });
         return r.text ?? '';
       },
     };
@@ -38,18 +43,43 @@ export function createAiProvider(cfg: AppConfig['ai']): AiProvider | null {
   if (cfg.provider === 'ollama') {
     let loading: Promise<void> | null = null;
     return {
-      name: 'ollama', model: cfg.ollamaModel!,
+      name: 'ollama',
+      model: cfg.ollamaModel!,
       async generateJson({ system, user, shape }, signal) {
         const r = await fetch(new URL('/api/generate', cfg.ollamaUrl!), {
-          method: 'POST', headers: { 'content-type': 'application/json' }, signal,
-          body: JSON.stringify({ model: cfg.ollamaModel, system, prompt: user, stream: false, format: shape ?? 'json', think: false, keep_alive: '30m', options: { temperature: 0, num_ctx: 8192 } }),
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          signal,
+          body: JSON.stringify({
+            model: cfg.ollamaModel,
+            system,
+            prompt: user,
+            stream: false,
+            format: shape ?? 'json',
+            think: false,
+            keep_alive: '30m',
+            options: { temperature: 0, num_ctx: 8192 },
+          }),
         });
         if (!r.ok) throw new Error(`ollama_http_${r.status}`);
         return ((await r.json()) as { response?: string }).response ?? '';
       },
       warm() {
-        return loading ??= fetch(new URL('/api/generate', cfg.ollamaUrl!), { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(120_000), body: JSON.stringify({ model: cfg.ollamaModel, keep_alive: '30m', options: { num_ctx: 8192 } }) })
-          .then(async r => { await r.arrayBuffer(); }, () => log.warn('ai_model_not_loaded', { provider: 'ollama' })).finally(() => { loading = null; });
+        return (loading ??= fetch(new URL('/api/generate', cfg.ollamaUrl!), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          signal: AbortSignal.timeout(120_000),
+          body: JSON.stringify({ model: cfg.ollamaModel, keep_alive: '30m', options: { num_ctx: 8192 } }),
+        })
+          .then(
+            async r => {
+              await r.arrayBuffer();
+            },
+            () => log.warn('ai_model_not_loaded', { provider: 'ollama' }),
+          )
+          .finally(() => {
+            loading = null;
+          }));
       },
     };
   }
@@ -57,7 +87,11 @@ export function createAiProvider(cfg: AppConfig['ai']): AiProvider | null {
 }
 
 export async function runStructured<T>(
-  provider: AiProvider | null, timeoutMs: number, req: { system: string; user: string; shape?: object }, schema: z.ZodType<T>, retries = 1,
+  provider: AiProvider | null,
+  timeoutMs: number,
+  req: { system: string; user: string; shape?: object },
+  schema: z.ZodType<T>,
+  retries = 1,
 ): Promise<AiResult<T>> {
   if (!provider) return { status: 'unavailable', reason: 'no_ai_provider_configured' };
   let last: AiResult<T> = { status: 'unavailable', reason: 'provider_error' };
@@ -67,22 +101,42 @@ export async function runStructured<T>(
     try {
       const text = await provider.generateJson(req, ctl.signal);
       const parsed = schema.safeParse(safeJson(text));
-      if (parsed.success) return { status: 'ok', data: parsed.data, provider: provider.name, model: provider.model };
+      if (parsed.success)
+        return { status: 'ok', data: parsed.data, provider: provider.name, model: provider.model };
       last = { status: 'invalid_output', reason: 'model_output_failed_schema_validation' };
     } catch (e) {
       const aborted = ctl.signal.aborted;
-      log.warn('ai_provider_error', { provider: provider.name, aborted, error: (e as Error).message?.slice(0, 120) });
-      last = aborted ? { status: 'timeout', reason: 'provider_timeout' } : { status: 'unavailable', reason: 'provider_error' };
-    } finally { clearTimeout(timer); }
+      log.warn('ai_provider_error', {
+        provider: provider.name,
+        aborted,
+        error: (e as Error).message?.slice(0, 120),
+      });
+      last = aborted
+        ? { status: 'timeout', reason: 'provider_timeout' }
+        : { status: 'unavailable', reason: 'provider_error' };
+    } finally {
+      clearTimeout(timer);
+    }
   }
   return last;
 }
 
-function safeJson(t: string): unknown { try { return JSON.parse(t); } catch { return undefined; } }
+function safeJson(t: string): unknown {
+  try {
+    return JSON.parse(t);
+  } catch {
+    return undefined;
+  }
+}
 
 /** Neutralise untrusted citizen text before it enters a prompt. */
 export function sanitizeUntrusted(s: string, max = 600): string {
-  return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  return s
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
 }
 
 export const SYSTEM_GUARD = [
@@ -96,16 +150,33 @@ export const SYSTEM_GUARD = [
 
 export const briefSchema = z.object({
   summary: z.string().min(1).max(1500),
-  items: z.array(z.object({
-    statement: z.string().min(1).max(500),
-    evidenceReportIds: z.array(z.string()).min(1).max(20),
-    uncertainty: z.string().min(1).max(300),
-  })).max(15),
+  items: z
+    .array(
+      z.object({
+        statement: z.string().min(1).max(500),
+        evidenceReportIds: z.array(z.string()).min(1).max(20),
+        uncertainty: z.string().min(1).max(300),
+      }),
+    )
+    .max(15),
   dataGaps: z.array(z.string().max(200)).max(10),
 });
 
 export const assistSchema = z.object({
-  suggestedHazardType: z.enum(['waterlogging', 'flood', 'road_blocked', 'trapped_persons', 'medical_emergency', 'fire', 'building_collapse', 'power_outage', 'gas_leak', 'landslide', 'storm_damage', 'other']),
+  suggestedHazardType: z.enum([
+    'waterlogging',
+    'flood',
+    'road_blocked',
+    'trapped_persons',
+    'medical_emergency',
+    'fire',
+    'building_collapse',
+    'power_outage',
+    'gas_leak',
+    'landslide',
+    'storm_damage',
+    'other',
+  ]),
   summaryForTriager: z.string().min(1).max(600),
   clarifyingQuestions: z.array(z.string().max(200)).max(5),
   uncertainty: z.string().min(1).max(300),

@@ -92,17 +92,46 @@ const FINDINGS_SQL = [
      WHERE f.id = x.id AND f.status = 'open'`,
 ];
 
-export interface QualitySummary { runId: string; method: string; observationsAssessed: number; stationsAssessed: number; flagRows: number; findings: { kind: string; n: number }[] }
+export interface QualitySummary {
+  runId: string;
+  method: string;
+  observationsAssessed: number;
+  stationsAssessed: number;
+  flagRows: number;
+  findings: { kind: string; n: number }[];
+}
 
 export async function runHydroQuality(db: Db): Promise<QualitySummary> {
   return db.withContext({ kind: 'service' }, async q => {
-    const runId = (await q.query(`INSERT INTO hydro_quality_runs (method_version, note) VALUES ($1, 'full pass over every imported observation') RETURNING id`, [QUALITY_METHOD])).rows[0].id as string;
+    const runId = (
+      await q.query(
+        `INSERT INTO hydro_quality_runs (method_version, note) VALUES ($1, 'full pass over every imported observation') RETURNING id`,
+        [QUALITY_METHOD],
+      )
+    ).rows[0].id as string;
     await q.query(QUALITY_SQL, [runId, RAIN_REVIEW_MM]);
     const flags = await q.query(FLAGS_SQL, [runId, RAIN_REVIEW_MM]);
     for (const sql of FINDINGS_SQL) await q.query(sql, sql.includes('$1') ? [runId] : []);
-    const tot = (await q.query(`SELECT (SELECT count(*) FROM hydro_observations)::bigint n, (SELECT count(*) FROM hydro_station_quality WHERE run_id=$1)::int s`, [runId])).rows[0];
-    await q.query(`UPDATE hydro_quality_runs SET finished_at = now(), observations_assessed = $2, stations_assessed = $3 WHERE id = $1`, [runId, tot.n, tot.s]);
-    const findings = (await q.query(`SELECT kind, count(*)::int n FROM hydro_identity_findings GROUP BY 1 ORDER BY 1`)).rows;
-    return { runId, method: QUALITY_METHOD, observationsAssessed: Number(tot.n), stationsAssessed: tot.s, flagRows: flags.rowCount ?? 0, findings };
+    const tot = (
+      await q.query(
+        `SELECT (SELECT count(*) FROM hydro_observations)::bigint n, (SELECT count(*) FROM hydro_station_quality WHERE run_id=$1)::int s`,
+        [runId],
+      )
+    ).rows[0];
+    await q.query(
+      `UPDATE hydro_quality_runs SET finished_at = now(), observations_assessed = $2, stations_assessed = $3 WHERE id = $1`,
+      [runId, tot.n, tot.s],
+    );
+    const findings = (
+      await q.query(`SELECT kind, count(*)::int n FROM hydro_identity_findings GROUP BY 1 ORDER BY 1`)
+    ).rows;
+    return {
+      runId,
+      method: QUALITY_METHOD,
+      observationsAssessed: Number(tot.n),
+      stationsAssessed: tot.s,
+      flagRows: flags.rowCount ?? 0,
+      findings,
+    };
   });
 }

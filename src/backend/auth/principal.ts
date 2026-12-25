@@ -29,7 +29,9 @@ export async function loadPrincipal(db: Db, v: VerifiedClaims): Promise<Principa
     const p = await q.query(
       `INSERT INTO profiles (id, email) VALUES ($1, $2)
        ON CONFLICT (id) DO UPDATE SET email = coalesce(profiles.email, EXCLUDED.email)
-       RETURNING status, display_name`, [v.sub, v.email ?? null]);
+       RETURNING status, display_name`,
+      [v.sub, v.email ?? null],
+    );
     const a = await q.query(
       `SELECT a.id, a.role_key, a.area_id, r.technical,
               array_agg(rp.permission_key ORDER BY rp.permission_key) AS permissions
@@ -38,17 +40,26 @@ export async function loadPrincipal(db: Db, v: VerifiedClaims): Promise<Principa
        JOIN role_permissions rp ON rp.role_key = a.role_key
        WHERE a.user_id = $1 AND a.status = 'active' AND a.valid_from <= now()
          AND (a.valid_until IS NULL OR a.valid_until > now())
-       GROUP BY a.id, a.role_key, a.area_id, r.technical`, [v.sub]);
+       GROUP BY a.id, a.role_key, a.area_id, r.technical`,
+      [v.sub],
+    );
     return {
       id: v.sub,
       email: v.email,
       displayName: p.rows[0].display_name,
       status: p.rows[0].status,
-      assignments: a.rows.map(r => ({ id: r.id, roleKey: r.role_key, areaId: r.area_id, technical: r.technical, permissions: r.permissions })),
+      assignments: a.rows.map(r => ({
+        id: r.id,
+        roleKey: r.role_key,
+        areaId: r.area_id,
+        technical: r.technical,
+        permissions: r.permissions,
+      })),
       tokenExp: v.exp,
       claims: v.claims as Record<string, unknown>,
     };
   });
 }
 
-export const holdsPermission = (p: Principal, perm: string) => p.assignments.some(a => a.permissions.includes(perm));
+export const holdsPermission = (p: Principal, perm: string) =>
+  p.assignments.some(a => a.permissions.includes(perm));

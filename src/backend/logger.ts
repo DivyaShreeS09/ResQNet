@@ -5,7 +5,8 @@ export function redact(value: unknown, depth = 0): unknown {
   if (Array.isArray(value)) return value.slice(0, 20).map(v => redact(v, depth + 1));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = REDACT.test(k) ? '[redacted]' : redact(v, depth + 1);
+    for (const [k, v] of Object.entries(value as Record<string, unknown>))
+      out[k] = REDACT.test(k) ? '[redacted]' : redact(v, depth + 1);
     return out;
   }
   if (typeof value === 'string' && value.length > 300) return value.slice(0, 300) + '…';
@@ -14,11 +15,18 @@ export function redact(value: unknown, depth = 0): unknown {
 
 type Level = 'info' | 'warn' | 'error';
 let silent = false;
-export const setLogSilent = (s: boolean) => { silent = s; };
+export const setLogSilent = (s: boolean) => {
+  silent = s;
+};
 
 function emit(level: Level, msg: string, meta?: Record<string, unknown>) {
   if (silent) return;
-  const line = JSON.stringify({ t: new Date().toISOString(), level, msg, ...(meta ? (redact(meta) as object) : {}) });
+  const line = JSON.stringify({
+    t: new Date().toISOString(),
+    level,
+    msg,
+    ...(meta ? (redact(meta) as object) : {}),
+  });
   (level === 'error' ? console.error : level === 'warn' ? console.warn : console.log)(line);
 }
 
