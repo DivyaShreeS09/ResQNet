@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { t } from './i18n';
-import { api, type Listing } from './api';
+import { api, ApiError, type Listing } from './api';
+import { placeUrl, readPlace, readState, stateUrl } from '../shared/outlook';
 import { useAuth } from './auth';
 
 export interface ListingState<T> {
@@ -30,6 +31,40 @@ export function useListing<T>(path: string | null, deps: unknown[] = []): Listin
   return { ...state, reload: load };
 }
 
+const WORLD = {
+  success: true,
+  availability: 'available',
+  stale: false,
+  direct: true,
+  source: {
+    name: 'Open-Meteo forecast',
+    kind: 'model',
+    licence: 'CC BY 4.0',
+    attribution: 'Weather data by Open-Meteo.com',
+    url: 'https://open-meteo.com/',
+    limits: 'Weather models on squares of 9 to 25 km. Free for non-commercial use, up to 10,000 calls a day.',
+  },
+};
+/** When the weather service refuses the server, the browser asks it, with the place rounded to about 5 km. The page says so (see SourceNote). */
+async function direct<T>(path: string, e: Error): Promise<T> {
+  const u = new URL(path, location.origin),
+    one = u.pathname === '/open/weather';
+  if (!(e instanceof ApiError) || e.status !== 503 || !(one || u.pathname === '/open/weather/state')) throw e;
+  const r = await fetch(
+    one ? placeUrl(+u.searchParams.get('lat')!, +u.searchParams.get('lng')!) : stateUrl(),
+    {
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(15_000),
+    },
+  ).catch(() => null);
+  if (!r?.ok) throw e;
+  const x = await r.json();
+  return {
+    ...WORLD,
+    fetchedAt: new Date().toISOString(),
+    data: one ? readPlace(x) : readState(x),
+  } as T;
+}
 export function useGet<T>(path: string | null) {
   const { config } = useAuth(),
     open = Boolean(path?.startsWith('/open/')),
@@ -55,10 +90,12 @@ export function useGet<T>(path: string | null) {
     }
     let live = true;
     set({ loading: true, error: null, value: null }); // never show the previous selection's numbers under a new label
-    api<T>(path).then(
-      v => live && set({ loading: false, error: null, value: v }),
-      e => live && set({ loading: false, error: (e as Error).message, value: null }),
-    );
+    api<T>(path)
+      .catch(e => direct<T>(path, e as Error))
+      .then(
+        v => live && set({ loading: false, error: null, value: v }),
+        e => live && set({ loading: false, error: (e as Error).message, value: null }),
+      );
     return () => {
       live = false;
     };

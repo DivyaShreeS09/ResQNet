@@ -150,7 +150,7 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
             'https://tile.openstreetmap.org',
             'https://*.tile.openstreetmap.org',
           ],
-          connectSrc: ["'self'", ...(config.auth.publicUrl ? [new URL(config.auth.publicUrl).origin] : [])],
+          connectSrc: ["'self'", 'https://api.open-meteo.com', ...(config.auth.publicUrl ? [new URL(config.auth.publicUrl).origin] : [])],
           objectSrc: ["'none'"],
           upgradeInsecureRequests: config.env === 'production' ? [] : null,
           frameAncestors: ["'none'"],

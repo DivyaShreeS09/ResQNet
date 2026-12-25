@@ -27,6 +27,18 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     everyMin: 30,
     limits: 'Weather models on squares of 9 to 25 km. Free for non-commercial use, up to 10,000 calls a day.',
   },
+  station: {
+    key: 'station',
+    name: 'Weather stations (NOAA GHCN-Daily)',
+    kind: 'instrument',
+    hosts: ['www.ncei.noaa.gov'],
+    licence: 'Public domain (US NOAA)',
+    attribution: 'NOAA National Centers for Environmental Information, GHCN-Daily',
+    url: 'https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily',
+    everyMin: 1440,
+    limits:
+      'Rain gauges and thermometers, published some days late and with gaps. Used only to check forecasts.',
+  },
   archive: {
     key: 'archive',
     name: 'Open-Meteo historical weather (ERA5)',
@@ -151,11 +163,23 @@ export class OpenDataError extends Error {
   }
 }
 
+/** A second, lasting place for small answers. A free host loses its disk at every restart. */
+export interface AnswerStore {
+  get(key: string): Promise<{ at: number; body: Buffer } | null>;
+  put(key: string, v: { at: number; body: Buffer }): Promise<void>;
+}
+const LASTING = ['weather', 'river', 'station'];
+
 /**
  * Fetches from the fixed hosts above only, keeps every answer on disk, and serves the kept copy (marked stale, with its time) when a source fails.
  * After failures it waits longer each time before asking again. Addresses are built by this server, never taken from a request.
  */
-export function createOpenCache(dir: string | null, get: typeof fetch = fetch, now: () => number = Date.now) {
+export function createOpenCache(
+  dir: string | null,
+  get: typeof fetch = fetch,
+  now: () => number = Date.now,
+  store?: AnswerStore,
+) {
   const mem = new Map<string, { at: number; body: Buffer }>(),
     busy = new Map<string, Promise<{ at: number; body: Buffer }>>(),
     health = new Map<string, Health>(),
@@ -189,7 +213,13 @@ export function createOpenCache(dir: string | null, get: typeof fetch = fetch, n
   const held = async (k: string) => {
     const m = mem.get(k);
     if (m) return m;
-    if (!dir) return null;
+    const lasting = async () => {
+      if (!store || !LASTING.includes(k.split('-')[0])) return null;
+      const v = await store.get(k).catch(() => null);
+      if (v) keep(k, v);
+      return v;
+    };
+    if (!dir) return lasting();
     try {
       const f = path.join(dir, k),
         [body, s] = await Promise.all([fs.readFile(f), fs.stat(f)]);
@@ -197,7 +227,7 @@ export function createOpenCache(dir: string | null, get: typeof fetch = fetch, n
       keep(k, v);
       return v;
     } catch {
-      return null;
+      return lasting();
     }
   };
   async function raw(
@@ -254,6 +284,8 @@ export function createOpenCache(dir: string | null, get: typeof fetch = fetch, n
           await fs.writeFile(tmp, body);
           await fs.rename(tmp, path.join(dir, k)).catch(() => fs.rm(tmp, { force: true }));
         }
+        if (store && LASTING.includes(source) && body.length < 2_000_000)
+          await store.put(k, v).catch(() => log.warn('answer_not_kept', { source }));
         x.lastSuccessAt = new Date(v.at).toISOString();
         x.failures = 0;
         x.lastError = null;

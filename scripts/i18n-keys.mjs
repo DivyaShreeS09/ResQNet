@@ -19,6 +19,7 @@ const parse = f =>
 const text = n => (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) ? n.text : null);
 /** Tables of wording that are translated where they are used: file, then the names of the constants. */
 const TABLES = {
+  'src/components/Outlook.tsx': ['BASIS', 'LEVEL'],
   'src/components/Provenance.tsx': ['REASONS', 'STYLE:keys'],
   'src/dashboard/panels/HomePanel.tsx': ['HELD'],
   'src/dashboard/panels/IntelPanel.tsx': ['STATUS', 'AUTH', 'KINDS', 'METHODS', 'ASK'],

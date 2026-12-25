@@ -1,7 +1,7 @@
 name: Live demonstration
-# Twice a week: does the public demonstration still answer? The visit also keeps its free database from being paused after a quiet week.
+# Every morning: does the public demonstration still answer? The visit wakes the free server, which then stores the day's forecasts so they can be checked later.
 on:
-  schedule: [{ cron: '20 3 * * 1,4' }]
+  schedule: [{ cron: '20 3 * * *' }]
   workflow_dispatch:
 permissions: {}
 jobs:

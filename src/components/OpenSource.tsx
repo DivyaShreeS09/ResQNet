@@ -7,6 +7,7 @@ export interface OpenReply<T> {
   data: T;
   stale: boolean;
   fetchedAt: string;
+  direct?: boolean; // asked by this browser, because the source refused the server
   source: {
     name: string;
     kind: 'model' | 'satellite' | 'instrument' | 'alert' | 'map';
@@ -40,6 +41,13 @@ export function SourceNote({ r }: { r: OpenReply<unknown> }) {
           </span>
         )}
         <span>{t('Fetched {0}.', [when(r.fetchedAt)])}</span>
+        {r.direct && (
+          <span>
+            {t(
+              'Your browser asked Open-Meteo itself, because our server was refused. The place was rounded to about 5 km.',
+            )}
+          </span>
+        )}
       </p>
       <p>
         {t(r.source.limits)}{' '}

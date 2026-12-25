@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { HttpError, wrap } from '../errors.js';
 import { createOpenCache, OPEN_SOURCES, OpenDataError, type Held } from '../open/cache.js';
 import { openSources } from '../open/sources.js';
+import { forecastRecord } from '../open/record.js';
 import { SCENE_ID, sentinel } from '../open/sentinel.js';
 import { DAILY, VIEWS, type DailyKey, type ViewKey } from '../../shared/satellite.js';
 import type { Deps } from './shared.js';
@@ -16,7 +17,25 @@ const day = z
 export function openRoutes(d: Deps, compute: import('express').RequestHandler): Router {
   const r = Router();
   const on = d.config.openData.enabled,
-    cache = createOpenCache(d.config.openData.dir, d.openFetch),
+    service = { kind: 'service' } as const,
+    cache = createOpenCache(d.config.openData.dir, d.openFetch, undefined, {
+      get: k =>
+        d.db.withContext(service, async q => {
+          const r = await q.query<{ fetched_at: Date; body: Buffer }>(
+            'SELECT fetched_at, body FROM kept_answers WHERE key = $1',
+            [k],
+          );
+          return r.rows[0] ? { at: r.rows[0].fetched_at.getTime(), body: r.rows[0].body } : null;
+        }),
+      put: (k, v) =>
+        d.db.withContext(service, async q => {
+          await q.query(
+            'INSERT INTO kept_answers (key, fetched_at, body) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET fetched_at = excluded.fetched_at, body = excluded.body',
+            [k, new Date(v.at), v.body],
+          );
+          await q.query(`DELETE FROM kept_answers WHERE fetched_at < now() - interval '4 days'`);
+        }),
+    }),
     src = openSources(cache, d.now),
     s2 = sentinel(cache);
   d.open = on ? { src, cache } : null;
@@ -84,6 +103,15 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
       await send(res, 'air', src.air(p.lat, p.lng));
     }),
   );
+  /** Every forecast stored for the weather stations in the last 60 days, beside what was measured. */
+  r.get(
+    '/forecast-record',
+    wrap(async (_q, res) => {
+      res
+        .set('Cache-Control', 'public, max-age=300')
+        .json({ success: true, data: await forecastRecord(d.db) });
+    }),
+  );
   r.get(
     '/weather/state',
     wrap(async (_q, res) => {
@@ -119,8 +147,9 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
   );
   r.get(
     '/sea',
-    wrap(async (_q, res) => {
-      await send(res, 'marine', src.sea());
+    wrap(async (q, res) => {
+      const p = at.partial().parse(q.query);
+      await send(res, 'marine', src.sea(p.lat, p.lng));
     }),
   );
   r.get(

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
-import { AREA, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
+import { API_URL, AREA, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
 import { TOWNS } from '../../src/shared/places.js';
 
 // Invented places, made-up answers from a stand-in network. Nothing here leaves the computer.
@@ -139,6 +139,48 @@ describe('open sources', () => {
       data: { current: { temperatureC: 30 } },
     });
     expect((await request(app).get('/api/open/weather/state')).body.data).toHaveLength(38);
+  });
+  it('stores forecasts before the day, once a day, and fills in only what was measured', async () => {
+    const { recordForecasts } = await import('../../src/backend/open/record'),
+      { createDb } = await import('../../src/backend/db'),
+      db = createDb(API_URL),
+      now = new Date('2026-01-02T04:00:00Z'),
+      src = {
+        stationForecast: async () => ({
+          stale: false,
+          fetchedAt: now.toISOString(),
+          data: [
+            {
+              station: 'TEST1',
+              days: ['2026-01-02', '2026-01-03', '2026-01-04'].map(day => ({ day, rainMm: 12, maxC: 30 })),
+            },
+          ],
+        }),
+        stationReadings: async () => ({
+          stale: false,
+          fetchedAt: now.toISOString(),
+          data: [{ station: 'TEST1', day: '2026-01-03', rain: 80, max: null }],
+        }),
+      } as any;
+    try {
+      expect(await recordForecasts(db, src, now)).toBe(2); // today itself is not a forecast
+      expect(await recordForecasts(db, src, now)).toBe(0);
+      await admin(async c => {
+        const r = await c.query(
+          "SELECT valid_on::text d, rain_mm, seen_rain_mm, seen_max_c FROM forecast_records WHERE station = 'TEST1' ORDER BY 1",
+        );
+        expect(r.rows).toEqual([
+          { d: '2026-01-03', rain_mm: 12, seen_rain_mm: 80, seen_max_c: null },
+          { d: '2026-01-04', rain_mm: 12, seen_rain_mm: null, seen_max_c: null },
+        ]);
+      });
+      await expect(
+        db.withContext({ kind: 'service' }, q => q.query('UPDATE forecast_records SET rain_mm = 80')),
+      ).rejects.toThrow(/permission denied/);
+    } finally {
+      await admin(c => c.query("DELETE FROM forecast_records WHERE station = 'TEST1'"));
+      await db.close();
+    }
   });
   it('says so when a source never answered, and shows no value', async () => {
     const r = await request(app).get('/api/open/sea');

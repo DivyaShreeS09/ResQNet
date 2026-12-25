@@ -5,6 +5,7 @@ import { loadConfig } from './config.js';
 import { createApp } from './app.js';
 import { log } from './logger.js';
 import { heldBack } from './services/publicGuard.js';
+import { recordForecasts } from './open/record.js';
 import { resetDemo } from './routes/demo.js';
 
 async function main() {
@@ -71,6 +72,10 @@ async function main() {
       () => o.normal(13.0827, 80.2707),
     ])
       await f().catch(() => undefined);
+    await recordForecasts(deps.db, o, deps.now()).then(
+      n => n && log.info('forecasts_recorded', { n }),
+      e => log.warn('forecasts_not_recorded', { why: (e as Error).message }),
+    );
     await deps.open!.cache.prune();
   };
   void deps.ai?.warm?.();
