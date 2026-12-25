@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { HttpError, wrap } from '../errors.js';
 import { createOpenCache, OPEN_SOURCES, OpenDataError, type Held } from '../open/cache.js';
 import { openSources } from '../open/sources.js';
-import { forecastRecord } from '../open/record.js';
+import { forecastRecord, latestChances } from '../open/record.js';
 import { SCENE_ID, sentinel } from '../open/sentinel.js';
 import { DAILY, VIEWS, type DailyKey, type ViewKey } from '../../shared/satellite.js';
 import type { Deps } from './shared.js';
@@ -110,6 +110,20 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
       res
         .set('Cache-Control', 'public, max-age=300')
         .json({ success: true, data: await forecastRecord(d.db) });
+    }),
+  );
+  /** The latest stored chances for each station, and today's chance of fire in eight forests. Read from the record, so it answers right after a start. */
+  r.get(
+    '/chances',
+    wrap(async (_q, res) => {
+      const [stations, forests] = await Promise.all([
+        latestChances(d.db, d.now()),
+        src.forestFires().catch(() => null),
+      ]);
+      res.set('Cache-Control', 'public, max-age=300').json({
+        success: true,
+        data: { ...stations, forests: forests?.data ?? null },
+      });
     }),
   );
   r.get(

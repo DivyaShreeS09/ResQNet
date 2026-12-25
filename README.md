@@ -123,8 +123,8 @@ Without them the app still runs, and each page says what is missing.
 
 | Check | Result on 26 December 2026 |
 |---|---|
-| Unit | 184 passed |
-| Integration, on real PostgreSQL | 276 passed |
+| Unit | 187 passed |
+| Integration, on real PostgreSQL | 277 passed, 1 needs local government files |
 | Browser: Chromium, Firefox, WebKit and a phone profile | Run by GitHub on every push. The last full local run, before the files were reorganised: 103 passed, 0 failed, 6 skipped |
 | Flood-night exercise with citizens and staff | 30 of 30 steps |
 | Agents on 60 new questions | 56 correct on the first run |
@@ -138,7 +138,8 @@ The scenarios for the agents were written by the developer, not by an outside te
 
 ## What it cannot do
 
-- **Its forecasts are weak, and it says so.** Every place gets a 7-day outlook for ten hazards from open weather models. Checked against 12 weather stations, the rain forecast caught 7 of 37 heavy-rain days one day ahead. The river model showed 49 of 97 real floods with 122 false alarms. The pages show these figures beside the forecast, and [READINESS.md](docs/READINESS.md#11-forecasts-against-measurements) has the whole test.
+- **Its forecasts are tested, and it shows the misses.** Every place gets a 7-day outlook for ten hazards. On 15 months the models had not seen, the corrected highest temperature, the chance of thunder and the chance of forest fires beat the season average. Heavy rain is experimental (9 of 27 cases caught one day ahead). River floods are too weak to warn (16 of 62). None of this is an official warning. [READINESS.md](docs/READINESS.md#11-forecasts-against-measurements) has the whole test.
+- **It follows a disaster to the end.** Staff record what people still need, what was delivered and what must be repaired. It estimates no damage and no percentage of recovery.
 - **It does not predict which street will flood.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
 - **It is not connected to official warnings or river gauges.** Weather and river flow come from open models and are labelled so. An empty map does not mean that there is no danger.
 - **It never calls a route safe.** It does not know today's closures or flooding.

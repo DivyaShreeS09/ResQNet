@@ -141,7 +141,7 @@ describe('open sources', () => {
     expect((await request(app).get('/api/open/weather/state')).body.data).toHaveLength(38);
   });
   it('stores forecasts before the day, once a day, and fills in only what was measured', async () => {
-    const { recordForecasts } = await import('../../src/backend/open/record'),
+    const { recordForecasts, latestChances } = await import('../../src/backend/open/record'),
       { createDb } = await import('../../src/backend/db'),
       db = createDb(API_URL),
       now = new Date('2026-01-02T04:00:00Z'),
@@ -156,6 +156,19 @@ describe('open sources', () => {
             },
           ],
         }),
+        gfsForecast: async (run: string) => {
+          expect(run).toBe('2026-01-01'); // the run of the 2nd is not complete at 04:00
+          return ['2026-01-02', '2026-01-03'].map((day, i) => ({
+            station: 'TEST1',
+            day,
+            lead: i + 1,
+            rainMm: 90,
+            maxC: 30,
+            cape: 500,
+          }));
+        },
+        airportDays: async () => ({ stale: false, fetchedAt: now.toISOString(), data: [] }),
+        areaRain: async () => [],
         stationReadings: async () => ({
           stale: false,
           fetchedAt: now.toISOString(),
@@ -163,11 +176,14 @@ describe('open sources', () => {
         }),
       } as any;
     try {
-      expect(await recordForecasts(db, src, now)).toBe(2); // today itself is not a forecast
+      expect(await recordForecasts(db, src, now)).toBe(3); // today itself is not a forecast
       expect(await recordForecasts(db, src, now)).toBe(0);
+      const newest = (await latestChances(db, now)).days.filter(x => x.station === 'TEST1');
+      expect(newest).toMatchObject([{ day: '2026-01-03', lead: 2, rainMm: 90, maxC: null }]);
+      expect(newest[0].rainChance).toBeGreaterThan(0);
       await admin(async c => {
         const r = await c.query(
-          "SELECT valid_on::text d, rain_mm, seen_rain_mm, seen_max_c FROM forecast_records WHERE station = 'TEST1' ORDER BY 1",
+          "SELECT valid_on::text d, rain_mm, seen_rain_mm, seen_max_c FROM forecast_records WHERE station = 'TEST1' AND method = 'open-meteo-best' ORDER BY 1",
         );
         expect(r.rows).toEqual([
           { d: '2026-01-03', rain_mm: 12, seen_rain_mm: 80, seen_max_c: null },

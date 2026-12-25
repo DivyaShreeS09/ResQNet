@@ -380,6 +380,11 @@ function IncidentDetail({
             </>
           )}
         </p>
+        {edit && (
+          <button className={`${btn} mt-2`} onClick={() => go(`/app/operations/recovery?incident=${i.id}`)}>
+            {t('Record what is still needed')}
+          </button>
+        )}
         {i.closureNote && (
           <p className="mt-1">
             <b>{t('Closed:')}</b> {i.closureNote}

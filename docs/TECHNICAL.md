@@ -134,9 +134,10 @@ The Red Hills figure for June 2019 may be too low: a dark area in the image was 
 
 ## Models
 
-- **The 7-day outlook** (`src/shared/outlook.ts`, `src/components/Outlook.tsx`) reads open weather, river and sea models and applies published rain, wind and heat marks. It adds no prediction of its own. What the forecasts are worth is in `src/shared/forecast-skill.json`, written by `scripts/science/forecast_skill.py`, and shown on the page. Results: [READINESS.md](READINESS.md#11-forecasts-against-measurements).
-- To repeat the test, run `node scripts/science/forecast_data.mjs <folder> rain` and the same with `flow` (about 15 minutes each, to respect the free limits), then `forecast_skill.py <folder> src/shared/forecast-skill.json`.
-- **Stored forecasts:** `src/backend/open/record.ts` keeps one forecast a day in `forecast_records`. The database role may add rows and fill in the measured values, but not change a forecast.
+- **The 7-day outlook** (`src/shared/outlook.ts`, `src/components/Outlook.tsx`) reads open weather, river and sea models and applies published rain, wind and heat marks. `src/shared/chances.ts` adds what passed our own test: a corrected highest temperature and the chance of heavy rain, thunder and forest fires. The numbers and the test results are in `src/shared/forecast-skill.json` and are shown on the page. Results: [READINESS.md](READINESS.md#11-forecasts-against-measurements).
+- To repeat the test, run the files in `scripts/science/forecast` in the order of their numbers (the downloads take about 40 minutes because of the free limits).
+- **The chances use NOAA's GFS forecast**, read once a day as 36 regional files of about 4 KB (`src/backend/open/gfs.ts`). This works on any server, without a key.
+- **Stored forecasts:** `src/backend/open/record.ts` keeps one forecast a day and method in `forecast_records`. The database role may add rows and fill in the measured values, but not change a forecast.
 - **When Open-Meteo refuses the server** (shared addresses of free hosts reach its limit), the server uses the last answer kept in `kept_answers`, marked old. Without one, the visitor's browser asks Open-Meteo itself. The place is rounded to about 5 km, and the page says that it happened.
 - A test of filling gaps in river records gained only 1 to 3% over a straight line, so the model is not used.
 - The assistant uses `qwen3:8b` through Ollama. The server rejects an answer if a citation does not exist or a number is not in the cited record. Every meaningful word, unit and "no" must also come from the record; a sentence that fails is replaced by the record. This compares words, not meaning, so the record is shown beside each sentence.
@@ -248,6 +249,7 @@ The screens say so wherever it appears.
 | Cyclone tracks, tsunami heights | NOAA | Open, citation requested |
 | Heat detections, modelled heat and rain | NASA FIRMS and POWER | Open, citation requested |
 | Weather station readings, to check forecasts | NOAA GHCN-Daily | Open, citation requested |
+| Forecast for the chances; airport reports; daily rain map from gauges | NOAA GFS, Aviation Weather Center, CPC | Public domain |
 | Flood dates at river gauges, to check the river model | [INDOFLOODS](https://doi.org/10.5281/zenodo.14584655) | CC BY 4.0. Only counts are published here |
 | Radar and optical images | Copernicus Sentinel-1 and Sentinel-2 | Open, with credit |
 

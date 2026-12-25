@@ -15,6 +15,7 @@ import { createLocalRoads } from './services/roadGraph.js';
 import { defaultProviders, type ProviderRegistry } from './services/notifications.js';
 import type { Deps } from './routes/shared.js';
 import { incidentRoutes } from './routes/incidents.js';
+import { recoveryRoutes } from './routes/recovery.js';
 import { publicRoutes } from './routes/public.js';
 import { meRoutes } from './routes/me.js';
 import { adminRoutes } from './routes/admin.js';
@@ -150,7 +151,11 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
             'https://tile.openstreetmap.org',
             'https://*.tile.openstreetmap.org',
           ],
-          connectSrc: ["'self'", 'https://api.open-meteo.com', ...(config.auth.publicUrl ? [new URL(config.auth.publicUrl).origin] : [])],
+          connectSrc: [
+            "'self'",
+            'https://api.open-meteo.com',
+            ...(config.auth.publicUrl ? [new URL(config.auth.publicUrl).origin] : []),
+          ],
           objectSrc: ["'none'"],
           upgradeInsecureRequests: config.env === 'production' ? [] : null,
           frameAncestors: ["'none'"],
@@ -259,6 +264,12 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
     authn,
     (req, res, next) => (req.principal ? staff(req, res, next) : next()),
     incidentRoutes(deps),
+  );
+  app.use(
+    '/api/recovery',
+    authn,
+    (req, res, next) => (req.principal ? staff(req, res, next) : next()),
+    recoveryRoutes(deps),
   );
   const ops = opsRoutes(deps);
   app.use('/api/facility-admin', authn, ops.facilities);

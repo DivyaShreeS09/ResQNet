@@ -5,8 +5,12 @@ import { loadConfig } from './config.js';
 import { createApp } from './app.js';
 import { log } from './logger.js';
 import { heldBack } from './services/publicGuard.js';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { recordForecasts } from './open/record.js';
 import { resetDemo } from './routes/demo.js';
+
+// Node gives each address 250 ms to connect. From Singapore to the United States a connection takes about that long, so good sources looked dead.
+setDefaultAutoSelectFamilyAttemptTimeout(5000);
 
 async function main() {
   const config = loadConfig();

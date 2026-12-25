@@ -130,7 +130,7 @@ One gap remains: hospital information separates government hospitals from those 
 
 ## 8. Test results
 
-*After the files were reorganised and the 7-day outlook was added on 26 December: 184 unit and 276 integration tests pass, and GitHub runs the browser tests on every push. The table below is the last full run on one computer, before that change.*
+*After the files were reorganised and the 7-day outlook was added on 26 December: 187 unit and 277 integration tests pass (one more needs local government files and is skipped), and GitHub runs the browser tests on every push. The table below is the last full run on one computer, before that change.*
 
 Everything below ran on one final build on 26 December 2026, on one Windows computer. The browser groups ran one after another.
 
@@ -189,39 +189,71 @@ Everything below ran on one final build on 26 December 2026, on one Windows comp
 
 Checked on 26 December 2026. A 20-step response exercise with made-up records passed on the hosted site (20 of 20). It is shorter than the 30-step exercise on a computer: there is one district role, photos and phone numbers are refused by design, and the server is not stopped in the middle.
 
-The free server sleeps when nobody uses it, so the first page can take half a minute. The local AI model, street routing and government gauge data are not hosted.
+The free server sleeps when nobody uses it, so the first page can take half a minute. The local AI model and government gauge data are not hosted; street routing is.
 
 ## 11. Forecasts against measurements
 
-The outlook on the first page uses open weather models. I tested them on past dates before showing them, with [forecast_skill.py](../scripts/science/forecast_skill.py). **None of them passed as a warning tool.**
+The first test of 26 December was replaced the same day because it had three faults:
 
-**Rain and heat**, at 12 weather stations in Tamil Nadu and Karaikal, 2024 to 2026 (forecasts: Open-Meteo archive; readings: NOAA GHCN-Daily)
+- **Rain readings were not only few but biased.** Single stations report rain on 15% of days, and mostly on wet ones: days with a reading had 7.36 mm in the gauge map, days without one 2.51 mm. The new test uses NOAA's daily map made from rain gauges, which has a value for every day.
+- **Hot days were read from few stations.** Airport reports raised the days with a highest temperature from 58% to 81%.
+- **Rivers mixed two units.** Several flood records could match one long rise, so 49 "caught" floods and 25 good rises did not add up. Now floods less than six days apart count as one, and each rise can match one flood.
 
-| Days ahead | Heavy-rain days caught (64.5 mm or more) | False alarms | My chance model against the season average | Highest temperature, usual error | Error if the last reading is repeated |
+**How it was done.** Fitted on February 2024 to September 2025, tested once on October 2025 to December 2026 (fires: 2019 to 2023, then 2024 and 2025). Warning lines were chosen inside the fitting period. Only forecasts really made that many days earlier were used. The code is in [scripts/science/forecast](../scripts/science/forecast).
+
+| Forecast | Caught | Missed | False alarms | Quiet days right | Right when it warns | Events caught | Chance against the season average (90% range) |
+|---|---|---|---|---|---|---|---|
+| Rain of 64.5 mm or more, 1 day ahead | 9 | 18 | 7 | 5318 | 56% | 33% | 28% better (2 to 44%) |
+| Rain of 64.5 mm or more, 2 days ahead | 11 | 16 | 111 | 5214 | 9% | 41% | 19% better (3 to 33%) |
+| Rain of 64.5 mm or more, 3 days ahead | 15 | 12 | 138 | 5187 | 10% | 56% | 16% better (4 to 24%) |
+| Rain of 64.5 mm or more, 5 days ahead | 9 | 18 | 192 | 5061 | 4% | 33% | 3% better (-8 to 9%) |
+| Rain of 64.5 mm or more, 7 days ahead | 8 | 19 | 388 | 4865 | 2% | 30% | -5% better (-20 to 2%) |
+| ... repeating the last known day, 1 day ahead | 0 | 27 | 27 | 5298 | 0% | 0% | baseline |
+| ... season average, 1 day ahead | 2 | 25 | 610 | 4715 | 0% | 7% | baseline |
+| 38 °C or more, 1 day ahead | 269 | 68 | 117 | 3564 | 70% | 80% | see below |
+| 38 °C or more, 3 days ahead | 265 | 71 | 175 | 3458 | 60% | 79% | see below |
+| 38 °C or more, 7 days ahead | 261 | 74 | 164 | 3434 | 61% | 78% | see below |
+| ... repeating the last known day, 1 day ahead | 226 | 111 | 112 | 3569 | 67% | 67% | baseline |
+| Thunder at four airports, 1 day ahead | 198 | 100 | 285 | 1191 | 41% | 66% | 8% better (3 to 14%) |
+| Thunder at four airports, 3 days ahead | 222 | 76 | 355 | 1113 | 38% | 74% | 9% better (4 to 13%) |
+| ... repeating the last known day, 1 day ahead | 129 | 169 | 171 | 1305 | 43% | 43% | baseline |
+| Forest fires, same day | 193 | 104 | 188 | 5363 | 51% | 65% | 20% better (11 to 26%) |
+| ... repeating yesterday | 156 | 141 | 141 | 5410 | 53% | 53% | baseline |
+| ... season average | 122 | 175 | 186 | 5365 | 40% | 41% | baseline |
+| River floods (62 floods, 8 gauges) | 16 | 46 | 57 | – | 22% | 26% | not better in use |
+| River flood days | 113 | 509 | 1227 | 22711 | 8% | 18% | – |
+
+One row counts one place on one day. A chance is shown in the app only where the whole range is above zero: rain up to 3 days, thunder at 1 and 3 days, fires for the same day.
+
+**Highest temperature, usual error**
+
+| Days ahead | ResQNet | Repeating the last known day | Season average | NOAA model alone | 9 of 10 days within |
 |---|---|---|---|---|---|
-| 1 | 7 of 37 | 14 | 2% better | 1.4 °C | 1.1 °C |
-| 2 | 7 of 37 | 13 | 3% better | 1.5 °C | 1.3 °C |
-| 3 | 4 of 37 | 10 | 2% better | 1.5 °C | 1.4 °C |
-| 5 | 7 of 37 | 20 | 3% better | 1.6 °C | 1.5 °C |
-| 7 | 1 of 37 | 5 | 0% better | 1.7 °C | 1.6 °C |
+| 1 | 1.24 °C | 1.31 °C | 1.53 °C | 1.83 °C | 2.5 °C |
+| 2 | 1.29 °C | 1.42 °C | 1.53 °C | 1.9 °C | 2.5 °C |
+| 3 | 1.33 °C | 1.48 °C | 1.53 °C | 1.97 °C | 2.6 °C |
+| 5 | 1.37 °C | 1.57 °C | 1.53 °C | 2.05 °C | 2.7 °C |
+| 7 | 1.42 °C | 1.68 °C | 1.54 °C | 2.11 °C | 2.7 °C |
 
-- A day counts as caught when 35 mm or more was forecast. Gradient boosting did no better than the simple chance model. **Neither was good enough, so the app shows no chance of rain.**
-- For the next day, repeating today's temperature is more accurate than the forecast. A correction for each station brings the error to 1.17 °C, still no better. Of 35 days at 38 °C or more, the corrected forecast caught 3.
-- The rain test is rough: readings exist for about one day in six, and a single gauge can miss a storm that a model square contains.
-
-**Rivers**, at river gauges of the Central Water Commission (flood dates: INDOFLOODS; flow: GloFAS)
-
-15 gauges could be tested on 2012 to 2020, after fitting on 2003 to 2011. The model showed **49 of 97 floods, and 122 of its 147 rises were false alarms.** It did best on the Cauvery at Biligundulu (33 of 46 floods, 12 false alarms). The app shows the flow without a risk level.
+- **Using three models together is better still:** heat 0.97 °C one day ahead, and 23 of 27 heavy-rain days (with 88 false alarms). The hosted server cannot count on the service that offers them, so the app uses the NOAA model alone.
+- **One untested step:** the regional NOAA file differs a little from the archive used for fitting. A fixed correction per station (up to 1.4 °C, from nine runs in December 2026) covers it. Other seasons may need another value; the app's own record will show it.
+- **Heavy rain stays experimental.** The 27 cases fall on only 12 different days. The amount is an average over about 50 km, so a cloudburst over one town can be missed.
+- **Fires** (NOAA-20 satellite, 5 or more hot spots in a box of about 65 km)**:** the chance is only 4% better than one made from yesterday's fires and the season. Hot spots can also be farm fires. In the Kolli Hills it found 0 of 9.
+- **Rivers:** the model of past flow found 16 of 62 floods, with 57 false alarms. Even perfect weather would not make this a warning. 11 of 19 gauges had to be left out.
+- **Sea level** (tide included) was compared with open tide gauges: Colombo, 349 days, usual error 3 cm; Visakhapatnam, 40 days, 10 cm. This checks the model near the present, not days ahead. No open gauge exists for Chennai.
 
 | Hazard | What ResQNet gives | Standing |
 |---|---|---|
-| Heavy rain, street flooding | 7-day forecast amount | Tested, weak |
-| Heat | 7-day highest temperature and heat index | Tested, error known, no better than yesterday's reading |
-| River flooding | 10-day modelled flow | Tested, weak |
-| Wind, thunderstorms, waves | 7-day forecast | Not tested here |
-| Landslides, fire weather | Simple rules on forecast rain, humidity and wind | Experimental |
+| Heat | Corrected highest temperature, 7 days | Tested, better than both baselines |
+| Thunderstorms | Chance at four airports | Tested, better than the season average |
+| Forest fires | Chance for today in eight forests, satellite hot spots | Tested, better than the season average |
+| Heavy rain, street flooding | Amount for 7 days, chance for 3 days; no street forecast | Experimental, few events |
+| River flooding | 10-day modelled flow | Tested, too weak to warn |
+| Coastal flooding, waves | Wave height and sea level with tide | Level checked at two foreign or distant gauges, no surge |
+| Wind | 7-day forecast | Not tested here |
+| Landslides | Rule on 3-day rain in the hills | Not tested: NASA's landslide list could not be reached |
 | Cyclone track, storm surge, tsunami | Links to IMD and INCOIS; GDACS list of cyclones | Official source only |
 | Drought | Last 30 days of rain against the years since 1991 | Watching |
 | Earthquakes | Catalogue of recorded earthquakes | Cannot be predicted by anyone |
 
-**From now on the app keeps its own record.** Each day it stores the forecast for the 12 stations before the days come. The database does not let anyone change it afterwards. When the station readings are published, hits and misses appear side by side on the page.
+**The app keeps its own record.** Each day it stores the forecast for the 12 stations before the days come, with the time it was made. The database does not let anyone change it afterwards. Measurements from gauges and airports are added beside it.

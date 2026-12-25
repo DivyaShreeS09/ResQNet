@@ -257,3 +257,46 @@ describe('photo ownership', () => {
     expect((await request(app).get(`/api/reports/${id}/photos/${ph}`)).status).toBe(401);
   });
 });
+
+describe('recovery after a disaster', () => {
+  const need = {
+    kind: 'need',
+    category: 'water',
+    title: 'TEST drinking water',
+    quantity: 100,
+    unit: 'litres',
+  };
+  it('follows a need from the request to the delivery and keeps every step', async () => {
+    const incidentId = await open(),
+      id = (await post('/recovery', 'responderA', { ...need, incidentId }).expect(201)).body.id;
+    await patch(`/recovery/${id}`, 'responderA', { version: 1, delivered: 40, status: 'in_progress' }).expect(
+      200,
+    );
+    await patch(`/recovery/${id}`, 'responderA', { version: 1, delivered: 50 }).expect(409);
+    await patch(`/recovery/${id}`, 'responderA', { version: 2, status: 'done' }).expect(422); // 60 are missing and nobody says why
+    await patch(`/recovery/${id}`, 'responderA', { version: 2, delivered: 100, status: 'done' }).expect(200);
+    const item = (await get('/recovery', 'distAuthA').expect(200)).body.data.find((x: any) => x.id === id);
+    expect(item).toMatchObject({ delivered: 100, status: 'done', incidentId });
+    expect(
+      (await get(`/recovery/${id}/updates`, 'responderA')).body.data.map((u: any) => u.delivered),
+    ).toEqual([0, 40, 100]);
+    await expect(q1("UPDATE recovery_updates SET note = 'x'")).rejects.toThrow();
+  });
+  it('stays inside the area and refuses made-up progress', async () => {
+    const id = (await post('/recovery', 'responderA', { ...need, areaId: AREA.distA }).expect(201)).body.id;
+    expect((await get('/recovery', 'responderB').expect(200)).body.data.map((x: any) => x.id)).not.toContain(
+      id,
+    );
+    await patch(`/recovery/${id}`, 'responderB', { version: 1, status: 'done' }).expect(404);
+    await post('/recovery', 'responderB', { ...need, areaId: AREA.distA }).expect(403);
+    await get('/recovery', 'citizen1').expect(403);
+    await post('/recovery', 'responderA', {
+      kind: 'repair',
+      category: 'bridge',
+      title: 'TEST',
+      quantity: 3,
+      unit: '%',
+      areaId: AREA.distA,
+    }).expect(422);
+  });
+});

@@ -45,6 +45,7 @@ import CitizenPortal from './panels/CitizenPortal';
 import AuthPanel, { AccountPanel } from './panels/AuthPanel';
 import { MyReports, TriageQueue } from './panels/ReportsPanel';
 import IncidentsPanel, { type Incident } from './panels/IncidentsPanel';
+import RecoveryPanel from './panels/RecoveryPanel';
 import { FacilitiesPanel, NotificationsPanel, ResourcesPanel } from './panels/OpsPanels';
 import FleetPanel from './panels/FleetPanel';
 import CarePanel from './panels/CarePanel';
@@ -236,6 +237,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           tabs={[
             ['incidents', t('Incident list'), () => <IncidentsPanel />, may('incidents.read')],
             ['reports', t('Reports queue'), () => <TriageQueue />, may('reports.read')],
+            ['recovery', t('Recovery'), () => <RecoveryPanel />, may('incidents.read')],
             ['notifications', t('Notifications'), () => <NotificationsPanel />, may('notifications.read')],
           ]}
         />

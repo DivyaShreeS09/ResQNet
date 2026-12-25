@@ -16,19 +16,57 @@ import { t, useLang, when } from '../lib/i18n';
 import { useGet } from '../lib/useApi';
 import { go } from '../lib/router';
 import { RIVERS, metres } from '../shared/places';
-import { outlook, riverLevel, SKILL, STATIONS, type Level, type PlaceForecast } from '../shared/outlook';
+import {
+  METHOD,
+  outlook,
+  riverLevel,
+  SKILL,
+  STATIONS,
+  type Level,
+  type PlaceForecast,
+} from '../shared/outlook';
+import type { StationChances } from '../shared/chances';
 import { SourceNote, Waiting, type OpenReply } from './OpenSource';
 import { PlaceBar, usePlace, type Spot } from './Place';
 import { btn } from './ui';
 
 /** How far a statement can be trusted. Shown on every card, so a tested forecast is never mistaken for an untested one. */
 const BASIS = {
-  measured: 'Forecast, error measured',
+  tested: 'Tested: better than the season average',
+  early: 'Experimental: tested on few events',
   untested: 'Forecast, not tested here',
   weak: 'Weak in our test',
   watch: 'Watching only, no forecast',
 } as const;
 const LEVEL = ['Below the warning mark', 'Watch', 'High', 'Very high'];
+type Counts = { tp: number; fp: number; fn: number; tn?: number };
+const gain = (x: { brierSkill: number; brierSkill90: number[] }) => [x.brierSkill, ...x.brierSkill90];
+/** Every row of the test, good or bad: what, days ahead, counts, gain over the season average with its likely range. */
+const TESTS: [string, number, Counts, number[] | null][] = [
+  ...(['1', '2', '3', '5', '7'] as const).map(
+    k =>
+      ['Rain of 64.5 mm or more', +k, SKILL.rain[k].model, gain(SKILL.rain[k])] as [
+        string,
+        number,
+        Counts,
+        number[],
+      ],
+  ),
+  ...(['1', '3', '7'] as const).map(
+    k => ['38°C or more', +k, SKILL.heat[k].hot, null] as [string, number, Counts, null],
+  ),
+  ...(['1', '3'] as const).map(
+    k =>
+      ['Thunder at an airport', +k, SKILL.storm[k].model, gain(SKILL.storm[k])] as [
+        string,
+        number,
+        Counts,
+        number[],
+      ],
+  ),
+  ['Forest fires, same day', 0, SKILL.fire.model, gain(SKILL.fire)],
+  ['River floods, modelled past flow', 0, SKILL.river.events, null],
+];
 const TONE = [
   'border-op-border text-text-muted',
   'border-warning/70 bg-warning/10 text-warning',
@@ -90,9 +128,25 @@ export default function Outlook({
       useGet<
         OpenReply<{ kind: string; name: string; level: string; current: boolean; lat: number; lng: number }[]>
       >('/open/alerts'),
-    sea = useGet<OpenReply<{ days: string[]; highM: (number | null)[] }>>(
-      `/open/sea?lat=${place.lat}&lng=${place.lng}`,
-    ),
+    chances = useGet<{
+      data: {
+        issuedOn: string | null;
+        days: StationChances[];
+        forests:
+          | {
+              name: string;
+              lat: number;
+              lng: number;
+              day: string;
+              yesterday: number;
+              chance: number | null;
+            }[]
+          | null;
+      };
+    }>('/open/chances'),
+    sea = useGet<
+      OpenReply<{ days: string[]; highM: (number | null)[]; level?: { at: string; m: number } | null }>
+    >(`/open/sea?lat=${place.lat}&lng=${place.lng}`),
     official = useGet<{ data: unknown[] }>('/alerts/active');
   const day = (d: string) =>
       new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', {
@@ -116,39 +170,72 @@ export default function Outlook({
     waves = sea.value?.data.highM.filter((v): v is number => v != null) ?? [],
     wave = waves.length ? Math.max(...waves) : null,
     hill = (f?.elevationM ?? 0) >= 500;
-  const heavy = SKILL.rain['1'];
+  // The tested chances hold for the station they were fitted at, so they are shown only within 60 km of it.
+  const near = STATIONS.map(s => ({ s, d: km(place, s) }))
+      .sort((a, b) => a.d - b.d)
+      .find(x => x.d <= 60)?.s,
+    mine = chances.value?.data.days.filter(d => d.station === near?.id) ?? [],
+    highest = (v: (d: StationChances) => number | null) =>
+      mine.reduce<StationChances | null>((a, d) => (v(d) !== null && (!a || v(d)! > v(a)!) ? d : a), null),
+    wet = highest(d => d.rainChance),
+    hot = highest(d => d.maxC),
+    thunder = highest(d => d.stormChance),
+    over = (
+      d: StationChances | null,
+      v: number | null | undefined,
+      lines: Record<string, { line: number }>,
+    ) => d && v != null && lines[d.lead] && v >= lines[d.lead].line,
+    pct = (p: number) => (p < 0.01 ? t('below 1%') : `${Math.round(100 * p)}%`),
+    forest = chances.value?.data.forests
+      ?.map(x => ({ x, d: km(place, x) }))
+      .sort((a, b) => a.d - b.d)
+      .find(q => q.d <= 60)?.x,
+    raise = (l: Level | null, up: unknown) => (up ? (Math.max(1, l ?? 0) as Level) : l),
+    rain1 = SKILL.rain['1'],
+    fireTest = SKILL.fire;
   const cards: Card[] = [
     {
       key: 'rain',
       icon: CloudRain,
       name: t('Heavy rain and street flooding'),
-      basis: 'weak',
-      level: o?.rain?.level ?? null,
+      basis: wet ? 'early' : 'weak',
+      level: raise(o?.rain?.level ?? null, over(wet, wet?.rainChance, SKILL.rain)),
       main: o?.rain
         ? o.rain.value < 1
           ? t('No rain worth mentioning is forecast for the next 7 days.')
           : t('Wettest day: {0}, about {1} mm.', [day(o.rain.day), Math.round(o.rain.value)])
         : none,
-      why: o?.rain
-        ? t(
-            'Last 2 days: {0} mm, next 3 days: {1} mm. This forecast missed {2} of {3} heavy-rain days one day ahead, so trust the sky and IMD more. Which streets will flood cannot be forecast.',
-            [o.rain.before, o.rain.next3 ?? '–', heavy.missed, heavy.heavyDays],
-          )
-        : '',
+      why: `${
+        wet && near
+          ? t('Highest chance of 64.5 mm or more around {0} in the next 3 days: {1}, on {2}.', [
+              near.name,
+              pct(wet.rainChance!),
+              day(wet.day),
+            ])
+          : ''
+      } ${
+        o?.rain ? t('Last 2 days: {0} mm, next 3 days: {1} mm.', [o.rain.before, o.rain.next3 ?? '–']) : ''
+      } ${t('One day ahead, our test caught {0} of {1} such days. Which streets will flood cannot be forecast.', [rain1.model.tp, rain1.events])}`,
     },
     {
       key: 'heat',
       icon: Sun,
       name: t('Heat'),
-      basis: 'measured',
-      level: o?.heat?.level ?? null,
-      main: o?.heat ? t('Hottest day: {0}, about {1}°C.', [day(o.heat.day), Math.round(o.heat.value)]) : none,
-      why: o?.heat?.feels
-        ? t(
-            'With the humidity it can feel like {0}°C. The forecast is usually wrong by {1}°C. Only IMD declares a heat wave.',
-            [Math.round(o.heat.feels.value), SKILL.heat['1'].mae.toFixed(1)],
-          )
-        : '',
+      basis: hot ? 'tested' : 'untested',
+      level: raise(o?.heat?.level ?? null, over(hot, hot?.maxC, SKILL.heat)),
+      main: hot
+        ? t('Hottest day: {0}, about {1}°C.', [day(hot.day), Math.round(hot.maxC!)])
+        : o?.heat
+          ? t('Hottest day: {0}, about {1}°C.', [day(o.heat.day), Math.round(o.heat.value)])
+          : none,
+      why: `${o?.heat?.feels ? t('With the humidity it can feel like {0}°C.', [Math.round(o.heat.feels.value)]) : ''} ${
+        hot && near
+          ? t('Corrected with past readings at {0}; 9 of 10 days are within {1}°C.', [
+              near.name,
+              SKILL.heat['1'].within90,
+            ])
+          : ''
+      } ${t('Only IMD declares a heat wave.')}`,
     },
     {
       key: 'wind',
@@ -190,10 +277,10 @@ export default function Outlook({
       why: t(
         'Do not rely on this. In our test the model showed {0} of {1} real floods, and {2} of its {3} rises were false alarms. It does not know when dams are opened. Ask the Central Water Commission.',
         [
-          SKILL.river.total.caught,
-          SKILL.river.total.floods,
-          SKILL.river.total.falseRises,
-          SKILL.river.total.rises,
+          SKILL.river.events.tp,
+          SKILL.river.events.floods,
+          SKILL.river.events.fp,
+          SKILL.river.events.fp + SKILL.river.events.tp,
         ],
       ),
     },
@@ -201,13 +288,30 @@ export default function Outlook({
       key: 'storm',
       icon: CloudLightning,
       name: t('Thunderstorms and lightning'),
-      basis: 'untested',
-      level: o?.storm ? (o.storm.day ? 1 : 0) : null,
-      main: !o?.storm
-        ? none
-        : o.storm.day
-          ? t('Thunderstorms are possible from {0}.', [day(o.storm.day)])
-          : t('The model shows no thunderstorm in the next 7 days.'),
+      basis: thunder ? 'tested' : 'untested',
+      level: thunder
+        ? over(thunder, thunder.stormChance, SKILL.storm)
+          ? 1
+          : 0
+        : o?.storm
+          ? o.storm.day
+            ? 1
+            : 0
+          : null,
+      main:
+        thunder && near
+          ? t('Chance of thunder at {0} airport: {1}.', [
+              near.name,
+              mine
+                .filter(d => d.stormChance !== null)
+                .map(d => `${day(d.day)} ${pct(d.stormChance!)}`)
+                .join(', '),
+            ])
+          : !o?.storm
+            ? none
+            : o.storm.day
+              ? t('Thunderstorms are possible from {0}.', [day(o.storm.day)])
+              : t('The model shows no thunderstorm in the next 7 days.'),
       why: t('Single lightning strikes cannot be forecast. No lightning detector is connected.'),
     },
     {
@@ -222,7 +326,14 @@ export default function Outlook({
           : sea.loading
             ? t('Loading…')
             : t('No sea forecast for this place. It may lie inland.'),
-      why: t('Storm surge is not calculated. INCOIS publishes the official surge and wave warnings.'),
+      why: `${
+        sea.value?.data.level
+          ? t('Highest sea level, tide included: {0} m above the mean, on {1}.', [
+              sea.value.data.level.m.toFixed(1),
+              day(sea.value.data.level.at),
+            ])
+          : ''
+      } ${t('A cyclone surge can be far higher. INCOIS publishes the official surge and wave warnings.')}`,
     },
     {
       key: 'slide',
@@ -246,11 +357,23 @@ export default function Outlook({
       key: 'fire',
       icon: Flame,
       name: t('Forest and grass fires'),
-      basis: 'untested',
-      level: !o?.fire ? null : o.fire.rh <= 25 && o.fire.wind >= 20 ? 2 : o.fire.rh <= 30 ? 1 : 0,
-      main: o?.fire
-        ? t('Driest hour: humidity {0}%, wind {1} km/h.', [Math.round(o.fire.rh), Math.round(o.fire.wind)])
-        : none,
+      basis: forest?.chance != null ? 'tested' : 'untested',
+      level: raise(
+        !o?.fire ? null : o.fire.rh <= 25 && o.fire.wind >= 20 ? 2 : o.fire.rh <= 30 ? 1 : 0,
+        forest?.chance != null && forest.chance >= fireTest.line,
+      ),
+      main:
+        forest?.chance != null
+          ? t('Chance that satellites see 5 or more hot spots in the forests around {0} today: {1}.', [
+              t(forest.name),
+              pct(forest.chance),
+            ])
+          : o?.fire
+            ? t('Driest hour: humidity {0}%, wind {1} km/h.', [
+                Math.round(o.fire.rh),
+                Math.round(o.fire.wind),
+              ])
+            : none,
       why:
         burning === undefined
           ? t('The satellite heat list did not answer.')
@@ -370,7 +493,7 @@ export default function Outlook({
         <div className="mt-3 space-y-3">
           <p>
             {t(
-              'We compared old forecasts with what {0} weather stations in Tamil Nadu and Karaikal measured afterwards, in 2024 to 2026. Rain readings exist for about one day in six.',
+              'Fitted on February 2024 to September 2025 and tested on October 2025 to December 2026 at {0} places; fires were fitted on 2019 to 2023 and tested on 2024 and 2025. Rain is judged by a daily map made from rain gauges, because single stations left out most dry days.',
               [SKILL.stations.length],
             )}
           </p>
@@ -383,25 +506,39 @@ export default function Outlook({
             <table className="w-full text-left">
               <thead>
                 <tr>
-                  <th className="py-1 pr-3">{t('Days ahead')}</th>
-                  <th className="pr-3">{t('Heavy-rain days warned')}</th>
-                  <th className="pr-3">{t('Heavy-rain days missed')}</th>
-                  <th className="pr-3">{t('False alarms')}</th>
-                  <th className="pr-3">{t('Our chance model beats the season average by')}</th>
-                  <th className="pr-3">{t('Highest temperature, usual error')}</th>
-                  <th>{t('Error if you just repeat the last reading')}</th>
+                  {[
+                    'What was forecast',
+                    'Caught',
+                    'Missed',
+                    'False alarms',
+                    'Quiet days right',
+                    'Better than the season average by',
+                  ].map(h => (
+                    <th key={h} className="py-1 pr-3">
+                      {t(h)}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="tabular-nums">
-                {(['1', '2', '3', '5', '7'] as const).map(k => (
-                  <tr key={k} className="border-t border-op-border">
-                    <td className="py-1 pr-3">{k}</td>
-                    <td className="pr-3">{SKILL.rain[k].hits}</td>
-                    <td className="pr-3">{SKILL.rain[k].missed}</td>
-                    <td className="pr-3">{SKILL.rain[k].falseAlarms}</td>
-                    <td className="pr-3">{Math.round(100 * SKILL.rain[k].brierSkill)}%</td>
-                    <td className="pr-3">{SKILL.heat[k].mae.toFixed(1)}°C</td>
-                    <td>{SKILL.heat[k].yesterday.toFixed(1)}°C</td>
+                {TESTS.map(([name, days, c, skill]) => (
+                  <tr key={name + days} className="border-t border-op-border">
+                    <td className="py-1 pr-3">
+                      {t(name)}
+                      {days > 0 && `, ${days === 1 ? t('1 day ahead') : t('{0} days ahead', [days])}`}
+                    </td>
+                    <td className="pr-3">{c.tp}</td>
+                    <td className="pr-3">{c.fn}</td>
+                    <td className="pr-3">{c.fp}</td>
+                    <td className="pr-3">{'tn' in c ? c.tn : '–'}</td>
+                    <td>
+                      {skill
+                        ? t(
+                            '{0}% (likely {1} to {2}%)',
+                            [skill[0], skill[1], skill[2]].map(v => Math.round(v * 100)),
+                          )
+                        : '–'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -409,7 +546,8 @@ export default function Outlook({
           </div>
           <p>
             {t(
-              'Heavy means 64.5 mm or more at the gauge. A day counts as warned when the forecast was 35 mm or more. We also tried to calculate a chance of heavy rain, but it was hardly better than the season average, so no chance is shown.',
+              'Highest temperature one day ahead: usually wrong by {0}°C. Repeating the last full day would be wrong by {1}°C, the season average by {2}°C. Heavy rain was tested on only {3} days, so its numbers may change.',
+              [SKILL.heat['1'].mae, SKILL.heat['1'].persistence, SKILL.heat['1'].climatology, rain1.events],
             )}
           </p>
           <Record />
@@ -421,49 +559,60 @@ export default function Outlook({
   );
 }
 
-interface Row {
-  issuedOn: string;
-  station: string;
-  validOn: string;
-  rainMm: number | null;
-  maxC: number | null;
-  seenRainMm: number | null;
-  seenMaxC: number | null;
-}
 /** Forecasts stored before the day, beside what was measured. Misses stay in the list. */
-function Record() {
-  const s = useGet<{ data: Row[] }>('/open/forecast-record');
+export function Record() {
+  const s = useGet<{ data: ForecastRow[] }>('/open/forecast-record');
   if (!s.value) return null;
   const all = s.value.data,
-    seen = all.filter(r => r.seenRainMm !== null || r.seenMaxC !== null),
-    name = (id: string) => STATIONS.find(x => x.id === id)?.name ?? id;
+    rain = (r: ForecastRow) => r.seenAreaRainMm ?? r.seenRainMm,
+    seen = all.filter(r => rain(r) !== null || r.seenMaxC !== null),
+    name = (id: string) => STATIONS.find(x => x.id === id)?.name ?? id,
+    v = (x: number | null, p = 0) => (x === null ? '–' : x.toFixed(p));
   return (
     <div data-testid="forecast-record">
       <h4 className="font-semibold">{t('Our own record')}</h4>
       <p>
         {all.length
           ? t(
-              '{0} station forecasts are stored since {1}; {2} can be compared so far. Station readings arrive some days late.',
-              [all.length, when(all.at(-1)!.issuedOn), seen.length],
+              '{0} station forecasts are stored since {1}; {2} can be compared so far. Measurements arrive one or more days late.',
+              [all.length, when(all.map(r => r.issuedAt).sort()[0]), seen.length],
             )
           : t('No forecast has been stored yet. One is stored each day the server runs.')}
       </p>
       {seen.length > 0 && (
         <ul className="mt-2 max-h-56 overflow-y-auto" tabIndex={0} aria-label={t('Our own record')}>
-          {seen.slice(0, 40).map(r => (
-            <li key={r.issuedOn + r.station + r.validOn} className="border-t border-op-border py-1">
+          {seen.slice(0, 60).map(r => (
+            <li
+              key={r.issuedOn + r.station + r.validOn + r.method}
+              className="border-t border-op-border py-1"
+            >
               {t('{0}, {1}: forecast {2} mm, measured {3} mm; forecast {4}°C, measured {5}°C', [
                 name(r.station),
                 r.validOn,
-                r.rainMm ?? '–',
-                r.seenRainMm ?? '–',
-                r.maxC === null ? '–' : r.maxC.toFixed(0),
-                r.seenMaxC === null ? '–' : r.seenMaxC.toFixed(0),
-              ])}
+                v(r.rainMm),
+                v(rain(r)),
+                v(r.maxC),
+                v(r.seenMaxC),
+              ])}{' '}
+              <span className="text-text-muted">
+                {t('made {0}, {1}', [when(r.issuedAt), r.method === METHOD ? 'Open-Meteo' : 'NOAA GFS'])}
+              </span>
             </li>
           ))}
         </ul>
       )}
     </div>
   );
+}
+interface ForecastRow {
+  issuedOn: string;
+  issuedAt: string;
+  station: string;
+  validOn: string;
+  method: string;
+  rainMm: number | null;
+  maxC: number | null;
+  seenRainMm: number | null;
+  seenAreaRainMm: number | null;
+  seenMaxC: number | null;
 }
