@@ -95,6 +95,22 @@ for (let y = 0; y < height; y++)
           );
 put('terrain-grid.bin', Buffer.from(grid.buffer));
 put('terrain-hillshade.png', pixel);
+const photo = file => {
+  put(file, pixel);
+  return {
+    file,
+    bounds: [
+      [12.76, 79.95],
+      [13.35, 80.39],
+    ],
+  };
+};
+put('satellite.geojson', {
+  date: '2020-01-01',
+  credit: 'INVENTED TEST PICTURE',
+  wide: photo('satellite-chennai.webp'),
+  detail: photo('satellite-chennai-detail.webp'),
+});
 put('terrain.geojson', {
   width,
   height,

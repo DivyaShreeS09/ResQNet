@@ -21,11 +21,7 @@ const apply = () => {
 apply();
 media.addEventListener('change', apply);
 export const setTheme = (x: Theme) => {
-  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    document.startViewTransition(() => change(x));
-  else change(x);
-}; // the two looks cross-fade
-const change = (x: Theme) => {
+  // Saved before the cross-fade starts, so a reload straight afterwards keeps the choice.
   theme = x;
   try {
     if (x === 'system') localStorage.removeItem(KEY);
@@ -33,7 +29,9 @@ const change = (x: Theme) => {
   } catch {
     /* applies until reload */
   }
-  apply();
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.startViewTransition(apply);
+  else apply();
 };
 export const onTheme = (f: () => void) => {
   subs.add(f);
