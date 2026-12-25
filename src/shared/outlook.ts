@@ -73,10 +73,11 @@ export const readState = (x: any) =>
     })),
   }));
 
-/** What our test of these forecasts found; written by scripts/science/forecast_skill.py. */
+/** What our test of these forecasts found; written by scripts/science/forecast. */
 export const SKILL = skill;
 /** Weather stations whose readings NOAA publishes (GHCN-Daily). Forecasts are stored for them and later compared. */
-export const STATIONS: { id: string; name: string; lat: number; lng: number }[] = skill.stations;
+export const STATIONS: { id: string; name: string; lat: number; lng: number; airport: string | null }[] =
+  skill.stations;
 export const METHOD = 'open-meteo-best';
 const HEAVY_MM = 64.5; // India Meteorological Department: heavy rain is 64.5 mm or more in a day
 

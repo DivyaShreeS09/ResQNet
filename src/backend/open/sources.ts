@@ -1,6 +1,8 @@
 import type { Held, OpenCache } from './cache.js';
 import { RIVERS } from '../../shared/places.js';
 import { percentileOf } from '../../shared/weather.js';
+import { gfsDays } from './gfs.js';
+import { FOREST_HALF_DEG, FORESTS, fireChance, plusDays } from '../../shared/chances.js';
 import { FORECAST, placeUrl, readPlace, readState, stateUrl, STATIONS } from '../../shared/outlook.js';
 
 /** Places are rounded to about 5 km before they leave this server, so nobody's exact position is passed on. */
@@ -54,6 +56,104 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
             }),
           })),
       ),
+    /** NOAA's own files, read directly: rain, highest temperature and storm energy at each station for seven days. */
+    gfsForecast: async (run: string) =>
+      gfsDays(run, STATIONS, async u => (await c.raw('gfs', u, 43_200)).body),
+    /** Highest temperature and thunder at four airports, per day in India. Days with too few reports are left out. */
+    airportDays: () =>
+      c.json(
+        'airport',
+        `https://aviationweather.gov/api/data/metar?ids=${STATIONS.flatMap(x => x.airport ?? []).join(',')}&format=json&hours=60`,
+        360,
+        x => {
+          const seen = new Map<
+            string,
+            { station: string; day: string; t: number[]; hours: Set<number>; storm: boolean; n: number }
+          >();
+          for (const m of x as any[]) {
+            const at = new Date(m.obsTime * 1000 + 5.5 * 3_600_000).toISOString(),
+              s = STATIONS.find(q => q.airport === m.icaoId);
+            if (!s) continue;
+            const k = s.id + at.slice(0, 10),
+              d = seen.get(k) ?? {
+                station: s.id,
+                day: at.slice(0, 10),
+                t: [],
+                hours: new Set(),
+                storm: false,
+                n: 0,
+              };
+            d.n++;
+            if (typeof m.temp === 'number') {
+              d.t.push(m.temp);
+              const h = +at.slice(11, 13);
+              if (h >= 10 && h <= 17) d.hours.add(h);
+            }
+            if (/TS/.test(m.wxString ?? '')) d.storm = true;
+            seen.set(k, d);
+          }
+          return [...seen.values()]
+            .filter(d => d.n >= 36 && d.hours.size >= 6)
+            .map(d => ({ station: d.station, day: d.day, maxC: Math.max(...d.t), storm: d.storm }));
+        },
+      ),
+    /** Rain of one Indian rain day (ending 08:30 on `day`) around each station. */
+    async areaRain(day: string) {
+      const d = plusDays(day, -1),
+        { body } = await c.raw(
+          'gauge',
+          `https://ftp.cpc.ncep.noaa.gov/precip/CPC_UNI_PRCP/GAUGE_GLB/RT/${d.slice(0, 4)}/PRCP_CU_GAUGE_V1.0GLB_0.50deg.lnx.${d.replaceAll('-', '')}.RT`,
+          43_200,
+          { timeoutMs: 60_000 },
+        );
+      return readCpc(body, STATIONS).map(r => ({ ...r, day }));
+    },
+    /** Chance of several satellite heat detections today in each forest box; null where an input is missing. */
+    async forestFires() {
+      const today = day(now()),
+        end = plusDays(today, -6),
+        [w, f] = await Promise.all([
+          c.json(
+            'archive',
+            `https://archive-api.open-meteo.com/v1/archive?latitude=${FORESTS.map(x => x.lat).join(',')}&longitude=${FORESTS.map(x => x.lng).join(',')}&start_date=${plusDays(end, -29)}&end_date=${end}&daily=precipitation_sum,relative_humidity_2m_min,temperature_2m_max,wind_speed_10m_max&${T}`,
+            1440,
+            x => (x as any[]).map(r => r.daily as Record<string, number[]>),
+          ),
+          s.fires(),
+        ]);
+      const heat = f.data.filter(x => x.satellite === 'NOAA-20' && !/^l/i.test(x.confidence));
+      if (!heat.length || f.stale) throw new Error('no_recent_heat_list');
+      return {
+        fetchedAt: f.fetchedAt,
+        stale: w.stale,
+        data: FORESTS.map((p, i) => {
+          const mine = heat.filter(
+              x => Math.abs(x.lat - p.lat) <= FOREST_HALF_DEG && Math.abs(x.lng - p.lng) <= FOREST_HALF_DEG,
+            ),
+            count = (a: string, b: string) =>
+              mine.filter(x => x.at.slice(0, 10) >= a && x.at.slice(0, 10) <= b).length,
+            yesterday = plusDays(today, -1),
+            seen = { week: count(plusDays(today, -7), yesterday), yesterday: count(yesterday, yesterday) },
+            d = w.data[i];
+          return {
+            ...p,
+            day: today,
+            ...seen,
+            chance: fireChance(
+              i,
+              today,
+              {
+                rain: d.precipitation_sum,
+                humidity: d.relative_humidity_2m_min,
+                maxC: d.temperature_2m_max,
+                windKmh: d.wind_speed_10m_max,
+              },
+              seen,
+            ),
+          };
+        }),
+      };
+    },
     /** What the stations measured, a few days late. */
     stationReadings: (from: string, to: string) =>
       c.json(
@@ -144,7 +244,7 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
     sea: (lat = 13.1, lng = 80.5) =>
       c.json(
         'marine',
-        `https://marine-api.open-meteo.com/v1/marine?latitude=${near(lat)}&longitude=${near(lng)}&current=wave_height,wave_direction,wave_period,sea_surface_temperature&daily=wave_height_max&forecast_days=7&${T}`,
+        `https://marine-api.open-meteo.com/v1/marine?latitude=${near(lat)}&longitude=${near(lng)}&current=wave_height,wave_direction,wave_period,sea_surface_temperature&hourly=sea_level_height_msl&daily=wave_height_max&forecast_days=7&${T}`,
         180,
         x => ({
           time: x.current.time as string,
@@ -154,6 +254,7 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
           seaC: x.current.sea_surface_temperature as number | null,
           days: (x.daily?.time ?? []) as string[],
           highM: (x.daily?.wave_height_max ?? []) as (number | null)[],
+          level: topOf(x.hourly?.time ?? [], x.hourly?.sea_level_height_msl ?? []),
         }),
       ),
     /** Heat seen by VIIRS on NOAA-20 and NOAA-21 in the last seven days, inside the box around Tamil Nadu. */
@@ -230,7 +331,27 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
   };
   return s;
 }
+/** The daily file of the Climate Prediction Center: 360 rows from the south, 720 columns from Greenwich, tenths of a millimetre. The nearest square with a value counts, because the sea has none. */
+export function readCpc(b: Buffer, places: { id: string; lat: number; lng: number }[]) {
+  if (b.length !== 360 * 720 * 8) throw new Error('unexpected_format');
+  return places.map(p => {
+    let best = { d: Infinity, mm: null as number | null };
+    for (let j = Math.floor((p.lat + 90) / 0.5) - 1; j <= Math.floor((p.lat + 90) / 0.5) + 1; j++)
+      for (let i = Math.floor(p.lng / 0.5) - 1; i <= Math.floor(p.lng / 0.5) + 1; i++) {
+        const v = b.readFloatLE((j * 720 + i) * 4),
+          d = (j * 0.5 - 89.75 - p.lat) ** 2 + (i * 0.5 + 0.25 - p.lng) ** 2;
+        if (v >= 0 && d < best.d) best = { d, mm: Math.round(v) / 10 };
+      }
+    return { station: p.id, areaMm: best.mm };
+  });
+}
 export type OpenSources = ReturnType<typeof openSources>;
+/** The highest modelled sea level of the coming days, tide included, in metres above the mean sea level. */
+const topOf = (time: string[], v: (number | null)[]) =>
+  v.reduce<{ at: string; m: number } | null>(
+    (a, m, i) => (m != null && (!a || m > a.m) ? { at: time[i], m: Math.round(m * 100) / 100 } : a),
+    null,
+  );
 export interface Fire {
   lat: number;
   lng: number;

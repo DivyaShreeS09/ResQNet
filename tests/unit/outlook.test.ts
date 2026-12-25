@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fireChance,
+  heatC,
+  RAIN_LEADS,
+  rainChance,
+  STORM_LEADS,
+  stormChance,
+} from '../../src/shared/chances';
+import {
   outlook,
   placeUrl,
   rainLevel,
@@ -55,9 +63,28 @@ describe('what may happen at a place', () => {
     expect([34.9, 35, 64.5, 115.6].map(rainLevel)).toEqual([0, 1, 2, 3]);
     expect(placeUrl(13.08271, 80.27073)).toContain('latitude=13.1&longitude=80.25&');
   });
-  it('shows no chance of rain while the test finds almost no skill', () => {
-    // If this fails, the forecasts have become clearly better than the season average: then a chance may be shown.
-    expect(Object.values(SKILL.rain).every(r => r.brierSkill < 0.1)).toBe(true);
-    expect(SKILL.river.total.falseRises).toBeGreaterThan(SKILL.river.total.caught);
+  it('gives a chance only for days on which the test beat the season average for certain', () => {
+    for (const k of RAIN_LEADS) expect(SKILL.rain[k as 1].brierSkill90[0]).toBeGreaterThan(0);
+    for (const k of STORM_LEADS) expect(SKILL.storm[k as 1].brierSkill90[0]).toBeGreaterThan(0);
+    for (const h of Object.values(SKILL.heat)) expect(h.skill90[0]).toBeGreaterThan(0);
+    expect(SKILL.fire.brierSkill90[0]).toBeGreaterThan(0);
+    expect([rainChance(5, 90, '2026-11-20'), stormChance(2, 5, 900, '2026-05-02')]).toEqual([null, null]);
+    expect(SKILL.river.events.fp).toBeGreaterThan(SKILL.river.events.tp);
+  });
+  it('raises the chance with more rain and gives none when an input is missing', () => {
+    expect(rainChance(1, 120, '2026-11-20')!).toBeGreaterThan(5 * rainChance(1, 10, '2026-11-20')!);
+    expect(heatC('IN020040900', 1, 36, null, '2026-05-02')).toBeNull();
+    expect(heatC('IN020040900', 1, 36, { day: '2026-04-30', maxC: 38 }, '2026-05-02')).toBeGreaterThan(35);
+    const w = {
+      rain: Array(30).fill(0),
+      humidity: Array(7).fill(20),
+      maxC: Array(7).fill(36),
+      windKmh: Array(7).fill(15),
+    };
+    const dry = fireChance(2, '2026-03-10', w, { week: 40, yesterday: 9 })!;
+    expect(dry).toBeGreaterThan(
+      fireChance(2, '2026-10-10', { ...w, rain: Array(30).fill(9) }, { week: 0, yesterday: 0 })!,
+    );
+    expect(fireChance(2, '2026-03-10', { ...w, rain: [1] }, { week: 0, yesterday: 0 })).toBeNull();
   });
 });

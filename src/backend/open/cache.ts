@@ -27,6 +27,41 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     everyMin: 30,
     limits: 'Weather models on squares of 9 to 25 km. Free for non-commercial use, up to 10,000 calls a day.',
   },
+  gfs: {
+    key: 'gfs',
+    name: 'NOAA GFS forecast',
+    kind: 'model',
+    hosts: ['nomads.ncep.noaa.gov'],
+    licence: 'Public domain (US NOAA)',
+    attribution: 'NOAA National Centers for Environmental Prediction',
+    url: 'https://www.nco.ncep.noaa.gov/pmb/products/gfs/',
+    everyMin: 1440,
+    limits: 'One world weather model on squares of about 28 km. The midnight (UTC) run is read once a day.',
+  },
+  airport: {
+    key: 'airport',
+    name: 'Airport weather reports',
+    kind: 'instrument',
+    hosts: ['aviationweather.gov'],
+    licence: 'Public domain (US NOAA)',
+    attribution: 'Reports of Indian airports, passed on by NOAA Aviation Weather Center',
+    url: 'https://aviationweather.gov/data/api/',
+    everyMin: 720,
+    limits:
+      'Chennai, Coimbatore, Madurai and Tiruchirappalli only. Temperature in whole degrees, no rain amount.',
+  },
+  gauge: {
+    key: 'gauge',
+    name: 'NOAA CPC daily rain from gauges',
+    kind: 'instrument',
+    hosts: ['ftp.cpc.ncep.noaa.gov'],
+    licence: 'Public domain (US NOAA)',
+    attribution: 'NOAA Climate Prediction Center, Global Unified Gauge-Based Analysis',
+    url: 'https://psl.noaa.gov/data/gridded/data.cpc.globalprecip.html',
+    everyMin: 1440,
+    limits:
+      'Rain gauges averaged over squares of about 50 km. A cloudburst over one town looks smaller here.',
+  },
   station: {
     key: 'station',
     name: 'Weather stations (NOAA GHCN-Daily)',
@@ -168,7 +203,7 @@ export interface AnswerStore {
   get(key: string): Promise<{ at: number; body: Buffer } | null>;
   put(key: string, v: { at: number; body: Buffer }): Promise<void>;
 }
-const LASTING = ['weather', 'river', 'station'];
+const LASTING = ['weather', 'river', 'station', 'fire'];
 
 /**
  * Fetches from the fixed hosts above only, keeps every answer on disk, and serves the kept copy (marked stale, with its time) when a source fails.
@@ -309,7 +344,8 @@ export function createOpenCache(
         x.lastError = why;
         if (!((wait.get(source) ?? 0) > now()) && x.failures >= 3)
           wait.set(source, now() + Math.min(30_000 * 2 ** (x.failures - 3), 1_800_000));
-        log.warn('open_source_failed', { source, why });
+        const cause = (e as { cause?: { code?: string } }).cause?.code;
+        log.warn('open_source_failed', { source, why, ...(cause ? { cause } : {}) });
       }
       if (old) return out(old, true);
       throw e instanceof OpenDataError ? e : new OpenDataError(why);

@@ -1,3 +1,6 @@
+import { readGrib } from '../../src/backend/open/gfs';
+import { readCpc } from '../../src/backend/open/sources';
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   heatBand,
@@ -358,5 +361,32 @@ describe('understanding a question', () => {
       'What about here?',
     ])
       expect(await placeNamed(none, q, chennai), q).toBeNull();
+  });
+});
+
+describe('files read directly from NOAA', () => {
+  it('reads a regional forecast file: complex packing, period and place', () => {
+    const f = readGrib(fs.readFileSync('tests/fixtures/gfs-tamil-nadu.grb'));
+    const rain = f.find(x => x.category === 1 && x.number === 8 && x.fromH === 0)!,
+      hot = f.find(x => x.category === 0 && x.number === 4)!;
+    expect([rain.toH, hot.fromH, hot.toH]).toEqual([24, 18, 24]);
+    expect(rain.at(13, 80.25)).toBeCloseTo(0.1875, 4);
+    expect(hot.at(13, 80.25) - 273.15).toBeCloseTo(28.15, 1);
+    expect(rain.at(28, 77)).toBeNaN();
+    expect(() => readGrib(Buffer.from('<html>not a forecast</html>'))).toThrow('unexpected_format');
+  });
+  it('takes rain from the nearest square that has gauges and never from the sea', () => {
+    const b = Buffer.alloc(360 * 720 * 8);
+    for (let i = 0; i < 360 * 720; i++) b.writeFloatLE(-999, i * 4);
+    b.writeFloatLE(645, (Math.floor((13.2 + 90) / 0.5) * 720 + Math.floor(79.9 / 0.5)) * 4);
+    expect(
+      readCpc(b, [
+        { id: 'A', lat: 13, lng: 80.18 },
+        { id: 'B', lat: 8, lng: 77.5 },
+      ]),
+    ).toEqual([
+      { station: 'A', areaMm: 64.5 },
+      { station: 'B', areaMm: null },
+    ]);
   });
 });
