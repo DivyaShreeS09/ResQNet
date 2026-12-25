@@ -60,7 +60,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npx playwright test --project=app --project=mobile --project=hydrology --project=operations
-          npx playwright test --project=intel_chromium --project=restored --project=restored_mobile
+          npx playwright test --project=intel_chromium --project=workspace --project=workspace_mobile
       - name: Upload Playwright traces on failure
         if: failure()
         uses: actions/upload-artifact@v4

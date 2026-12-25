@@ -1,9 +1,9 @@
-import type {
-  NotificationProvider,
-  ProviderRegistry,
-  Channel,
+import {
+  type NotificationProvider,
+  type ProviderRegistry,
+  type Channel,
+  defaultProviders,
 } from '../../src/backend/services/notifications';
-import { defaultProviders } from '../../src/backend/services/notifications';
 
 /** Test-only stand-ins. They never open a network connection. */
 export function providers(over: Partial<Record<Channel, 'fail' | 'accept'>>): ProviderRegistry {

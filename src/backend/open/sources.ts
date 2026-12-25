@@ -1,5 +1,5 @@
 import type { Held, OpenCache } from './cache.js';
-import { RIVERS, TOWNS } from '../../shared/towns.js';
+import { RIVERS, TOWNS } from '../../shared/places.js';
 import { heatBand, heatIndexC, percentileOf } from '../../shared/weather.js';
 
 /** Places are rounded to about 5 km before they leave this server, so nobody's exact position is passed on. */
@@ -9,7 +9,7 @@ const CUR =
   'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const round = (n: number | null | undefined, p = 10) => (n == null ? null : Math.round(n * p) / p);
-export interface Series {
+interface Series {
   time: string[];
   [k: string]: (number | null)[] | string[];
 }

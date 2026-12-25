@@ -4,14 +4,13 @@ import { CalendarDays, Flame, Satellite, SplitSquareHorizontal } from 'lucide-re
 import { t, when } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useGet } from '../../lib/useApi';
-import { api } from '../../lib/api';
-import { download } from '../../lib/download';
+import { api, download } from '../../lib/api';
 import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 import { btn, field, Head, primary } from '../../components/ui';
-import { TOWNS } from '../../shared/towns';
+import { TOWNS } from '../../shared/places';
 import {
   DAILY,
   VIEWS,
@@ -66,7 +65,7 @@ const tile = (k: DailyKey, day: string, opacity: number, pane?: string) =>
     ...(pane ? { pane } : {}),
   });
 
-export function DailySatellite() {
+function DailySatellite() {
   const pics = (Object.keys(DAILY) as DailyKey[]).filter(k => DAILY[k].group === 'picture'),
     over = (Object.keys(DAILY) as DailyKey[]).filter(k => DAILY[k].group === 'overlay');
   const [pic, setPic] = useState<DailyKey>('truecolour'),
@@ -329,7 +328,7 @@ function Strength({
 } // eslint-disable-line react-hooks/exhaustive-deps
 
 /** Two pictures of the same ground with a line to drag between them. */
-export function Slider({ a, b, la, lb }: { a: string; b: string; la: string; lb: string }) {
+function Slider({ a, b, la, lb }: { a: string; b: string; la: string; lb: string }) {
   const [x, setX] = useState(50);
   return (
     <div>
@@ -363,7 +362,7 @@ export function Slider({ a, b, la, lb }: { a: string; b: string; la: string; lb:
   );
 }
 type Img<T> = { data: T; source: OpenReply<unknown>['source'] };
-export function DetailSatellite() {
+function DetailSatellite() {
   const [place, setPlace] = usePlace(),
     [from, setFrom] = useState(back(75)),
     [to, setTo] = useState(back(0)),

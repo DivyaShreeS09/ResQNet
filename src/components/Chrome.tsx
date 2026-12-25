@@ -1,6 +1,6 @@
 import React from 'react';
 import { LANGS, setLang, t, useLang } from '../lib/i18n';
-import { setTheme, useTheme, type Theme } from '../lib/theme';
+import { setTheme, useTheme, type Theme } from '../lib/prefs';
 
 /** The approved artwork in its dark and light versions. CSS shows the one that fits, so a theme change needs no reload. */
 export const Logo = ({

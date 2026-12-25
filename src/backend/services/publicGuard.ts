@@ -1,4 +1,4 @@
-import type { Db } from '../db/db.js';
+import type { Db } from '../db.js';
 
 /** What a public demonstration database must not hold: gauge readings, and records from a source that has not cleared publication. The names are for the operator's log only. */
 export async function heldBack(db: Db): Promise<string[]> {

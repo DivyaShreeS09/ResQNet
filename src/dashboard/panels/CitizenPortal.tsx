@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { emergencyLikely } from '../../shared/nearby';
+import { emergencyLikely } from '../../shared/places';
 import { Navigation, Phone, Users } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';

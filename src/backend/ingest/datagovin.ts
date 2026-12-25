@@ -8,11 +8,11 @@ import { safeFetch, SourceFetchError, type SafeFetchOptions } from './net.js';
  * Nothing here guesses resource identifiers: the resource UUID comes from the registered dataset_url, which a person copies
  * from the dataset's own API tab. The key is read from the environment by NAME and never logged, stored or put in an error.
  */
-export const OGD_HOST = 'api.data.gov.in';
+const OGD_HOST = 'api.data.gov.in';
 const RESOURCE_URL =
   /^https:\/\/api\.data\.gov\.in\/resource\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export type Completeness = 'complete' | 'incomplete' | 'total_unknown';
+type Completeness = 'complete' | 'incomplete' | 'total_unknown';
 export interface OgdResult {
   records: Record<string, unknown>[];
   totalReported: number | null;

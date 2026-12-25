@@ -5,10 +5,8 @@
 | Use | Ready? |
 |---|---|
 | Research, teaching and drills on one computer | **Yes.** Approved by the owner as a research and development milestone |
-| Public demonstration with made-up records | **Ready to publish, once the owner approves it and creates the hosting accounts.** Its separate database is built and checked; it has never run on the real hosts |
+| Public demonstration with made-up records | **Yes**, at [resqnet-tn.vercel.app](https://resqnet-tn.vercel.app). [DEPLOYMENT.md](DEPLOYMENT.md) lists what it leaves out |
 | Real emergencies | **No.** It needs official data, an authority that adopts it, independent reviews, and staff who read every report |
-
-Nothing from this milestone has been pushed or deployed.
 
 ## 1. The seven agents
 
@@ -58,7 +56,7 @@ Repeat it: `agent-eval.mts`, `agent-truth.mts`, `check-agent-eval.mts` and `filt
 
 ## 2. Simulations against real events
 
-Measured by [simulation-validation.mts](../scripts/science/simulation-validation.mts).
+Measured by [simulation-validation.mts](../scripts/evaluation/simulation-validation.mts).
 
 | Engine | Compared with | Result |
 |---|---|---|
@@ -88,7 +86,7 @@ Not covered: photos are not scanned for malware, faces are not hidden, and no ou
 
 ## 4. Response exercise
 
-[exercise.mts](../scripts/exercise.mts) plays a flood night through the real server: citizens, two districts and the state work at the same time, the server is stopped and restarted in the middle, and the incident is closed. It uses made-up records in its own database.
+[exercise.mts](../scripts/evaluation/exercise.mts) plays a flood night through the real server: citizens, two districts and the state work at the same time, the server is stopped and restarted in the middle, and the incident is closed. It uses made-up records in its own database.
 
 | Run | Steps passed | Why |
 |---|---|---|
@@ -114,7 +112,7 @@ It shows that the software works together. It says nothing about how real office
 Three locks keep government files out of public copies:
 
 1. Data files are excluded from Git and from the container, and a unit test fails if one is added.
-2. [release-check.mjs](../scripts/release-check.mjs) compares every file and every stored version with the 215 restricted names and the practice password. Nothing was found in 438 files and 778 stored versions.
+2. A check kept on the computer that holds the private data compares every file and every stored version with the 215 restricted names and the practice password. Nothing was found in 438 files and 778 stored versions.
 3. A server in demonstration mode refuses to start if its database holds gauge readings, relief centres without permission, or records without an open licence.
 
 **The public demonstration has its own database.** It was built from nothing in a separate container, not copied from a working one. `npm run demo:check` lists what it holds: 47 tables and 40 made-up records, with no accounts, reports, photos, gauge readings or government data. The file is kept outside the repository, and its checksum is stored beside it.
@@ -123,7 +121,7 @@ The practice database was rebuilt clean: no reports, photos, incidents, stock, n
 
 ## 7. Feature review
 
-Each server function was matched to a page and a test, and the code was searched for random numbers, placeholders and buttons that do nothing. None were found. [FEATURE_PARITY.md](FEATURE_PARITY.md) covers every feature. The two that had no page now have one:
+Each server function was matched to a page and a test, and the code was searched for random numbers, placeholders and buttons that do nothing. None were found. The two that had no page now have one:
 
 - **Import data** (for staff with that right): check a publisher's file, store it as unverified, have a second person verify it, or withdraw it. Records without a confirmed licence stay off public pages even after verification. No official file has been approved yet.
 - **Ten minutes from here** (Citizen portal and Map): an estimated area on foot or by car. It is never called safe. The page says that closures, flooding and traffic are not known, and warns if the area touches a known hazard boundary.
@@ -170,7 +168,7 @@ Everything below ran on one final build on 26 December 2026, on one Windows comp
 | The same colour test ran out of time once more on 25 December | Other heavy work was running beside it. Alone, it passed in 25 seconds |
 | One page stayed on "Loading…" once | Not proven; see section 5 |
 
-**Not run:** the checks on GitHub, which start only after a push; a real screen reader; hours of continuous load; any real host.
+**Not run:** a real screen reader; hours of continuous load.
 
 ## 9. What only others can solve
 
@@ -185,6 +183,8 @@ Everything below ran on one final build on 26 December 2026, on one Windows comp
 | Security, accessibility and scientific review | People outside the project | Automatic checks only |
 | Dated flood records | An agency that holds them | No prediction is offered |
 
-## 10. Deployment plan
+## 10. The hosted demonstration
 
-[DEPLOYMENT.md](DEPLOYMENT.md) has the steps and costs. In short: publish the made-up demonstration first, on free plans; run the full version on a computer you control; and do not offer it to the public for real reports until section 9 and a legal review are done.
+Checked on 26 December 2026. A 20-step response exercise with made-up records passed on the hosted site (20 of 20). It is shorter than the 30-step exercise on a computer: there is one district role, photos and phone numbers are refused by design, and the server is not stopped in the middle.
+
+The free server sleeps when nobody uses it, so the first page can take half a minute. The local AI model, street routing and government gauge data are not hosted.

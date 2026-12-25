@@ -2,15 +2,13 @@ import React, { useEffect, useState } from 'react';
 import L from 'leaflet';
 import { Cpu, Database, Download, Play, RotateCcw, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
-import { api } from '../../lib/api';
-import { download } from '../../lib/download';
+import { api, download } from '../../lib/api';
 import { mark } from '../../lib/localMap';
 import { useListing } from '../../lib/useApi';
 import LocalMap from '../../components/LocalMap';
 import { DataGate } from '../../components/Provenance';
-import { RESEARCH_ONLY } from '../../shared/twin';
-import { btn, field, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
 import {
+  RESEARCH_ONLY,
   STUDIO_ASSUMPTIONS,
   STUDIO_START,
   type Match,
@@ -18,7 +16,8 @@ import {
   type StormMatch,
   type StudioInput,
   type StudioResult,
-} from '../../shared/studio';
+} from '../../shared/simulation';
+import { btn, field, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
 
 export type StudioRun = StudioResult & { sensors: SensorSeries[] };
 const Title = ({ children }: { children: React.ReactNode }) => (

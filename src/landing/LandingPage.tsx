@@ -26,7 +26,7 @@ import { NonOfficialNotice } from '../components/Provenance';
 import { LangButton, Logo, ThemeSelect } from '../components/Chrome';
 import { useAuth } from '../lib/auth';
 import { t } from '../lib/i18n';
-import { useDark } from '../lib/theme';
+import { useDark } from '../lib/prefs';
 import { useListing } from '../lib/useApi';
 import { HAZARDS } from '../shared/hazards';
 import HazardScene from './HazardScene';

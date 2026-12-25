@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { t, useLang } from '../lib/i18n';
-import { useDark } from '../lib/theme';
+import { useDark } from '../lib/prefs';
 import { addLocalLayers, removeMap, type LocalLayers } from '../lib/localMap';
 
 /** Map drawn only from layers on the ResQNet server. `draw` fills one overlay group and is repeated when `deps`, the language or the colour mode change. `children` float over it. */

@@ -2,7 +2,7 @@ import express, { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { auditIn } from '../audit.js';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
+import { requireAuth, requirePermission } from '../auth.js';
 import { HttpError, notFound, wrap } from '../errors.js';
 import { available } from '../../shared/provenance.js';
 import { HAZARD_TYPES } from '../../shared/incidents.js';

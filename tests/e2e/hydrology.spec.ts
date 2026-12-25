@@ -94,7 +94,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
   }) => {
     test.skip(
       !hasData,
-      'resqnet_validation holds no imported hydrology snapshots; import the NWDP files first (scripts/acquire/import-nwdp.ts)',
+      'resqnet_validation holds no imported hydrology snapshots; import the NWDP files first (scripts/data/import-nwdp.ts)',
     );
     const email = await makeUser('hydro-admin');
     await signIn(page, email);
@@ -244,7 +244,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
       await c0.query(`SELECT count(*)::int n FROM hydro_quality_runs WHERE finished_at IS NOT NULL`)
     ).rows[0].n;
     await c0.end();
-    test.skip(ran === 0, 'no quality run exists; run scripts/analyze/hydro-quality.ts');
+    test.skip(ran === 0, 'no quality run exists; run scripts/data/hydro-quality.ts');
     const panel = await adminOnHydrology(page, 'hydro-admin2');
 
     await panel.getByRole('tab', { name: 'Data quality' }).click();

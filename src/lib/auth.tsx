@@ -6,7 +6,7 @@ import { t } from './i18n';
 import { noteFault } from './diagnostics';
 import { api, setAuthExpiredHandler, setTokenProvider } from './api';
 
-export interface Assignment {
+interface Assignment {
   roleKey: string;
   areaId: string | null;
   permissions?: string[];

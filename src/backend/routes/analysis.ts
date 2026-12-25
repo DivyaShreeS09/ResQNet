@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
-import { userMay } from '../auth/scope.js';
+import { requireAuth, requirePermission, userMay } from '../auth.js';
 import { wrap } from '../errors.js';
 import { allocate, analyse, type Need, type Store } from '../services/analysis.js';
 import { loadTwin } from '../services/twinData.js';

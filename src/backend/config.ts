@@ -53,7 +53,7 @@ const schema = z.object({
   OPEN_DATA_ENABLED: bool, // weather, satellite and hazard data from open sources (src/backend/open/cache.ts)
   OPEN_DATA_DIR: z.string().optional(), // where fetched copies are kept, so the last known data survives a restart or a lost connection
   MAPS_DIR: z.string().optional(), // tamilnadu.pmtiles: the detailed street map
-  MAPS_URL: z.string().url().optional(), // the same map cut into parts on a file host (scripts/split-file.mjs)
+  MAPS_URL: z.string().url().optional(), // the same map cut into parts on a file host (scripts/demo/split-file.mjs)
   ROUTING_VALHALLA_URL: z.string().url().optional(), // street routing engine run by this deployment
   ROUTING_OSRM_URL: z.string().url().optional(),
   ROUTING_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(8000),

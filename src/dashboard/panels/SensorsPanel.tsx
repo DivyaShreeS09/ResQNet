@@ -8,7 +8,7 @@ import { go } from '../../lib/router';
 import { useListing } from '../../lib/useApi';
 import { ReportFigures, SourceHealth } from '../../components/SourceHealth';
 import { btn, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
-import { STUDIO_START, type SensorSeries } from '../../shared/studio';
+import { STUDIO_START, type SensorSeries } from '../../shared/simulation';
 import { mins, type StudioRun } from './SimulationPanel';
 
 interface Station {

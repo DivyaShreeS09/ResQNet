@@ -4,7 +4,7 @@ import { api, apiBlobUrl } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useGet, useListing, Status } from '../../lib/useApi';
 import { DataGate, StateBadge } from '../../components/Provenance';
-import { openStream } from '../../lib/sse';
+import { openStream } from '../../lib/live';
 import { go } from '../../lib/router';
 import { btn, useAction } from '../../components/ui';
 import { IncidentForm } from './IncidentsPanel';

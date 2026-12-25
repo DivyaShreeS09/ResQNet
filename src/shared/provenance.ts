@@ -11,7 +11,7 @@
 import { z } from 'zod';
 
 export const VERIFICATION = ['verified', 'unverified', 'conflicting', 'quarantined'] as const;
-export const LICENCE = [
+const LICENCE = [
   'unknown',
   'open_licence_confirmed',
   'restricted',
@@ -20,9 +20,9 @@ export const LICENCE = [
 ] as const;
 
 // Coarse sanity bounding box for India (a plausibility check, not an administrative boundary).
-export const INDIA_BBOX = { minLat: 6.0, maxLat: 37.5, minLng: 68.0, maxLng: 97.5 } as const;
+const INDIA_BBOX = { minLat: 6.0, maxLat: 37.5, minLng: 68.0, maxLng: 97.5 } as const;
 
-export const isoWithOffset = z
+const isoWithOffset = z
   .string()
   .refine(
     s =>
@@ -31,7 +31,7 @@ export const isoWithOffset = z
     'timestamp must be ISO-8601 with an explicit UTC offset',
   );
 
-export const dataRecordInputSchema = z
+const dataRecordInputSchema = z
   .object({
     sourceId: z.string().uuid(),
     sourceUrl: z.string().url().optional(),
@@ -136,7 +136,7 @@ export function validateRecordForIngest(
 }
 
 /** Standard API envelope. `available` never implies fresh or verified; inspect each record. */
-export type Availability = 'available' | 'no_data' | 'unavailable';
+type Availability = 'available' | 'no_data' | 'unavailable';
 export interface ApiList<T> {
   success: true;
   availability: Availability;

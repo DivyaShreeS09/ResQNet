@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { heatBand, heatIndexC, percentileOf } from '../../src/shared/weather';
-import { careOf, emergencyLikely } from '../../src/shared/nearby';
+import {
+  heatBand,
+  heatIndexC,
+  percentileOf,
+  GALE,
+  moveTrack,
+  townWinds,
+  windAt,
+} from '../../src/shared/weather';
+import { careOf, emergencyLikely } from '../../src/shared/places';
 import { createOpenCache } from '../../src/backend/open/cache';
 import { parseFires } from '../../src/backend/open/sources';
 import { index, toUtm } from '../../src/backend/open/sentinel';
 import { RESPONSE_START, runResponse } from '../../src/shared/response';
-import { GALE, moveTrack, townWinds, windAt } from '../../src/shared/cyclone';
 import { allocate, judge } from '../../src/backend/services/analysis';
 import { choose, notices, placeNamed, relevance } from '../../src/backend/services/question';
-import type { AgentRun } from '../../src/shared/analysis';
+import type { AgentRun } from '../../src/shared/agents';
 
 describe('nearest hospital', () => {
   it('is never an eye, skin, tooth, physiotherapy or traditional-medicine centre', () => {

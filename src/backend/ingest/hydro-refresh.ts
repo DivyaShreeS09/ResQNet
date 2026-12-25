@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { Db } from '../db/db.js';
+import type { Db } from '../db.js';
 import { safeFetch, SourceFetchError, type SafeFetchOptions } from './net.js';
 import { importHydroFile, QUANTITY_SPEC, type HydroQuantity } from './hydro.js';
 
@@ -33,7 +33,7 @@ export interface RefreshOptions {
   maxBytes?: number;
   tmpDir?: string;
 }
-export interface ResourceOutcome {
+interface ResourceOutcome {
   file: string;
   outcome: 'not_modified' | 'identical_content' | 'imported' | 'import_incomplete' | 'failed';
   errorClass?: string;

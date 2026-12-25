@@ -1,6 +1,6 @@
 import { loadTwin } from './twinData.js';
 import type { RoutePlan, RouteOption, RouteStep, RoutingProvider } from './routing.js';
-import type { TwinData } from '../../shared/twin.js';
+import type { TwinData } from '../../shared/simulation.js';
 
 /** Assumed average speeds in km/h. The map holds no speeds, so times are rough. */
 const SPEED: Record<string, number> = { motorway: 60, trunk: 45, primary: 35, secondary: 30, tertiary: 25 },

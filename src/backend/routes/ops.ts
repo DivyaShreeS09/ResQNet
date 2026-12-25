@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { auditIn } from '../audit.js';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
+import { requireAuth, requirePermission } from '../auth.js';
 import { HttpError, notFound, wrap, forbidden } from '../errors.js';
 import { available } from '../../shared/provenance.js';
 import { idParam, lat, lng, phone, userCtx, uuid, type Deps } from './shared.js';

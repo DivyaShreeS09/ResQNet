@@ -1,5 +1,5 @@
 import type { OpenSources } from '../open/sources.js';
-import type { Queryable } from '../db/db.js';
+import type { Queryable } from '../db.js';
 import type { RoutingProvider } from './routing.js';
 import {
   collectFacts,
@@ -11,11 +11,9 @@ import {
 } from './evidence.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
-import { NOT_EMERGENCY } from '../../shared/nearby.js';
+import { NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
 import { choose, NOTICE, notices, placeNamed, read, relevance, together, WANT } from './question.js';
-import { cellAt, metres } from '../../shared/geo.js';
-import type { TwinData } from '../../shared/twin.js';
-import type { PastEvent } from '../../shared/studio.js';
+import type { TwinData, PastEvent } from '../../shared/simulation.js';
 import {
   fill,
   type AgentRun,
@@ -24,7 +22,7 @@ import {
   type Finding,
   type Tool,
   type Verdict,
-} from '../../shared/analysis.js';
+} from '../../shared/agents.js';
 
 export interface AnalysisDeps {
   open: OpenSources | null;

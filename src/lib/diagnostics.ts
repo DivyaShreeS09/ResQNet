@@ -30,7 +30,7 @@ const store = {
   },
 };
 /** Removes what could name a person or a place: addresses' queries, e-mail addresses, long numbers and tokens. */
-export const plain = (s: string) =>
+const plain = (s: string) =>
   s
     .replace(/[?#][^\s)'"]*/g, '')
     .replace(/[^\s@]+@[^\s@]+/g, '(address)')

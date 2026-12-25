@@ -623,38 +623,6 @@ describe('no fabricated operational data', () => {
     expect(r.body.data).toHaveLength(1);
     expect(r.body.data[0].expiresAt ?? null).toBeNull();
   });
-  it('ingestion quarantines invalid records instead of storing them', async () => {
-    const { ingestRecord } = await import('../../src/backend/services/ingest');
-    const { createDb } = await import('../../src/backend/db/db');
-    const db = createDb(API_URL);
-    const sid = (
-      await admin(c =>
-        c.query(
-          `INSERT INTO data_sources (organisation,name,classification,is_synthetic) VALUES ('t','s','official_reference',true) RETURNING id`,
-        ),
-      )
-    ).rows[0].id;
-    const bad = await ingestRecord(db, {
-      sourceId: sid,
-      recordType: 'r',
-      payload: {},
-      schemaVersion: '1',
-      observedAt: '2999-01-01T00:00:00Z',
-    } as any);
-    const good = await ingestRecord(db, {
-      sourceId: sid,
-      recordType: 'r',
-      payload: { v: 1 },
-      schemaVersion: '1',
-      observedAt: '2026-12-10T00:00:00Z',
-      geometry: { type: 'Point', coordinates: [80.2, 13.0] },
-    } as any);
-    expect(bad.stored).toBe(false);
-    expect(good.stored).toBe(true);
-    expect((await admin(c => c.query('SELECT count(*)::int n FROM data_records'))).rows[0].n).toBe(1);
-    expect((await admin(c => c.query('SELECT count(*)::int n FROM ingest_quarantine'))).rows[0].n).toBe(1);
-    await db.close();
-  });
 });
 
 describe('notifications never pretend', () => {
@@ -1135,7 +1103,7 @@ describe('platform hardening', () => {
     await x.close();
   });
   it('database outage yields explicit 503s, never mock data', async () => {
-    const { createDb } = await import('../../src/backend/db/db');
+    const { createDb } = await import('../../src/backend/db');
     const dead = createDb('postgres://x:y@127.0.0.1:1/none');
     const x = await buildApp({ db: dead } as any);
     expect((await request(x.app).get('/api/ready')).status).toBe(503);

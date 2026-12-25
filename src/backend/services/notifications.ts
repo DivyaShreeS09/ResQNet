@@ -1,5 +1,5 @@
 export type Channel = 'in_app' | 'push' | 'sms' | 'cell_broadcast';
-export type ProviderState = 'disabled' | 'submitted' | 'provider_accepted' | 'failed';
+type ProviderState = 'disabled' | 'submitted' | 'provider_accepted' | 'failed';
 
 export interface OutboundNotification {
   id: string;
@@ -42,7 +42,7 @@ export class DisabledProvider implements NotificationProvider {
  * Publishes to the in-app feed. This proves the message was PUBLISHED to the feed, not that any
  * user saw it, so the lifecycle stops at 'submitted' and delivery to individuals stays unknown.
  */
-export class InAppFeedProvider implements NotificationProvider {
+class InAppFeedProvider implements NotificationProvider {
   name = 'in_app_feed';
   channel: Channel = 'in_app';
   constructor(private publish: (n: OutboundNotification) => void) {}

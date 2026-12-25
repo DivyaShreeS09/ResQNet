@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Db, Queryable } from '../db/db.js';
+import type { Db, Queryable } from '../db.js';
 import { auditIn } from '../audit.js';
 import { validateCoordinates } from '../../shared/provenance.js';
 import { validateObservation, errorsOf } from './quality.js';
@@ -7,7 +7,7 @@ import { storeObservation, type SourceConfig } from './pipeline.js';
 
 export type ImportKind = 'admin_boundaries' | 'facilities' | 'data_records';
 export type ImportFormat = 'csv' | 'json' | 'geojson';
-export const MAX_IMPORT_BYTES = 5_000_000,
+const MAX_IMPORT_BYTES = 5_000_000,
   MAX_ROWS = 20_000;
 export class ImportError extends Error {
   constructor(

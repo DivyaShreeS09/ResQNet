@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ADMIN_URL, INGEST_URL, admin, resetFixtures } from '../helpers/env';
-import { createDb, type Db } from '../../src/backend/db/db.js';
+import { createDb, type Db } from '../../src/backend/db.js';
 import { importHydroFile } from '../../src/backend/ingest/hydro.js';
 import { refreshHydroResources, checkHeader } from '../../src/backend/ingest/hydro-refresh.js';
 import { runSource } from '../../src/backend/ingest/pipeline.js';

@@ -48,7 +48,7 @@ export const RESPONSE_ASSUMPTIONS = [
   'Needs per person follow the Sphere Handbook 2018: 15 litres of water a day, 3.5 m² of covered space, one toilet for 20 people and 2,100 kcal a day.',
   'The second hazard stops all boats and vehicles for the hours you choose.',
 ] as const;
-export interface ResponseStep {
+interface ResponseStep {
   h: number;
   sheltered: number;
   waiting: number;

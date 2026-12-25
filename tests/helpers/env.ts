@@ -6,8 +6,8 @@ import path from 'node:path';
 import type { Express } from 'express';
 import { loadConfig, type AppConfig } from '../../src/backend/config.js';
 import { createApp, type Overrides } from '../../src/backend/app.js';
-import { createDb, type Db } from '../../src/backend/db/db.js';
-import { createVerifier } from '../../src/backend/auth/verifier.js';
+import { createDb, type Db } from '../../src/backend/db.js';
+import { createVerifier } from '../../src/backend/auth.js';
 import { setLogSilent } from '../../src/backend/logger.js';
 
 export const ADMIN_URL =

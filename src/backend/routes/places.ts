@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { wrap } from '../errors.js';
-import { NEARBY, NOT_EMERGENCY, type NearbyKind } from '../../shared/nearby.js';
+import { NEARBY, NOT_EMERGENCY, type NearbyKind } from '../../shared/places.js';
 import type { Deps } from './shared.js';
 
 const lat = z.coerce.number().min(6).max(37.5),

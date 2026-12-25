@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { t, useLang } from '../../lib/i18n';
 import { useGet } from '../../lib/useApi';
-import { download } from '../../lib/download';
-import { useDark } from '../../lib/theme';
+import { download } from '../../lib/api';
+import { useDark } from '../../lib/prefs';
 import LocalMap from '../../components/LocalMap';
 import Chart from '../../components/Chart';
 import { PlaceBar, usePlace, type Spot } from '../../components/Place';
@@ -93,7 +93,7 @@ const SKY: [number[], string][] = [
   [[65, 82], 'Heavy rain'],
   [[95, 96, 99], 'Thunderstorm'],
 ];
-export const sky = (c: number) => t(SKY.find(x => x[0].includes(c))?.[1] ?? 'Mixed weather');
+const sky = (c: number) => t(SKY.find(x => x[0].includes(c))?.[1] ?? 'Mixed weather');
 const DIR = [
   'north',
   'north-east',
@@ -104,7 +104,7 @@ const DIR = [
   'west',
   'north-west',
 ] as const;
-export const wind = (d: number) => t(DIR[Math.round(d / 45) % 8]);
+const wind = (d: number) => t(DIR[Math.round(d / 45) % 8]);
 const HEAT: Record<HeatBand, string> = {
   none: 'No heat stress',
   caution: 'Caution',
@@ -122,7 +122,7 @@ const step = (v: number, cuts: number[]) => cuts.filter(c => v >= c).length;
 type Show = 'rain0' | 'rain3' | 'temp' | 'heat' | 'wind';
 
 /** What a resident can act on first: the condition, the coming rain, the heat, then the record. */
-export function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
+function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
   const [n, again] = useState(0),
     s = useGet<OpenReply<Forecast>>(`/open/weather?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`),
     air = useGet<OpenReply<{ pm25: number | null; pm10: number | null; time: string }>>(
@@ -285,7 +285,7 @@ function HourCharts({ f, at }: { f: Forecast; at: number }) {
     </div>
   );
 }
-export function StateWeather({ onPick }: { onPick?: (s: Spot) => void }) {
+function StateWeather({ onPick }: { onPick?: (s: Spot) => void }) {
   const s = useGet<OpenReply<Town[]>>('/open/weather/state'),
     [show, setShow] = useState<Show>('rain3');
   const val = (x: Town) =>
@@ -396,7 +396,7 @@ export function StateWeather({ onPick }: { onPick?: (s: Spot) => void }) {
     </div>
   );
 }
-export function PastWeather({ place }: { place: Spot }) {
+function PastWeather({ place }: { place: Spot }) {
   const y = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10),
     [from, setFrom] = useState('2015-11-01'),
     [to, setTo] = useState('2015-12-15'),
@@ -589,7 +589,7 @@ export function PastWeather({ place }: { place: Spot }) {
     </div>
   );
 }
-export function Rivers() {
+function Rivers() {
   const s = useGet<OpenReply<River[]>>('/open/rivers'),
     sea =
       useGet<OpenReply<{ waveM: number | null; periodS: number | null; seaC: number | null; time: string }>>(

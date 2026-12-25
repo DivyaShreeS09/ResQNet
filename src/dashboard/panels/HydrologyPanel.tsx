@@ -4,7 +4,7 @@ import L from 'leaflet';
 import { api } from '../../lib/api';
 import { addLocalLayers } from '../../lib/localMap';
 import { Status, useGet } from '../../lib/useApi';
-import { isDark, useDark } from '../../lib/theme';
+import { isDark, useDark } from '../../lib/prefs';
 import Chart from '../../components/Chart';
 import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 
@@ -1087,7 +1087,7 @@ function QualityTab({
       <Status s={r} what={t('quality analysis')} />
       {r.value && !r.value.run ? (
         <p className="text-sm" role="status">
-          {t('No quality analysis has been run.')} <code>scripts/analyze/hydro-quality.ts</code>
+          {t('No quality analysis has been run.')} <code>scripts/data/hydro-quality.ts</code>
         </p>
       ) : (
         r.value && (

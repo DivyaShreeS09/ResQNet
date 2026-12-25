@@ -86,7 +86,7 @@ export function Waiting({
   );
 }
 /** Where official warnings are published. These are links; nothing is copied from them. */
-export const OFFICIAL = [
+const OFFICIAL = [
   { name: 'IMD Chennai: warnings and forecasts', url: 'https://mausam.imd.gov.in/chennai/' },
   {
     name: 'IMD: district warnings for India',

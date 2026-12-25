@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAuth } from '../auth/middleware.js';
+import { requireAuth } from '../auth.js';
 import { wrap } from '../errors.js';
 import { phone, userCtx, type Deps } from './shared.js';
 

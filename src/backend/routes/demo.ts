@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { auditIn } from '../audit.js';
-import { requireAuth } from '../auth/middleware.js';
+import { requireAuth } from '../auth.js';
 import { HttpError, wrap } from '../errors.js';
 import { DEMO_ROLES, DEMO_ROLE_KEYS, type DemoRole } from '../../shared/demo.js';
 import type { Deps } from './shared.js';
@@ -70,7 +70,7 @@ export function demoRoutes(d: Deps): Router {
   return r;
 }
 
-/** Puts the made-up records back as they were. The function exists only in a database made by scripts/demo-setup.ts. */
+/** Puts the made-up records back as they were. The function exists only in a database made by scripts/demo/setup.ts. */
 export async function resetDemo(d: Deps, evenIfBusy: boolean): Promise<boolean> {
   return d.db.withContext({ kind: 'service' }, async q => {
     const there = (await q.query(`SELECT to_regprocedure('app.demo_reset(boolean)') AS f`)).rows[0].f;

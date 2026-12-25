@@ -1,4 +1,4 @@
-import type { TwinData } from '../shared/twin.js';
+import type { TwinData } from '../shared/simulation.js';
 import {
   FRAMES,
   type Asset,
@@ -13,7 +13,7 @@ import {
   type Strategy,
   type StrategyKey,
 } from '../shared/cascade.js';
-import { metres, spreadFromSea } from './twin.js';
+import { metres, spreadFromSea } from './scenario.js';
 import { cellAt, crossings, pond } from './water.js';
 
 type Node = Pick<Asset, 'id' | 'kind' | 'name' | 'lat' | 'lng' | 'groundM' | 'assumed'> & {

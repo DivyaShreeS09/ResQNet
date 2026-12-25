@@ -55,7 +55,7 @@ CREATE TABLE hydro_identity_findings (
 CREATE UNIQUE INDEX hydro_findings_uq ON hydro_identity_findings (kind, station_ids);
 
 -- Every observation points at the version of its station in the file that supplied it. NOT VALID: existing rows are
--- backfilled by scripts/acquire/backfill-station-versions.ts and the constraint is then validated; new rows are checked now.
+-- backfilled by scripts/data/backfill-station-versions.ts and the constraint is then validated; new rows are checked now.
 ALTER TABLE hydro_observations ADD CONSTRAINT hydro_obs_version_fk FOREIGN KEY (station_id, snapshot_id) REFERENCES hydro_station_versions (station_id, snapshot_id) NOT VALID;
 
 -- 2. Measurements are immutable ---------------------------------------------------------------------------------------

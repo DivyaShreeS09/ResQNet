@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { TwinData } from '../../shared/twin.js';
+import type { TwinData } from '../../shared/simulation.js';
 
 /** Radar outlines from 2015 painted on a grid of about 22 m, so a road can be compared with them quickly. Undefined when the study is not installed. */
 async function radarMask(west: number, north: number, w: number, h: number): Promise<TwinData['radar2015']> {

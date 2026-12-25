@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
-import type { Queryable } from '../db/db.js';
-import { TOWNS } from '../../shared/towns.js';
-import { metres } from '../../shared/geo.js';
-import type { Analyst } from '../../shared/analysis.js';
+import type { Queryable } from '../db.js';
+import { TOWNS, metres } from '../../shared/places.js';
+import type { Analyst } from '../../shared/agents.js';
 
 /** Decides what a question is about and which notices it needs. Fixed word rules always run; a model on this computer, when there is one, reads the meaning as well (`read`).
  * English and Tamil in full; the commonest words of Tamil in Latin letters, Hindi, Telugu, Malayalam and Kannada.

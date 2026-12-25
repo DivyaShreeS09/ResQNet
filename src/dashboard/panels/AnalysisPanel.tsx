@@ -13,9 +13,8 @@ import {
   Users,
 } from 'lucide-react';
 import { t, when } from '../../lib/i18n';
-import { apiLines } from '../../lib/api';
+import { apiLines, download } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { download } from '../../lib/download';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { OfficialLinks } from '../../components/OpenSource';
 import { btn, field, Head, primary } from '../../components/ui';
@@ -27,7 +26,7 @@ import {
   type Analyst,
   type Finding,
   type Verdict,
-} from '../../shared/analysis';
+} from '../../shared/agents';
 
 const ICON: Record<Analyst, typeof Cpu> = {
   weather: CloudRain,

@@ -1,5 +1,5 @@
-import type { TwinData } from '../shared/twin.js';
-import { cellAt } from '../shared/geo.js';
+import type { TwinData } from '../shared/simulation.js';
+import { cellAt } from '../shared/places.js';
 export { cellAt };
 
 export const TILE = 10; // cells along one side of a square, about 1.1 km

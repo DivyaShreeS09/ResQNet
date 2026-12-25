@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import type { Principal } from '../auth/principal.js';
-import type { Db } from '../db/db.js';
+import type { Principal } from '../auth.js';
+import type { Db } from '../db.js';
 
 export interface HubEvent {
   type: string;

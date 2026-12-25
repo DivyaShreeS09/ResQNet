@@ -31,8 +31,7 @@ import {
 import { useAuth } from '../lib/auth';
 import { nice, t, when } from '../lib/i18n';
 import { go, Tabs, usePath } from '../lib/router';
-import { emitLive, setLiveState, useLive, useLiveState } from '../lib/live';
-import { openStream } from '../lib/sse';
+import { emitLive, setLiveState, useLive, useLiveState, openStream } from '../lib/live';
 import { useGet, useListing } from '../lib/useApi';
 import { usePrefs } from '../lib/prefs';
 import { NonOfficialNotice } from '../components/Provenance';
@@ -67,8 +66,7 @@ import {
   SatelliteStudies,
 } from './panels/IntelPanel';
 import BriefPanel from './panels/BriefPanel';
-import Guard from '../components/Guard';
-import Wait from '../components/Wait';
+import Wait, { Guard } from '../components/Wait';
 import ImportPanel from './panels/ImportPanel';
 import HydrologyPanel from './panels/HydrologyPanel';
 const TwinPanel = lazy(() => import('./panels/TwinPanel')); // the 3D library is only downloaded when this page is opened

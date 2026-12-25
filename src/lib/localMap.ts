@@ -2,7 +2,7 @@ import L from 'leaflet';
 import { api } from './api';
 import { nice, onLang, t, type Lang } from './i18n';
 import type { Streets } from './streetMap';
-import { isDark as siteDark, onTheme } from './theme';
+import { isDark as siteDark, onTheme } from './prefs';
 
 type FC = GeoJSON.FeatureCollection;
 const get = (k: string) => api<FC>(`/basemap/${k}`, { auth: false });

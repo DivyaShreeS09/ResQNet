@@ -11,19 +11,19 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
-    "test:unit": "node scripts/vitest.mjs run -c vitest.unit.config.ts",
-    "test:integration": "node scripts/vitest.mjs run -c vitest.integration.config.ts",
+    "test:unit": "node scripts/vitest.mjs run --mode unit",
+    "test:integration": "node scripts/vitest.mjs run --mode integration",
     "test:e2e": "playwright test",
     "training:setup": "node scripts/training.mjs setup",
     "training:start": "node scripts/training.mjs start",
     "test": "npm run test:unit && npm run test:integration",
     "audit": "npm audit --omit=dev --audit-level=high",
     "ingest:run": "tsx scripts/ingest-run.ts",
-    "evidence:seed": "tsx scripts/seed-dataset-evidence.ts",
-    "events:seed": "tsx scripts/seed-events.ts",
-    "registry:seed": "tsx scripts/seed-source-registry.ts",
-    "demo:setup": "tsx scripts/demo-setup.ts",
-    "demo:check": "tsx scripts/demo-check.ts",
+    "evidence:seed": "tsx scripts/seed.ts evidence",
+    "events:seed": "tsx scripts/seed.ts events",
+    "registry:seed": "tsx scripts/seed.ts registry",
+    "demo:setup": "tsx scripts/demo/setup.ts",
+    "demo:check": "tsx scripts/demo/check.ts",
     "db:backup-drill": "node scripts/backup-drill.mjs",
     "format": "prettier --write ."
   },
@@ -78,5 +78,11 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "prettier": {
+    "printWidth": 110,
+    "singleQuote": true,
+    "arrowParens": "avoid",
+    "endOfLine": "auto"
   }
 }

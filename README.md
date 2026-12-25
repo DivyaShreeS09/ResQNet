@@ -1,124 +1,164 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.png">
-    <img src="public/brand/logo-light.png" alt="ResQNet" width="360">
+    <img src="public/brand/logo-light.png" alt="ResQNet" width="380">
   </picture>
 </p>
 
-# ResQNet
+<p align="center">
+  <b>One shared picture of a disaster, for citizens and the people who respond to it.</b><br>
+  Tamil Nadu, starting with Chennai · English and Tamil
+</p>
 
-AI-assisted disaster command centre and citizen portal for Tamil Nadu, starting with Chennai. English and Tamil.
+<p align="center">
+  <a href="https://resqnet-tn.vercel.app"><b>Open the live demonstration</b></a> ·
+  <a href="docs/TECHNICAL.md">How it works</a> ·
+  <a href="docs/READINESS.md">What was tested</a> ·
+  <a href="docs/TECHNICAL.md#data-sources-terms-and-permissions">Data sources</a>
+</p>
 
-> **Research build, not an emergency service.** ResQNet is an independent project. No government body runs, endorses or authorises it. It issues no official alerts and cannot send help. **In an emergency in India, call 112.**
+> **For research, teaching and preparedness. Not an emergency service.** No government body runs or endorses ResQNet. It issues no official alerts and cannot send help. **In an emergency in India, call 112.**
 
-![Command Centre for a state officer](docs/screenshots/01-dashboard.jpg)
+![Command Centre](docs/screenshots/01-dashboard.jpg)
 
-*All screenshots show a training copy. Its areas, people, incidents and stock are made up.*
+## The problem
 
-## What it does
+When Chennai floods, the facts exist but they are scattered. Rain is in one place, shelters in another, and calls for help in a third. Officers piece them together by phone while roads, power and hospitals fail one after another.
 
-| Section | What a person can do |
+## What ResQNet does
+
+It puts reports, places, stock, weather and satellite pictures on one map, and shows where every fact came from and how old it is. Seven agents gather the evidence and draft a plan. **A person makes every decision.**
+
+| For citizens | For response teams |
 |---|---|
-| Command Centre | See incidents, stock, shelters and hospitals, with a summary from the agents |
-| Cascading AI | Follow a disaster from power to hospitals, roads and shelters over 24 hours; compare responses |
-| Incidents | Review citizen reports, open incidents, assign and close them; colleagues see changes at once |
-| Map View | Switch layers and map styles, measure, plan a route, play a water scenario |
-| Resources, Shelters, Hospitals | Keep stock, crews, beds, food and power up to date; set stock aside without promising it twice |
-| Authority HQ | Let three agents rank records, plan and check; read why; approve by hand |
-| Simulations | Change rain, dam release, drains, tide and bridges; match a situation to past disasters |
-| Reports | Citizens find routes, see where ten minutes of travel could take them, and report without an account or a connection |
-| 3D digital twin | Explore Chennai's terrain, roads, water and hospitals |
-| Sensors, history, satellite, assistant | Study gauges, past disasters and radar maps; ask questions answered only from stored facts |
-| Data and administration | See sources and data quality; import a publisher's file, which a second person must verify; roles that need two administrators; audit history |
+| Report a problem without an account, even with no connection | Review reports, open incidents, set stock aside without promising it twice |
+| Find the nearest hospital or centre, and routes on every mapped street | See live changes from colleagues, each limited to their own area |
+| See how far ten minutes of travel could reach | Follow a failure from power to hospitals to roads over 24 hours |
+| Ask a question in English or Tamil and see the source of each answer | Try rain, tides and dam releases, or replay past cyclones |
 
-| | |
-|---|---|
-| ![Cascading analysis](docs/screenshots/03-cascading.jpg) | ![Authority HQ](docs/screenshots/04-authority.jpg) |
-| ![Simulation Studio](docs/screenshots/05-simulation.jpg) | ![Map in Tamil](docs/screenshots/02-map-tamil.jpg) |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/03-cascading.jpg" alt="Cascading failures over 24 hours"><br><sub><b>Cascading failures.</b> What stops working next, and which response saves the most hours</sub></td>
+    <td width="50%"><img src="docs/screenshots/05-simulation.jpg" alt="Simulation Studio"><br><sub><b>Simulation Studio.</b> Rain, tide, drains and dam release over real terrain</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/02-map-tamil.jpg" alt="The map in Tamil"><br><sub><b>The map, in Tamil.</b> Every page works in both languages</sub></td>
+    <td><img src="docs/screenshots/06-digital-twin.jpg" alt="Chennai in 3D"><br><sub><b>Chennai in 3D.</b> Ground height, roads, water and hospitals</sub></td>
+  </tr>
+</table>
 
-Simulations, drills and cascading analysis are **for education and research only**. They run on real terrain and mapped places, but none has been validated for real emergencies, and one (the sea-level drill) showed no skill when tested. Every page, every answer of the server and every exported file says so.
+<sub>The people, incidents and stock in these pictures are made up.</sub>
 
-[Every original feature and what happened to it](docs/FEATURE_PARITY.md), with pictures side by side.
+## Try it
 
-## What it does not do
+Open **[resqnet-tn.vercel.app](https://resqnet-tn.vercel.app)**. The map, reports and questions need no account. To see the staff side, choose **Sign in** and pick a role: state officer, district officer, responder, researcher or administrator. You get a temporary identity for four hours. There is nothing to type, and no password.
 
-- **No official live feed.** Weather, river flow and pictures come from open models and satellites and are labelled so. No official alert or river gauge is connected. An empty map does not mean there is no hazard.
-- **No predictions.** There is no flood forecast, damage estimate or count of people affected.
-- **No dispatch.** A received report does not mean anyone has read it or that help is coming.
-- **No safe-route advice.** Neither the route finder nor the 10-minute area knows about closures or flooding today. Nothing is ever labelled safe.
-- **No connected sensors.** The [sensor design](docs/SENSORS.md) is included; no device exists.
-- **No approved government dataset.** Files that were downloaded are held for checking, are visible only to authorised staff, and are not in this repository.
-- **No Hindi.** The Tamil text has not been reviewed by an independent native speaker.
+It runs on free hosting, so **the first visit after a quiet time takes about a minute**. Everything people write there is erased regularly. Please do not enter real names, addresses or calls for help.
 
-**[Readiness report](docs/READINESS.md):** what was tested against unseen questions and real events, and what is still missing. The full list is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). The [final review](docs/FINAL_REVIEW.md) explains what each engine calculates, and [every page](docs/SCREENS.md) is shown in dark and light.
+## Seven agents, one rule
+
+```mermaid
+flowchart LR
+  Q([Question or incident]) --> W[Weather and water] & P[Place] & I[Infrastructure] & H[History] & R[Resources] & C[Citizen reports]
+  W & P & I & H & R & C --> V{{Checking agent}}
+  V -->|cited facts only| D([A person decides])
+```
+
+Six agents each read their own sources. The seventh removes whatever has no source, is too old, contradicts another record or makes a forbidden claim. No agent can issue an alert, approve data, call a road safe or send anyone anywhere. Without an AI model, fixed rules do the same work; that is how the live demonstration runs.
 
 ## How it is built
 
-```
-Browser (React 19, Leaflet, three.js)
-   │  signed token from the sign-in service
-Express API ── checks token, role and area on every request
-   │  limited database role; row-level security applies per person
-PostgreSQL 17 + PostGIS          Supabase Auth (sign-in)          Ollama (optional, local AI)
+```mermaid
+flowchart LR
+  B["Browser<br/>React · Leaflet · MapLibre · three.js"] --> V["Vercel<br/>pages"]
+  V -->|/api| A["Render<br/>Express API · agents · Valhalla routing"]
+  A --> S[("Supabase<br/>PostgreSQL · PostGIS")]
+  A --> F["Supabase Storage<br/>street map"]
+  A --> O["Open sources<br/>weather · satellite · earthquakes"]
+  B -->|temporary sign-in| U["Supabase Auth"]
 ```
 
-- Roles come only from the database, and need a second administrator to confirm them. They are never read from the token.
-- What-if scenarios live in a separate schema and are labelled as simulation.
-- AI drafts plans and text from cited records, and fixed rules check them. Without a model, the rules write the plan. It cannot alert, approve data, assign people or call a place safe.
-
-| Folder | Contents |
+| Part | Made with |
 |---|---|
-| `src/backend` | API, access checks, data import, AI and scenario services |
-| `src/dashboard`, `src/landing`, `src/components`, `src/lib` | Interface, translations, map and offline storage |
-| `src/shared`, `src/simulation` | Rules used by both sides; simulation, cascading and matching engines |
-| `supabase/migrations` | Database schema and access policies |
-| `scripts` | Setup, data acquisition and analysis tools |
-| `tests` | Unit, integration (real PostgreSQL) and browser tests |
-| `docs` | [Technical notes](docs/TECHNICAL.md), [data and permissions](docs/DATA.md), [feature comparison](docs/FEATURE_PARITY.md), [sensor design](docs/SENSORS.md), [test record](docs/ACCEPTANCE.md), [demonstration setup](docs/DEPLOYMENT.md) |
+| Interface | React 19, TypeScript, Vite, Tailwind CSS, Leaflet, MapLibre, three.js; opens without a connection |
+| Server | Node.js, Express, Zod, live updates by server-sent events |
+| Data | PostgreSQL 17, PostGIS, row-level security, audit history |
+| Maps | OpenStreetMap, Planetiler, PMTiles, Valhalla, Copernicus terrain |
+| AI, optional | Ollama with `qwen3:8b` on your own computer |
+
+Every request is checked for identity, role and area by the server, and once more by the database.
 
 ## Run it on your computer
 
-You need Node.js 22 or newer and Docker. Nothing here costs money.
+You need Node.js 22 or newer and Docker.
 
 ```bash
 cp .env.example .env
 npm ci
-export AUTH_AUTOCONFIRM=true     # this computer only: no mail is sent, so skip the email check
+export AUTH_AUTOCONFIRM=true      # this computer only: no mail is sent
 docker compose --profile auth up -d db auth
 npm run db:migrate
-npm run registry:seed      # list of possible sources; all switched off
-npm run dev                # http://localhost:3000
+npm run registry:seed             # list of possible sources, all switched off
+npm run dev                       # http://localhost:3000
 ```
 
-There is no default administrator. Create your own account in the app, sign in once, then run:
+Create an account in the app, sign in once, then make it the first administrator:
 
 ```bash
 npm run admin:bootstrap -- --email you@example.org --note "how you verified this person"
 ```
 
-Maps, satellite studies and the 3D view need two folders that are not in the repository. The scripts in `scripts/acquire` and `scripts/science` build them; set `BASEMAP_DIR` and `SCIENCE_DIR`. Without them the pages say what is missing.
+[.env.example](.env.example) explains every setting. The ones you are most likely to change:
 
-**Street map, place search and road routing for all of Tamil Nadu** are built by [street-map.sh](scripts/acquire/street-map.sh) from one OpenStreetMap download. **Weather, satellite pictures and other open sources** start with `OPEN_DATA_ENABLED=true`; [docs/DATA.md](docs/DATA.md) lists them.
+| Setting | What it switches on |
+|---|---|
+| `BASEMAP_DIR`, `SCIENCE_DIR` | Stored map, 3D view and satellite studies, built by [scripts/data](scripts/data) and [scripts/science](scripts/science) |
+| `MAPS_DIR`, `ROUTING_VALHALLA_URL` | Street map, search and routing for all of Tamil Nadu, built by [street-map.sh](scripts/data/street-map.sh) |
+| `OPEN_DATA_ENABLED=true` | Weather, satellite pictures and other open sources |
+| `AI_PROVIDER=ollama`, `OLLAMA_MODEL` | The local AI model |
 
-**Training copy.** With an imported `resqnet_validation` database, `npm run build && npm run training:setup && npm run training:start` starts a practice copy with made-up people and areas.
-
-**Public demonstration.** It has its own database with made-up records and no accounts. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) explains it, `DEMO_MODE` and free hosting.
+Without them the app still runs, and each page says what is missing.
 
 ## Tests
 
+| Check | Result on 26 December 2026 |
+|---|---|
+| Unit | 178 passed |
+| Integration, on real PostgreSQL | 275 passed |
+| Browser: Chromium, Firefox, WebKit and a phone profile | Run by GitHub on every push. The last full local run, before the files were reorganised: 103 passed, 0 failed, 6 skipped |
+| Flood-night exercise with citizens and staff | 30 of 30 steps |
+| Agents on 60 new questions | 56 correct on the first run |
+
 ```bash
-npm run typecheck
-npm run test:unit
-npm run test:integration   # needs the db container; uses its own database
-npm run build && BASEMAP_DIR=<folder> SCIENCE_DIR=<folder> npm run test:e2e
-npm audit
-node scripts/release-check.mjs   # before every push: no restricted names, phone numbers or passwords
+npm run typecheck && npm run test:unit && npm run test:integration
+npm run build && npm run test:e2e
 ```
 
-Browser tests use throw-away databases, copied from `resqnet_validation` or the database named in `E2E_TEMPLATE`. Without the two folders or Ollama, the tests that need them are skipped, not passed.
+The scenarios for the agents were written by the developer, not by an outside tester. [The readiness report](docs/READINESS.md) also lists what failed.
+
+## What it cannot do
+
+- **It does not predict floods.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
+- **It is not connected to official warnings or river gauges.** Weather and river flow come from open models and are labelled so. An empty map does not mean that there is no danger.
+- **It never calls a route safe.** It does not know today's closures or flooding.
+- **It holds no approved government dataset, and has no physical sensors.** The [sensor design](docs/TECHNICAL.md#sensor-design-not-built) is only a design.
+- **The Tamil text has not been reviewed** by an independent native speaker.
+
+Real use would need official data, an authority that adopts it, and independent security, accessibility and scientific reviews.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `src/backend` | API, access checks, agents, imports |
+| `src/dashboard`, `src/landing`, `src/components`, `src/lib` | Interface and translations |
+| `src/shared`, `src/simulation` | Common rules; water, cascade and matching engines |
+| `supabase/migrations` | Database tables and access rules |
+| `infra`, `render.yaml`, `vercel.json` | [Hosting](docs/DEPLOYMENT.md) |
+| `scripts`, `tests` | Setup and data tools; unit, integration and browser tests |
 
 ## Licence and data
 
 Copyright (c) 2026 Divya Shree.S. All rights reserved. The code is proprietary: using, copying, changing or sharing it needs written permission. See [LICENSE](LICENSE), and [NOTICE](NOTICE) for third-party software.
 
-**The licence does not cover any dataset.** Government, map and satellite data keep their own terms, listed in [docs/DATA.md](docs/DATA.md).
+Data keeps its own terms: © OpenStreetMap contributors (ODbL), © OpenMapTiles, Open-Meteo (CC BY 4.0), Copernicus, NASA, NOAA, USGS, GDACS and Natural Earth. [docs/TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions) has the full list.

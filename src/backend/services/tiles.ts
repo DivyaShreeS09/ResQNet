@@ -52,7 +52,7 @@ async function fromParts(base: string): Promise<Source> {
   };
 }
 
-/** The street map of Tamil Nadu: one file made with Planetiler from OpenStreetMap (docs/DATA.md). Null when it is not installed. */
+/** The street map of Tamil Nadu: one file made with Planetiler from OpenStreetMap (docs/TECHNICAL.md). Null when it is not installed. */
 export function createTiles(dir: string | undefined, url?: string) {
   let opened: Promise<PMTiles | null> | null = null;
   const open = async () => {

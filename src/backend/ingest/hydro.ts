@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
-import type { Db, Queryable } from '../db/db.js';
+import type { Db, Queryable } from '../db.js';
 import { validateCoordinates } from '../../shared/provenance.js';
 
 /**
@@ -60,16 +60,16 @@ export const QUANTITY_SPEC: Record<
     label: 'River discharge (manual, daily)',
   },
 };
-export const isRainfall = (q: HydroQuantity) => q === 'rainfall_mm' || q === 'rainfall_daily_mm';
+const isRainfall = (q: HydroQuantity) => q === 'rainfall_mm' || q === 'rainfall_daily_mm';
 /** Provisional air-temperature review range in degrees Celsius. A plausibility screen for Tamil Nadu, not a climatological or heatwave threshold; flag only. */
-export const TEMP_REVIEW_RANGE_C: readonly [number, number] = [-5, 55];
+const TEMP_REVIEW_RANGE_C: readonly [number, number] = [-5, 55];
 
 const TS = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/;
 const MARKERS = new Set(['', '-', '--', 'NA', 'N/A', 'null']);
 /** Provisional plausibility review level for one rainfall reading (mm in the stated period). Not a climatological or flood threshold; flag only. */
 export const RAIN_REVIEW_MM = 300;
 
-export interface HydroRow {
+interface HydroRow {
   station: string;
   stationRaw: string;
   stationKey: string;
@@ -529,7 +529,7 @@ async function finalizeStations(
   }
 }
 
-export interface RefineOptions {
+interface RefineOptions {
   sourceId: string;
   quantity: HydroQuantity;
   snapshotId: string;
@@ -537,7 +537,7 @@ export interface RefineOptions {
   retrievedAt: Date;
   asWorker?: boolean;
 }
-export interface RefineResult {
+interface RefineResult {
   stations: number;
   stationsWithSeveralPositionsInFile: number;
   aliasRows: number;
@@ -549,7 +549,7 @@ export interface RefineResult {
  * position wins, every distinct name text is kept as an alias with its row count). Used after an import and to backfill snapshots
  * imported before station versions existed. Reads the file only; it never touches measurements.
  */
-export async function refineStationVersions(db: Db, o: RefineOptions): Promise<RefineResult> {
+async function refineStationVersions(db: Db, o: RefineOptions): Promise<RefineResult> {
   type Agg = {
     names: Map<string, number>;
     lat: number;
@@ -664,7 +664,7 @@ export async function refineStationVersions(db: Db, o: RefineOptions): Promise<R
  * recorded for review and never deleted. Only the period this file covers for that station is compared, so a file that simply
  * starts later or ends earlier does not look like a mass withdrawal.
  */
-export async function detectWithdrawn(
+async function detectWithdrawn(
   db: Db,
   o: {
     sourceId: string;

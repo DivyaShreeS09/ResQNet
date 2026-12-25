@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import { z } from 'zod';
-import type { Db, DbContext } from '../db/db.js';
+import type { Db, DbContext } from '../db.js';
 import type { Audit } from '../audit.js';
 import type { AppConfig } from '../config.js';
 import type { EventHub } from '../services/events.js';
@@ -31,7 +31,7 @@ export const userCtx = (req: Request): DbContext => {
   if (!req.principal) throw unauthenticated();
   return { kind: 'user', userId: req.principal.id, claims: req.principal.claims };
 };
-export const callerCtx = (req: Request): DbContext => (req.principal ? userCtx(req) : { kind: 'anon' });
+const callerCtx = (req: Request): DbContext => (req.principal ? userCtx(req) : { kind: 'anon' });
 
 export const uuid = z.string().uuid();
 export const idParam = (req: Request, name = 'id'): string => {

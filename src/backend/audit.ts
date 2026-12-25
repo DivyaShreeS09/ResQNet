@@ -1,4 +1,4 @@
-import type { Db, Queryable } from './db/db.js';
+import type { Db, Queryable } from './db.js';
 import { redact, log } from './logger.js';
 
 export interface AuditEntry {

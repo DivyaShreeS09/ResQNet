@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Equal, FlaskConical, OctagonAlert, X } from 'lucide
 import { nice, t } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { useListing } from '../lib/useApi';
-import { RESEARCH_ONLY } from '../shared/twin';
+import { RESEARCH_ONLY } from '../shared/simulation';
 
 export const field = 'mt-1 block w-full text-sm';
 export const btn =
@@ -132,7 +132,7 @@ export interface Area {
   parentId: string | null;
 }
 /** Areas in which the signed-in person holds a permission, including the areas below them. */
-export function useMyAreas(perm: string): Area[] {
+function useMyAreas(perm: string): Area[] {
   const { me } = useAuth();
   const all = useListing<Area>('/areas').value?.data ?? [];
   const mine = new Set(

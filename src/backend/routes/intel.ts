@@ -3,13 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { z } from 'zod';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
+import { requireAuth, requirePermission } from '../auth.js';
 import { wrap } from '../errors.js';
 import { HAZARDS } from '../../shared/hazards.js';
 import type { Deps } from './shared.js';
 import { createTiles } from '../services/tiles.js';
 
-export const INTEL_NOTICE =
+const INTEL_NOTICE =
   'Historical and supplementary information for analysis. Not a warning, forecast or current situation report. Records from NASA, NOAA, USGS, Copernicus and OpenStreetMap are not Government of India observations.';
 const KINDS = ['earthquake', 'cyclone_position', 'tsunami_observation', 'fire_detection'] as const;
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);

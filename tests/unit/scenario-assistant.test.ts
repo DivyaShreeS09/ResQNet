@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { metres, runScenario } from '../../src/simulation/twin';
-import { scenarioSchema, type Scenario, type TwinData } from '../../src/shared/twin';
+import { metres, runScenario } from '../../src/simulation/scenario';
+import { scenarioSchema, type Scenario, type TwinData } from '../../src/shared/simulation';
 import {
   evidenceSchema,
   groundBrief,

@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import pg from 'pg';
 import { API_URL, admin, buildApp } from '../helpers/env';
-import { createDb } from '../../src/backend/db/db.js';
-import { PgRateLimitStore } from '../../src/backend/security/rateLimitStore.js';
+import { createDb } from '../../src/backend/db.js';
+import { PgRateLimitStore } from '../../src/backend/rateLimit.js';
 
 const closers: (() => Promise<void>)[] = [];
 afterAll(async () => {

@@ -1,5 +1,7 @@
 # Technical notes
 
+[Architecture](#architecture) · [Access control](#access-control) · [Imported data](#imported-data) · [Simulation, cascading and routes](#simulation-cascading-and-routes) · [Street map, search and routing](#street-map-search-and-routing) · [Agents](#agents) · [Planning scenarios](#planning-scenarios) · [Satellite pictures](#satellite-pictures) · [Satellite studies](#satellite-studies) · [Models](#models) · [Performance](#performance) · [When a page fails in the browser](#when-a-page-fails-in-the-browser) · [Data sources, terms and permissions](#data-sources-terms-and-permissions) · [Sensor design (not built)](#sensor-design-not-built)
+
 ## Architecture
 
 ```
@@ -138,7 +140,7 @@ The Red Hills figure for June 2019 may be too low: a dark area in the image was 
 
 ## Performance
 
-Measured on 26 December 2026 with [load-test.mts](../scripts/load-test.mts), with nothing else heavy running. Each row ran for 6 seconds: that many users ask again as soon as they get an answer, without pausing, so one of them does the work of many real visitors.
+Measured on 26 December 2026 with [load-test.mts](../scripts/evaluation/load-test.mts), with nothing else heavy running. Each row ran for 6 seconds: that many users ask again as soon as they get an answer, without pausing, so one of them does the work of many real visitors.
 
 | Request | Users at once | Answers per second | Half within (ms) | 95% within (ms) | Slowest (ms) |
 |---|---|---|---|---|---|
@@ -164,7 +166,7 @@ Measured on 26 December 2026 with [load-test.mts](../scripts/load-test.mts), wit
 
 **Computer:** Intel Core i7-14650HX (16 cores, 24 threads), 16 GB of memory, NVIDIA GeForce RTX 5060 Laptop with 8 GB, NVMe disk, Windows 11, Node 26, PostgreSQL 17 in Docker with 7.6 GB for all containers. The database used up to about 7 processor threads.
 
-**What this does not show:** the sender, app and database shared one laptop, so there was no network delay, and a small free host will be much slower. Six seconds a row is not hours of use. Sending photos, AI answers, map tiles and many open live connections were not measured. Repeat it with `BASEMAP_DIR=… npx tsx scripts/load-test.mts <out.json>`.
+**What this does not show:** the sender, app and database shared one laptop, so there was no network delay, and a small free host will be much slower. Six seconds a row is not hours of use. Sending photos, AI answers, map tiles and many open live connections were not measured. Repeat it with `BASEMAP_DIR=… npx tsx scripts/evaluation/load-test.mts <out.json>`.
 
 ## When a page fails in the browser
 
@@ -173,3 +175,134 @@ Two faults were seen once and never explained: a Firefox page that ended during 
 - **In the app** (`src/lib/diagnostics.ts`): each tab keeps up to 40 fault notes: script errors, page files that did not arrive, pages still loading after ten seconds (and whether the browser was still drawing), and pages that ended without closing, which is what a crash leaves. Notes hold the page, time, memory and kind of fault. E-mail addresses, positions, long numbers and tokens are removed, and nothing is sent anywhere. A person can download the record under *Settings*.
 - **For the person using it** (`src/components/Wait.tsx`): after ten seconds "Loading…" says that something is wrong, repeats 112 and offers to try again. A stored sign-in that does not answer no longer keeps the public pages closed.
 - **In the tests** (`tests/e2e/helpers.ts`): every browser test keeps a diary with free memory, crashed pages and failed requests, and prints it on failure. One test opens the relief centre page 15 times in Tamil; another opens the heaviest pages 16 times in each of the three browsers.
+
+## Data sources, terms and permissions
+
+The software licence covers code and documentation only. Each dataset below keeps its own terms. No raw dataset is in this repository.
+
+Two kinds of source are kept apart. **Official-record sources** feed reviewed records and alerts: each is switched on only when its licence is confirmed **and** its access is verified, the database enforces both, and today all are off. **Open sources** below are shown directly, always with their name, time and kind (model, satellite, instrument or estimate). They never become official records.
+
+### Open sources read while the app runs
+
+Switched on with `OPEN_DATA_ENABLED=true`. Only these hosts can be called. Answers are kept on disk; if a source fails, the last copy is shown with its time and marked old.
+
+| Shown as | Source | Kind | Terms | Asked again after |
+|---|---|---|---|---|
+| Weather now, hours and week, 38 district towns | Open-Meteo forecast | Model, 9 to 25 km | CC BY 4.0; free for non-commercial use | 30 min |
+| Past weather since 1950, usual rain since 1991 | Open-Meteo, ERA5 | Model rebuilt from observations | CC BY 4.0 | 1 day |
+| Fine dust and gases | Open-Meteo, CAMS | Model, about 40 km | CC BY 4.0 | 1 hour |
+| River flow at 9 points | Open-Meteo, GloFAS | Model, about 5 km; ignores reservoir releases | CC BY 4.0 | 6 hours |
+| Waves and sea temperature | Open-Meteo marine | Model | CC BY 4.0 | 3 hours |
+| Daily pictures, rain rate, unusual water, soil, greenness | NASA GIBS | Satellite (soil: model with satellite) | Open, with credit | 3 hours |
+| 10 to 20 m pictures, water and plant maps, change maps | Copernicus Sentinel-2 through Earth Search | Satellite; indices worked out by this server | Free and open, with credit | 6 hours |
+| Heat seen in the last 7 days | NASA FIRMS, NOAA-20 and NOAA-21 VIIRS | Satellite | Open, with credit | 1 hour |
+| Earthquakes since 1960 | USGS | Instrument | Public domain | 15 min |
+| International event list | GDACS | Automatic estimate, not an Indian warning | Free, with credit | 30 min |
+
+IMD, SACHET, TNSDMA, INCOIS and CWC are linked, not copied. Their pages do not grant reuse.
+
+### Map layers
+
+These may be redistributed with attribution. They are context only and are never used to decide who receives a report.
+
+| Layer | Source | Terms |
+|---|---|---|
+| Coast, rivers, towns, state outlines | Natural Earth | Public domain |
+| Chennai roads, water, buildings, hospitals, unverified district outlines | OpenStreetMap contributors | ODbL 1.0: credit, and share changed data alike |
+| Streets, buildings, 421,000 named places and road routing for all of Tamil Nadu, with Tamil names where volunteers added them | OpenStreetMap contributors, extract by Geofabrik; map schema © OpenMapTiles (CC BY 4.0) | ODbL 1.0 |
+| Ground height and shading | Copernicus DEM GLO-30 (DLR, Airbus, EU, ESA) | Free, with the stated credit |
+
+### What the public demonstration holds
+
+| Held | Where it comes from | Terms |
+|---|---|---|
+| 3 areas, 3 incidents with 3 notes, 5 stock entries, 4 centres, 3 reports, one author label that cannot sign in | Written for ResQNet by [practice-data.mjs](../scripts/practice-data.mjs), marked "EXERCISE" or "made up" | Part of this project |
+| 8 past disasters with 10 references | Facts typed from the public pages they cite, by [seed.ts](../scripts/seed.ts) | Facts with their source; no tables or pictures copied |
+| 421,656 places of Tamil Nadu, without telephone numbers, and the street map and road file | OpenStreetMap contributors | ODbL 1.0 |
+| 61,907 heat, earthquake, tsunami and cyclone records | NASA FIRMS, USGS, NOAA | Open, with credit |
+| Names, addresses and licence notes of 50 possible sources | Their public pages | No data from them |
+| Map layers, terrain and satellite studies | The archive described in [DEPLOYMENT.md](DEPLOYMENT.md): Natural Earth, OpenStreetMap, Copernicus | Listed above; the credit file is inside the archive |
+
+It holds no Indian government readings, relief-centre lists, telephone numbers, e-mail addresses or keys. The only accounts are the temporary ones visitors make, which have no name or address. [demo-check.ts](../scripts/demo/check.ts) proves this each time: a table that is not on its list must be empty.
+
+### Government of India and Tamil Nadu data held for checking
+
+Not published, not approved, visible only to authorised staff.
+
+| Data | Held | What blocks publication |
+|---|---|---|
+| River and rain gauges, Tamil Nadu Surface Water and Ground Water Department, from the National Water Data Portal | 328,377 readings, 286 station records | The label "Other (Open)" states no terms. The portal's general policy allows reproduction with credit; a reviewer must confirm it covers these files |
+| Relief-centre list, Greater Chennai Corporation | 215 addresses | Reuse needs the Corporation's permission |
+| Earthquake catalogue, National Centre for Seismology | 70 events | Terms allow reproduction with credit; review pending |
+
+### Supplementary data that is not from the Indian government
+
+The screens say so wherever it appears.
+
+| Data | Source | Terms |
+|---|---|---|
+| Earthquakes | USGS | Public domain |
+| Cyclone tracks, tsunami heights | NOAA | Open, citation requested |
+| Heat detections, modelled heat and rain | NASA FIRMS and POWER | Open, citation requested |
+| Radar and optical images | Copernicus Sentinel-1 and Sentinel-2 | Open, with credit |
+
+A UNOSAT flood map (CC BY-NC-SA) was used only to compare results. It is not shown or redistributed. Tables from the India Meteorological Department were not copied, because that needs permission.
+
+### Permissions still needed
+
+| Needed for | From |
+|---|---|
+| Official district and ward boundaries; without them reports cannot reach districts automatically | Survey of India, Local Government Directory, Greater Chennai Corporation |
+| Publishing gauge readings and relief centres | Tamil Nadu Surface Water and Ground Water Department, National Water Informatics Centre, Greater Chennai Corporation |
+| Live warnings and weather | National Disaster Management Authority (SACHET), India Meteorological Department |
+| Live river levels | Central Water Commission, Tamil Nadu Water Resources Department |
+| SMS or cell broadcast | An authorised provider and the responsible authority |
+
+### Scientific checks still needed
+
+| Question | Who can answer |
+|---|---|
+| Which time zone do gauge readings use? | Tamil Nadu water departments |
+| What is the zero level of each river gauge? | Tamil Nadu water departments |
+| Does a rainfall value cover the last hour, or a running total? | Tamil Nadu water departments |
+| Are 643 hourly rainfall readings above 300 mm faults? | Tamil Nadu water departments |
+| 73 station-identity findings and 1 withdrawn reading | A reviewer who did not prepare the data |
+| Dated and located flood records, needed before any prediction model | An agency that holds them |
+| Independent checks of the satellite water maps and AI answers | Qualified outside reviewers |
+
+## Sensor design (not built)
+
+**No device exists or is connected.** This is the hardware design of the original project, kept so it can be built and tested later. The readings under *Sensors and analytics* in the app come from the water model and are marked as an exercise.
+
+### Parts for one node
+
+| Part | Purpose |
+|---|---|
+| ESP32-WROOM-32 with a LoRaWAN radio | Reads the sensors and sends the message |
+| JSN-SR04T ultrasonic sensor | Distance down to the water, about 25 to 450 cm |
+| Tipping-bucket rain gauge | One pulse for each tip |
+| YF-S201 flow sensor | Flow at a pump outlet. Not suitable for a river or canal |
+| 5 V, 2 W solar panel and 18650 lithium battery | Power. Must be sized and tested for several days without sun |
+
+| ESP32 pin | Connected to |
+|---|---|
+| 5 | JSN-SR04T trigger |
+| 18 | JSN-SR04T echo, **through a voltage divider**: the sensor may return 5 V and the ESP32 accepts 3.3 V |
+| 19 | Rain gauge pulse |
+| 21, 22 | I²C data and clock for the small display |
+
+The original design does not give a pin for the flow sensor.
+
+### From sensor to screen
+
+1. The node reads every 30 seconds. LoRaWAN airtime limits will not normally allow a message that often, so it should send a summary every 5 to 15 minutes, and sooner when the water rises quickly.
+2. Water depth = height of the sensor above the bed − measured distance. That height must be measured at each site.
+3. The gateway passes the message to ResQNet over HTTPS. It carries the device number, time, readings, battery level and a signature.
+4. The server checks the signature, time and device number, then the quality: range, sudden jumps, stuck values and missing messages. A doubtful reading is marked, never deleted.
+5. A named person approves the device before its readings appear on the operational map.
+
+### Not built yet
+
+- The address on the server that receives device messages. It should be built with the first real device, so that it can be tested.
+- Device firmware.
+- Automatic pump starts. The original planned to start pumps 30 minutes before a flood peak. ResQNet has no flood forecast and must not switch equipment. That needs a proven forecast, a safety review and the pump owner's approval.

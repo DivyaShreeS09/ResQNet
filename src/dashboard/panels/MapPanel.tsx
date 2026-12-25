@@ -22,17 +22,23 @@ import {
   reportAt,
   useAddress,
 } from '../../components/PlaceFinder';
-import { emergencyLikely, NEARBY, type NearbyKind, type PlaceHit } from '../../shared/nearby';
+import {
+  emergencyLikely,
+  NEARBY,
+  type NearbyKind,
+  type PlaceHit,
+  MAPPED,
+  PLACE_KINDS,
+} from '../../shared/places';
 import { useListing } from '../../lib/useApi';
 import { useAuth } from '../../lib/auth';
 import { go } from '../../lib/router';
 import { heightAt, loadTerrain, OFFLINE_LAYERS, type Terrain } from '../../lib/terrain';
 
-import { useDark } from '../../lib/theme';
+import { useDark } from '../../lib/prefs';
 import { btn, Hypothetical, useAction } from '../../components/ui';
 import { drawRoute, RouteCard, useRoutePlan, type Destination } from '../../components/RoutePlanner';
-import { STUDIO_START, type StudioResult } from '../../shared/studio';
-import { MAPPED, PLACE_KINDS } from '../../shared/places';
+import { STUDIO_START, type StudioResult } from '../../shared/simulation';
 import type { Incident } from './IncidentsPanel';
 import { DataGate, SourceLine, StateBadge } from '../../components/Provenance';
 
@@ -1384,7 +1390,7 @@ const tileOf = (lng: number, lat: number, z: number): [number, number] => [
   Math.floor(((lng + 180) / 360) * 2 ** z),
   Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** z),
 ];
-export const tileList = ([w, s, e, n]: readonly number[], top: number) => {
+const tileList = ([w, s, e, n]: readonly number[], top: number) => {
   const out: string[] = [];
   for (let z = 5; z <= top; z++) {
     const [x0, y0] = tileOf(w, n, z),

@@ -7,7 +7,7 @@ import {
   OgdError,
 } from '../../src/backend/ingest/datagovin.js';
 import { SourceFetchError, type SafeFetchOptions } from '../../src/backend/ingest/net.js';
-import { PgRateLimitStore } from '../../src/backend/security/rateLimitStore.js';
+import { PgRateLimitStore } from '../../src/backend/rateLimit.js';
 import { HttpError } from '../../src/backend/errors.js';
 
 // SYNTHETIC FIXTURES. The OGD response shape below follows third-party client documentation and has NOT been compared with a live

@@ -1,7 +1,7 @@
 // Removes phone numbers and photos from reports that were closed long ago. The report itself stays for the record.
 //   DATABASE_URL=... npx tsx scripts/reports-retention.mts --days 180 [--apply]     (without --apply it only counts)
 // How long to keep them is a decision for the organisation that runs ResQNet, so nothing runs this on its own.
-import { createDb } from '../src/backend/db/db';
+import { createDb } from '../src/backend/db';
 import { auditIn } from '../src/backend/audit';
 const days = Number(process.argv[process.argv.indexOf('--days') + 1]),
   apply = process.argv.includes('--apply');

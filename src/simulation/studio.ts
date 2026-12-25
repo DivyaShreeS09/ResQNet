@@ -1,13 +1,13 @@
-import type { TwinData } from '../shared/twin.js';
 import {
+  type TwinData,
   POND_M,
   type SensorSeries,
   type StudioInput,
   type StudioResult,
   type Tile,
-} from '../shared/studio.js';
+} from '../shared/simulation.js';
 import { PLACES } from '../shared/cascade.js';
-import { metres, spreadFromSea } from './twin.js';
+import { metres, spreadFromSea } from './scenario.js';
 import { cellAt, crossings, pond, TILE } from './water.js';
 
 const cellKm2 = (d: TwinData, i: number) =>

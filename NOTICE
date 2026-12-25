@@ -2,7 +2,7 @@ ResQNet
 Copyright 2026 Divya Shree.S
 
 All rights reserved. Use of the source code and documentation is governed by LICENSE, which gives no rights to any dataset.
-Government datasets, map data, satellite data and other third-party data keep their own terms: see docs/DATA.md.
+Government datasets, map data, satellite data and other third-party data keep their own terms: see docs/TECHNICAL.md.
 
 Third-party software keeps its own licence. The browser bundle includes React, React DOM and three.js (MIT), Leaflet (BSD-2-Clause),
 MapLibre GL JS (BSD-3-Clause), maplibre-gl-leaflet (ISC),

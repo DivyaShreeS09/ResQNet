@@ -1,12 +1,11 @@
 import { Router, raw } from 'express';
 import { z } from 'zod';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
-import { requireScope, requireTechnical } from '../auth/scope.js';
+import { requireAuth, requirePermission, requireScope, requireTechnical } from '../auth.js';
 import { auditIn } from '../audit.js';
 import { HttpError, notFound, wrap, badRequest, forbidden } from '../errors.js';
 import { available } from '../../shared/provenance.js';
 import { idParam, uuid, lat, lng, clampInt, type Deps } from './shared.js';
-import type { Queryable } from '../db/db.js';
+import type { Queryable } from '../db.js';
 import { runSource, storeObservation, type SourceConfig } from '../ingest/pipeline.js';
 import {
   previewImport,
@@ -16,14 +15,13 @@ import {
   type ImportKind,
   type ImportFormat,
 } from '../ingest/importer.js';
-import { validateObservation, errorsOf, stableHash } from '../ingest/quality.js';
-import { OBS_TYPES } from '../ingest/records.js';
+import { validateObservation, errorsOf, stableHash, OBS_TYPES } from '../ingest/quality.js';
 
 const NOTICE =
   'Official alert relayed verbatim from the issuing authority. ResQNet has not independently verified it and is not the issuer. Follow instructions from official channels; in an emergency call 112.';
 
 /** Coverage is measured per dataset and per district. A boundary alone never implies readiness. */
-export async function computeCoverage(q: Queryable, expectedDistricts: number, detail: boolean) {
+async function computeCoverage(q: Queryable, expectedDistricts: number, detail: boolean) {
   const districts = (
     await q.query(`
     SELECT a.id, a.name, a.official_code AS "officialCode", a.code_system AS "codeSystem", a.verification, (a.geom IS NOT NULL) AS "hasGeometry", a.valid_from AS "validFrom", a.boundary_version AS "boundaryVersion",

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { t, useLang } from '../lib/i18n';
-import { TOWNS } from '../shared/towns';
+import { TOWNS } from '../shared/places';
 import { addressText, HereButton, PlaceSearch, useAddress } from './PlaceFinder';
 import { field } from './ui';
 

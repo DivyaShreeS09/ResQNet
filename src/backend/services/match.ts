@@ -1,4 +1,4 @@
-import type { Match, MatchInput, PastEvent, PastStorm, StormMatch } from '../../shared/studio.js';
+import type { Match, MatchInput, PastEvent, PastStorm, StormMatch } from '../../shared/simulation.js';
 
 const monthsApart = (a: number, b: number) => {
     const x = Math.abs(a - b) % 12;

@@ -2,13 +2,22 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import pg from 'pg';
 import type { Express } from 'express';
-import { API_URL, AREA, ID, INGEST_URL, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
-import { createDb, type Db } from '../../src/backend/db/db.js';
+import {
+  API_URL,
+  AREA,
+  ID,
+  INGEST_URL,
+  admin,
+  bearer,
+  buildApp,
+  resetFixtures,
+  ADMIN_URL,
+} from '../helpers/env';
+import { createDb, type Db } from '../../src/backend/db.js';
 import { runSource } from '../../src/backend/ingest/pipeline.js';
 import { storeAlert } from '../../src/backend/ingest/alerts.js';
 import { parseCap } from '../../src/backend/ingest/cap.js';
-import { seedRegistry } from '../../scripts/seed-source-registry.js';
-import { ADMIN_URL } from '../helpers/env';
+import { seedRegistry } from '../../scripts/seed.js';
 
 // Everything here is synthetic: test.invalid hosts, fictional codes, fictional coordinates. Nothing is a government record.
 let app: Express;

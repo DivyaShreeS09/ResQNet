@@ -11,7 +11,7 @@ let lang: Lang = 'en',
   words: Record<string, string> = {};
 const subs = new Set<() => void>();
 /** English wordings that had no translation while another language was on. Read by the browser tests. */
-export const missing = new Set<string>();
+const missing = new Set<string>();
 (window as unknown as { untranslated: Set<string> }).untranslated = missing;
 
 type Value = string | number | null | undefined | false;

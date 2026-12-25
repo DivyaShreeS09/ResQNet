@@ -78,7 +78,7 @@ const REASONS: Record<string, string> = {
   open_data_off: 'Open weather sources are switched off on this server.',
   no_facilities_in_your_jurisdiction: 'No facilities in your jurisdiction.',
 };
-export const reasonText = (r?: string) => (r && REASONS[r] ? t(REASONS[r]) : r ? nice(r) : t('No data.'));
+const reasonText = (r?: string) => (r && REASONS[r] ? t(REASONS[r]) : r ? nice(r) : t('No data.'));
 
 /** Renders loading / unavailable / no-data explicitly. Missing data is never rendered as zero or "all clear". */
 export function DataGate<T>({

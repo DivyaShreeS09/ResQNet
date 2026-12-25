@@ -12,10 +12,9 @@ import {
   buildApp,
   resetFixtures,
 } from '../helpers/env';
-import { createDb, type Db } from '../../src/backend/db/db.js';
+import { createDb, type Db } from '../../src/backend/db.js';
 import { runSource } from '../../src/backend/ingest/pipeline.js';
-import { seedRegistry } from '../../scripts/seed-source-registry.js';
-import { seedEvidence } from '../../scripts/seed-dataset-evidence.js';
+import { seedRegistry, seedEvidence } from '../../scripts/seed.js';
 
 // SYNTHETIC FIXTURES ONLY. Fictional jurisdictions (TEST State / District A / District B), fictional codes, *.invalid hosts.
 // Nothing below is a government record, and nothing here proves a live government integration.

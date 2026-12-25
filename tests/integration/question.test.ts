@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { API_URL, admin } from '../helpers/env';
-import { createDb, type Db } from '../../src/backend/db/db.js';
+import { createDb, type Db } from '../../src/backend/db.js';
 import { placeNamed, read, together } from '../../src/backend/services/question.js';
 
 let db: Db;

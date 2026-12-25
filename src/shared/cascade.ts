@@ -117,7 +117,7 @@ export const WHY = {
   drainage: 'Storm drain pumps have no power.',
   crossing: 'The bridge on {0} is blocked.',
 } as const;
-export type Why = keyof typeof WHY;
+type Why = keyof typeof WHY;
 export const STRATEGIES = {
   substation: {
     title: 'Keep {0} running',

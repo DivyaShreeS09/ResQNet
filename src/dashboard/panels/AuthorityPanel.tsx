@@ -13,11 +13,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
-import { api } from '../../lib/api';
+import { api, download } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { usePrefs } from '../../lib/prefs';
 import { go } from '../../lib/router';
-import { download } from '../../lib/download';
 import { btn, field, Head, Hypothetical, Modal, primary, Priority, useAction } from '../../components/ui';
 import { actionText, AGENT_LOOK, AgentStream, factorText, STRENGTH } from '../../components/Plan';
 import { AGENTS, CHECKS, PRESETS, type CommandPlan, type Preset } from '../../shared/agents';

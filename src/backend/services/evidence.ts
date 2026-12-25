@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { HAZARDS } from '../../shared/hazards.js';
-import type { Queryable } from '../db/db.js';
+import type { Queryable } from '../db.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -279,7 +279,7 @@ const wordsOf = (t: string) =>
     t.split(/[.;:](?!\d)|,(?!\d)|\band\b|\bbut\b|\bso\b/i).filter(x => /[\p{L}\d]/u.test(x));
 /** True when every word that carries meaning is backed by the cited facts, "no" and "not" fall on the same thing, and units and periods are unchanged.
  * shortcut: it compares words, not meaning, so a sentence that joins the right words wrongly can still pass; the fact is always shown beside it. */
-export function wordingFollows(text: string, cited: Pick<Fact, 'text' | 'source'>[]) {
+function wordingFollows(text: string, cited: Pick<Fact, 'text' | 'source'>[]) {
   const plain = (t: string) => t.replace(/(\d),(?=\d{2,3}\b)/g, '$1'),
     own = plain(cited.map(f => f.text + '. ' + f.source).join('. ')),
     have = new Set(wordsOf(own)),

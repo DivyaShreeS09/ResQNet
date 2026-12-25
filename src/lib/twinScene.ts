@@ -4,7 +4,7 @@ import { api } from './api';
 import type { Terrain } from './terrain';
 import { loadPhoto } from './localMap';
 import { PLACE_KINDS } from '../shared/places';
-import type { Scenario } from '../shared/twin';
+import type { Scenario } from '../shared/simulation';
 
 export interface Picked {
   id: string;

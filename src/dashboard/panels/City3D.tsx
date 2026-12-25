@@ -4,13 +4,13 @@ import * as gl from 'maplibre-gl';
 import { t, useLang } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { useDark } from '../../lib/theme';
+import { useDark } from '../../lib/prefs';
 import { streetInfo } from '../../lib/localMap';
 import { fontsReady, FONTS } from '../../lib/streetMap';
 import { streetStyle } from '../../lib/streetStyle';
 import { PlaceSearch } from '../../components/PlaceFinder';
 import { btn, Head, Hypothetical, Range, useAction } from '../../components/ui';
-import { STUDIO_START, type StudioInput, type StudioResult } from '../../shared/studio';
+import { STUDIO_START, type StudioInput, type StudioResult } from '../../shared/simulation';
 
 const VIEW: [string, number, number][] = [
   ['Marina and Fort St George', 80.2835, 13.0725],

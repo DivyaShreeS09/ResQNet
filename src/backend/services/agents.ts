@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import type { Queryable } from '../db/db.js';
+import type { Queryable } from '../db.js';
 import { runStructured, sanitizeUntrusted, SYSTEM_GUARD, type AiProvider } from './ai.js';
 import { groundStatements } from './evidence.js';
 import { matchEvents } from './match.js';
-import type { PastEvent } from '../../shared/studio.js';
+import type { PastEvent } from '../../shared/simulation.js';
 import type { Check, CommandPlan, Evidence, PlanAction, Ranked } from '../../shared/agents.js';
 
 const LIFE = ['trapped_persons', 'medical_emergency', 'building_collapse', 'gas_leak', 'fire'];
@@ -123,7 +123,7 @@ const LIKE: Record<string, string[]> = {
   storm_damage: ['cyclone', 'heavy_rain'],
 };
 /** Agent 2, first step: the two past events most like the target, by the same open arithmetic as the scenario matcher. */
-export function recall(target: Evidence, past: PastEvent[], now: Date): { ev: Evidence; score: number }[] {
+function recall(target: Evidence, past: PastEvent[], now: Date): { ev: Evidence; score: number }[] {
   const hazards = LIKE[target.hazard ?? ''];
   if (!hazards) return [];
   return matchEvents({ hazards, month: now.getMonth() + 1, windKmh: null, area: 'Chennai' }, past)

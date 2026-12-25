@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
+import { requireAuth, requirePermission, userMay } from '../auth.js';
 import { auditIn } from '../audit.js';
 import { HttpError, notFound, wrap } from '../errors.js';
 import { assistSchema, briefSchema, runStructured, sanitizeUntrusted, SYSTEM_GUARD } from '../services/ai.js';
@@ -13,10 +13,9 @@ import {
   groundStatements,
   selectFacts,
 } from '../services/evidence.js';
-import { userMay } from '../auth/scope.js';
 import { lat, lng, idParam, userCtx, uuid, type Deps } from './shared.js';
-import { runScenario } from '../../simulation/twin.js';
-import { scenarioSchema, SIM_MARK } from '../../shared/twin.js';
+import { runScenario } from '../../simulation/scenario.js';
+import { scenarioSchema, SIM_MARK, matchSchema, studioSchema } from '../../shared/simulation.js';
 import { loadTwin } from '../services/twinData.js';
 import type { RoutePlan } from '../services/routing.js';
 import { runCascade } from '../../simulation/cascade.js';
@@ -25,8 +24,7 @@ import { matchEvents, matchStorms } from '../services/match.js';
 import { DRILLS } from '../../simulation/drills.js';
 import { cascadeSchema } from '../../shared/cascade.js';
 import { responseSchema, runResponse } from '../../shared/response.js';
-import { cycloneSchema, moveTrack, townWinds } from '../../shared/cyclone.js';
-import { matchSchema, studioSchema } from '../../shared/studio.js';
+import { cycloneSchema, moveTrack, townWinds } from '../../shared/weather.js';
 import { PRESETS } from '../../shared/agents.js';
 import { collectEvidence, command } from '../services/agents.js';
 
@@ -544,7 +542,7 @@ export function simulationRoutes(d: Deps): Router {
             ),
           )
         ).rows;
-      const storm = async (p: import('../../shared/cyclone.js').CycloneInput) => {
+      const storm = async (p: import('../../shared/weather.js').CycloneInput) => {
         const t = (
           await service(q =>
             q.query(

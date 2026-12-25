@@ -16,8 +16,8 @@ const P = [
   ['intel_webkit', /intelligence\.spec/, devices['Desktop Safari']],
   ['ops_firefox', /operations\.spec/, devices['Desktop Firefox']],
   ['ops_webkit', /operations\.spec/, devices['Desktop Safari']],
-  ['restored', /restored\.spec/, { ...chrome, viewport: { width: 1440, height: 1000 } }],
-  ['restored_mobile', /restored\.spec/, devices['Pixel 5']],
+  ['workspace', /workspace\.spec/, { ...chrome, viewport: { width: 1440, height: 1000 } }],
+  ['workspace_mobile', /workspace\.spec/, devices['Pixel 5']],
 ] as const;
 const only = process.argv.flatMap((a, i, all) =>
   a === '--project' ? [all[i + 1]] : a.startsWith('--project=') ? [a.slice(10)] : [],

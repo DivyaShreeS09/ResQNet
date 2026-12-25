@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # The public demonstration for a free Render web service: the app and its road-routing engine in one container (512 MB of memory).
-# FILES_URL is a public folder holding the parts written by scripts/split-file.mjs and the map archive (docs/DEPLOYMENT.md).
+# FILES_URL is a public folder holding the parts written by scripts/demo/split-file.mjs and the map archive (docs/DEPLOYMENT.md).
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

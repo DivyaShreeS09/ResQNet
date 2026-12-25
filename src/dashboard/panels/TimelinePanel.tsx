@@ -4,12 +4,12 @@ import { CloudRain, History, Tornado } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { useGet } from '../../lib/useApi';
 import { EDGE } from '../../lib/localMap';
-import { useDark } from '../../lib/theme';
+import { useDark } from '../../lib/prefs';
 import LocalMap from '../../components/LocalMap';
 import Chart from '../../components/Chart';
 import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 import { btn, field, Head } from '../../components/ui';
-import { TOWNS } from '../../shared/towns';
+import { TOWNS } from '../../shared/places';
 
 interface Event {
   slug: string;

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './lib/theme';
+import './lib/prefs';
 import App from './App.tsx';
 import { savedLang, setLang } from './lib/i18n';
 import { watchFaults } from './lib/diagnostics';

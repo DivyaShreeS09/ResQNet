@@ -1,7 +1,7 @@
 /** One-shot ingestion for a registered source (read-only requests to its allowed hosts). Honours the source's enabled flag and interval.
  *    INGEST_DATABASE_URL=postgres://resqnet_ingest:...@127.0.0.1:55440/resqnet npm run ingest:run -- <source-uuid> */
 import 'dotenv/config';
-import { createDb } from '../src/backend/db/db.js';
+import { createDb } from '../src/backend/db.js';
 import { runSource } from '../src/backend/ingest/pipeline.js';
 
 const id = process.argv[2];

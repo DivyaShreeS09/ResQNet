@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { AREA, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
-import { TOWNS } from '../../src/shared/towns.js';
+import { TOWNS } from '../../src/shared/places.js';
 
 // Invented places, made-up answers from a stand-in network. Nothing here leaves the computer.
 let app: Express, off: Express;

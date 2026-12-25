@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { API_URL, AREA, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
-import { createDb, type Db } from '../../src/backend/db/db.js';
+import { createDb, type Db } from '../../src/backend/db.js';
 import { importHydroFile } from '../../src/backend/ingest/hydro.js';
 
 // Synthetic fixtures only.

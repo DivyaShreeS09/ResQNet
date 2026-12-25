@@ -4,11 +4,11 @@ import { nice, t, useLang } from '../lib/i18n';
 import { api } from '../lib/api';
 import { go } from '../lib/router';
 import { btn, field } from './ui';
-import { CARE, NEARBY, type NearbyKind, type PlaceHit } from '../shared/nearby';
+import { CARE, NEARBY, type NearbyKind, type PlaceHit } from '../shared/places';
 
-export const far = (m: number | null) =>
+const far = (m: number | null) =>
   m === null ? '' : m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
-export const kindName = (k: string, detail?: string | null) =>
+const kindName = (k: string, detail?: string | null) =>
   detail && !['yes', 'unnamed', 'address', 'station'].includes(detail)
     ? nice(detail)
     : k in NEARBY

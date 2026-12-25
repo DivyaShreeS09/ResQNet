@@ -1,12 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
+import { requireAuth, requirePermission, requireScope } from '../auth.js';
 import { badRequest, notFound, wrap } from '../errors.js';
-import { requireScope } from '../auth/scope.js';
 import { auditIn } from '../audit.js';
 import type { Deps } from './shared.js';
 
-export const ACCUMULATION_REFUSED =
+const ACCUMULATION_REFUSED =
   'Rainfall totals are not calculated: the publisher has not said whether an hourly value is the rain in that hour or a running total, and dry hours are never published.';
 
 /**
@@ -14,7 +13,7 @@ export const ACCUMULATION_REFUSED =
  * and every response says the data is unapproved. Times are the publisher's wall-clock text: the timezone is unconfirmed, so
  * they are never converted or compared with "now" as if they were UTC.
  */
-export const CAVEATS = [
+const CAVEATS = [
   'Unapproved data held for validation. Not an official warning, forecast or flood assessment.',
   'The publisher has not stated the timezone of the timestamps; they are shown exactly as published.',
   'A missing hour is not a dry hour: the rainfall files contain no zero readings at all, so dry and missing cannot be told apart.',

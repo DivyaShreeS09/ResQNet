@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { cleanImage } from '../../src/backend/services/images.js';
 import { evidenceSchema, groundStatements, type Fact } from '../../src/backend/services/evidence.js';
-import { insideRings, parseIbtracs, parseNcs, parseTsunami } from '../../scripts/acquire/import-hazards.js';
+import { insideRings, parseIbtracs, parseNcs, parseTsunami } from '../../scripts/data/import-hazards.js';
 import { HAZARDS } from '../../src/shared/hazards.js';
 import seed from '../../supabase/seed/hazard-events.json';
 

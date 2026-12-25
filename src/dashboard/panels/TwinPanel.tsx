@@ -15,7 +15,7 @@ import {
   ZONE_KINDS,
   type Scenario,
   type ScenarioResult,
-} from '../../shared/twin';
+} from '../../shared/simulation';
 import { createTwin, type Picked, type Twin } from '../../lib/twinScene';
 
 type Tool = 'look' | 'zone' | 'team';

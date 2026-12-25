@@ -6,10 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { API_URL, ADMIN_URL, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
-import { createDb, type Db } from '../../src/backend/db/db.js';
+import { createDb, type Db } from '../../src/backend/db.js';
 import { importHydroFile } from '../../src/backend/ingest/hydro.js';
-import { seedEvidence } from '../../scripts/seed-dataset-evidence.js';
-import { seedRegistry } from '../../scripts/seed-source-registry.js';
+import { seedEvidence, seedRegistry } from '../../scripts/seed.js';
 
 // Two kinds of test live here and the names say which:
 //  - "synthetic": small CSVs written by this file in the published column layout (fictional stations, codes and values).

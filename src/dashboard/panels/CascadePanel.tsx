@@ -15,12 +15,11 @@ import {
   Zap,
 } from 'lucide-react';
 import { t } from '../../lib/i18n';
-import { api } from '../../lib/api';
+import { api, download } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { download } from '../../lib/download';
 import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
-import { RESEARCH_ONLY } from '../../shared/twin';
+import { RESEARCH_ONLY } from '../../shared/simulation';
 import { btn, field, Head, Hypothetical, Modal, primary, Range, useAction } from '../../components/ui';
 import {
   ASSET_LABELS,

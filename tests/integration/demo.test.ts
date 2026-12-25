@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import type { Express } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import type { Db } from '../../src/backend/db/db.js';
+import type { Db } from '../../src/backend/db.js';
 import { admin, bearer, buildApp, ID, resetFixtures } from '../helpers/env.js';
 
 const VISITOR = '60000000-0000-4000-8000-000000000001';
@@ -93,7 +93,7 @@ it('puts the made-up records back, but not while somebody is working', async () 
         q.query('SELECT app.demo_reset($1) AS done', [evenIfBusy]),
       )
     ).rows[0].done;
-  await admin(c => c.query(fs.readFileSync('scripts/demo-reset.sql', 'utf8')));
+  await admin(c => c.query(fs.readFileSync('scripts/demo/reset.sql', 'utf8')));
   const before = await count();
   const sent = await request(app).post('/api/reports').send({
     hazardType: 'flood',

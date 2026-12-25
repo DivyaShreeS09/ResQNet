@@ -1,5 +1,5 @@
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
-import { NEARBY } from '../shared/nearby';
+import { NEARBY } from '../shared/places';
 
 /** Street map in the colours of the approved ResQNet maps. The same names, widths and order are used in both looks. */
 const INK = {

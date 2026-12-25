@@ -1,4 +1,4 @@
-import type { Queryable } from '../db/db.js';
+import type { Queryable } from '../db.js';
 import type { CapAlert, CapInfo } from './cap.js';
 import { stableHash } from './quality.js';
 
@@ -10,7 +10,7 @@ export interface SourceRow {
 export type AlertOutcome = 'inserted' | 'duplicate' | 'conflict_quarantined';
 
 /** Chooses one <info>: prefer English, never translate, and flag that other languages were not stored. */
-export function pickInfo(infos: CapInfo[]): { info: CapInfo | null; flags: string[] } {
+function pickInfo(infos: CapInfo[]): { info: CapInfo | null; flags: string[] } {
   if (!infos.length) return { info: null, flags: ['no_info_block'] };
   const en = infos.find(i => /^en/i.test(i.language ?? ''));
   const info = en ?? infos[0];

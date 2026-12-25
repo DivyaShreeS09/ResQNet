@@ -3,7 +3,7 @@ import { DatabaseZap, RefreshCw, Sigma } from 'lucide-react';
 import L from 'leaflet';
 import { nice, t, when } from '../lib/i18n';
 import { useGet } from '../lib/useApi';
-import { useDark } from '../lib/theme';
+import { useDark } from '../lib/prefs';
 import { mark } from '../lib/localMap';
 import Chart from './Chart';
 import LocalMap from './LocalMap';

@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { parseXml, XmlError } from '../../src/backend/ingest/xml.js';
-import { parseCap, capTime, capPolygon, extractCapLinks, CapError } from '../../src/backend/ingest/cap.js';
+import {
+  parseXml,
+  XmlError,
+  parseCap,
+  capTime,
+  capPolygon,
+  extractCapLinks,
+  CapError,
+} from '../../src/backend/ingest/cap.js';
 import { safeFetch, isForbiddenAddress, SourceFetchError } from '../../src/backend/ingest/net.js';
 import {
   validateObservation,
@@ -9,8 +16,8 @@ import {
   schemaFingerprint,
   isStale,
   checkTimes,
+  normalizeValue,
 } from '../../src/backend/ingest/quality.js';
-import { normalizeValue } from '../../src/backend/ingest/records.js';
 
 // All CAP documents below are synthetic test fixtures written for this repository. They are not copies of any government alert.
 const cap = (over: Record<string, string> = {}, info = '') => `<?xml version="1.0" encoding="UTF-8"?>

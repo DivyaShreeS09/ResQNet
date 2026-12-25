@@ -41,7 +41,7 @@ async function main() {
     if (!config.ingestDatabaseUrl)
       log.warn('ingest_worker_not_started', { reason: 'INGEST_DATABASE_URL not set' });
     else {
-      const { startScheduler } = await import('./ingest/scheduler.js');
+      const { startScheduler } = await import('./ingest/pipeline.js');
       stopScheduler = startScheduler(deps.ingestDb);
       log.info('ingest_worker_started', {});
     }

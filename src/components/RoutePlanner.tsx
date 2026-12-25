@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { ArrowUp, CornerUpLeft, CornerUpRight, ExternalLink, MapPin, Navigation, Timer } from 'lucide-react';
 import { t } from '../lib/i18n';
 import { api } from '../lib/api';
-import { isDark } from '../lib/theme';
+import { isDark } from '../lib/prefs';
 import { EDGE } from '../lib/localMap';
 import { PLACES } from '../shared/cascade';
 import { useAuth } from '../lib/auth';
@@ -56,7 +56,7 @@ const inRing = (r: GeoJSON.Position[], x: number, y: number) =>
     const [c, d] = r[(i || r.length) - 1];
     return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !on : on;
   }, false);
-export const inside = (g: Reach['data'], lat: number, lng: number) =>
+const inside = (g: Reach['data'], lat: number, lng: number) =>
   g.features.some(f =>
     (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).some(
       ([outer, ...holes]) => inRing(outer, lng, lat) && !holes.some(h => inRing(h, lng, lat)),

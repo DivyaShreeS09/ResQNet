@@ -6,7 +6,7 @@ import { setPrefs, usePrefs, type Prefs } from '../../lib/prefs';
 import { LangButton, ThemeSelect } from '../../components/Chrome';
 import { btn, Head } from '../../components/ui';
 import { faults } from '../../lib/diagnostics';
-import { download } from '../../lib/download';
+import { download } from '../../lib/api';
 import { OfflineCopy } from './MapPanel';
 
 /** The original settings, limited to controls that do something. They are kept on this device. */

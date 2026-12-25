@@ -1,9 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { auditIn } from '../audit.js';
-import { requireAuth, requirePermission } from '../auth/middleware.js';
-import { userMay } from '../auth/scope.js';
-import type { Queryable } from '../db/db.js';
+import { requireAuth, requirePermission, userMay } from '../auth.js';
+import type { Queryable } from '../db.js';
 import { HttpError, forbidden, notFound, wrap } from '../errors.js';
 import { available } from '../../shared/provenance.js';
 import { HAZARD_TYPES, INCIDENT_STATUS, NOT_DISPATCH, PRIORITIES } from '../../shared/incidents.js';
