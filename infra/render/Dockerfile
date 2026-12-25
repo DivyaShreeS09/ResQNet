@@ -20,7 +20,7 @@ ARG STREETS_SHA256
 RUN apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
 RUN mkdir -p /files/basemap /files/streets && cd /tmp \
  && curl -fsS -o map.tgz "$FILES_URL/resqnet-basemap-1.2.0.tar.gz" \
- && echo "$BASEMAP_SHA256  map.tgz" | sha256sum -c - && tar -xzf map.tgz -C /files/basemap && rm map.tgz \
+ && echo "$BASEMAP_SHA256  map.tgz" | sha256sum -c - && tar -xzf map.tgz --no-same-owner -C /files/basemap && rm map.tgz \
  && for i in 0 1 2 3 4 5 6; do curl -fsS --retry 3 "$FILES_URL/valhalla-tiles.tar.gz.$i" >> streets.gz; done \
  && echo "$STREETS_SHA256  streets.gz" | sha256sum -c - && gunzip -c streets.gz > /files/streets/tiles.tar && rm streets.gz
 

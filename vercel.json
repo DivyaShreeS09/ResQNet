@@ -4,7 +4,7 @@
   "buildCommand": "npx vite build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://resqnet-api.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://resqnet-api-8gb3.onrender.com/api/:path*" },
     { "source": "/((?!assets/|brand/|scene/|shots/).*)", "destination": "/index.html" }
   ],
   "headers": [
