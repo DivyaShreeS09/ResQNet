@@ -27,7 +27,7 @@ import {
 } from '../shared/outlook';
 import type { StationChances } from '../shared/chances';
 import { SourceNote, Waiting, type OpenReply } from './OpenSource';
-import { PlaceBar, usePlace, type Spot } from './Place';
+import { PlaceBar, placeName, usePlace } from './Place';
 import { btn } from './ui';
 
 /** How far a statement can be trusted. Shown on every card, so a tested forecast is never mistaken for an untested one. */
@@ -38,7 +38,9 @@ const BASIS = {
   weak: 'Weak in our test',
   watch: 'Watching only, no forecast',
 } as const;
-const LEVEL = ['Below the warning mark', 'Watch', 'High', 'Very high'];
+const LEVEL = ['No signal in the forecast', 'Watch', 'High', 'Very high'];
+/** A forecast that misses most events cannot say "no signal" and be understood. */
+const UNSURE = 'Cannot be ruled out';
 type Counts = { tp: number; fp: number; fn: number; tn?: number };
 const gain = (x: { brierSkill: number; brierSkill90: number[] }) => [x.brierSkill, ...x.brierSkill90];
 /** Every row of the test, good or bad: what, days ahead, counts, gain over the season average with its likely range. */
@@ -90,16 +92,9 @@ const km = (p: { lat: number; lng: number }, q: { lat: number; lng: number }) =>
   metres(p.lat, p.lng, q.lat, q.lng) / 1000;
 
 /** What may happen at one place in the coming days, hazard by hazard, with what each statement rests on. */
-export default function Outlook({
-  full = true,
-  at: given,
-}: {
-  full?: boolean;
-  at?: ReturnType<typeof usePlace>;
-}) {
+export default function Outlook({ full = true }: { full?: boolean }) {
   const lang = useLang(),
-    own = usePlace(),
-    [place, setPlace] = given ?? own,
+    [place] = usePlace(),
     [n, again] = React.useState(0);
   const w = useGet<OpenReply<PlaceForecast>>(
       `/open/weather?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`,
@@ -202,7 +197,7 @@ export default function Outlook({
       level: raise(o?.rain?.level ?? null, over(wet, wet?.rainChance, SKILL.rain)),
       main: o?.rain
         ? o.rain.value < 1
-          ? t('No rain worth mentioning is forecast for the next 7 days.')
+          ? t('The forecast shows less than 1 mm of rain on every one of the next 7 days.')
           : t('Wettest day: {0}, about {1} mm.', [day(o.rain.day), Math.round(o.rain.value)])
         : none,
       why: `${
@@ -271,7 +266,7 @@ export default function Outlook({
                 day(peakDay),
                 riverLevel(flow.river, peak)
                   ? t('That is high for this model.')
-                  : t('That is ordinary for this model.'),
+                  : t('The model shows no high flow, which proves nothing about the river.'),
               ])
             : none,
       why: t(
@@ -426,7 +421,7 @@ export default function Outlook({
     first = full ? order : order.slice(0, 4);
   return (
     <div className="space-y-4" data-testid="outlook">
-      <PlaceBar place={place} onChange={(p: Spot, keep?: boolean) => setPlace(p, keep)} />
+      <PlaceBar />
       {!w.value ? (
         <Waiting s={w} what={t('Forecast for this place')} retry={() => again(n + 1)}>
           <p>{t('The risk cannot be assessed now. This does not mean that there is no danger.')}</p>
@@ -439,13 +434,22 @@ export default function Outlook({
           <p className="text-lg font-semibold" data-testid="outlook-main">
             {watch.length
               ? t('Next 7 days, take note of: {0}.', [watch.map(c => c.name).join(', ')])
-              : t('The 7-day forecast shows nothing unusual here. It can still miss heavy rain.')}
+              : t(
+                  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} days of heavy rain.',
+                  [rain1.model.fn, rain1.events],
+                )}
           </p>
           <p className="text-sm">
             {t('This is a computer forecast, not an official warning.')}{' '}
             {official.value?.data.length
               ? t('An official alert is active. Read it on the map page.')
               : t('No official warning feed is connected to ResQNet, so always check IMD and TNSDMA.')}
+          </p>
+          <p className="mt-1 text-xs text-text-muted" data-testid="outlook-age">
+            {t('Place: {0}. Forecast loaded {1}. Reliability is written on every card.', [
+              placeName(place) || t('Chosen point'),
+              when(w.value.fetchedAt),
+            ])}
           </p>
         </div>
       )}
@@ -457,7 +461,11 @@ export default function Outlook({
               <h3 className="grow text-[15px] font-semibold leading-snug">{c.name}</h3>
             </div>
             <span className={`self-start border px-1.5 py-0.5 text-xs font-semibold ${TONE[c.level ?? 0]}`}>
-              {c.level === null ? t('Not rated') : t(LEVEL[c.level])}
+              {c.level === null
+                ? t('Not rated')
+                : c.level === 0 && ['early', 'weak'].includes(c.basis)
+                  ? t(UNSURE)
+                  : t(LEVEL[c.level])}
             </span>
             <p>{c.main}</p>
             {c.why && <p className="text-xs text-text-muted">{c.why}</p>}
@@ -471,17 +479,17 @@ export default function Outlook({
       </ul>
       <div className="flex flex-wrap gap-2">
         {!full && (
-          <button className={btn} onClick={() => open('/app/weather')}>
+          <button className={btn} onClick={() => open('/app/hazards/weather')}>
             {t('All ten hazards and the evidence')}
           </button>
         )}
-        <button className={btn} onClick={() => open('/app/ready')}>
+        <button className={btn} onClick={() => open('/app/prepare/ready')}>
           {t('Get ready: household checklist')}
         </button>
-        <button className={btn} onClick={() => open('/app/report')}>
+        <button className={btn} onClick={() => open('/app/respond/report')}>
           {t('Report an incident')}
         </button>
-        <button className={btn} onClick={() => open('/app/shelters')}>
+        <button className={btn} onClick={() => open('/app/prepare/shelters')}>
           {t('Find a relief centre')}
         </button>
       </div>
@@ -604,7 +612,7 @@ export function Record() {
     </div>
   );
 }
-interface ForecastRow {
+export interface ForecastRow {
   issuedOn: string;
   issuedAt: string;
   station: string;

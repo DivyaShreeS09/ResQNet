@@ -146,7 +146,7 @@ export function Overview() {
     <div className="space-y-5">
       <p className="text-sm">
         {t('ResQNet holds past records for {0} of {1} hazards.', [withData, s.value.hazards.length])}{' '}
-        <b>{t('It holds no live data and makes no predictions for any of them.')}</b>
+        <b>{t('The tables below are about past records only. Forecasts are listed above.')}</b>
       </p>
       <section aria-labelledby="iv-h">
         <h2 id="iv-h" className="mb-1 font-semibold">

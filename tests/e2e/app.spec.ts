@@ -3,7 +3,7 @@ import { SignJWT } from 'jose';
 import pg from 'pg';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { dbUrl, test } from './helpers';
+import { dbUrl, test, openPage } from './helpers';
 
 const AUTH = 'http://127.0.0.1:9999';
 const SECRET = 'local-dev-jwt-secret-change-me-0123456789';
@@ -42,9 +42,21 @@ test.describe('public experience', () => {
   test('anonymous visitor sees no operational, simulation or admin tabs', async ({ page }) => {
     await page.goto('/app');
     const nav = page.getByRole('navigation', { name: 'Sections' });
-    await expect(nav.getByRole('button', { name: 'Map View', exact: true })).toBeVisible();
-    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations'])
-      await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    await expect(nav.getByRole('button', { name: 'Maps and Earth observation' })).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'Administration' })).toHaveCount(0);
+    for (const w of ['Response', 'Research and AI']) {
+      await nav.getByRole('button', { name: w }).click();
+      const pages = page.getByRole('navigation', { name: 'Pages of this workspace' });
+      await expect(page.locator('main h1')).toBeVisible();
+      for (const t of [
+        'Chain effects',
+        'Incidents',
+        'Teams and supplies',
+        'Authority HQ',
+        'Rain and flood scenario',
+      ])
+        await expect(pages.getByRole('button', { name: t, exact: true })).toHaveCount(0);
+    }
     await expect(page.getByText(/role/i).filter({ hasText: /switch/i })).toHaveCount(0);
   });
 
@@ -102,7 +114,7 @@ test.describe('public experience', () => {
       await page.keyboard.press('Tab'); // logo, five page links, language, colours, entry, two hero links, then the portal
     await expect(main).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/app\/report$/);
+    await expect(page).toHaveURL(/\/app\/respond\/report$/);
     await expect(page.getByRole('main')).toBeFocused(); // the place in the page is not lost
     await page.goto('/app');
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
@@ -168,7 +180,7 @@ test.describe('public experience', () => {
     for (let i = 0; i < 15; i++) {
       const at = Date.now();
       await page.goto('/app/shelters');
-      await expect(page.locator('main h1')).toHaveText('தங்குமிடங்கள்', { timeout: 5000 });
+      await expect(page.locator('main h1')).toHaveText('நிவாரண மையங்கள்', { timeout: 5000 });
       took.push(Date.now() - at);
     }
     expect(
@@ -262,21 +274,23 @@ test.describe('sign-in against real local GoTrue', () => {
     });
     expect(mk.status).toBe(200);
     await page.goto('/app');
-    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Sign in' }).click();
+    await openPage(page, 'Sign in and settings', 'Sign in');
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(password);
-    await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.getByRole('form').getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByText(email).first()).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav.getByRole('button', { name: 'Account' })).toBeVisible();
-    for (const t of ['Cascading AI', 'Incidents', 'Resources', 'Authority HQ', 'Simulations'])
-      await expect(nav.getByRole('button', { name: t })).toHaveCount(0);
+    await expect(nav.getByRole('button', { name: 'Administration' })).toHaveCount(0);
+    await nav.getByRole('button', { name: 'Response' }).click();
+    for (const t of ['Incidents', 'Teams and supplies', 'Authority HQ'])
+      await expect(page.getByRole('button', { name: t, exact: true })).toHaveCount(0);
     // wrong password is rejected
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await nav.getByRole('button', { name: 'Sign in' }).click();
+    await openPage(page, 'Sign in and settings', 'Sign in');
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill('wrong-password-123');
-    await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.getByRole('form').getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByRole('status')).toContainText(/invalid/i);
   });
 });
@@ -286,7 +300,7 @@ test.describe('data surfaces', () => {
     await page.goto('/app/map');
     await expect(page.getByRole('heading', { name: /Official alerts relayed/i })).toBeVisible();
     await expect(
-      page.getByText(/No active official alerts in ingested sources|no active official alerts/i).first(),
+      page.getByText(/No official alert feed is connected, so ResQNet cannot know/i).first(),
     ).toBeVisible();
     await expect(page.getByText(/does NOT mean there is no hazard/i).first()).toBeVisible();
     await expect(page.getByText(/No verified official district boundaries are loaded/i)).toBeVisible();
@@ -299,32 +313,26 @@ test.describe('data surfaces', () => {
     page,
   }) => {
     await page.goto('/app');
-    const nav = page.getByRole('navigation', { name: 'Sections' });
-    await nav.getByRole('button', { name: 'Data and administration' }).click();
+    await openPage(page, 'Data and system health', 'Data sources');
+    await expect(page.getByTestId('health-short')).toContainText(
+      'No official warning, river gauge or dam feed',
+    );
+    await expect(page.getByTestId('source-health')).toContainText('Refuses automatic access');
+    await openPage(page, 'Data and system health', 'Datasets and evidence');
     await expect(page.getByTestId('boundary-coverage')).toContainText(/\b0\b.*of 38 expected/);
     const body = page.getByRole('main');
-    await expect(body).toContainText('Source registry');
-    await expect(body.getByText('SACHET CAP alert feeds (all-India index)')).toBeVisible();
-    await expect(body.getByText(/Blocked \(site fails strict TLS/).first()).toBeVisible();
-    await expect(body.getByText('Licence unconfirmed').first()).toBeVisible();
-    await expect(body.getByText(/Third party - NOT a government source/).first()).toBeVisible();
-    await expect(body.getByText('Needs an API key')).toBeVisible();
     const ev = page.getByTestId('dataset-evidence');
     await expect(ev).toBeVisible(); // discovered datasets are listed with each stage separate; none is shown as approved
     await expect(ev).toContainText(/Details of Relief Centres|relief centres/i);
     const text = (await body.innerText()).toLowerCase();
     for (const bad of ['all clear', 'disaster-ready', 'fully covered', '100%'])
       expect(text, bad).not.toContain(bad);
-    for (const t of ['Data quality', 'People and areas', 'Audit history'])
-      await expect(page.getByRole('tab', { name: t })).toHaveCount(0);
+    for (const t of ['Data quality', 'Import data', 'Administration'])
+      await expect(page.getByRole('button', { name: t, exact: true })).toHaveCount(0);
   });
 
   test('no horizontal overflow on the coverage page', async ({ page }) => {
-    await page.goto('/app');
-    await page
-      .getByRole('navigation', { name: 'Sections' })
-      .getByRole('button', { name: 'Data and administration' })
-      .click();
+    await page.goto('/app/data/coverage');
     await expect(page.getByTestId('boundary-coverage')).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),

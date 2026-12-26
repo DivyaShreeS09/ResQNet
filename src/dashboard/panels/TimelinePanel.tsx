@@ -9,7 +9,8 @@ import LocalMap from '../../components/LocalMap';
 import Chart from '../../components/Chart';
 import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 import { btn, field, Head } from '../../components/ui';
-import { TOWNS } from '../../shared/places';
+import { placeName, usePlace } from '../../components/Place';
+import { PlaceSearch } from '../../components/PlaceFinder';
 
 interface Event {
   slug: string;
@@ -285,10 +286,9 @@ function Years({ rows, from }: { rows: Row[]; from: number }) {
     />
   );
 }
-function Around({ from, to, place = 'Chennai' }: { from: string; to: string; place?: string }) {
+function Around({ from, to }: { from: string; to: string }) {
   const dark = useDark(),
-    [town, setTown] = useState(place),
-    p = TOWNS.find(x => x[0] === town) ?? TOWNS[0],
+    [p, setPlace] = usePlace(),
     end = (() => {
       const x = new Date(Date.parse(to) + 5 * 864e5),
         y = new Date(Date.now() - 7 * 864e5);
@@ -305,7 +305,7 @@ function Around({ from, to, place = 'Chennai' }: { from: string; to: string; pla
       }>
     >(
       start >= '1950-01-01' && start < end
-        ? `/open/weather/past?lat=${p[1]}&lng=${p[2]}&from=${start}&to=${end}`
+        ? `/open/weather/past?lat=${p.lat}&lng=${p.lng}&from=${start}&to=${end}`
         : null,
     ),
     d = s.value?.data.daily,
@@ -317,17 +317,13 @@ function Around({ from, to, place = 'Chennai' }: { from: string; to: string; pla
           <CloudRain size={15} aria-hidden />
           {t('Weather around these dates')}
         </h4>
-        <label className="text-sm">
-          {t('At')}{' '}
-          <select value={town} onChange={e => setTown(e.target.value)}>
-            {TOWNS.map(([n]) => (
-              <option key={n} value={n}>
-                {t(n)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <b className="text-sm">{t('At {0}', [placeName(p) || t('Chosen point')])}</b>
       </div>
+      <PlaceSearch
+        near={p}
+        label={t('Another place')}
+        onPick={x => setPlace({ lat: x.lat, lng: x.lng, name: x.label })}
+      />
       {!d ? (
         <Waiting s={s} what={t('Past weather')} />
       ) : (

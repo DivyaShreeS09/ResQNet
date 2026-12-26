@@ -201,13 +201,13 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
         'twin',
         'Digital Twin',
         'Turn the real terrain of Chennai, drop a flood zone on it and see what lies inside.',
-        '/app/twin',
+        '/app/maps/twin',
       ],
       [
         'studies',
         'Satellite Intelligence',
         'Radar images from late 2015 and reservoir photos from 2018 and 2019, each with its date.',
-        '/app/satellite',
+        '/app/maps/satellite',
       ],
     ],
   },
@@ -219,19 +219,19 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
         'cascading',
         'Cascading AI',
         'Follow a failure from a substation to hospitals, roads and relief centres, hour by hour.',
-        '/app/cascading',
+        '/app/research/cascading',
       ],
       [
         'simulation',
         'Simulation Studio',
         'Change the rain, the release or the tide. Compare runs and find the closest past event.',
-        '/app/simulation',
+        '/app/research/simulation',
       ],
       [
         'authority',
         'Authority HQ',
         'Three agents gather, plan and check. You read the evidence and decide.',
-        '/app/authority',
+        '/app/respond/authority',
       ],
     ],
   },
@@ -243,19 +243,19 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
         'map',
         'Evacuation Planner',
         'Compare ways out on real roads, with low ground marked and places you choose to avoid.',
-        '/app/map',
+        '/app/maps/map',
       ],
       [
         'hospitals',
         'Hospitals and Relief',
         'Beds and free places as staff reported them, beside every mapped hospital.',
-        '/app/hospitals',
+        '/app/prepare/hospitals',
       ],
       [
         'resources',
         'Fleet and Resources',
         'Set boats, pumps and supplies aside for an incident, and see who holds what.',
-        '/app/resources',
+        '/app/respond/fleet',
       ],
     ],
   },
@@ -267,13 +267,13 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
         'report',
         'Citizen Portal',
         'Report with a place and photos, even without a connection. No account is needed.',
-        '/app/report',
+        '/app/respond/report',
       ],
       [
         'analytics',
         'Analytics and Sensors',
         'What is connected, what is only on record, and what does not exist yet.',
-        '/app/analytics',
+        '/app/data/sensors',
       ],
     ],
   },
@@ -291,7 +291,7 @@ const STAGES: {
     icon: Satellite,
     text: 'Bring reports and records together.',
     steps: [0, 1],
-    to: '/app/map',
+    to: '/app/maps/map',
     link: 'Open the map',
   },
   {
@@ -299,7 +299,7 @@ const STAGES: {
     icon: Brain,
     text: 'Work out what matters first, and why.',
     steps: [2],
-    to: '/app/authority',
+    to: '/app/respond/authority',
     link: 'Open Authority HQ',
   },
   {
@@ -307,7 +307,7 @@ const STAGES: {
     icon: SlidersHorizontal,
     text: 'Test what could follow.',
     steps: [3],
-    to: '/app/simulation',
+    to: '/app/research/simulation',
     link: 'Open the studio',
   },
   {
@@ -315,7 +315,7 @@ const STAGES: {
     icon: Users,
     text: 'Choose, assign and set aside.',
     steps: [4, 5],
-    to: '/app/operations',
+    to: '/app/respond/incidents',
     link: 'Open incidents',
   },
   {
@@ -549,8 +549,8 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
     return () => io.disconnect();
   }, []);
   const enter = () => onOpen('/app'),
-    command = () => onOpen(me ? '/app' : '/app/account'),
-    citizen = () => onOpen('/app/report'),
+    command = () => onOpen(me ? '/app' : '/app/you/account'),
+    citizen = () => onOpen('/app/respond/report'),
     scale = (256 * 2 ** ZOOM) / 360,
     spot = (p: Pin) => ({
       left: `calc(50% + ${Math.round((p.lng - CENTRE[1]) * scale)}px)`,
@@ -668,17 +668,17 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               </h1>
               <p className="hero-lead">
                 {t(
-                  'ResQNet brings geospatial intelligence, multi-agent AI, disaster simulation and coordinated response workflows into one integrated platform designed to support disaster preparedness and resilience.',
+                  'See the weather, hazards, past disasters and help near any place in Tamil Nadu, and how sure each answer is.',
                 )}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <button onClick={enter} className="cta">
-                  {t('Explore ResQNet')}
-                  <ArrowRight size={18} aria-hidden />
-                </button>
-                <a href="#outlook" className="cta ghost">
+                <a href="#outlook" className="cta">
                   {t('Check my place')}
+                  <ArrowDown size={18} aria-hidden />
                 </a>
+                <button onClick={enter} className="cta ghost">
+                  {t('Explore ResQNet')}
+                </button>
               </div>
               <p className="hero-note">
                 <ShieldCheck size={16} aria-hidden />
@@ -737,7 +737,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
         </p>
 
         <section id="outlook" className="scroll-mt-16 border-b border-op-border bg-surface">
-          <div className={`${wrap} py-12 lg:py-16`}>
+          <div className={`${wrap} py-8 lg:py-10`}>
             <h2 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">
               {t('What may happen here in the next 7 days')}
             </h2>
@@ -1155,10 +1155,10 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               {(
                 [
                   [t('Command Centre'), '/app'],
-                  [t('Map View'), '/app/map'],
-                  [t('3D digital twin'), '/app/twin'],
-                  [t('Citizen portal'), '/app/report'],
-                  [t('Sensors and analytics'), '/app/analytics'],
+                  [t('Map View'), '/app/maps/map'],
+                  [t('3D digital twin'), '/app/maps/twin'],
+                  [t('Citizen portal'), '/app/respond/report'],
+                  [t('Sensors and analytics'), '/app/data/sensors'],
                 ] as [string, string][]
               ).map(([l, to]) => (
                 <li key={to}>

@@ -5,9 +5,11 @@ import { t } from '../lib/i18n';
 import { api } from '../lib/api';
 import { isDark } from '../lib/prefs';
 import { EDGE } from '../lib/localMap';
-import { PLACES } from '../shared/cascade';
 import { useAuth } from '../lib/auth';
 import { PlaceSearch } from './PlaceFinder';
+import { placeName, placeState } from './Place';
+import { useGet } from '../lib/useApi';
+import { emergencyLikely, type PlaceHit } from '../shared/places';
 import { btn, field, primary, useAction } from './ui';
 
 export interface Pt {
@@ -88,9 +90,14 @@ const CLASS = {
 } as const;
 const ICON = { start: Navigation, on: ArrowUp, left: CornerUpLeft, right: CornerUpRight };
 
+/** The place chosen elsewhere is the first start. The example place is not: nobody asked for a route from there. */
+const start = (): Pt | null => {
+  const { spot, chosen } = placeState();
+  return chosen ? { lat: spot.lat, lng: spot.lng, label: placeName(spot) || t('Chosen point') } : null;
+};
 /** The state of one route request, shared by the card and the map it is drawn on. */
 export function useRoutePlan() {
-  const [from, setFrom] = useState<Pt | null>({ ...PLACES[0], label: PLACES[0].name }),
+  const [from, setFrom] = useState<Pt | null>(() => start()),
     [to, setTo] = useState<Pt | null>(null),
     [avoid, setAvoid] = useState<Pt[]>([]),
     [aim, setAim] = useState<Aim | null>(null),
@@ -254,16 +261,47 @@ export function drawRoute(g: L.LayerGroup, p: RoutePlan, dark = isDark(), pickin
 }
 
 /** The route planner, on real roads. It never calls a route safe. */
-export function RouteCard({ plan: p, destinations }: { plan: RoutePlan; destinations: Destination[] }) {
+export function RouteCard({
+  plan: p,
+  destinations: checked,
+}: {
+  plan: RoutePlan;
+  destinations: Destination[];
+}) {
   const o = p.options[p.chosen];
+  // Hospitals near the start, anywhere in the state; places the map marks as special care only are left out.
+  const around = useGet<{ data: PlaceHit[] }>(
+      p.from
+        ? `/places/nearby?lat=${p.from.lat.toFixed(4)}&lng=${p.from.lng.toFixed(4)}&kind=hospital&km=50&limit=20`
+        : null,
+    ),
+    // A server without the statewide place index still holds the mapped hospitals of the Chennai area.
+    stored = useGet<GeoJSON.FeatureCollection<GeoJSON.Point>>(
+      p.from && !around.loading && !around.value?.data.length ? '/basemap/osm-infrastructure' : null,
+    ),
+    destinations: Destination[] = [
+      ...checked,
+      ...(stored.value?.features ?? [])
+        .filter(f => f.properties!.k === 'hospital' && f.properties!.n && emergencyLikely(f.properties!.n))
+        .map((f, i) => ({
+          id: `stored-${i}`,
+          label: f.properties!.n as string,
+          lat: f.geometry.coordinates[1],
+          lng: f.geometry.coordinates[0],
+          group: 'mapped' as const,
+        }))
+        .filter(d => L.latLng(p.from!).distanceTo(d) < 50_000),
+      ...(around.value?.data ?? [])
+        .filter(h => h.care !== 'special' && emergencyLikely(h.name))
+        .map(h => ({ id: h.id, label: h.name, lat: h.lat, lng: h.lng, group: 'mapped' as const })),
+    ];
   const near = p.from
     ? [...destinations].sort((a, b) => L.latLng(p.from!).distanceTo(a) - L.latLng(p.from!).distanceTo(b))
     : destinations;
   const groups = (['verified', 'mapped'] as const).map(
     g => [g, near.filter(d => d.group === g).slice(0, 12)] as const,
   );
-  const preset = PLACES.find(x => x.lat === p.from?.lat && x.lng === p.from?.lng)?.key,
-    dest = destinations.find(d => d.lat === p.to?.lat && d.lng === p.to?.lng)?.id;
+  const dest = destinations.find(d => d.lat === p.to?.lat && d.lng === p.to?.lng)?.id;
   const { config } = useAuth(),
     near10 = p.reach ? destinations.filter(d => inside(p.reach!.data, d.lat, d.lng)) : [];
   const pin = (k: Aim, label: string) => (
@@ -278,24 +316,15 @@ export function RouteCard({ plan: p, destinations }: { plan: RoutePlan; destinat
   );
   return (
     <div className="space-y-3 text-sm" data-testid="route-engine">
-      <label className="block">
-        <span className="micro text-text-muted">{t('1. Start')}</span>
-        <select
-          className={field}
-          value={preset ?? 'pin'}
-          onChange={e => {
-            const x = PLACES.find(q => q.key === e.target.value);
-            if (x) p.setFrom({ lat: x.lat, lng: x.lng, label: x.name });
-          }}
-        >
-          {!preset && <option value="pin">{p.from ? p.from.label : t('Choose…')}</option>}
-          {PLACES.map(x => (
-            <option key={x.key} value={x.key}>
-              {t(x.name)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <p>
+        <span className="micro block text-text-muted">{t('1. Start')}</span>
+        <b data-testid="route-from">{p.from ? p.from.label : t('Not chosen yet')}</b>
+      </p>
+      <PlaceSearch
+        near={p.from ?? placeState().spot}
+        label={t('Search the start')}
+        onPick={x => p.setFrom({ lat: x.lat, lng: x.lng, label: x.label })}
+      />
       <p className="flex flex-wrap gap-2">
         {pin('from', t('Pick start on map'))}
         <button
@@ -321,7 +350,7 @@ export function RouteCard({ plan: p, destinations }: { plan: RoutePlan; destinat
           }}
         >
           <option value="" disabled>
-            {t('Choose…')}
+            {p.from ? t('Choose…') : t('Choose the start first')}
           </option>
           {p.to && !dest && <option value="pin">{p.to.label}</option>}
           {groups.map(
@@ -355,7 +384,7 @@ export function RouteCard({ plan: p, destinations }: { plan: RoutePlan; destinat
         )}
       </p>
       <PlaceSearch
-        near={p.from ?? { lat: 13.0827, lng: 80.2707 }}
+        near={p.from ?? placeState().spot}
         label={t('Or search for a destination')}
         onPick={x => p.setTo({ lat: x.lat, lng: x.lng, label: x.label })}
       />

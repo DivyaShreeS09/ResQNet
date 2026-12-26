@@ -1,16 +1,16 @@
-import React from 'react';
-import { DatabaseZap, RefreshCw, Sigma } from 'lucide-react';
+import { Sigma } from 'lucide-react';
 import L from 'leaflet';
-import { nice, t, when } from '../lib/i18n';
+import { nice, t } from '../lib/i18n';
 import { useGet } from '../lib/useApi';
 import { useDark } from '../lib/prefs';
 import { mark } from '../lib/localMap';
 import Chart from './Chart';
 import LocalMap from './LocalMap';
 import { Waiting } from './OpenSource';
-import { btn, Head } from './ui';
+import { Head } from './ui';
 
-interface H {
+export interface H {
+  attribution?: string;
   key: string;
   name: string;
   kind: string;
@@ -22,87 +22,13 @@ interface H {
   lastError: string | null;
   failures: number;
 }
-const KIND: Record<string, string> = {
+export const KIND: Record<string, string> = {
   model: 'Computer model',
   satellite: 'Satellite',
   instrument: 'Instrument record',
   alert: 'International alert',
   map: 'Volunteer map',
 };
-/** Every outside source, when it last answered and how old its data may be. */
-export function SourceHealth() {
-  const [n, set] = React.useState(0),
-    s = useGet<{ data: H[] }>(`/open/sources?v=${n}`);
-  const state = (h: H) =>
-    h.lastError
-      ? ['bg-critical', t('Did not answer')]
-      : !h.lastSuccessAt
-        ? ['bg-text-muted', t('Not asked yet')]
-        : Date.now() - Date.parse(h.lastSuccessAt) > h.everyMin * 3 * 60_000
-          ? ['bg-warning', t('Older copy, refreshed when used')]
-          : ['bg-safe', t('Working')];
-  return (
-    <section className="panel p-5" data-testid="source-health">
-      <Head icon={DatabaseZap} title={t('Connected open sources')}>
-        <button className={btn} onClick={() => set(n + 1)}>
-          <RefreshCw size={13} aria-hidden className="inline" /> {t('Check again')}
-        </button>
-      </Head>
-      {!s.value ? (
-        <Waiting s={s} what={t('Source list')} />
-      ) : (
-        <div
-          className="overflow-x-auto"
-          tabIndex={0}
-          role="group"
-          aria-label={t('Table, scrolls sideways or down')}
-        >
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                <th className="py-1.5 pr-3">{t('Source')}</th>
-                <th className="pr-3">{t('Kind')}</th>
-                <th className="pr-3">{t('State')}</th>
-                <th className="pr-3">{t('Last answer')}</th>
-                <th className="pr-3">{t('Refreshed every')}</th>
-                <th>{t('Licence')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.value.data.map(h => {
-                const [c, w] = state(h);
-                return (
-                  <tr key={h.key} className="border-t border-op-border align-top">
-                    <td className="py-1.5 pr-3">
-                      <a className="underline" href={h.url} target="_blank" rel="noreferrer">
-                        {h.name}
-                      </a>
-                      <span className="block max-w-prose text-xs text-text-muted">{t(h.limits)}</span>
-                    </td>
-                    <td className="pr-3">{t(KIND[h.kind] ?? h.kind)}</td>
-                    <td className="whitespace-nowrap pr-3">
-                      <span aria-hidden className={`mr-1.5 inline-block h-2 w-2 rounded-full ${c}`} />
-                      {w}
-                    </td>
-                    <td className="whitespace-nowrap pr-3">
-                      {h.lastSuccessAt ? when(h.lastSuccessAt) : '–'}
-                    </td>
-                    <td className="whitespace-nowrap pr-3">
-                      {h.everyMin < 60
-                        ? t('{0} min', [h.everyMin])
-                        : t('{0} h', [Math.round(h.everyMin / 60)])}
-                    </td>
-                    <td>{h.licence}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
 interface F {
   total: { n: number; noPlace: number; onMap: number; repeats: number; linked: number; unread: number };
   kinds: { k: string; n: number }[];

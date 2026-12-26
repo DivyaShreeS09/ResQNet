@@ -616,7 +616,7 @@ export default function MapPanel() {
         L.layerGroup(
           (incidents.value?.data ?? [])
             .filter(i => i.lat != null && i.status !== 'closed')
-            .map(i => incidentMarker(i, () => go(`/app/operations/incidents?id=${i.id}`))),
+            .map(i => incidentMarker(i, () => go(`/app/respond/incidents?id=${i.id}`))),
         ),
       );
     if (on.has('fleet'))
@@ -693,21 +693,11 @@ export default function MapPanel() {
   }, [bounds.value, alerts.value, on, lang]);
 
   const destinations = useMemo<Destination[]>(
-    () => [
-      ...(facs.value?.data ?? [])
+    () =>
+      (facs.value?.data ?? [])
         .filter(f => f.lat != null && ['shelter', 'hospital'].includes(f.kind))
         .map(f => ({ id: f.id, label: f.name, lat: f.lat!, lng: f.lng!, group: 'verified' as const })),
-      ...places
-        .filter(p => p.properties!.k === 'hospital' && p.properties!.n && emergencyLikely(p.properties!.n))
-        .map(p => ({
-          id: String(p.properties!.id),
-          label: p.properties!.n as string,
-          lat: p.geometry.coordinates[1],
-          lng: p.geometry.coordinates[0],
-          group: 'mapped' as const,
-        })),
-    ],
-    [facs.value, places],
+    [facs.value],
   );
   const direct = (f: Fac) => {
     plan.setTo({ lat: f.lat!, lng: f.lng!, label: f.name });
@@ -1222,7 +1212,9 @@ export default function MapPanel() {
           ) : (
             <p className="text-sm">
               {t(
-                "Verified district boundaries shown: {0}. Source and version are in each outline's popup. Outlines are simplified for display only.",
+                config?.demo || config?.training
+                  ? 'Practice areas shown: {0}. Their outlines are made up and are not district borders.'
+                  : "Verified district boundaries shown: {0}. Source and version are in each outline's popup. Outlines are simplified for display only.",
                 [bounds.value.features.length],
               )}
             </p>
@@ -1361,7 +1353,7 @@ function Spot({
         </button>
         <button
           className={btn}
-          onClick={() => go(`/app/weather?at=${spot.lat.toFixed(3)},${spot.lng.toFixed(3)}`)}
+          onClick={() => go(`/app/hazards/weather?at=${spot.lat.toFixed(3)},${spot.lng.toFixed(3)}`)}
         >
           {t('Weather here')}
         </button>

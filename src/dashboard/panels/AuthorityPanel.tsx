@@ -220,18 +220,20 @@ export default function AuthorityPanel() {
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {(
                   [
-                    [t('Reports queue'), '/app/operations/reports', may('reports.read')],
-                    [t('Post a notice to staff'), '/app/operations/notifications', may('notifications.send')],
-                    [t('Fleet and supplies'), '/app/resources/fleet', may('resources.read')],
-                    [t('Shelters'), '/app/shelters', true],
+                    [t('Reports queue'), '/app/respond/queue', may('reports.read')],
+                    [t('Post a notice to staff'), '/app/respond/notices', may('notifications.send')],
+                    [t('Fleet and supplies'), '/app/respond/fleet', may('resources.read')],
+                    [t('Shelters'), '/app/prepare/shelters', true],
                     [
                       t('Plan a route'),
-                      target?.lat != null && !drill ? `/app/map?at=${target.lat},${target.lng}` : '/app/map',
+                      target?.lat != null && !drill
+                        ? `/app/maps/map?at=${target.lat},${target.lng}`
+                        : '/app/maps/map',
                       true,
                     ],
-                    [t('Trace cascading impacts'), '/app/cascading', drills],
-                    [t('Ask past records'), '/app/assistant/ask', may('intel.read')],
-                    [t('Draft a summary'), '/app/assistant/brief', true],
+                    [t('Trace cascading impacts'), '/app/research/cascading', drills],
+                    [t('Ask past records'), '/app/research/ask', may('intel.read')],
+                    [t('Draft a summary'), '/app/research/brief', true],
                   ] as [string, string, boolean][]
                 )
                   .filter(x => x[2])
@@ -292,6 +294,13 @@ export default function AuthorityPanel() {
   );
 }
 /** The path a plan takes. Every figure is counted from the plan on the screen; before there is one, no figure is shown. */
+/** Records of the area and similar past events are different things, so they are never added up. */
+const used = (p: CommandPlan) => {
+  const past = p.evidence.filter(e => e.kind === 'history').length;
+  return past
+    ? t('{0} records read, {1} past events for comparison', [p.evidence.length - past, past])
+    : t('{0} records read', [p.evidence.length]);
+};
 function Pipeline({ p, busy }: { p: CommandPlan | null; busy: boolean }) {
   const ok = p?.checks.filter(c => c.ok).length ?? 0;
   const nodes = [
@@ -300,7 +309,7 @@ function Pipeline({ p, busy }: { p: CommandPlan | null; busy: boolean }) {
   ];
   const facts = p
     ? [
-        t('{0} records read', [p.evidence.length]),
+        used(p),
         t('{0} ranked, {1} actions kept', [p.ranked.length, p.actions.length]),
         p.checks.length ? t('{0} of {1} checks passed', [ok, p.checks.length]) : t('Nothing to check'),
         p.actions.length ? t('Waiting for you') : t('Nothing to approve'),
@@ -354,7 +363,12 @@ function Explain({ p, onClose, onApprove }: { p: CommandPlan; onClose: () => voi
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-text-muted">{t('The points are fixed rules, not a probability.')}</p>
+          <p className="mt-2 text-text-muted">
+            {t('The points are fixed rules, not a probability.')}{' '}
+            {t(
+              'Priority: critical 40, high 25, medium 10; half for a report nobody has checked. Danger to life 20. Nobody assigned 15. Linked reports 5 each, at most 15. Waiting two hours or more 10.',
+            )}
+          </p>
         </section>
         <section>
           <h2 className="micro mb-2 font-bold">{t('What would change this')}</h2>
@@ -384,7 +398,7 @@ function Explain({ p, onClose, onApprove }: { p: CommandPlan; onClose: () => voi
           <h2 className="micro mb-2 font-bold">{t('Reasoning, step by step')}</h2>
           <ol className="flex flex-wrap items-center gap-2">
             {[
-              t('{0} records read', [p.evidence.length]),
+              used(p),
               t('{0} ranked', [p.ranked.length]),
               p.target!,
               t('{0} actions kept', [p.actions.length]),
@@ -402,11 +416,11 @@ function Explain({ p, onClose, onApprove }: { p: CommandPlan; onClose: () => voi
           </ol>
         </section>
         <section className="lg:col-span-2">
-          <h2 className="micro mb-2 font-bold">{t('Evidence records ({0})', [p.evidence.length])}</h2>
+          <h2 className="micro mb-2 font-bold">{`${t('Evidence')}: ${used(p)}`}</h2>
           <ul
             className="max-h-64 space-y-1.5 overflow-y-auto"
             tabIndex={0}
-            aria-label={t('Evidence records ({0})', [p.evidence.length])}
+            aria-label={`${t('Evidence')}: ${used(p)}`}
           >
             {p.evidence.map(e => (
               <li key={e.ref} className="border border-op-border bg-bg p-2">
@@ -517,7 +531,7 @@ function Approve({
       ) : places.length === 0 ? (
         <p className="text-sm">
           {t('Open an incident from the report first. Stock can only be set aside for an incident.')}{' '}
-          <button className="underline" onClick={() => go('/app/operations/reports')}>
+          <button className="underline" onClick={() => go('/app/respond/queue')}>
             {t('Reports queue')}
           </button>
         </p>

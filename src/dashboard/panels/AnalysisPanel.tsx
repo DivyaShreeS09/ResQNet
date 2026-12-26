@@ -54,7 +54,7 @@ const stamp = (s: string) => (/^\d{4}-\d\d-\d\dT.*(Z|\+)/.test(s) ? when(s) : s.
 export default function AnalysisPanel() {
   const { may, config } = useAuth(),
     model = may('ai.use') && config?.features.ai !== 'none';
-  const [place, setPlace] = usePlace(),
+  const [place] = usePlace(),
     [q, setQ] = useState(''),
     [asked, setAsked] = useState(''),
     [use, setUse] = useState(true),
@@ -79,12 +79,29 @@ export default function AnalysisPanel() {
     setCheck(null);
     setAns(null);
     setMs(0);
+    let quiet = 0;
+    const heard = () => {
+      clearTimeout(quiet);
+      quiet = window.setTimeout(
+        () => {
+          c.abort();
+          setErr(
+            t(
+              'The agents stopped answering. What they had found so far is shown. Please ask again in a minute.',
+            ),
+          );
+        },
+        model && use ? 180_000 : 45_000,
+      );
+    };
+    heard();
     try {
       await apiLines<AnalysisEvent>(
         '/analysis/ask',
         { question: text, lat: place.lat, lng: place.lng, name: place.name, useModel: model && use },
         e => {
           if (c.signal.aborted) return;
+          heard();
           if (e.type === 'plan') setPlan(e);
           else if (e.type === 'agent') setRuns(r => [...r, e]);
           else if (e.type === 'check') setCheck(e);
@@ -96,6 +113,7 @@ export default function AnalysisPanel() {
     } catch (e) {
       if (!c.signal.aborted) setErr((e as Error).message);
     } finally {
+      clearTimeout(quiet);
       if (ctl.current === c) setBusy(false);
     }
   }
@@ -119,7 +137,7 @@ export default function AnalysisPanel() {
   );
   return (
     <div className="space-y-5" data-testid="analysis">
-      <PlaceBar place={place} onChange={setPlace} />
+      <PlaceBar />
       <section className="panel space-y-3 p-5">
         <form
           className="flex flex-wrap items-end gap-3"
@@ -157,6 +175,16 @@ export default function AnalysisPanel() {
             </label>
           )}
         </div>
+        <p className="text-xs text-text-muted">
+          {t(
+            'How it works: each agent looks things up in its own sources, fixed rules check and join the findings{0}.',
+            [
+              model && use
+                ? t(', and an AI model on this server words the answer')
+                : t('. No AI language model is used for this answer'),
+            ],
+          )}
+        </p>
         <p className="text-sm font-semibold" data-testid="danger">
           {t('In danger? Call 112 now. This page cannot send help.')}{' '}
           <a className="underline" href="tel:112">
@@ -205,7 +233,9 @@ export default function AnalysisPanel() {
                   {t('Your question names {0}, so the agents looked there.', [t(plan.place.name)])}
                 </p>
               )}
-              {!ans ? (
+              {!ans && !busy ? (
+                <p>{t('No answer was put together. The findings below are all there is.')}</p>
+              ) : !ans ? (
                 <>
                   <p role="status" className="text-sm text-text-muted">
                     {check
@@ -289,7 +319,11 @@ export default function AnalysisPanel() {
                         <span
                           className={`ml-auto text-xs font-normal ${r?.state === 'failed' ? 'text-critical' : r?.state === 'partial' ? 'text-warning' : 'text-text-muted'}`}
                         >
-                          {r ? `${t(STATE[r.state])}, ${(r.ms / 1000).toFixed(1)} s` : t('Working…')}
+                          {r
+                            ? `${t(STATE[r.state])}, ${(r.ms / 1000).toFixed(1)} s`
+                            : busy
+                              ? t('Working…')
+                              : t('No answer')}
                         </span>
                       </h3>
                       <p className="text-xs text-text-muted">

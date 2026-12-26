@@ -331,12 +331,12 @@ export default function SimulationPanel() {
                         </span>
                         <br />
                         {x.station &&
-                          t('Nearest dry fire station: {0}, {1} km.', [
+                          t('Nearest fire station outside the modelled water: {0}, {1} km.', [
                             x.station.name ?? t('unnamed'),
                             x.station.km,
                           ])}{' '}
                         {x.hospital &&
-                          t('Nearest dry hospital: {0}, {1} km.', [
+                          t('Nearest mapped hospital outside the modelled water: {0}, {1} km.', [
                             x.hospital.name ?? t('unnamed'),
                             x.hospital.km,
                           ])}

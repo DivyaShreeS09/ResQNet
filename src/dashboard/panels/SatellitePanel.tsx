@@ -363,7 +363,7 @@ function Slider({ a, b, la, lb }: { a: string; b: string; la: string; lb: string
 }
 type Img<T> = { data: T; source: OpenReply<unknown>['source'] };
 function DetailSatellite() {
-  const [place, setPlace] = usePlace(),
+  const [place] = usePlace(),
     [from, setFrom] = useState(back(75)),
     [to, setTo] = useState(back(0)),
     [cloud, setCloud] = useState(60),
@@ -430,7 +430,7 @@ function DetailSatellite() {
           'Sentinel-2 pictures with pixels of 10 to 20 m, from July 2015 to now. Pick a place and dates; the server works out the picture and water or plant maps from the original light bands.',
         )}
       </p>
-      <PlaceBar place={place} onChange={setPlace} />
+      <PlaceBar />
       <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
         <label>
           {t('From')}

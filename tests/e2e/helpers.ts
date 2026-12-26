@@ -130,10 +130,22 @@ export async function hermetic(page: Page): Promise<string[]> {
   );
   return out;
 }
+/** Opens a page through the two menus: the workspace on the left, then its page. */
+export async function openPage(page: Page, workspace: string, name: string) {
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: workspace }).click();
+  const b = page
+    .getByRole('navigation', { name: 'Pages of this workspace' })
+    .getByRole('button', { name, exact: true });
+  await b.click();
+  await expect(b).toHaveAttribute('aria-current', 'page');
+}
+/** The place a person chose earlier on this device. */
+export const chosen = (page: Page, lat = 13.0827, lng = 80.2707, name = 'Chennai') =>
+  page.addInitScript(x => localStorage.setItem('resqnet-place', x), JSON.stringify({ lat, lng, name }));
 export async function signIn(page: Page, p: Person) {
-  await page.goto('/app/account');
+  await page.goto('/app/you/account');
   await page.getByLabel('Email').fill(p.email);
   await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('form').getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 }

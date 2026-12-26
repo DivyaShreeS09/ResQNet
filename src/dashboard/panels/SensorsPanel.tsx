@@ -6,7 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { useLiveState } from '../../lib/live';
 import { go } from '../../lib/router';
 import { useListing } from '../../lib/useApi';
-import { ReportFigures, SourceHealth } from '../../components/SourceHealth';
+import { ReportFigures } from '../../components/SourceHealth';
 import { btn, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
 import { STUDIO_START, type SensorSeries } from '../../shared/simulation';
 import { mins, type StudioRun } from './SimulationPanel';
@@ -68,18 +68,40 @@ export default function SensorsPanel() {
       alerts.value?.data.length ? 'on' : 'off',
       t('Needs written permission from the alert authority.'),
     ],
-    [t('Satellite radar'), 'records', t('Chennai, November and December 2015.')],
-    [t('Satellite heat detections'), 'records', t('NASA VIIRS records. No current feed.')],
+    [
+      t('Airport weather reports'),
+      f?.openData ? 'on' : 'off',
+      t('Temperature and thunder at four airports, read twice a day.'),
+    ],
+    [
+      t('Satellite heat detections'),
+      f?.openData ? 'on' : 'off',
+      t('Current list of NASA, some hours old. A hot spot can be a farm fire or a factory.'),
+    ],
+    [t('Satellite radar'), held, config?.demo ? left : t('Chennai, November and December 2015.')],
     [t('Depth sensors in the field'), 'off', t('A design exists. No device has been built or installed.')],
     [t('AI model'), f && f.ai !== 'none' ? 'on' : 'off', t('Runs on this server. Nothing leaves it.')],
-    [t('Route engine'), f?.routing ? 'on' : 'off', t('Works on stored main roads.')],
+    [
+      t('Route engine'),
+      f?.routing ? 'on' : 'off',
+      f?.reach
+        ? t('All mapped streets of Tamil Nadu. It does not know closures or floods.')
+        : t('Works on stored main roads.'),
+    ],
   ];
   return (
     <div className="space-y-4" data-testid="sensors">
-      <SourceHealth />
+      <p className="max-w-prose text-sm">
+        {t(
+          'No sensor of ResQNet stands anywhere. What is measured comes from other people’s instruments and satellites. A design and an exercise are shown below, marked as such.',
+        )}{' '}
+        <button className={btn} onClick={() => go('/app/data/health')}>
+          {t('All data sources')}
+        </button>
+      </p>
       {may('reports.read') && <ReportFigures />}
       <section className="panel p-5">
-        <Head icon={Activity} title={t('Data feeds')} />
+        <Head icon={Activity} title={t('Measurements and services')} />
         <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-4">
           {feeds.map(([n, s, d]) => (
             <li key={n} className="border-t border-op-border py-3 text-sm">
@@ -180,7 +202,7 @@ export default function SensorsPanel() {
       {hydro && stations.length > 0 && (
         <section className="panel p-5">
           <Head icon={Waves} title={t('Real gauges with the newest readings held')}>
-            <button className={btn} onClick={() => go('/app/history/hydrology')}>
+            <button className={btn} onClick={() => go('/app/hazards/hydrology')}>
               {t('Open hydrology')}
             </button>
           </Head>

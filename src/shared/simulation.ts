@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 /** A hypothetical scenario drawn by a person. It is kept in the simulation schema and never touches operational records. */
-const at = { lat: z.number().min(12.76).max(13.35), lng: z.number().min(79.95).max(80.39) }; // the mapped terrain window around Chennai
+/** The area with stored ground heights, around Chennai. */
+export const STUDY = { s: 12.76, n: 13.35, w: 79.95, e: 80.39 };
+const at = { lat: z.number().min(STUDY.s).max(STUDY.n), lng: z.number().min(STUDY.w).max(STUDY.e) };
 export const ZONE_KINDS = [
   'flooded area',
   'fire',

@@ -382,4 +382,4 @@ export function HereButton({
   );
 }
 export const reportAt = (p: { lat: number; lng: number }) =>
-  go(`/app/report?at=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`);
+  go(`/app/respond/report?at=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`);

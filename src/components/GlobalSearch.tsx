@@ -1,46 +1,64 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { api } from '../lib/api';
-import { nice, t } from '../lib/i18n';
+import { nice, t, useLang } from '../lib/i18n';
+import type { PlaceHit } from '../shared/places';
+import { placeState, setPlace, type Spot } from './Place';
 import { go } from '../lib/router';
 
-type Hit = { label: string; kind: string; to: string };
-let places: Promise<Hit[]> | null = null;
-/** Mapped places are fetched once, when somebody first uses the search. */
-const loadPlaces = () =>
-  (places ??= api<GeoJSON.FeatureCollection<GeoJSON.Point>>('/basemap/osm-infrastructure', {
-    auth: false,
-  }).then(
-    g =>
-      g.features
-        .filter(f => f.properties!.n)
-        .map(f => ({
-          label: f.properties!.n as string,
-          kind: f.properties!.k as string,
-          to: `/app/map?at=${f.geometry.coordinates[1]},${f.geometry.coordinates[0]}`,
-        })),
-    () => {
-      places = null;
-      return [];
-    },
-  ));
-/** Finds pages, incidents the person may read, and mapped places. */
+type Hit = { label: string; kind: string; to: string; place?: Spot };
+/** Finds pages, incidents the person may read, and any mapped place in Tamil Nadu, in English or Tamil. */
 export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incidents: Hit[] }) {
   const [q, setQ] = useState(''),
     [open, setOpen] = useState(false),
-    [near, setNear] = useState<Hit[]>([]);
+    [near, setNear] = useState<Hit[]>([]),
+    lang = useLang();
   const box = useRef<HTMLDivElement>(null);
   const w = q.trim().toLowerCase();
   const hits = useMemo(
     () =>
       w.length < 2
         ? []
-        : [...pages, ...incidents, ...near].filter(h => h.label.toLowerCase().includes(w)).slice(0, 8),
+        : [
+            ...[...pages, ...incidents].filter(h => h.label.toLowerCase().includes(w)).slice(0, 5),
+            ...near, // the server already matched these, also by Tamil name, PIN code or closest spelling
+          ].slice(0, 10),
     [w, pages, incidents, near],
   );
+  useEffect(() => {
+    setNear([]);
+    if (w.length < 2) return;
+    const ctl = new AbortController(),
+      wait = setTimeout(() => {
+        const { lat, lng } = placeState().spot;
+        api<{ data: PlaceHit[] }>(
+          `/places/search?q=${encodeURIComponent(w)}&lat=${lat.toFixed(3)}&lng=${lng.toFixed(3)}`,
+          { auth: false, signal: ctl.signal },
+        ).then(
+          r =>
+            setNear(
+              r.data.map(h => {
+                const label = (lang === 'ta' && h.nameTa) || h.name;
+                return {
+                  label: h.area ? `${label}, ${h.area}` : label,
+                  kind: h.kind,
+                  to: `/app/maps/map?at=${h.lat},${h.lng}`,
+                  place: { lat: h.lat, lng: h.lng, name: label },
+                };
+              }),
+            ),
+          () => {},
+        );
+      }, 220);
+    return () => {
+      clearTimeout(wait);
+      ctl.abort();
+    };
+  }, [w, lang]);
   const pick = (h: Hit) => {
     setQ('');
     setOpen(false);
+    if (h.place) setPlace(h.place);
     go(h.to);
   };
   return (
@@ -66,10 +84,7 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
         aria-label={t('Search pages, incidents and places')}
         placeholder={t('Search location, incident, page…')}
         className="w-full pl-8! text-[13px]"
-        onFocus={() => {
-          setOpen(true);
-          void loadPlaces().then(setNear);
-        }}
+        onFocus={() => setOpen(true)}
         onChange={e => {
           setQ(e.target.value);
           setOpen(true);

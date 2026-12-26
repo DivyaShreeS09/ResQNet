@@ -374,14 +374,14 @@ function IncidentDetail({
             <>
               {' '}
               ·{' '}
-              <button className="underline" onClick={() => go(`/app/map?at=${i.lat},${i.lng}`)}>
+              <button className="underline" onClick={() => go(`/app/maps/map?at=${i.lat},${i.lng}`)}>
                 {t('show on map')}
               </button>
             </>
           )}
         </p>
         {edit && (
-          <button className={`${btn} mt-2`} onClick={() => go(`/app/operations/recovery?incident=${i.id}`)}>
+          <button className={`${btn} mt-2`} onClick={() => go(`/app/recover/needs?incident=${i.id}`)}>
             {t('Record what is still needed')}
           </button>
         )}

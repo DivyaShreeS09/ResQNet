@@ -19,6 +19,7 @@ import { api, download } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
+import { StudyPlace } from '../../components/Place';
 import { RESEARCH_ONLY } from '../../shared/simulation';
 import { btn, field, Head, Hypothetical, Modal, primary, Range, useAction } from '../../components/ui';
 import {
@@ -195,7 +196,9 @@ export default function CascadePanel() {
         <div className="grow basis-80">
           <h2 className="text-lg font-semibold">{t('AI multi-disaster cascading impact analysis')}</h2>
           <p className="text-[13px] text-text-muted">
-            {t('How one failure leads to the next, and which response saves the most.')}
+            {t(
+              'Experimental. How one failure could lead to the next, by assumed links between mapped places.',
+            )}
           </p>
         </div>
         <label className="sr-only" htmlFor="cas-h">
@@ -293,6 +296,11 @@ export default function CascadePanel() {
         </p>
       )}
       {act.note}
+      {!r && !act.busy && (
+        <button className={btn} onClick={() => run(s, true)}>
+          {t('Run it again')}
+        </button>
+      )}
       <div
         role="tablist"
         aria-label={t('Cascading AI')}
@@ -858,7 +866,6 @@ function Lab({
 }) {
   const flip = (k: 'offline' | 'protect', id: string) =>
     set({ ...s, [k]: s[k].includes(id) ? s[k].filter(x => x !== id) : [...s[k], id] });
-  const place = SPOTS.find(p => p.lat === s.at.lat && p.lng === s.at.lng)?.key;
   const [q, setQ] = useState(''),
     [a, setA] = useState<{
       statements: { text: string; facts?: { id: string; source: string }[] }[];
@@ -906,28 +913,7 @@ function Lab({
           value={s.radiusKm}
           onChange={v => set({ ...s, radiusKm: v })}
         />
-        <label className="block text-sm">
-          {t('Place')}
-          <select
-            className={field}
-            value={place ?? 'pin'}
-            onChange={e => {
-              const p = SPOTS.find(x => x.key === e.target.value);
-              if (p) set({ ...s, at: { lat: p.lat, lng: p.lng }, offline: [], protect: [] });
-            }}
-          >
-            {!place && (
-              <option value="pin">
-                {s.at.lat.toFixed(4)}, {s.at.lng.toFixed(4)}
-              </option>
-            )}
-            {SPOTS.map(p => (
-              <option key={p.key} value={p.key}>
-                {t(p.name)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <StudyPlace at={s.at} examples={SPOTS} onPick={p => set({ ...s, at: p, offline: [], protect: [] })} />
         <LocalMap
           label={t('Choose the place of the scenario on the map')}
           center={[s.at.lat, s.at.lng]}

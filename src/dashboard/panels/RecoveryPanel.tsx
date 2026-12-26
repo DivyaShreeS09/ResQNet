@@ -43,16 +43,16 @@ export default function RecoveryPanel() {
       show === 'open' ? r.status !== 'done' : show === 'done' ? r.status === 'done' : true,
     );
   const steps: [string, string, string][] = [
-    [t('Prepare'), t('Outlook, checklist and stock before anything happens'), '/app/ready'],
+    [t('Prepare'), t('Outlook, checklist and stock before anything happens'), '/app/prepare/ready'],
     [
       t('Respond'),
       t('Open incidents: {0}', [incidents.filter(i => i.status !== 'closed').length]),
-      '/app/operations/incidents',
+      '/app/respond/incidents',
     ],
     [
       t('Recover'),
       t('Needs open: {0}, repairs open: {1}, finished: {2}', [left('need'), left('repair'), done]),
-      '/app/operations/recovery',
+      '/app/recover/needs',
     ],
   ];
   return (
@@ -123,7 +123,7 @@ export default function RecoveryPanel() {
               'Satellite pictures before and after show where water or bare ground may have changed. They show possible effects, never confirmed damage.',
             )}
           </p>
-          <button className={btn} onClick={() => go('/app/satellite')}>
+          <button className={btn} onClick={() => go('/app/maps/satellite')}>
             {t('Compare satellite pictures')}
           </button>
           <Record />

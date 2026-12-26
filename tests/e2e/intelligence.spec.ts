@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { SignJWT } from 'jose';
 import pg from 'pg';
 import path from 'node:path';
-import { cable, dbUrl, test } from './helpers';
+import { cable, dbUrl, test, openPage } from './helpers';
 
 // Real records in the local validation database (historical, unapproved). Needs BASEMAP_DIR and SCIENCE_DIR; skips without them.
 const AUTH = 'http://127.0.0.1:9999',
@@ -39,25 +39,21 @@ async function open(page: Page) {
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Sign in' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('form').getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 }
-const WS: Record<string, string> = {
-  'Hazard register': 'Data and administration',
-  'Water from space': 'Satellite',
-  'Model study': 'Satellite',
-  'Ask the evidence': 'Assistant',
-  'Reports queue': 'Incidents',
+/** The names used here, and where the restructured menus hold each page. */
+const WS: Record<string, [workspace: string, page: string]> = {
+  'Hazard register': ['Hazard intelligence', 'What can be forecast'],
+  'Past events': ['Hazard intelligence', 'Event studies'],
+  'Hazard records': ['Hazard intelligence', 'Hazard records'],
+  'Heat and rain': ['Hazard intelligence', 'Heat and rain by year'],
+  'Water from space': ['Maps and Earth observation', 'Water from space'],
+  'Model study': ['Research and AI', 'Model study'],
+  'Ask the evidence': ['Research and AI', 'Ask past records'],
+  'Reports queue': ['Response', 'Reports to check'],
 };
-const space = (page: Page, name: string) =>
-  page
-    .getByRole('navigation', { name: 'Sections' })
-    .getByRole('button', { name: WS[name] ?? 'Hydrology and history' })
-    .click();
-const tab = async (page: Page, name: string) => {
-  await space(page, name);
-  await page.getByRole('tab', { name }).click();
-};
+const tab = (page: Page, name: string) => openPage(page, ...WS[name]);
 const painted = (page: Page) =>
   page.evaluate(() => {
     let n = 0;
@@ -134,7 +130,8 @@ test('overview and events show sources, limits and no prediction claim', async (
   await open(page);
   await tab(page, 'Hazard register');
   await expect(page.getByTestId('hazard-matrix').locator('tbody tr')).toHaveCount(16);
-  await expect(page.getByTestId('intel-panel')).toContainText('makes no predictions');
+  await expect(page.getByRole('main')).toContainText('Nothing here replaces an official warning');
+  await expect(page.getByTestId('hazard-grid')).toContainText('Too weak to rely on');
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('01-overview') });
   await tab(page, 'Past events');
   const card = page.getByTestId('event-card');
@@ -211,10 +208,16 @@ test('views work from the keyboard and do not scroll sideways on a phone', async
     ['Model study'],
     ['Ask the evidence'],
   ]) {
-    await space(page, name);
-    await page.getByRole('tab', { name }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    const [w, p] = WS[name];
+    for (const [menu, n] of [
+      ['Sections', w],
+      ['Pages of this workspace', p],
+    ]) {
+      const b = page.getByRole('navigation', { name: menu }).getByRole('button', { name: n });
+      await b.focus();
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('main h1')).toHaveText(p);
     await page.waitForTimeout(300);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -288,10 +291,7 @@ test('public map is drawn from local layers with attribution, and a report writt
   );
   await expect.poll(() => painted(page)).toBeGreaterThan(5000);
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('08-public-map') });
-  await page
-    .getByRole('navigation', { name: 'Sections' })
-    .getByRole('button', { name: 'Reports', exact: true })
-    .click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Response' }).click();
   const text = `Browser test ${uid} ${Date.now()}`;
   await context.setOffline(true);
   await page.getByLabel('What is happening?').fill(text);

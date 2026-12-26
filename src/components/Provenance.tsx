@@ -71,6 +71,8 @@ const REASONS: Record<string, string> = {
     'No verified records have been loaded for this data type. This is NOT a statement that conditions are normal or safe.',
   no_verified_facilities_loaded:
     'No verified facilities are loaded. Absence here does not mean none exist; ask local authorities or call 112.',
+  no_official_alert_feed_is_connected:
+    'No official alert feed is connected, so ResQNet cannot know whether a warning is active. Check IMD and TNSDMA.',
   no_human_verified_reports: 'No reports have been verified by an authorised human reviewer.',
   no_administrative_areas_loaded: 'Administrative boundaries have not been loaded yet.',
   no_reports_in_your_jurisdiction: 'No reports in your jurisdiction.',

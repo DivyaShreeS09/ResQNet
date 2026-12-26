@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
-import { emergencyLikely } from '../../shared/places';
 import { Navigation, Phone, Users } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
-import { api } from '../../lib/api';
 import { useListing } from '../../lib/useApi';
 import L from 'leaflet';
 import LocalMap from '../../components/LocalMap';
 import { DataGate } from '../../components/Provenance';
 import { Head } from '../../components/ui';
-import { drawRoute, RouteCard, useRoutePlan, type Destination } from '../../components/RoutePlanner';
+import { usePlace } from '../../components/Place';
+import { drawRoute, RouteCard, useRoutePlan } from '../../components/RoutePlanner';
 import ReportForm from './ReportForm';
 
 /** The original citizen portal: helplines, routes, reporting and what others reported. No account is needed. */
@@ -21,31 +19,7 @@ export default function CitizenPortal() {
     reports = useListing<{ id: string; hazardType: string; summary: string | null; createdAt: string }>(
       '/reports/public',
     );
-  const [mapped, setMapped] = useState<Destination[]>([]);
-  useEffect(() => {
-    let live = true;
-    api<GeoJSON.FeatureCollection<GeoJSON.Point>>('/basemap/osm-infrastructure', { auth: false }).then(
-      g =>
-        live &&
-        setMapped(
-          g.features
-            .filter(
-              f => f.properties!.k === 'hospital' && f.properties!.n && emergencyLikely(f.properties!.n),
-            )
-            .map(f => ({
-              id: f.properties!.id,
-              label: f.properties!.n,
-              lat: f.geometry.coordinates[1],
-              lng: f.geometry.coordinates[0],
-              group: 'mapped',
-            })),
-        ),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
+  const [here] = usePlace();
   const call = 'micro rounded-md inline-flex min-h-10 items-center gap-2 px-4 font-bold';
   return (
     <div className="space-y-4">
@@ -79,7 +53,7 @@ export default function CitizenPortal() {
           <Head icon={Navigation} title={t('Route planner')} />
           <LocalMap
             label={t('Map of the route')}
-            center={[12.99, 80.225]}
+            center={[here.lat, here.lng]}
             zoom={13}
             chennai
             className="h-80"
@@ -88,6 +62,7 @@ export default function CitizenPortal() {
               drawRoute(g, plan);
               m.off('click').on('click', e => plan.place(e.latlng.lat, e.latlng.lng));
               const o = plan.options[plan.chosen];
+              if (plan.from && !o) m.setView([plan.from.lat, plan.from.lng], m.getZoom());
               if (plan.reach && !o)
                 m.fitBounds(L.geoJSON(plan.reach.data).getBounds(), { padding: [20, 20] });
               if (o)
@@ -99,18 +74,15 @@ export default function CitizenPortal() {
           />
           <RouteCard
             plan={plan}
-            destinations={[
-              ...sites
-                .filter(s => s.lat !== null && ['shelter', 'hospital'].includes(s.kind))
-                .map(s => ({
-                  id: s.id,
-                  label: s.name,
-                  lat: s.lat!,
-                  lng: s.lng!,
-                  group: 'verified' as const,
-                })),
-              ...mapped,
-            ]}
+            destinations={sites
+              .filter(s => s.lat !== null && ['shelter', 'hospital'].includes(s.kind))
+              .map(s => ({
+                id: s.id,
+                label: s.name,
+                lat: s.lat!,
+                lng: s.lng!,
+                group: 'verified' as const,
+              }))}
           />
         </section>
       </div>

@@ -540,6 +540,7 @@ describe('official alert lifecycle and public visibility', () => {
       ),
     ).toEqual(['G-1']);
     expect((await request(app).get('/api/alerts/active?areaId=not-a-uuid')).status).toBe(400);
+    expect(typeof (await request(app).get('/api/alerts/active')).body.connected).toBe('boolean'); // an empty list must say whether anything could have filled it
   });
   it('an invalid alert polygon is flagged and stored without geometry, never repaired', async () => {
     const s = await clearedSource();

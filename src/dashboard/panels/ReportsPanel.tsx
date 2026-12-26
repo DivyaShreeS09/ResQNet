@@ -332,7 +332,7 @@ function ToIncident({ r, go: act }: { r: Rep; go: (f: () => Promise<unknown>) =>
     return (
       <p>
         {t('Part of an incident.')}{' '}
-        <button className="underline" onClick={() => go(`/app/operations/incidents?id=${r.incidentId}`)}>
+        <button className="underline" onClick={() => go(`/app/respond/incidents?id=${r.incidentId}`)}>
           {t('Open it')}
         </button>
       </p>
@@ -369,7 +369,7 @@ function ToIncident({ r, go: act }: { r: Rep; go: (f: () => Promise<unknown>) =>
           </>
         )}
       </div>
-      {form && <IncidentForm report={r} onDone={id => go(`/app/operations/incidents?id=${id}`)} />}
+      {form && <IncidentForm report={r} onDone={id => go(`/app/respond/incidents?id=${id}`)} />}
     </div>
   );
 }

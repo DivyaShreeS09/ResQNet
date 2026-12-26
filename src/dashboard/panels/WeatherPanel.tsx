@@ -634,8 +634,7 @@ function Rivers() {
   );
 }
 export default function WeatherPanel() {
-  const spot = usePlace(),
-    [place, setPlace] = spot;
+  const [place, setPlace] = usePlace();
   const top = (p: Spot) => {
     setPlace(p);
     window.scrollTo({ top: 0 });
@@ -643,7 +642,7 @@ export default function WeatherPanel() {
   return (
     <div className="space-y-5" data-testid="weather">
       <h2 className="text-xl font-semibold tracking-tight">{t('What may happen here in the next 7 days')}</h2>
-      <Outlook at={spot} />
+      <Outlook />
       <section className="panel p-5">
         <Head icon={CloudRain} title={t('Weather now and next')} />
         <WeatherNow place={place} />

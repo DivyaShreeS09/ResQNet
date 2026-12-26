@@ -7,6 +7,29 @@ const near = (n: number) => Math.round(n * 20) / 20; // about 5 km, so nobody's 
 const Z = 'timezone=Asia%2FKolkata',
   CUR =
     'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+interface Stored {
+  rainMm: number | null;
+  maxC: number | null;
+  seenRainMm: number | null;
+  seenAreaRainMm: number | null;
+  seenMaxC: number | null;
+}
+/** Stored forecasts against later measurements. Rain days are judged at 64.5 mm, the Indian mark for heavy rain. */
+export function score(rows: Stored[]) {
+  const heat = rows.filter(r => r.maxC !== null && r.seenMaxC !== null),
+    rain = rows
+      .map(r => [r.rainMm, r.seenAreaRainMm ?? r.seenRainMm] as const)
+      .filter((x): x is readonly [number, number] => x[0] !== null && x[1] !== null),
+    n = (a: boolean, b: boolean) => rain.filter(([f, s]) => f >= 64.5 === a && s >= 64.5 === b).length;
+  return {
+    compared: rows.filter(r => (r.seenAreaRainMm ?? r.seenRainMm ?? r.seenMaxC) !== null).length,
+    heat: {
+      n: heat.length,
+      mae: heat.length ? heat.reduce((a, r) => a + Math.abs(r.maxC! - r.seenMaxC!), 0) / heat.length : null,
+    },
+    rain: { n: rain.length, hit: n(true, true), miss: n(false, true), false: n(true, false) },
+  };
+}
 export const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 type Vals = (number | null)[];
 export const placeUrl = (lat: number, lng: number) =>

@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CircleCheck, CircleHelp, MapPin, Phone, TriangleAlert } from 'lucide-react';
-import { nice, t, when } from '../../lib/i18n';
+import { nice, t, useLang, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { go } from '../../lib/router';
-import { useListing } from '../../lib/useApi';
+import { Status, useGet, useListing } from '../../lib/useApi';
+import { PlaceBar, usePlace } from '../../components/Place';
 import { DataGate, StateBadge } from '../../components/Provenance';
 import { btn, field, primary, useAction } from '../../components/ui';
-import { MAPPED } from '../../shared/places';
+import { emergencyLikely, MAPPED, metres, type PlaceHit } from '../../shared/places';
 
 type Supply = 'ok' | 'low' | 'out';
 interface Services {
@@ -47,28 +48,32 @@ export default function CarePanel({ kind }: { kind: 'shelter' | 'hospital' }) {
   const a = useAction(l.reload);
   const [q, setQ] = useState(''),
     [n, setN] = useState(20);
-  const care = kind === 'hospital';
+  const care = kind === 'hospital',
+    [place] = usePlace(),
+    far = (x: Site) => (x.lat === null ? Infinity : metres(place.lat, place.lng, x.lat, x.lng!) / 1000);
   const mine = l.value
     ? {
         ...l,
         loading: false,
         value: {
           ...l.value,
-          data: l.value.data.filter(x => x.kind === kind).sort((a, b) => known(b) - known(a)),
+          data: l.value.data
+            .filter(x => x.kind === kind)
+            .sort((a, b) => known(b) - known(a) || far(a) - far(b)),
         },
       }
     : l;
   return (
     <div className="space-y-4" data-testid={`care-${kind}`}>
+      {care ? <Mapped /> : <PlaceBar />}
       <header className="flex flex-wrap items-center gap-4">
         <div className="grow basis-72">
-          <p className="micro text-brand">{care ? t('Medical directory') : t('Relief infrastructure')}</p>
           <h2 className="text-lg font-semibold">
-            {care ? t('Emergency hospitals directory') : t('Relief centres directory')}
+            {care ? t('Hospitals with records checked by staff') : t('Relief centres on record')}
           </h2>
           <p className="text-sm text-text-muted">
             {care
-              ? t('Beds, intensive care and trauma units, as staff last entered them. Call ahead.')
+              ? t('Beds and intensive care as staff last entered them, with the time. Call ahead.')
               : t(
                   'Free places, food, water, medical help and power, as staff last entered them. Call ahead.',
                 )}{' '}
@@ -76,7 +81,7 @@ export default function CarePanel({ kind }: { kind: 'shelter' | 'hospital' }) {
           </p>
         </div>
         {write && (
-          <button className={btn} onClick={() => go('/app/resources/centres')}>
+          <button className={btn} onClick={() => go('/app/respond/centres')}>
             {t('Add a place')}
           </button>
         )}
@@ -98,6 +103,7 @@ export default function CarePanel({ kind }: { kind: 'shelter' | 'hospital' }) {
                   <Card
                     key={x.id}
                     x={x}
+                    km={far(x)}
                     care={care}
                     write={write}
                     busy={a.busy}
@@ -117,18 +123,19 @@ export default function CarePanel({ kind }: { kind: 'shelter' | 'hospital' }) {
           );
         }}
       </DataGate>
-      {care && <Mapped />}
     </div>
   );
 }
 function Card({
   x,
+  km,
   care,
   write,
   busy,
   send,
 }: {
   x: Site;
+  km: number;
   care: boolean;
   write: boolean;
   busy: boolean;
@@ -164,7 +171,9 @@ function Card({
           <h3 className="text-base font-bold">{x.name}</h3>
           <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-text-muted">
             <MapPin size={13} aria-hidden />
-            {x.lat !== null ? `${x.lat.toFixed(4)}, ${x.lng!.toFixed(4)}` : t('No place on the map')}
+            {x.lat !== null
+              ? `${x.lat.toFixed(4)}, ${x.lng!.toFixed(4)} · ${t('{0} km from your place in a straight line', [km.toFixed(1)])}`
+              : t('No place on the map')}
           </p>
         </div>
         {word && <span className={`micro border px-2 py-0.5 ${tone}`}>{nice(word)}</span>}
@@ -240,7 +249,7 @@ function Card({
           </a>
         )}
         {x.lat !== null && (
-          <button className={btn} onClick={() => go(`/app/map?at=${x.lat},${x.lng}`)}>
+          <button className={btn} onClick={() => go(`/app/maps/map?at=${x.lat},${x.lng}`)}>
             {t('Show on map and plan a route')}
           </button>
         )}
@@ -385,61 +394,106 @@ function Edit({
     </form>
   );
 }
-/** Hospitals drawn by volunteers, for finding a name and a place only. */
+const GROUPS = [
+  [
+    'emergency',
+    'Marked as taking emergencies',
+    'A volunteer marked it so on the map. Nobody has confirmed it. Call first.',
+  ],
+  [
+    'public',
+    'Government hospitals',
+    'Most district and taluk hospitals take emergencies, but this list cannot confirm it.',
+  ],
+  ['general', 'Other hospitals', 'The map does not say whether they take emergencies.'],
+  ['basic', 'Small centres: basic care', 'Primary health centres, clinics and nursing homes.'],
+  [
+    'special',
+    'Special care only',
+    'Eye, dental, cancer, children and similar. Probably not for an emergency.',
+  ],
+] as const;
+/** Hospitals drawn by volunteers near the chosen place, sorted by what the map says about them. Capacity is never guessed. */
 function Mapped() {
-  const [all, setAll] = useState<{ id: string; n: string; lat: number; lng: number }[] | null>(null),
-    [q, setQ] = useState('');
-  useEffect(() => {
-    let live = true;
-    api<GeoJSON.FeatureCollection<GeoJSON.Point>>('/basemap/osm-infrastructure', { auth: false }).then(
-      g =>
-        live &&
-        setAll(
-          g.features
-            .filter(f => f.properties!.k === 'hospital' && f.properties!.n)
-            .map(f => ({
-              id: f.properties!.id,
-              n: f.properties!.n,
-              lat: f.geometry.coordinates[1],
-              lng: f.geometry.coordinates[0],
-            }))
-            .sort((a, b) => a.n.localeCompare(b.n)),
-        ),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (!all) return null;
-  const hits = all.filter(x => x.n.toLowerCase().includes(q.trim().toLowerCase()));
+  const [place] = usePlace(),
+    lang = useLang(),
+    [km, setKm] = useState(10),
+    s = useGet<{ data: PlaceHit[] }>(
+      `/places/nearby?lat=${place.lat.toFixed(4)}&lng=${place.lng.toFixed(4)}&kind=hospital&km=${km}&limit=100`,
+    ),
+    rows = s.value?.data ?? [],
+    group = (h: PlaceHit) => h.care ?? (emergencyLikely(h.name) ? 'general' : 'special');
   return (
-    <section aria-labelledby="mapped-h" className="panel p-5 text-sm">
-      <h2 id="mapped-h" className="micro text-[13px]! font-bold">
-        {t('Hospitals on the volunteer map ({0})', [all.length])}
-      </h2>
-      <p className="mb-3 text-text-muted">
-        {t(MAPPED)} {t('Beds and services are not known.')}
-      </p>
-      <label>
-        {t('Find by name')}
-        <input className={`${field} max-w-md`} value={q} onChange={e => setQ(e.target.value)} />
-      </label>
-      <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3" data-testid="mapped-hospitals">
-        {hits.slice(0, 30).map(x => (
-          <li key={x.id}>
-            <button
-              className="text-left underline underline-offset-2"
-              onClick={() => go(`/app/map?at=${x.lat},${x.lng}`)}
-            >
-              {x.n}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-xs text-text-muted">
-        {t('Showing {0} of {1}.', [Math.min(30, hits.length), hits.length])}
-      </p>
-    </section>
+    <div className="space-y-4" data-testid="mapped-hospitals">
+      <PlaceBar />
+      <section aria-labelledby="mapped-h" className="panel space-y-4 p-5 text-sm">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="grow">
+            <h2 id="mapped-h" className="text-base font-semibold">
+              {t('Hospitals on the volunteer map near this place')}
+            </h2>
+            <p className="text-text-muted">
+              {t(MAPPED)} {t('Beds and services are not known.')}
+            </p>
+          </div>
+          <label>
+            {t('Within')}{' '}
+            <select value={km} onChange={e => setKm(+e.target.value)}>
+              {[5, 10, 25, 50].map(k => (
+                <option key={k} value={k}>
+                  {k} km
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {!s.value ? (
+          <Status s={s} what={t('Hospitals')} />
+        ) : !rows.length ? (
+          <p>{t('No volunteer has mapped one within this distance. That does not mean there is none.')}</p>
+        ) : (
+          GROUPS.map(([k, name, about]) => {
+            const own = rows.filter(h => group(h) === k);
+            return (
+              own.length > 0 && (
+                <details key={k} open={k !== 'special' && k !== 'basic'}>
+                  <summary className="cursor-pointer font-semibold">
+                    {t(name)} ({own.length})
+                  </summary>
+                  <p className="mb-2 text-xs text-text-muted">{t(about)}</p>
+                  <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+                    {own.map(h => (
+                      <li key={h.id} className="flex items-baseline gap-2 border-t border-op-border py-2">
+                        <button
+                          className="min-w-0 grow text-left underline underline-offset-2 wrap-anywhere"
+                          onClick={() => go(`/app/maps/map?at=${h.lat},${h.lng}`)}
+                        >
+                          {(lang === 'ta' && h.nameTa) || h.name}
+                        </button>
+                        {h.phone && (
+                          <a
+                            className="shrink-0 text-xs underline"
+                            href={`tel:${h.phone.split(/[;,]/)[0].replace(/[^\d+]/g, '')}`}
+                          >
+                            {t('Call')}
+                            <span className="sr-only"> {h.name}</span>
+                          </a>
+                        )}
+                        <span className="shrink-0 font-mono text-xs text-text-muted">
+                          {(h.metres! / 1000).toFixed(1)} km
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )
+            );
+          })
+        )}
+        {rows.length === 100 && (
+          <p className="text-xs text-text-muted">{t('Only the nearest 100 are listed.')}</p>
+        )}
+      </section>
+    </div>
   );
 }

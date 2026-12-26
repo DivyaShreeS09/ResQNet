@@ -1,3 +1,4 @@
+import { placeState } from '../../components/Place';
 import { useEffect, useRef, useState } from 'react';
 import { Building2, Play } from 'lucide-react';
 import * as gl from 'maplibre-gl';
@@ -90,7 +91,7 @@ export default function City3D() {
         const g = new gl.Map({
           container: el.current!,
           style: style(),
-          center: [VIEW[1][1], VIEW[1][2]],
+          center: [placeState().spot.lng, placeState().spot.lat],
           zoom: 15.6,
           pitch: 60,
           bearing: -25,
@@ -166,7 +167,7 @@ export default function City3D() {
         </label>
       </div>
       <div className="max-w-md">
-        <PlaceSearch near={{ lat: 13.05, lng: 80.24 }} onPick={x => fly(x.lng, x.lat)} />
+        <PlaceSearch near={placeState().spot} onPick={x => fly(x.lng, x.lat)} />
       </div>
       {ok === false && (
         <p role="alert" className="border border-warning/50 bg-warning/10 p-3 text-sm">

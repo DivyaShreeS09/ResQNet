@@ -3,7 +3,7 @@ import { SignJWT } from 'jose';
 import pg from 'pg';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { dbUrl, test } from './helpers';
+import { dbUrl, test, openPage } from './helpers';
 
 const AUTH = 'http://127.0.0.1:9999';
 const SECRET = 'local-dev-jwt-secret-change-me-0123456789';
@@ -42,7 +42,7 @@ async function signIn(page: Page, email: string) {
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Sign in' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('form').getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 }
 
@@ -80,8 +80,8 @@ test.describe('hydrology validation workspace (real acquired National Water Data
     const email = await makeUser('hydro-citizen');
     await signIn(page, email);
     await page.goto('/app/history/hydrology');
-    await expect(page.getByRole('main')).toContainText('Timeline'); // the public part of the section
-    await expect(page.getByRole('tab', { name: /River and rain gauges/ })).toHaveCount(0);
+    await expect(page.getByRole('main')).toContainText(/account|not available|sign in/i); // the address is known, the page is not theirs
+    await expect(page.getByRole('button', { name: 'River and rain gauges', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('hydrology-panel')).toHaveCount(0);
     const status = await page.evaluate(
       async () => (await fetch('/api/validation/hydrology/overview')).status,
@@ -122,11 +122,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
     }
     await page.reload();
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
-    await page
-      .getByRole('navigation', { name: 'Sections' })
-      .getByRole('button', { name: 'Hydrology and history' })
-      .click();
-    await page.getByRole('tab', { name: 'River and rain gauges' }).click();
+    await openPage(page, 'Hazard intelligence', 'River and rain gauges');
     const panel = page.getByTestId('hydrology-panel');
     await expect(panel).toBeVisible();
 
@@ -223,11 +219,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
       await c.end();
     }
     await page.reload();
-    await page
-      .getByRole('navigation', { name: 'Sections' })
-      .getByRole('button', { name: 'Hydrology and history' })
-      .click();
-    await page.getByRole('tab', { name: 'River and rain gauges' }).click();
+    await openPage(page, 'Hazard intelligence', 'River and rain gauges');
     const panel = page.getByTestId('hydrology-panel');
     await expect(panel).toBeVisible();
     external.length = 0; // the public /app map still loads online OpenStreetMap tiles (known limitation); only the workspace is held to the no-network rule

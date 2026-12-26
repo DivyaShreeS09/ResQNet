@@ -1,0 +1,209 @@
+import { useState } from 'react';
+import { ChevronDown, DatabaseZap, RefreshCw } from 'lucide-react';
+import { t, when } from '../../lib/i18n';
+import { useAuth } from '../../lib/auth';
+import { useGet, useListing } from '../../lib/useApi';
+import { btn, Head } from '../../components/ui';
+import { Waiting } from '../../components/OpenSource';
+import { KIND, type H } from '../../components/SourceHealth';
+import { LICENCE, type Src } from './DataCoverage';
+import {
+  LIVE_USE,
+  STATES,
+  stateOfLive,
+  stateOfRegistered,
+  twinOf,
+  WOULD_GIVE,
+  type State,
+} from '../../shared/sources';
+
+const DOT: Record<State, string> = {
+  working: 'bg-safe',
+  old: 'bg-warning',
+  idle: 'bg-text-muted',
+  failed: 'bg-critical',
+  past: 'bg-info',
+  permission: 'bg-warning',
+  blocked: 'bg-critical',
+  none: 'bg-text-muted',
+};
+interface Row {
+  key: string;
+  name: string;
+  owner: string;
+  url?: string | null;
+  state: State;
+  use: string;
+  kind: string;
+  last: string | null;
+  every: string;
+  licence: string;
+  limits: string;
+  more: string[];
+}
+/** The one list of every source: those that answer now, those that hold past records, and those that are missing. A registered source is not a working one, so they are counted apart. */
+export default function DataHealth() {
+  const { configError } = useAuth(),
+    [n, again] = useState(0),
+    [show, setShow] = useState<State | 'all'>('all'),
+    live = useGet<{ data: H[] }>(`/open/sources?v=${n}`),
+    reg = useListing<Src & { geographic_coverage?: string; temporal_coverage?: string | null }>('/sources');
+  const rows: Row[] = [
+    ...(live.value?.data ?? []).map(h => ({
+      key: h.key,
+      name: h.name,
+      owner: h.attribution ?? '',
+      url: h.url,
+      state: stateOfLive(h, Date.now()),
+      use: LIVE_USE[h.key] ?? '',
+      kind: KIND[h.kind] ?? h.kind,
+      last: h.lastSuccessAt,
+      every: h.everyMin < 60 ? t('{0} min', [h.everyMin]) : t('{0} h', [Math.round(h.everyMin / 60)]),
+      licence: h.licence,
+      limits: h.limits,
+      more: (reg.value?.data ?? []).filter(r => twinOf(r.name) === h.key).map(r => r.name),
+    })),
+    ...(reg.value?.data ?? [])
+      .filter(r => !live.value?.data.some(h => h.key === twinOf(r.name)))
+      .map(r => ({
+        key: r.id,
+        name: r.name,
+        owner: r.organisation,
+        url: r.website,
+        state: stateOfRegistered(r.access_status, r.licence),
+        use: WOULD_GIVE.find(([re]) => re.test(`${r.organisation} ${r.name}`))?.[1] ?? '',
+        kind: r.classification.startsWith('official')
+          ? 'Government source'
+          : 'Not an Indian government source',
+        last: null,
+        every: r.temporal_coverage ?? '–',
+        licence: t(LICENCE[r.licence] ?? r.licence),
+        limits: r.known_limitations ?? '',
+        more: [
+          ...(r.geographic_coverage ? [r.geographic_coverage] : []),
+          ...(r.access_verified_on ? [t('checked {0}', [String(r.access_verified_on).slice(0, 10)])] : []),
+          ...(r.licence_note ? [r.licence_note] : []),
+        ],
+      })),
+  ];
+  const count = (s: State) => rows.filter(r => r.state === s).length,
+    list = (Object.keys(STATES) as State[]).filter(s => show === 'all' || s === show);
+  return (
+    <div className="space-y-5" data-testid="source-health">
+      <section className="panel p-5">
+        <Head icon={DatabaseZap} title={t('In short')}>
+          <button className={btn} onClick={() => again(n + 1)}>
+            <RefreshCw size={13} aria-hidden className="inline" /> {t('Check again')}
+          </button>
+        </Head>
+        {!live.value && <Waiting s={live} what={t('Source list')} />}
+        {(live.value || reg.value) && (
+          <p className="max-w-prose text-sm" data-testid="health-short">
+            <b>
+              {t('{0} sources deliver data now or on request.', [
+                count('working') + count('old') + count('idle'),
+              ])}
+            </b>{' '}
+            {count('failed') > 0
+              ? t('{0} did not answer when last asked.', [count('failed')])
+              : live.value && t('None of them failed when last asked.')}{' '}
+            {t(
+              '{0} more hold past files only, {1} need permission or a key, {2} refuse automatic access and {3} offer no data feed we could find. No official warning, river gauge or dam feed is connected.',
+              [count('past'), count('permission'), count('blocked'), count('none')],
+            )}
+          </p>
+        )}
+        <p className="mt-2 text-sm">
+          {t('ResQNet server')}: <b>{configError ? t('No connection') : t('Server answers')}</b>
+        </p>
+      </section>
+      <div role="group" aria-label={t('Show')} className="flex flex-wrap gap-1.5">
+        {(['all', ...Object.keys(STATES)] as (State | 'all')[])
+          .filter(s => s === 'all' || count(s))
+          .map(s => (
+            <button
+              key={s}
+              aria-pressed={show === s}
+              onClick={() => setShow(s)}
+              className={`${btn} ${show === s ? 'border-brand! bg-brand/15!' : ''}`}
+            >
+              {s === 'all' ? t('All') : t(STATES[s][0])} ({s === 'all' ? rows.length : count(s)})
+            </button>
+          ))}
+      </div>
+      {reg.error && (
+        <p role="alert" className="text-sm">
+          {t('Could not load {0}: {1}. Nothing is substituted.', [t('Source registry'), reg.error])}
+        </p>
+      )}
+      {list.map(s => {
+        const own = rows.filter(r => r.state === s);
+        return (
+          own.length > 0 && (
+            <section key={s} aria-labelledby={`dh-${s}`} className="panel p-5">
+              <h2 id={`dh-${s}`} className="flex items-center gap-2 text-[15px] font-semibold">
+                <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${DOT[s]}`} />
+                {t(STATES[s][0])} ({own.length})
+              </h2>
+              <p className="mb-2 text-sm text-text-muted">{t(STATES[s][1])}</p>
+              <ul className="divide-y divide-op-border">
+                {own.map(r => (
+                  <li key={r.key}>
+                    <details className="group py-2 text-sm">
+                      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                        <ChevronDown
+                          size={14}
+                          aria-hidden
+                          className="shrink-0 self-center group-open:rotate-180"
+                        />
+                        <b className="min-w-0 basis-60 wrap-anywhere">{r.name}</b>
+                        <span className="min-w-0 grow basis-52 text-text-muted">{t(r.use)}</span>
+                        <span className="text-xs text-text-muted">
+                          {r.last ? t('last answer {0}', [when(r.last)]) : t(STATES[s][0])}
+                        </span>
+                      </summary>
+                      <dl className="mt-2 grid gap-x-6 gap-y-1 pl-6 text-xs sm:grid-cols-[10rem_1fr]">
+                        {(
+                          [
+                            [t('Provider'), r.owner],
+                            [t('Kind'), t(r.kind)],
+                            [r.last || s === 'idle' ? t('Refreshed every') : t('Period covered'), r.every],
+                            [t('Licence'), r.licence],
+                            [t('Known limits'), t(r.limits)],
+                            [t('More'), r.more.join(' · ')],
+                          ] as const
+                        )
+                          .filter(([, v]) => v)
+                          .map(([k, v]) => (
+                            <div key={k} className="contents">
+                              <dt className="text-text-muted">{k}</dt>
+                              <dd className="wrap-anywhere">{v}</dd>
+                            </div>
+                          ))}
+                        {r.url && (
+                          <div className="contents">
+                            <dt className="text-text-muted">{t('Website')}</dt>
+                            <dd>
+                              <a
+                                className="underline wrap-anywhere"
+                                href={r.url}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {r.url}
+                              </a>
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        );
+      })}
+    </div>
+  );
+}

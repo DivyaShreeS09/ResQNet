@@ -34,7 +34,7 @@ export const LICENCE: Record<string, string> = {
   permission_granted: 'Permission granted',
 };
 
-interface Src {
+export interface Src {
   id: string;
   organisation: string;
   name: string;
@@ -144,7 +144,6 @@ function useObject<T>(path: string) {
 export function PublicCoverage() {
   const { config } = useAuth();
   const cov = useObject<Coverage>('/coverage');
-  const sources = useListing<Src>('/sources');
   const evidence = useListing<Evidence>('/evidence');
   return (
     <div className="space-y-5">
@@ -253,77 +252,6 @@ export function PublicCoverage() {
                 </li>
               ))}
             </ul>
-          )}
-        </DataGate>
-      </section>
-      <section aria-labelledby="cv-s">
-        <h3 id="cv-s" className="mb-1 font-semibold">
-          {t('Source registry')}
-        </h3>
-        <DataGate label={t('Source registry')} state={sources}>
-          {rows => (
-            <div
-              tabIndex={0}
-              role="group"
-              aria-label={t('Table, scrolls sideways or down')}
-              className="overflow-x-auto"
-            >
-              <table className="w-full min-w-[40rem] text-left text-xs">
-                <caption className="mb-1 text-left text-text-muted">
-                  {t(
-                    'Candidate official sources and what was actually verified. "Website loads" is not dataset availability.',
-                  )}
-                </caption>
-                <thead>
-                  <tr className="border-b border-op-border">
-                    <th scope="col" className="py-1 pr-2">
-                      {t('Source')}
-                    </th>
-                    <th scope="col" className="pr-2">
-                      {t('Class')}
-                    </th>
-                    <th scope="col" className="pr-2">
-                      {t('Access')}
-                    </th>
-                    <th scope="col" className="pr-2">
-                      {t('Licence')}
-                    </th>
-                    <th scope="col">{t('Ingesting')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(s => (
-                    <tr key={s.id} className="border-b border-op-border/50 align-top">
-                      <td className="py-1 pr-2">
-                        <b>{s.organisation}</b>
-                        <br />
-                        {s.name}
-                        {s.access_verified_on ? (
-                          <>
-                            <br />
-                            <span className="text-text-muted">
-                              {t('checked {0}', [String(s.access_verified_on).slice(0, 10)])}
-                            </span>
-                          </>
-                        ) : null}
-                      </td>
-                      <td className="pr-2">{t(CLASS_LABEL[s.classification] ?? s.classification)}</td>
-                      <td className="pr-2">{t(ACCESS[s.access_status] ?? s.access_status)}</td>
-                      <td className="pr-2">
-                        {t(LICENCE[s.licence] ?? s.licence)}
-                        {s.licence_note ? (
-                          <>
-                            <br />
-                            <span className="text-text-muted">{s.licence_note}</span>
-                          </>
-                        ) : null}
-                      </td>
-                      <td>{s.enabled ? t('Enabled') : t('No (disabled)')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           )}
         </DataGate>
       </section>

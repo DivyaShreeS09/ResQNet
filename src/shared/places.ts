@@ -67,6 +67,11 @@ export const TOWNS: readonly [name: string, lat: number, lng: number][] = [
   ['Viluppuram', 11.9401, 79.4861],
   ['Virudhunagar', 9.568, 77.9624],
 ];
+/** Districts whose name differs from their head town. */
+export const DISTRICT: Record<string, string> = {
+  Nagercoil: 'Kanniyakumari',
+  Udhagamandalam: 'The Nilgiris',
+};
 /** Points on rivers for the modelled daily discharge. Each value is for a model square of about 5 km, not for a gauge. */
 export const RIVERS: readonly [river: string, place: string, lat: number, lng: number][] = [
   ['Adyar', 'Chennai', 13.02, 80.18],

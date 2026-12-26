@@ -30,6 +30,7 @@ const DRAPE: [string, string][] = [
 
 /** Real terrain and mapped places in 3D. Scenarios are drawn by a person and stay in the simulation store. */
 const City3D = lazy(() => import('./City3D'));
+const Flat2D = lazy(() => import('./Flat2D'));
 export default function TwinPanel() {
   const { may, config } = useAuth();
   const drills = may('simulation.access') && Boolean(config?.features.simulation);
@@ -84,8 +85,7 @@ export default function TwinPanel() {
           setReady(true);
         } catch (e) {
           setErr(
-            t('The 3D view cannot run in this browser ({0}).{1}', [
-              (e as Error).message,
+            t('The 3D view cannot run in this browser, so the same ground is shown as a flat map.{0}', [
               drills ? ` ${t('The scenario tools below still work.')}` : '',
             ]),
           );
@@ -159,7 +159,12 @@ export default function TwinPanel() {
           {err}
         </p>
       )}
-      <div className="relative border-y border-op-border">
+      {err && terrain && (
+        <Suspense fallback={<Wait what="flat map" />}>
+          <Flat2D terrain={terrain} />
+        </Suspense>
+      )}
+      <div className={err ? 'hidden' : 'relative border-y border-op-border'}>
         <div
           ref={el}
           role="application"

@@ -116,7 +116,7 @@ const KIT: [string, string[]][] = [
 const KEY = 'resqnet-kit';
 /** Numbers, steps, a household list kept on this device, and help nearby. Works without an account; the text also works offline. */
 export default function ReadyPanel() {
-  const [place, setPlace] = usePlace(),
+  const [place] = usePlace(),
     [g, setG] = useState('flood'),
     [have, setHave] = useState<string[]>(() => {
       try {
@@ -158,12 +158,12 @@ export default function ReadyPanel() {
           )}
         </p>
       </section>
-      <PlaceBar place={place} onChange={setPlace} />
+      <PlaceBar />
       <section className="panel p-5">
         <Head icon={MapPin} title={t('Help near this place')}>
           <button
             className={btn}
-            onClick={() => go(`/app/map?at=${place.lat.toFixed(5)},${place.lng.toFixed(5)}`)}
+            onClick={() => go(`/app/maps/map?at=${place.lat.toFixed(5)},${place.lng.toFixed(5)}`)}
           >
             {t('Open the map')}
           </button>

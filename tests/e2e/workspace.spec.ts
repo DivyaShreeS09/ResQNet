@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { hermetic, person, signIn, sql, test, type Person } from './helpers';
+import { chosen, hermetic, person, signIn, sql, test, type Person } from './helpers';
 
 // The features of the original ResQNet, used the way a person would. Areas, people and stock are invented and live only in this project's throw-away database.
 test.skip(!process.env.BASEMAP_DIR || !process.env.SCIENCE_DIR, 'BASEMAP_DIR and SCIENCE_DIR are not set');
@@ -60,6 +60,7 @@ test('citizens find ways to a hospital on real roads, avoid a place, and are nev
 }) => {
   const ext = await hermetic(page),
     bad = watch(page);
+  await chosen(page);
   await page.goto('/app/report');
   await expect(page.getByRole('link', { name: 'Emergency: 112' })).toHaveAttribute('href', 'tel:112');
   const e = page.getByTestId('route-engine');
@@ -94,6 +95,7 @@ test('the map view routes to a chosen point, measures a distance and shows scena
   page,
 }) => {
   const bad = watch(page);
+  await chosen(page);
   await signIn(page, chief);
   await page.goto('/app/map?at=13.06,80.25');
   await expect(page.getByTestId('map-local')).toBeVisible({ timeout: 20_000 });
@@ -307,10 +309,19 @@ test('fleet, shelters and hospitals keep what staff type in, with its time', asy
         )[0].s,
     )
     .toBe('en_route');
-  await b.getByRole('button', { name: 'Edit crew and equipment' }).click();
+  await b.getByRole('button', { name: 'Edit details' }).click();
   await b.getByLabel('Equipment, separated by commas').fill('rope, life jackets');
+  await b.getByLabel('People it carries').fill('8');
   await b.getByRole('button', { name: 'Save' }).click();
   await expect(b.getByText('life jackets', { exact: true })).toBeVisible();
+  expect(
+    (
+      await sql(
+        `SELECT details->>'carries' c FROM resources WHERE label='TEST rescue boats' AND area_id=$1`,
+        [north],
+      )
+    )[0].c,
+  ).toBe('8');
   await shot(page, 'fleet');
   await page.goto('/app/hospitals');
   const h = page
@@ -361,13 +372,15 @@ test('roles, citizen preview, guard, live updates and a dialog that works by key
   await expect(page.getByTestId('authority')).toHaveCount(0);
   await signIn(page, officer);
   const nav = page.getByRole('navigation', { name: 'Sections' });
-  await expect(nav.getByRole('button', { name: /^Incidents/ })).toBeVisible();
-  await expect(nav.getByRole('button', { name: /^Authority HQ/ })).toHaveCount(0);
-  await expect(nav.getByRole('button', { name: 'Simulations' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Response' }).click();
+  const pages = page.getByRole('navigation', { name: 'Pages of this workspace' });
+  await expect(pages.getByRole('button', { name: /^Incidents/ })).toBeVisible();
+  await expect(pages.getByRole('button', { name: /^Authority HQ/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Switch to citizen view' }).click();
-  await expect(nav.getByRole('button', { name: /^Incidents/ })).toHaveCount(0);
+  await expect(pages.getByRole('button', { name: /^Incidents/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Switch back to authority view' }).click();
-  await expect(nav.getByRole('button', { name: /^Incidents/ })).toBeVisible();
+  await nav.getByRole('button', { name: 'Response' }).click();
+  await expect(pages.getByRole('button', { name: /^Incidents/ })).toBeVisible();
   const p2 = await (await browser.newContext()).newPage();
   await signIn(p2, chief);
   await page.goto('/app');
@@ -515,6 +528,7 @@ test('ten minutes from a place is drawn as an estimate, never as a safe area; wi
   page,
 }) => {
   const bad = watch(page);
+  await chosen(page);
   await page.goto('/app/report');
   const e = page.getByTestId('route-engine');
   await expect(
@@ -570,7 +584,9 @@ test('ten minutes from a place is drawn as an estimate, never as a safe area; wi
     'An estimate, not a safe area. Flooding, closed roads and traffic are not known.',
   );
   // Which of the two is right depends on the places held; both are honest about what is not known.
-  await expect(r).toContainText(/Nobody has confirmed that they are open|Others may exist that are not on record/);
+  await expect(r).toContainText(
+    /Nobody has confirmed that they are open|Others may exist that are not on record/,
+  );
   expect(sent.minutes).toEqual([10]);
   expect((await r.innerText()).toLowerCase()).not.toMatch(/you are safe|safe zone|verified safe/);
   await shot(page, 'reach');
@@ -600,8 +616,8 @@ test('a dataset file is checked, stored as unverified, verified by a second pers
   );
   await signIn(page, officer);
   await page.goto('/app/data');
-  await expect(page.getByRole('tab', { name: 'Data coverage' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Import data' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Datasets and evidence', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Import data', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, first);
   await page.goto('/app/data/import');
@@ -665,4 +681,36 @@ test('a dataset file is checked, stored as unverified, verified by a second pers
   expect(await open()).toBe(false);
   expect([...bad, ...bad2]).toEqual([]);
   await b.context().close();
+});
+
+test('the chosen place stays the same on every page, and signing out removes what only staff may see', async ({
+  page,
+}) => {
+  await chosen(page, 11.0168, 76.9558, 'Coimbatore');
+  for (const p of ['/app', '/app/hazards/weather', '/app/prepare/hospitals', '/app/prepare/shelters']) {
+    await page.goto(p);
+    await expect(page.getByRole('main').getByText('Coimbatore').first(), p).toBeVisible();
+  }
+  await signIn(page, chief);
+  await page.goto('/app');
+  await expect(page.getByText('TEST family on a roof').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByText('TEST family on a roof')).toHaveCount(0);
+});
+
+test('without 3D the same ground is shown flat, with its limits', async ({ browser }, info) => {
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL }),
+    page = await c.newPage();
+  await page.addInitScript(() => {
+    const own = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) {
+      return /webgl/.test(k) ? null : (own as (...x: unknown[]) => unknown).call(this, k, ...a);
+    } as typeof own;
+  });
+  await page.goto('/app/maps/twin');
+  const flat = page.getByTestId('flat-terrain');
+  await expect(flat).toContainText('this is not a flood map', { timeout: 30_000 });
+  await expect(flat).toContainText(/Hospitals?: \d+ of \d+ on ground this low/);
+  await noOverflow(page);
+  await c.close();
 });

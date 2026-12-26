@@ -85,7 +85,7 @@
     position: relative;
     isolation: isolate;
     display: flex;
-    min-height: max(38rem, calc(100svh - 1.6rem));
+    min-height: min(34rem, calc(100svh - 1.6rem));
     flex-direction: column;
     overflow: hidden;
     background: light-dark(#e3f0f7, #071729);

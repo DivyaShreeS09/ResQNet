@@ -1,6 +1,16 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
+  Activity,
   Bell,
+  BookOpen,
+  ClipboardCheck,
+  DatabaseZap,
+  FileText,
+  LifeBuoy,
+  Scale,
+  Sun,
+  Tornado,
+  Wrench,
   Bot,
   BriefcaseMedical,
   CloudRain,
@@ -30,7 +40,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { nice, t, when } from '../lib/i18n';
-import { go, Tabs, usePath } from '../lib/router';
+import { go, usePath } from '../lib/router';
 import { emitLive, setLiveState, useLive, useLiveState, openStream } from '../lib/live';
 import { useGet, useListing } from '../lib/useApi';
 import { usePrefs } from '../lib/prefs';
@@ -56,24 +66,19 @@ import SensorsPanel from './panels/SensorsPanel';
 import SettingsPanel from './panels/SettingsPanel';
 import AdminPanel, { AuditPanel } from './panels/AdminPanel';
 import { PublicCoverage, AdminDataQuality } from './panels/DataCoverage';
-import {
-  Assistant,
-  Climate,
-  Events,
-  IntelNote,
-  Model,
-  Overview,
-  Records,
-  SatelliteStudies,
-} from './panels/IntelPanel';
+import { Assistant, Climate, Events, IntelNote, Model, Records, SatelliteStudies } from './panels/IntelPanel';
 import BriefPanel from './panels/BriefPanel';
 import Wait, { Guard } from '../components/Wait';
+import HazardRegister from './panels/HazardRegister';
 import ImportPanel from './panels/ImportPanel';
 import HydrologyPanel from './panels/HydrologyPanel';
 const TwinPanel = lazy(() => import('./panels/TwinPanel')); // the 3D library is only downloaded when this page is opened
 
+type Group =
+  'overview' | 'hazards' | 'maps' | 'prepare' | 'respond' | 'recover' | 'research' | 'data' | 'admin' | 'you';
 type Space = {
   key: string;
+  group: Group;
   label: string;
   icon: typeof User;
   show: boolean;
@@ -89,6 +94,9 @@ const WeatherPanel = lazy(() => import('./panels/WeatherPanel')),
   SatellitePanel = lazy(() => import('./panels/SatellitePanel')),
   TimelinePanel = lazy(() => import('./panels/TimelinePanel')),
   AnalysisPanel = lazy(() => import('./panels/AnalysisPanel')),
+  DataHealth = lazy(() => import('./panels/DataHealth')),
+  AfterPanel = lazy(() => import('./panels/AfterPanel')),
+  OutcomePanel = lazy(() => import('./panels/OutcomePanel')),
   ReadyPanel = lazy(() => import('./panels/ReadyPanel')),
   ResponsePlanner = lazy(() => import('./panels/PlanningPanels').then(m => ({ default: m.ResponsePlanner }))),
   CyclonePath = lazy(() => import('./panels/PlanningPanels').then(m => ({ default: m.CyclonePath }))),
@@ -101,7 +109,6 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
   const { me, may, signOut, config, loading, configError, token, asCitizen, setAsCitizen, isStaff } =
     useAuth();
   const path = usePath();
-  const here = path[1] ?? 'home';
   const main = useRef<HTMLElement>(null);
   const first = useRef(!entered);
   const [slim, setSlim] = useState(() => {
@@ -163,21 +170,21 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       kind: t('Official alert'),
       title: `${a.event ?? ''}: ${a.headline ?? ''}`,
       at: a.sentAt,
-      to: '/app/map',
+      to: '/app/maps/map',
     })),
     ...critical.map(i => ({
       id: `i${i.id}`,
       kind: t('Critical incident'),
       title: `#${i.number} ${i.title}`,
       at: i.createdAt,
-      to: `/app/operations/incidents?id=${i.id}`,
+      to: `/app/respond/incidents?id=${i.id}`,
     })),
     ...posts.slice(0, 5).map(n => ({
       id: `n${n.id}`,
       kind: t('Notification'),
       title: n.title,
       at: n.createdAt,
-      to: '/app/operations/notifications',
+      to: '/app/respond/notices',
     })),
   ];
   const unseen = news.filter(n => !seen.includes(n.id)),
@@ -199,65 +206,24 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
     ) : (
       openly(x)
     );
-  const command: Space[] = [
+  const pages: Space[] = [
     {
       key: 'home',
-      sub: t('Situation, stock and analysis for the areas you may see'),
-      art: 'contour',
-      label: t('Command Centre'),
+      group: 'overview',
+      label: t('Overview'),
+      sub: t('What is expected, what is known and what to do for your place'),
       icon: LayoutDashboard,
+      art: 'contour',
       show: true,
       page: () => <HomePanel sum={sum} tick={tick} />,
     },
     {
-      key: 'cascading',
-      sub: t('Follow one failure through power, roads, hospitals and relief'),
-      art: 'network',
-      accent: 'var(--color-gold)',
-      label: t('Cascading AI'),
-      icon: Zap,
-      show: drills,
-      staff: true,
-      page: () => <CascadePanel />,
-    },
-    {
-      key: 'operations',
-      sub: t('Every report, decision and assignment, kept with its history'),
-      art: 'sheet',
-      accent: 'var(--color-critical)',
-      label: t('Incidents'),
-      icon: ShieldAlert,
-      show: may('incidents.read') || may('reports.read') || may('notifications.read'),
-      staff: true,
-      badge: open,
-      page: () => (
-        <Tabs
-          base="operations"
-          label={t('Incidents')}
-          tabs={[
-            ['incidents', t('Incident list'), () => <IncidentsPanel />, may('incidents.read')],
-            ['reports', t('Reports queue'), () => <TriageQueue />, may('reports.read')],
-            ['recovery', t('Recovery'), () => <RecoveryPanel />, may('incidents.read')],
-            ['notifications', t('Notifications'), () => <NotificationsPanel />, may('notifications.read')],
-          ]}
-        />
-      ),
-    },
-    {
-      key: 'map',
-      sub: t('Layers, routes and records on one map of Tamil Nadu'),
-      art: 'route',
-      label: t('Map View'),
-      icon: MapIcon,
-      show: true,
-      page: () => <MapPanel />,
-    },
-    {
       key: 'weather',
-      sub: t('Weather now, the week ahead, past years, rivers and sea'),
-      art: 'waves',
-      label: t('Weather'),
+      group: 'hazards',
+      label: t('Weather and outlook'),
+      sub: t('Weather now, the week ahead, and how far each forecast can be trusted'),
       icon: CloudRain,
+      art: 'waves',
       show: true,
       page: () => (
         <Later>
@@ -266,290 +232,539 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       ),
     },
     {
-      key: 'resources',
-      sub: t('Boats, pumps, supplies and centres, as staff last entered them'),
-      art: 'grid',
-      accent: 'var(--color-safe)',
-      label: t('Resources'),
-      icon: Truck,
-      show: may('resources.read') || may('facilities.read_detail'),
-      staff: true,
+      key: 'register',
+      group: 'hazards',
+      label: t('What can be forecast'),
+      sub: t('Hazard by hazard: what is forecast, what is only watched, what is not known'),
+      icon: ShieldAlert,
+      art: 'sheet',
+      show: true,
+      page: () => <HazardRegister />,
+    },
+    {
+      key: 'timeline',
+      group: 'hazards',
+      label: t('Past disasters'),
+      sub: t('Cyclones, earthquakes and floods on record, with the weather of those days'),
+      icon: Waves,
+      art: 'waves',
+      show: true,
       page: () => (
-        <Tabs
-          base="resources"
-          label={t('Resources')}
-          tabs={[
-            ['fleet', t('Fleet and supplies'), () => <FleetPanel />, may('resources.read')],
-            ['inventory', t('Inventory'), () => <ResourcesPanel />, may('resources.read')],
-            [
-              'allocation',
-              t('Stock and needs'),
-              () => (
-                <Later>
-                  <Allocation />
-                </Later>
-              ),
-              may('resources.read') && may('incidents.read'),
-            ],
-            [
-              'centres',
-              t('Relief centres and facilities'),
-              () => <FacilitiesPanel />,
-              may('facilities.read_detail'),
-            ],
-          ]}
-        />
+        <Later>
+          <TimelinePanel />
+        </Later>
+      ),
+    },
+    {
+      key: 'events',
+      group: 'hazards',
+      label: t('Event studies'),
+      sub: t('Documented past events with their sources'),
+      icon: FileText,
+      art: 'sheet',
+      show: intel,
+      page: () => openly(<Events />),
+    },
+    {
+      key: 'records',
+      group: 'hazards',
+      label: t('Hazard records'),
+      sub: t('Catalogues of storms, earthquakes, fires and tsunamis'),
+      icon: Database,
+      art: 'sheet',
+      show: intel,
+      page: () => openly(<Records />),
+    },
+    {
+      key: 'climate',
+      group: 'hazards',
+      label: t('Heat and rain by year'),
+      sub: t('How hot and how wet past years were'),
+      icon: Sun,
+      art: 'waves',
+      show: intel,
+      page: () => openly(<Climate />),
+    },
+    {
+      key: 'hydrology',
+      group: 'hazards',
+      label: t('River and rain gauges'),
+      sub: t('Past gauge readings and how complete they are. Not live.'),
+      icon: Waves,
+      art: 'waves',
+      show: hydro,
+      page: () => <HydrologyPanel />,
+    },
+    {
+      key: 'map',
+      group: 'maps',
+      label: t('Map and routes'),
+      sub: t('Places, layers and routes for all of Tamil Nadu'),
+      icon: MapIcon,
+      art: 'route',
+      show: true,
+      page: () => <MapPanel />,
+    },
+    {
+      key: 'satellite',
+      group: 'maps',
+      label: t('Satellite pictures'),
+      sub: t('Dated pictures of any place in Tamil Nadu, with water and plant maps'),
+      icon: Satellite,
+      art: 'orbit',
+      show: true,
+      page: () => (
+        <Later>
+          <SatellitePanel />
+        </Later>
+      ),
+    },
+    {
+      key: 'twin',
+      group: 'maps',
+      label: t('Terrain in 3D'),
+      sub: t('Ground heights and mapped places around Chennai'),
+      icon: Mountain,
+      art: 'relief',
+      show: true,
+      page: () => (
+        <Later>
+          <TwinPanel />
+        </Later>
+      ),
+    },
+    {
+      key: 'water',
+      group: 'maps',
+      label: t('Water from space'),
+      sub: t('Radar and optical studies of open water'),
+      icon: Satellite,
+      art: 'orbit',
+      show: intel,
+      page: () => openly(<SatelliteStudies />),
+    },
+    {
+      key: 'ready',
+      group: 'prepare',
+      label: t('Be ready'),
+      sub: t('Who to call, what to do and what to pack'),
+      icon: ClipboardCheck,
+      art: 'relief',
+      show: true,
+      page: () => (
+        <Later>
+          <ReadyPanel />
+        </Later>
       ),
     },
     {
       key: 'shelters',
-      sub: t('Relief centres, free places and the way there'),
-      art: 'relief',
-      accent: 'var(--color-safe)',
-      label: t('Shelters'),
+      group: 'prepare',
+      label: t('Relief centres'),
+      sub: t('Relief centres on record and the way there'),
       icon: House,
+      art: 'relief',
       show: true,
       page: () => <CarePanel kind="shelter" />,
     },
     {
       key: 'hospitals',
-      sub: t('Beds as reported, mapped hospitals and the way there'),
-      art: 'pulse',
-      accent: 'var(--color-critical)',
+      group: 'prepare',
       label: t('Hospitals'),
+      sub: t('Hospitals near your place, sorted by what is known about them'),
       icon: BriefcaseMedical,
+      art: 'pulse',
       show: true,
       page: () => <CarePanel kind="hospital" />,
     },
     {
+      key: 'report',
+      group: 'respond',
+      label: t('Report an incident'),
+      sub: t('Report an incident, find a route, follow your report'),
+      icon: MessageSquare,
+      art: 'route',
+      show: true,
+      page: () => <CitizenPortal />,
+    },
+    {
+      key: 'mine',
+      group: 'respond',
+      label: t('My reports'),
+      sub: t('Reports sent from this account and what became of them'),
+      icon: MessageSquare,
+      art: 'sheet',
+      show: Boolean(me),
+      page: () => <MyReports />,
+    },
+    {
+      key: 'incidents',
+      group: 'respond',
+      label: t('Incidents'),
+      sub: t('Every decision and assignment, kept with its history'),
+      icon: ShieldAlert,
+      art: 'sheet',
+      show: may('incidents.read'),
+      staff: true,
+      accent: 'var(--color-critical)',
+      badge: open,
+      page: () => <IncidentsPanel />,
+    },
+    {
+      key: 'queue',
+      group: 'respond',
+      label: t('Reports to check'),
+      sub: t('Citizen reports that wait for a person to read them'),
+      icon: FileText,
+      art: 'sheet',
+      show: may('reports.read'),
+      staff: true,
+      page: () => <TriageQueue />,
+    },
+    {
       key: 'authority',
-      sub: t('Three agents gather, plan and check. A person decides.'),
-      art: 'network',
+      group: 'respond',
       label: t('Authority HQ'),
+      sub: t('Three agents gather, plan and check. A person decides.'),
       icon: Cpu,
+      art: 'network',
       show: may('ai.use'),
       staff: true,
       badge: sum?.unassigned,
       page: () => <AuthorityPanel />,
     },
     {
-      key: 'simulation',
-      sub: t('What-if runs on real terrain. Never a forecast.'),
-      art: 'waves',
-      accent: 'var(--color-gold)',
-      label: t('Simulations'),
-      icon: SlidersHorizontal,
+      key: 'fleet',
+      group: 'respond',
+      label: t('Teams and supplies'),
+      sub: t('Vehicles, people, pumps, boats and supplies, as staff last entered them'),
+      icon: Truck,
+      art: 'grid',
+      show: may('resources.read'),
+      staff: true,
+      accent: 'var(--color-safe)',
+      page: () => <FleetPanel />,
+    },
+    {
+      key: 'inventory',
+      group: 'respond',
+      label: t('Stock list'),
+      sub: t('Every stock record, to add and correct'),
+      icon: Truck,
+      art: 'grid',
+      show: may('resources.read'),
+      staff: true,
+      accent: 'var(--color-safe)',
+      page: () => <ResourcesPanel />,
+    },
+    {
+      key: 'allocation',
+      group: 'respond',
+      label: t('Stock and needs'),
+      sub: t('What incidents need beside what is in stock'),
+      icon: Truck,
+      art: 'grid',
+      show: may('resources.read') && may('incidents.read'),
+      staff: true,
+      accent: 'var(--color-safe)',
+      page: () => (
+        <Later>
+          <Allocation />
+        </Later>
+      ),
+    },
+    {
+      key: 'centres',
+      group: 'respond',
+      label: t('Centres and facilities'),
+      sub: t('Add relief centres and update free places'),
+      icon: House,
+      art: 'relief',
+      show: may('facilities.read_detail'),
+      staff: true,
+      accent: 'var(--color-safe)',
+      page: () => <FacilitiesPanel />,
+    },
+    {
+      key: 'notices',
+      group: 'respond',
+      label: t('Notices'),
+      sub: t('Notices written for staff of your areas'),
+      icon: Bell,
+      art: 'sheet',
+      show: may('notifications.read'),
+      staff: true,
+      page: () => <NotificationsPanel />,
+    },
+    {
+      key: 'after',
+      group: 'recover',
+      label: t('After a disaster'),
+      sub: t('Going home safely, records to keep and who helps'),
+      icon: LifeBuoy,
+      art: 'relief',
+      show: true,
+      page: () => (
+        <Later>
+          <AfterPanel />
+        </Later>
+      ),
+    },
+    {
+      key: 'needs',
+      group: 'recover',
+      label: t('Needs and repairs'),
+      sub: t('What is still needed and what has to be put back'),
+      icon: Wrench,
+      art: 'grid',
+      show: may('incidents.read'),
+      staff: true,
+      page: () => <RecoveryPanel />,
+    },
+    {
+      key: 'outcomes',
+      group: 'recover',
+      label: t('Forecast and outcome'),
+      sub: t('What was forecast before the day, beside what was measured after it'),
+      icon: Scale,
+      art: 'pulse',
+      show: true,
+      page: () => (
+        <Later>
+          <OutcomePanel />
+        </Later>
+      ),
+    },
+    {
+      key: 'agents',
+      group: 'research',
+      label: t('Ask the agents'),
+      sub: t('Agents that read weather, map, history and stock for one place'),
+      icon: Bot,
+      art: 'orbit',
+      show: true,
+      page: () => (
+        <Later>
+          <AnalysisPanel />
+        </Later>
+      ),
+    },
+    {
+      key: 'ask',
+      group: 'research',
+      label: t('Ask past records'),
+      sub: t('Answers from stored past records, with their sources'),
+      icon: Bot,
+      art: 'orbit',
+      show: intel,
+      page: () => note(<Assistant />),
+    },
+    {
+      key: 'brief',
+      group: 'research',
+      label: t('Incident summary'),
+      sub: t('A draft summary of open incidents for a person to check'),
+      icon: FileText,
+      art: 'sheet',
+      show: may('ai.use'),
+      staff: true,
+      page: () => <BriefPanel />,
+    },
+    {
+      key: 'cascading',
+      group: 'research',
+      label: t('Chain effects'),
+      sub: t('Follow one failure through power, roads, hospitals and relief'),
+      icon: Zap,
+      art: 'network',
       show: drills,
       staff: true,
+      accent: 'var(--color-gold)',
+      page: () => <CascadePanel />,
+    },
+    {
+      key: 'simulation',
+      group: 'research',
+      label: t('Rain and flood scenario'),
+      sub: t('What-if runs on real terrain. Never a forecast.'),
+      icon: SlidersHorizontal,
+      art: 'waves',
+      show: drills,
+      staff: true,
+      accent: 'var(--color-gold)',
+      page: () => <SimulationPanel />,
+    },
+    {
+      key: 'response',
+      group: 'research',
+      label: t('Rescue scenario'),
+      sub: t('Where shelters, teams and supplies would be needed in a scenario'),
+      icon: SlidersHorizontal,
+      art: 'grid',
+      show: drills,
+      staff: true,
+      accent: 'var(--color-gold)',
       page: () => (
-        <Tabs
-          base="simulation"
-          label={t('Simulations')}
-          tabs={[
-            ['engine', t('Simulation engine'), () => <SimulationPanel />],
-            [
-              'response',
-              t('Shelters, rescue and supplies'),
-              () => (
-                <Later>
-                  <ResponsePlanner />
-                </Later>
-              ),
-            ],
-            [
-              'cyclone',
-              t('Cyclone path'),
-              () => (
-                <Later>
-                  <CyclonePath />
-                </Later>
-              ),
-            ],
-            ['knowledge', t('Decision knowledge base'), () => <KnowledgeBase />, intel],
-          ]}
-        />
+        <Later>
+          <ResponsePlanner />
+        </Later>
       ),
     },
     {
-      key: 'report',
-      sub: t('Report an incident, find a route, follow your report'),
-      art: 'route',
-      accent: 'var(--color-safe)',
-      label: t('Reports'),
-      icon: MessageSquare,
-      show: true,
+      key: 'cyclone',
+      group: 'research',
+      label: t('Cyclone scenario'),
+      sub: t('Wind along a past or invented cyclone path'),
+      icon: Tornado,
+      art: 'waves',
+      show: drills,
+      staff: true,
+      accent: 'var(--color-gold)',
       page: () => (
-        <Tabs
-          base="report"
-          label={t('Reports')}
-          tabs={[
-            ['new', t('Citizen portal'), () => <CitizenPortal />],
-            [
-              'ready',
-              t('Be ready'),
-              () => (
-                <Later>
-                  <ReadyPanel />
-                </Later>
-              ),
-            ],
-            ['mine', t('My reports'), () => <MyReports />, Boolean(me)],
-          ]}
-        />
+        <Later>
+          <CyclonePath />
+        </Later>
       ),
     },
     {
-      key: 'settings',
-      sub: t('Language, colours, updates and offline copy'),
+      key: 'knowledge',
+      group: 'research',
+      label: t('Decision knowledge base'),
+      sub: t('Past events matched with a scenario by open rules'),
+      icon: BookOpen,
       art: 'sheet',
-      label: t('Settings'),
-      icon: Settings,
-      show: true,
-      page: () => <SettingsPanel />,
+      show: drills && intel,
+      staff: true,
+      accent: 'var(--color-gold)',
+      page: () => <KnowledgeBase />,
     },
-  ];
-  const research: Space[] = [
     {
-      key: 'twin',
-      sub: t('Real terrain and mapped places in three dimensions'),
-      art: 'relief',
-      label: t('3D digital twin'),
-      icon: Mountain,
+      key: 'model',
+      group: 'research',
+      label: t('Model study'),
+      sub: t('A flood-mapping model, tested and explained'),
+      icon: Cpu,
+      art: 'network',
+      show: intel,
+      page: () => note(<Model />),
+    },
+    {
+      key: 'health',
+      group: 'data',
+      label: t('Data sources'),
+      sub: t('Which sources work now, which hold past records and which are missing'),
+      icon: DatabaseZap,
+      art: 'pulse',
       show: true,
       page: () => (
-        <Suspense fallback={<p role="status">{t('Loading the 3D view…')}</p>}>
-          <TwinPanel />
-        </Suspense>
+        <Later>
+          <DataHealth />
+        </Later>
       ),
     },
     {
-      key: 'analytics',
-      sub: t('What is connected, what is on record and what is not'),
-      art: 'pulse',
-      label: t('Sensors and analytics'),
+      key: 'coverage',
+      group: 'data',
+      label: t('Datasets and evidence'),
+      sub: t('Every dataset found, how far it got and what limits it'),
+      icon: Database,
+      art: 'sheet',
+      show: true,
+      page: () => <PublicCoverage />,
+    },
+    {
+      key: 'sensors',
+      group: 'data',
+      label: t('Sensors and services'),
+      sub: t('What is measured, what is only designed, and which services run'),
       icon: Radio,
+      art: 'pulse',
       show: true,
       page: () => <SensorsPanel />,
     },
     {
-      key: 'history',
-      sub: t('Past events, gauges, hazard records and climate'),
-      art: 'waves',
-      label: t('Hydrology and history'),
-      icon: Waves,
-      show: true,
-      page: () => (
-        <Tabs
-          base="history"
-          label={t('Hydrology and history')}
-          tabs={[
-            [
-              'timeline',
-              t('Timeline'),
-              () => (
-                <Later>
-                  <TimelinePanel />
-                </Later>
-              ),
-            ],
-            ['events', t('Past events'), () => openly(<Events />), intel],
-            ['hydrology', t('River and rain gauges'), () => <HydrologyPanel />, hydro],
-            ['records', t('Hazard records'), () => openly(<Records />), intel],
-            ['climate', t('Heat and rain'), () => openly(<Climate />), intel],
-          ]}
-        />
-      ),
-    },
-    {
-      key: 'satellite',
-      sub: t('Dated pictures of any place in Tamil Nadu, with water and plant maps'),
-      art: 'orbit',
-      accent: 'var(--color-gold)',
-      label: t('Satellite'),
-      icon: Satellite,
-      show: true,
-      page: () => (
-        <Tabs
-          base="satellite"
-          label={t('Satellite')}
-          tabs={[
-            [
-              'pictures',
-              t('Dated pictures'),
-              () => (
-                <Later>
-                  <SatellitePanel />
-                </Later>
-              ),
-            ],
-            ['studies', t('Water from space'), () => openly(<SatelliteStudies />), intel],
-            ['model', t('Model study'), () => note(<Model />), intel],
-          ]}
-        />
-      ),
-    },
-    {
-      key: 'assistant',
-      sub: t('Answers and summaries that cite stored records'),
-      art: 'orbit',
-      label: t('Assistant'),
-      icon: Bot,
-      show: true,
-      page: () => (
-        <Tabs
-          base="assistant"
-          label={t('Assistant')}
-          tabs={[
-            [
-              'agents',
-              t('Ask the agents'),
-              () => (
-                <Later>
-                  <AnalysisPanel />
-                </Later>
-              ),
-            ],
-            ['ask', t('Ask the evidence'), () => note(<Assistant />), intel],
-            ['brief', t('Incident summary'), () => <BriefPanel />, may('ai.use')],
-          ]}
-        />
-      ),
-    },
-    {
-      key: 'data',
-      sub: t('Sources, quality, people and audit history'),
+      key: 'quality',
+      group: 'data',
+      label: t('Data quality'),
+      sub: t('Rejected records, open problems and coverage'),
+      icon: Activity,
       art: 'sheet',
-      label: t('Data and administration'),
+      show: may('datasources.manage'),
+      staff: true,
+      page: () => <AdminDataQuality />,
+    },
+    {
+      key: 'import',
+      group: 'data',
+      label: t('Import data'),
+      sub: t('Check a file first, then load it'),
       icon: Database,
-      show: true,
-      page: () => (
-        <Tabs
-          base="data"
-          label={t('Data and administration')}
-          tabs={[
-            ['coverage', t('Data coverage'), () => <PublicCoverage />],
-            ['hazards', t('Hazard register'), () => openly(<Overview />), intel],
-            ['quality', t('Data quality'), () => <AdminDataQuality />, may('datasources.manage')],
-            ['import', t('Import data'), () => <ImportPanel />, may('data.import')],
-            ['admin', t('People and areas'), () => <AdminPanel />, may('users.manage')],
-            ['audit', t('Audit history'), () => <AuditPanel />, may('audit.read')],
-          ]}
-        />
-      ),
+      art: 'sheet',
+      show: may('data.import'),
+      staff: true,
+      page: () => <ImportPanel />,
+    },
+    {
+      key: 'people',
+      group: 'admin',
+      label: t('People and areas'),
+      sub: t('Accounts, roles and areas'),
+      icon: User,
+      art: 'sheet',
+      show: may('users.manage'),
+      staff: true,
+      page: () => <AdminPanel />,
+    },
+    {
+      key: 'audit',
+      group: 'admin',
+      label: t('Audit history'),
+      sub: t('Who did what, and when'),
+      icon: FileText,
+      art: 'sheet',
+      show: may('audit.read'),
+      staff: true,
+      page: () => <AuditPanel />,
     },
     {
       key: 'account',
-      sub: t('Your sign-in and your roles'),
-      art: 'contour',
+      group: 'you',
       label: me ? t('Account') : t('Sign in'),
+      sub: t('Your sign-in and your roles'),
       icon: User,
+      art: 'contour',
       show: true,
       page: () => (me ? <AccountPanel /> : <AuthPanel />),
     },
+    {
+      key: 'settings',
+      group: 'you',
+      label: t('Settings'),
+      sub: t('Language, colours, updates and offline copy'),
+      icon: Settings,
+      art: 'sheet',
+      show: true,
+      page: () => <SettingsPanel />,
+    },
   ];
-  const all = [...command, ...research];
-  const cur = all.find(s => s.key === here && s.show),
-    hidden = all.find(s => s.key === here && !s.show);
+  const GROUPS: [Group, string, typeof User][] = [
+    ['overview', t('Overview'), LayoutDashboard],
+    ['hazards', t('Hazard intelligence'), CloudRain],
+    ['maps', t('Maps and Earth observation'), MapIcon],
+    ['prepare', t('Preparedness'), ClipboardCheck],
+    ['respond', t('Response'), ShieldAlert],
+    ['recover', t('Recovery'), LifeBuoy],
+    ['research', t('Research and AI'), Bot],
+    ['data', t('Data and system health'), DatabaseZap],
+    ['admin', t('Administration'), Landmark],
+    ['you', me ? t('Account and settings') : t('Sign in and settings'), User],
+  ];
+  const all = pages,
+    group = (GROUPS.find(g => g[0] === path[1])?.[0] ?? 'overview') as Group,
+    inGroup = pages.filter(p => p.group === group && p.show),
+    here = path[2] ?? inGroup[0]?.key ?? 'home';
+  const cur = all.find(s => s.key === here && s.group === group && s.show),
+    hidden = all.find(s => s.key === here && s.group === group && !s.show);
   const title = cur?.label ?? t('Page not available'),
     staffView = isStaff && !asCitizen;
   useEffect(() => {
@@ -557,7 +772,9 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
   }, [title]);
   useEffect(() => {
     // a new page starts at its top, for the eye and for a screen reader; the first load keeps the browser's own focus
-    document.querySelector('nav [aria-current=page]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    document
+      .querySelectorAll('nav [aria-current=page]')
+      .forEach(e => e.scrollIntoView({ block: 'nearest', inline: 'center' }));
     setBell(false);
     if (first.current) {
       first.current = false;
@@ -567,40 +784,43 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
     main.current?.focus({ preventScroll: true });
   }, [here]);
   const Side = slim ? PanelLeftOpen : PanelLeftClose;
-  const item = (s: Space) => (
-    <button
-      key={s.key}
-      onClick={() => go(s.key === 'home' ? '/app' : `/app/${s.key}`)}
-      aria-current={here === s.key ? 'page' : undefined}
-      title={slim ? s.label : undefined}
-      className={`relative flex min-h-10 shrink-0 items-center gap-3 rounded-md px-3 text-left text-[13px] font-medium -outline-offset-2 lg:min-h-9 ${slim ? 'lg:justify-center lg:px-0' : ''} ${here === s.key ? 'bg-brand/15 font-semibold text-text shadow-[inset_3px_0_0_var(--color-brand)]' : 'text-text-muted hover:bg-surface-2 hover:text-text'}`}
-    >
-      <s.icon size={18} aria-hidden className={`shrink-0 ${here === s.key ? 'text-brand' : ''}`} />
-      <span
-        className={`grow whitespace-nowrap lg:whitespace-normal lg:leading-snug ${slim ? 'lg:sr-only' : ''}`}
-      >
-        {s.label}
-      </span>
-      {Boolean(s.badge) && (
-        <span
-          aria-label={
-            s.key === 'authority' ? t('{0} open with nobody assigned', [s.badge]) : t('{0} open', [s.badge])
-          }
-          className={`border border-brand/50 bg-surface px-1.5 font-mono text-[11px] text-brand ${slim ? 'lg:absolute lg:right-0.5 lg:top-0.5 lg:px-1 lg:text-[10px]' : ''}`}
+  const to = (p: Space) => (p.group === 'overview' ? '/app' : `/app/${p.group}/${p.key}`);
+  const item = ([g, label, Icon]: (typeof GROUPS)[number]) => {
+    const own = pages.filter(p => p.group === g && p.show),
+      badge = own.reduce((n, p) => n + (p.badge ?? 0), 0);
+    return (
+      own.length > 0 && (
+        <button
+          key={g}
+          onClick={() => go(to(own[0]))}
+          aria-current={g === group ? 'page' : undefined}
+          title={slim ? label : undefined}
+          className={`relative flex min-h-11 shrink-0 items-center gap-3 rounded-md px-3 text-left text-[13px] font-medium -outline-offset-2 ${slim ? 'lg:justify-center lg:px-0' : ''} ${g === group ? 'bg-brand/15 font-semibold text-text shadow-[inset_3px_0_0_var(--color-brand)]' : 'text-text-muted hover:bg-surface-2 hover:text-text'}`}
         >
-          {s.badge}
-        </span>
-      )}
-    </button>
-  );
+          <Icon size={18} aria-hidden className={`shrink-0 ${g === group ? 'text-brand' : ''}`} />
+          <span
+            className={`grow whitespace-nowrap lg:whitespace-normal lg:leading-snug ${slim ? 'lg:sr-only' : ''}`}
+          >
+            {label}
+          </span>
+          {badge > 0 && (
+            <span
+              aria-label={t('{0} open', [badge])}
+              className={`border border-brand/50 bg-surface px-1.5 font-mono text-[11px] text-brand ${slim ? 'lg:absolute lg:right-0.5 lg:top-0.5 lg:px-1 lg:text-[10px]' : ''}`}
+            >
+              {badge}
+            </span>
+          )}
+        </button>
+      )
+    );
+  };
   const found = {
-    pages: all
-      .filter(s => s.show)
-      .map(s => ({ label: s.label, kind: t('page'), to: s.key === 'home' ? '/app' : `/app/${s.key}` })),
+    pages: all.filter(s => s.show).map(s => ({ label: s.label, kind: t('page'), to: to(s) })),
     cases: cases.map(i => ({
       label: `#${i.number} ${i.title}`,
       kind: 'incident',
-      to: `/app/operations/incidents?id=${i.id}`,
+      to: `/app/respond/incidents?id=${i.id}`,
     })),
   };
   const Light = ({ on, children }: { on: boolean | null; children: React.ReactNode }) => (
@@ -651,13 +871,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           aria-label={t('Sections')}
           className="flex gap-1 overflow-x-auto border-y border-op-border p-1.5 [scrollbar-width:thin] lg:min-h-0 lg:grow lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:border-0 lg:p-3"
         >
-          {command.filter(s => s.show).map(item)}
-          <p
-            className={`hidden px-3 pb-1 pt-5 text-[11px] font-semibold text-text-muted ${slim ? 'lg:sr-only' : 'lg:block'}`}
-          >
-            {t('Research and records')}
-          </p>
-          {research.filter(s => s.show).map(item)}
+          {GROUPS.map(item)}
         </nav>
         <section aria-label={t('Account')} className="hidden border-t border-op-border p-3 lg:block">
           {!slim && (
@@ -726,7 +940,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           <GlobalSearch pages={found.pages} incidents={found.cases} />
           {critical.length > 0 && (
             <button
-              onClick={() => go('/app/operations/incidents')}
+              onClick={() => go('/app/respond/incidents')}
               className="hidden min-h-9 items-center gap-2 border border-critical/60 bg-critical/10 px-3 text-xs xl:flex"
             >
               <TriangleAlert size={14} aria-hidden className="text-critical" />
@@ -865,7 +1079,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
             </button>
           ) : (
             !me && (
-              <button className={`${btn} min-h-8! py-0.5!`} onClick={() => go('/app/account')}>
+              <button className={`${btn} min-h-8! py-0.5!`} onClick={() => go('/app/you/account')}>
                 {t('Authority sign-in')}
               </button>
             )
@@ -905,15 +1119,37 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
               accent={cur.accent}
             />
           )}
+          {!loading && cur && inGroup.length > 1 && (
+            <nav
+              aria-label={t('Pages of this workspace')}
+              className="flex gap-1 overflow-x-auto border-b border-op-border bg-surface px-4 [scrollbar-width:thin] lg:flex-wrap lg:px-6"
+            >
+              {inGroup.map(p => (
+                <button
+                  key={p.key}
+                  onClick={() => go(to(p))}
+                  aria-current={p.key === here ? 'page' : undefined}
+                  className={`-mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm -outline-offset-2 ${p.key === here ? 'border-brand font-semibold text-text' : 'border-transparent text-text-muted hover:text-text'}`}
+                >
+                  {p.label}
+                  {Boolean(p.badge) && (
+                    <span className="ml-1.5 border border-brand/50 px-1 font-mono text-[11px] text-brand">
+                      {p.badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          )}
           <div className={here === 'map' || here === 'twin' ? '' : 'px-4 py-5 lg:px-6'}>
             {(loading || configError || !cur) && <h1 className="sr-only">{title}</h1>}
             {loading ? (
               <Wait what="settings and sign-in" className="p-4" />
-            ) : configError && cur && (here === 'map' || here === 'twin' || path[2] === 'ready') ? (
+            ) : configError && cur && (here === 'map' || here === 'twin' || here === 'ready') ? (
               <>
                 <p
                   role="alert"
-                  className={`border border-critical/50 bg-critical/10 p-3 ${here === 'report' ? 'mb-4' : 'm-4'}`}
+                  className={`border border-critical/50 bg-critical/10 p-3 ${here === 'ready' ? 'mb-4' : 'm-4'}`}
                 >
                   {t(
                     'Could not reach the server. This is the copy kept on this device; nothing on it is current. Reports can be written on the Reports page and are kept until they can be sent.',
@@ -947,10 +1183,10 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
                   {t('Citizens can use the map, relief centres and reporting without an account.')}
                 </p>
                 <p className="flex flex-wrap justify-center gap-2">
-                  <button className={primary} onClick={() => go('/app/account')}>
+                  <button className={primary} onClick={() => go('/app/you/account')}>
                     {t('Authority sign-in')}
                   </button>
-                  <button className={btn} onClick={() => go('/app/report')}>
+                  <button className={btn} onClick={() => go('/app/respond/report')}>
                     <Phone size={13} aria-hidden className="inline" /> {t('Citizen portal')}
                   </button>
                 </p>

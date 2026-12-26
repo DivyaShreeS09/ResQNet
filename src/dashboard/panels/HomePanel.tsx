@@ -33,12 +33,13 @@ import { useGet, useListing } from '../../lib/useApi';
 import { EDGE, mark, incidentMarker } from '../../lib/localMap';
 import { PLACE_KINDS } from '../../shared/places';
 import Outlook from '../../components/Outlook';
+import { placeName, usePlaceState } from '../../components/Place';
 import LocalMap from '../../components/LocalMap';
 import { api } from '../../lib/api';
 import { btn, Head, primary, Priority } from '../../components/ui';
 import { AgentStream, factorText, STRENGTH } from '../../components/Plan';
 import type { CommandPlan } from '../../shared/agents';
-import { HAZARDS } from '../../shared/hazards';
+import { HAZARDS, HAZARD_NOW, NOW } from '../../shared/hazards';
 import { PRIORITIES } from '../../shared/incidents';
 import type { Incident } from './IncidentsPanel';
 
@@ -50,11 +51,6 @@ export interface Summary {
   inventory: { records: number; units: number; allocated: number };
   shelters: { records: number; withSpace: number; capacityUnknown: number };
 }
-const HELD = {
-  historical_analysis: 'Past records held',
-  reference_only: 'Reference only',
-  no_data: 'No data held',
-} as const;
 /** One figure and where it leads. A row, not a card: the numbers line up and can be compared. */
 const Figure = ({
   value,
@@ -283,7 +279,7 @@ function Agents({ who }: { who: string }) {
     <>
       <section aria-labelledby="hm-ai" className="panel p-4">
         <Head icon={Sparkles} title={t('AI situation summary')} id="hm-ai">
-          <button className={btn} onClick={() => go('/app/authority')}>
+          <button className={btn} onClick={() => go('/app/respond/authority')}>
             {t('Open Authority HQ')}
           </button>
         </Head>
@@ -314,7 +310,7 @@ function Agents({ who }: { who: string }) {
             <p className="text-text-muted">
               {t('Evidence strength: {0}. Fixed rules wrote this from {1} records. A person decides.', [
                 t(STRENGTH[plan.strength]),
-                plan.evidence.length,
+                plan.evidence.filter(e => e.kind !== 'history').length,
               ])}
             </p>
           </div>
@@ -334,9 +330,10 @@ function Agents({ who }: { who: string }) {
 
 /** The first page: where things are, then what is waiting. What it shows depends on the person's permissions; every number comes from the server. */
 export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; tick: number }) {
-  const { me, may, config } = useAuth();
+  const { me, may, config, who } = useAuth();
   const staff =
     may('incidents.read') || may('reports.read') || may('resources.read') || may('facilities.read_detail');
+  const place = usePlaceState().spot;
   const alerts = useListing<{ id: string; event: string | null; headline: string | null }>('/alerts/active');
   const cases = useListing<Incident>(may('incidents.read') ? '/incidents' : null, [tick]).value?.data ?? [],
     incidents = cases.filter(i => i.status !== 'closed');
@@ -354,7 +351,9 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
     .value?.counts.filter(c => c.status === 'open')
     .reduce((a, c) => a + c.n, 0);
   const open = s ? (Object.values(s.openByPriority) as number[]).reduce((a, b) => a + b, 0) : 0;
-  const n = alerts.value?.data.length ?? 0;
+  const n = alerts.value?.data.length ?? 0,
+    linked = Boolean((alerts.value as { connected?: boolean } | null)?.connected);
+  const small = (x: string) => <span className="text-lg">{x}</span>; // words in place of a number that would mislead
   const placed = incidents.filter(i => i.lat != null);
   const critical = s?.openByPriority.critical ?? 0;
   const care =
@@ -421,14 +420,14 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
     [
       Plus,
       may('incidents.write') ? t('Create an incident') : t('Report an incident'),
-      may('incidents.write') ? '/app/operations/incidents' : '/app/report',
+      may('incidents.write') ? '/app/respond/incidents' : '/app/respond/report',
       true,
     ],
-    [Truck, t('Allocate resources'), '/app/resources', may('resources.read')],
-    [Play, t('Run a simulation'), '/app/simulation', drills],
-    [FileText, t('Read the reports queue'), '/app/operations/reports', may('reports.read')],
-    [Layers, t('Plan a route'), '/app/map', true],
-    [Users, t('Find a relief centre'), '/app/shelters', !may('reports.read')],
+    [Truck, t('Allocate resources'), '/app/respond/fleet', may('resources.read')],
+    [Play, t('Run a simulation'), '/app/research/simulation', drills],
+    [FileText, t('Read the reports queue'), '/app/respond/queue', may('reports.read')],
+    [Layers, t('Plan a route'), '/app/maps/map', true],
+    [Users, t('Find a relief centre'), '/app/prepare/shelters', !may('reports.read')],
   ];
   const danger = (
     <section className="flex flex-wrap items-center gap-3 border border-critical/40 bg-critical/8 px-4 py-2 text-sm">
@@ -437,7 +436,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         <b>{t('In danger? Call 112.')}</b>{' '}
         {t('ResQNet does not send help. It stores reports for authorised staff to read.')}
       </p>
-      <button onClick={() => go('/app/report')} className={primary}>
+      <button onClick={() => go('/app/respond/report')} className={primary}>
         {t('Report an incident')}
       </button>
     </section>
@@ -457,7 +456,8 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         </h2>
         <LocalMap
           label={t('Map of open incidents and human-verified reports')}
-          center={[13.03, 80.21]}
+          key={`${place.lat},${place.lng}`}
+          center={[place.lat, place.lng]}
           zoom={11}
           chennai
           photo={on.has('photo')}
@@ -477,10 +477,12 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                 .bindTooltip(x)
                 .addTo(g);
             };
-            L.marker([13.0827, 80.2707], {
+            const city = document.createElement('span');
+            city.textContent = placeName(place);
+            L.marker([place.lat, place.lng], {
               interactive: false,
               keyboard: false,
-              icon: L.divIcon({ className: 'map-city', html: t('Chennai'), iconSize: [0, 0] }),
+              icon: L.divIcon({ className: 'map-city', html: city, iconSize: [0, 0] }),
             }).addTo(g);
             if (on.has('stations'))
               gauges.forEach(s =>
@@ -513,9 +515,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                 ),
               );
             if (on.has('incidents'))
-              placed.forEach(i =>
-                incidentMarker(i, () => go(`/app/operations/incidents?id=${i.id}`)).addTo(g),
-              );
+              placed.forEach(i => incidentMarker(i, () => go(`/app/respond/incidents?id=${i.id}`)).addTo(g));
           }}
         >
           <div className="absolute left-3 top-3 z-[1000] w-48 border border-op-border bg-surface/92 text-[13px] shadow-lg">
@@ -548,11 +548,11 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
             )}
           </div>
           <div className="absolute right-3 top-3 z-[1000] flex gap-2 max-sm:flex-col max-sm:items-end">
-            <button className={`${btn} shadow-lg`} onClick={() => go('/app/twin')}>
+            <button className={`${btn} shadow-lg`} onClick={() => go('/app/maps/twin')}>
               <Box size={14} aria-hidden className="mr-1 inline" />
               3D
             </button>
-            <button className={`${btn} shadow-lg`} onClick={() => go('/app/map')}>
+            <button className={`${btn} shadow-lg`} onClick={() => go('/app/maps/map')}>
               {t('Expand view')} →
             </button>
           </div>
@@ -572,17 +572,17 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
             tag={t('Entered by staff')}
             tone={critical ? 'bad' : 'info'}
             icon={TriangleAlert}
-            to="/app/operations/incidents"
+            to="/app/respond/incidents"
           />
         ) : (
           <Stat
             label={t('Verified reports')}
-            value={reports.length}
-            sub={t('Checked by a person')}
+            value={reports.length || small(t('None yet'))}
+            sub={reports.length ? t('Checked by a person') : t('No report has been checked by a person')}
             tag={t('Citizen reports')}
             tone="info"
             icon={TriangleAlert}
-            to="/app/map"
+            to="/app/maps/map"
           />
         )}
         {s && may('resources.read') ? (
@@ -593,79 +593,98 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
             tag={t('Entered by staff')}
             tone="info"
             icon={Truck}
-            to="/app/resources"
+            to="/app/respond/fleet"
           />
         ) : (
           <Stat
             label={t('Official alerts')}
-            value={n}
-            sub={n ? t('Read the official text') : t('No feed is connected')}
+            value={linked ? n : small(alerts.error ? t('Not known') : t('Not connected'))}
+            sub={
+              n
+                ? t('Read the official text')
+                : linked
+                  ? t('None in the connected feed')
+                  : t('Check IMD and TNSDMA')
+            }
             tag={t('Official sources only')}
             tone={n ? 'bad' : 'none'}
             icon={ShieldAlert}
-            to="/app/map"
+            to="/app/maps/map"
           />
         )}
         <Stat
           label={t('Shelters')}
-          value={s ? s.shelters.records : relief.length}
-          sub={s ? t('{0} with free places', [s.shelters.withSpace]) : t('Verified centres')}
+          value={(s ? s.shelters.records : relief.length) || small(t('No verified data'))}
+          sub={
+            s?.shelters.records
+              ? t('{0} with free places', [s.shelters.withSpace])
+              : relief.length
+                ? t('Verified centres')
+                : t('Ask 1077 for an open centre')
+          }
           tag={staff ? t('Staff entries and unchecked lists') : t('Verified only')}
           tone="info"
           icon={House}
-          to="/app/shelters"
+          to="/app/prepare/shelters"
         />
         <Stat
           label={t('Hospitals')}
-          value={beds.length}
-          sub={t('{0} report free beds', [beds.filter(b => b.capacityAvailable).length])}
-          tag={staff ? t('Entered by staff') : t('Verified only')}
-          tone="good"
+          value={beds.length || small(t('See the map'))}
+          sub={
+            beds.length
+              ? t('{0} report free beds', [beds.filter(b => b.capacityAvailable).length])
+              : t('Mapped hospitals near you. Free beds are not known.')
+          }
+          tag={beds.length ? (staff ? t('Entered by staff') : t('Verified only')) : t('OpenStreetMap')}
+          tone="info"
           icon={BriefcaseMedical}
-          to="/app/hospitals"
+          to="/app/prepare/hospitals"
         />
         <RainStat newest={newest} />
       </ul>
       <div className="grid gap-4 lg:grid-cols-3">
         <section aria-labelledby="hm-z" className="panel p-4">
-          <Head icon={ShieldAlert} title={t('Hazard overview')} id="hm-z" />
+          <Head icon={ShieldAlert} title={t('Hazard overview')} id="hm-z">
+            <button className={btn} onClick={() => go('/app/hazards/register')}>
+              {t('All hazards')}
+            </button>
+          </Head>
           <ul className="divide-y divide-op-border text-sm">
             {LOOK.map(([k, type, Icon]) => {
-              const h = HAZARDS.find(x => x.key === k)!,
-                live = incidents.filter(i => type.split(' ').includes(i.hazardType)).length;
+              const live = incidents.filter(i => type.split(' ').includes(i.hazardType)).length;
               return (
                 <li key={k} className="flex min-h-9 items-center gap-3">
                   <Icon size={17} aria-hidden className="shrink-0 text-brand" />
-                  <span className="grow">{t(h.name)}</span>
+                  <span className="grow">{t(HAZARDS.find(x => x.key === k)!.name)}</span>
                   {live > 0 ? (
                     <span className="border border-critical/60 bg-critical/10 px-2 text-xs font-semibold text-critical">
                       {t('{0} open', [live])}
                     </span>
                   ) : (
-                    <span className={`text-xs ${h.status === 'no_data' ? 'text-text-muted' : 'text-brand'}`}>
-                      {t(HELD[h.status])}
-                    </span>
+                    <span className="text-xs text-text-muted">{t(NOW[HAZARD_NOW[k][0]][0])}</span>
                   )}
                 </li>
               );
             })}
           </ul>
         </section>
-        <section aria-labelledby="hm-t" className="panel p-4">
-          <Head
-            icon={Activity}
-            title={may('incidents.read') ? t('Incident trend') : t('Report trend')}
-            id="hm-t"
-          />
-          <Trend
-            dates={(may('incidents.read') ? cases : reports).map(x => x.createdAt)}
-            label={
-              may('incidents.read')
-                ? t('Incidents opened on each of the last 7 days')
-                : t('Verified reports sent on each of the last 7 days')
-            }
-          />
-        </section>
+        {(may('incidents.read') || reports.length > 0) && (
+          <section aria-labelledby="hm-t" className="panel p-4">
+            <Head
+              icon={Activity}
+              title={may('incidents.read') ? t('Incident trend') : t('Report trend')}
+              id="hm-t"
+            />
+            <Trend
+              dates={(may('incidents.read') ? cases : reports).map(x => x.createdAt)}
+              label={
+                may('incidents.read')
+                  ? t('Incidents opened on each of the last 7 days')
+                  : t('Verified reports sent on each of the last 7 days')
+              }
+            />
+          </section>
+        )}
         <section aria-labelledby="hm-q" className="panel p-4">
           <Head icon={Play} title={t('Quick actions')} id="hm-q" />
           <ul className="space-y-2">
@@ -702,7 +721,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
           </div>
           <button
             className="flex items-center gap-2 text-sm font-semibold text-brand hover:underline"
-            onClick={() => go('/app/cascading')}
+            onClick={() => go('/app/research/cascading')}
           >
             {t('Launch Cascading AI workbench')}
             <ArrowRight size={15} aria-hidden />
@@ -710,7 +729,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         </section>
       )}
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="space-y-5">{may('ai.use') && me && <Agents who={me.id} />}</div>
+        <div className="space-y-5">{may('ai.use') && me && <Agents who={who} />}</div>
         <div className="space-y-6">
           {staff && !s && (
             <p role="status" className="text-sm">
@@ -722,7 +741,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
               <Head icon={ShieldAlert} title={t('Recent incidents')} id="hm-r">
                 <button
                   className="text-xs font-semibold text-brand hover:underline"
-                  onClick={() => go('/app/operations/incidents')}
+                  onClick={() => go('/app/respond/incidents')}
                 >
                   {t('View all')}
                 </button>
@@ -737,7 +756,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                     .map(i => (
                       <li key={i.id}>
                         <button
-                          onClick={() => go(`/app/operations/incidents?id=${i.id}`)}
+                          onClick={() => go(`/app/respond/incidents?id=${i.id}`)}
                           className="flex w-full items-start gap-2 border border-op-border bg-bg p-3 text-left text-sm hover:border-brand"
                         >
                           <span className="grow">
@@ -795,11 +814,11 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                 <ul className="divide-y divide-op-border">
                   {may('incidents.read') && (
                     <>
-                      <Figure value={s.mine} label={t('assigned to you')} to="/app/operations/incidents" />
+                      <Figure value={s.mine} label={t('assigned to you')} to="/app/respond/incidents" />
                       <Figure
                         value={s.unassigned}
                         label={t('open with nobody assigned')}
-                        to="/app/operations/incidents"
+                        to="/app/respond/incidents"
                         warn={s.unassigned > 0}
                       />
                     </>
@@ -808,7 +827,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                     <Figure
                       value={s.reportsWaiting}
                       label={t('citizen reports nobody has read')}
-                      to="/app/operations/reports"
+                      to="/app/respond/queue"
                       warn={s.reportsWaiting > 0}
                     />
                   )}
@@ -819,7 +838,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                         s.inventory.units.toLocaleString(),
                         s.inventory.records,
                       ])}
-                      to="/app/resources/inventory"
+                      to="/app/respond/inventory"
                     />
                   )}
                   {may('facilities.read_detail') && (
@@ -833,14 +852,14 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                             ])
                           : t('of {0} relief centres report free places', [s.shelters.records])
                       }
-                      to="/app/resources/centres"
+                      to="/app/respond/centres"
                     />
                   )}
                   {pending !== undefined && (
                     <Figure
                       value={pending}
                       label={t('role requests to verify')}
-                      to="/app/data/admin"
+                      to="/app/admin/people"
                       warn={pending > 0}
                     />
                   )}
@@ -848,7 +867,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                     <Figure
                       value={rev}
                       label={t('gauge readings the publisher changed or withdrew')}
-                      to="/app/history/hydrology"
+                      to="/app/hazards/hydrology"
                       warn={rev > 0}
                     />
                   )}
@@ -865,7 +884,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                 {alerts.value!.data.map(a => (
                   <li key={a.id}>
                     {a.event}: {a.headline}{' '}
-                    <button className="underline" onClick={() => go('/app/map')}>
+                    <button className="underline" onClick={() => go('/app/maps/map')}>
                       {t('details')}
                     </button>
                   </li>
@@ -876,7 +895,9 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                 <p className="text-sm">
                   {alerts.error
                     ? t('The alert list could not be loaded.')
-                    : t('No official alert feed is connected.')}{' '}
+                    : linked
+                      ? t('No official alert is active in the connected feed.')
+                      : t('No official alert feed is connected.')}{' '}
                   {t(
                     'This does not mean there is no hazard. Follow TNSDMA, IMD and the national alert site.',
                   )}
@@ -897,7 +918,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
           {!me && (
             <p className="text-sm text-text-muted">
               {t('Staff see incidents, resources and analysis after')}{' '}
-              <button className="underline" onClick={() => go('/app/account')}>
+              <button className="underline" onClick={() => go('/app/you/account')}>
                 {t('signing in')}
               </button>
               .
@@ -905,50 +926,19 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
           )}
         </div>
       </div>
-      <section aria-labelledby="hm-h">
-        <h2 id="hm-h" className="text-lg font-semibold">
-          {t('What ResQNet knows, hazard by hazard')}
-        </h2>
-        <p className="mb-3 text-sm text-text-muted">
-          {t('Past records only. Nothing here is live and nothing is predicted.')}
-        </p>
-        <ul
-          className="grid gap-x-8 border-t border-op-border text-sm md:grid-cols-2 2xl:grid-cols-3"
-          data-testid="hazard-grid"
-        >
-          {HAZARDS.map(h => {
-            const held = h.status !== 'no_data';
-            return (
-              <li key={h.key} className="flex gap-3 border-b border-op-border py-2.5">
-                <span
-                  aria-hidden
-                  className={`mt-1 h-3 w-3 shrink-0 rounded-full border-2 ${held ? 'border-brand bg-brand' : 'border-text-muted'}`}
-                />
-                <div>
-                  <p>
-                    <b>{t(h.name)}</b>{' '}
-                    <span className={held ? 'text-brand' : 'text-text-muted'}>{t(HELD[h.status])}</span>
-                  </p>
-                  {h.analysis[0] && <p>{t(h.analysis[0])}</p>}
-                  <p className="text-xs text-text-muted">{t('Responsible: {0}', [t(h.authority)])}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </div>
   );
 }
 
-/** Rain expected in Chennai by the weather model, always named as a model. Without it, the card says what is missing. */
+/** Rain expected at the chosen place by the weather model, always named as a model. Without it, the card says what is missing. */
 function RainStat({ newest }: { newest: string | null | undefined }) {
-  const w = useGet<{
-    data: {
-      current: { time: string; temperatureC: number };
-      hourly: { time: string[]; precipitation: (number | null)[] };
-    };
-  }>('/open/weather?lat=13.0827&lng=80.2707').value?.data;
+  const p = usePlaceState().spot,
+    w = useGet<{
+      data: {
+        current: { time: string; temperatureC: number };
+        hourly: { time: string[]; precipitation: (number | null)[] };
+      };
+    }>(`/open/weather?lat=${p.lat}&lng=${p.lng}`).value?.data;
   if (!w)
     return (
       <Stat
@@ -958,7 +948,7 @@ function RainStat({ newest }: { newest: string | null | undefined }) {
         tag={t('No live source')}
         tone="none"
         icon={CloudRain}
-        to="/app/weather"
+        to="/app/hazards/weather"
       />
     );
   const i = w.hourly.time.findIndex(x => x >= w.current.time.slice(0, 13)),
@@ -968,11 +958,11 @@ function RainStat({ newest }: { newest: string | null | undefined }) {
     <Stat
       label={t('Rain, next 24 hours')}
       value={`${mm} mm`}
-      sub={t('Chennai, {0}°C now', [Math.round(w.current.temperatureC)])}
+      sub={t('{0}, {1}°C now', [placeName(p) || t('Chosen point'), Math.round(w.current.temperatureC)])}
       tag={t('Weather model, not a gauge')}
       tone={mm >= 65 ? 'bad' : 'info'}
       icon={CloudRain}
-      to="/app/weather"
+      to="/app/hazards/weather"
     />
   );
 }

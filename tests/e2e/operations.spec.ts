@@ -286,16 +286,17 @@ test('every workspace and tab opens for each role without errors, broken calls o
     await page.goto('/app');
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav).toBeVisible();
-    await expect(page.getByTestId('hazard-grid')).toBeVisible();
+    await expect(page.getByTestId('stat-cards')).toBeVisible();
     if (p && p !== admin) await expect(page.getByRole('heading', { name: 'Your area now' })).toBeVisible();
     await shot(page, `01-home-${who}`);
     seen[who] = [];
     for (const [i, name] of (await nav.locator('button > span:nth-of-type(1)').allTextContents()).entries()) {
       await nav.getByRole('button').nth(i).click();
-      const tabs = page.getByRole('main').getByRole('tablist').first();
-      const names = (await tabs.count()) ? await tabs.getByRole('tab').allTextContents() : [''];
+      const tabs = page.getByRole('navigation', { name: 'Pages of this workspace' });
+      await page.waitForTimeout(100);
+      const names = (await tabs.count()) ? await tabs.getByRole('button').allTextContents() : [''];
       for (const [j, n] of names.entries()) {
-        if (n) await tabs.getByRole('tab').nth(j).click();
+        if (n) await tabs.getByRole('button').nth(j).click();
         await page.waitForTimeout(700);
         seen[who].push(n ? `${name} > ${n}` : name);
         await expect(page.getByRole('main')).not.toBeEmpty();
@@ -316,9 +317,9 @@ test('every workspace and tab opens for each role without errors, broken calls o
     } // the overview map must finish: WebKit reports downloads cut off by a page change as script errors
   }
   console.log(JSON.stringify(seen, null, 1));
-  expect(seen.citizen).not.toContain('Incidents > Incidents');
+  expect(seen.citizen).not.toContain('Response > Incidents');
   expect(seen.state.length).toBeGreaterThan(seen.responder.length);
-  expect(seen.admin.some(x => x.startsWith('Incidents'))).toBe(false);
+  expect(seen.admin.some(x => x.startsWith('Response > Incidents'))).toBe(false);
 });
 
 test('the assistant drafts an incident summary from real records with the local model', async ({ page }) => {
