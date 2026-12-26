@@ -1,3 +1,4 @@
+import { DETAIL_KEYS } from '../../shared/resources';
 import { Router } from 'express';
 import { z } from 'zod';
 import { auditIn } from '../audit.js';
@@ -28,6 +29,7 @@ const unit = {
   crew: z.number().int().min(0).max(10_000).optional(),
   equipment: z.string().trim().max(500).optional(),
   contactPhone: phone.optional(),
+  details: z.partialRecord(z.enum(DETAIL_KEYS), z.string().trim().max(120)).optional(),
 };
 const facility = z
   .object({
@@ -257,7 +259,7 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
     wrap(async (req, res) => {
       const rows = await d.db.withContext(userCtx(req), q =>
         q.query(
-          `SELECT id, kind, label, area_id AS "areaId", ST_Y(location) AS lat, ST_X(location) AS lng, status, status_as_of AS "statusAsOf", verification, quantity, unit, app.allocated(id) AS allocated, supply_pct AS "supplyPct", supply_as_of AS "supplyAsOf", crew, equipment, contact_phone AS "contactPhone",
+          `SELECT id, kind, label, area_id AS "areaId", ST_Y(location) AS lat, ST_X(location) AS lng, status, status_as_of AS "statusAsOf", verification, quantity, unit, app.allocated(id) AS allocated, supply_pct AS "supplyPct", supply_as_of AS "supplyAsOf", crew, equipment, contact_phone AS "contactPhone", details,
               (SELECT json_agg(json_build_object('number', i.number::int, 'title', i.title, 'quantity', a.quantity)) FROM resource_allocations a JOIN incidents i ON i.id = a.incident_id WHERE a.resource_id = resources.id AND a.released_at IS NULL) AS "setAsideFor" FROM resources ORDER BY label LIMIT 500`,
         ),
       );
@@ -272,7 +274,7 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
       try {
         const id = await d.db.withContext(userCtx(req), async q => {
           const ins = await q.query(
-            `INSERT INTO resources (kind,label,area_id,location,status,status_as_of,quantity,unit,supply_pct,supply_as_of,crew,equipment,contact_phone) VALUES ($1,$2,$3, CASE WHEN $4::float8 IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint($5,$4),4326) END,$6,$7,$8,$9,$10::int, CASE WHEN $10::int IS NULL THEN NULL ELSE now() END,$11,$12,$13) RETURNING id`,
+            `INSERT INTO resources (kind,label,area_id,location,status,status_as_of,quantity,unit,supply_pct,supply_as_of,crew,equipment,contact_phone,details) VALUES ($1,$2,$3, CASE WHEN $4::float8 IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint($5,$4),4326) END,$6,$7,$8,$9,$10::int, CASE WHEN $10::int IS NULL THEN NULL ELSE now() END,$11,$12,$13,$14) RETURNING id`,
             [
               b.kind,
               b.label,
@@ -287,6 +289,7 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
               b.crew ?? null,
               b.equipment || null,
               b.contactPhone ?? null,
+              b.details ?? {},
             ],
           );
           await auditIn(q, {
@@ -318,7 +321,7 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
         .withContext(userCtx(req), async q => {
           const u = await q.query(
             `UPDATE resources SET quantity = coalesce($2, quantity), status = coalesce($3, status), status_as_of = CASE WHEN $3 IS NULL THEN status_as_of ELSE now() END,
-        supply_pct = coalesce($4::int, supply_pct), supply_as_of = CASE WHEN $4::int IS NULL THEN supply_as_of ELSE now() END, crew = coalesce($5, crew), equipment = coalesce($6, equipment), contact_phone = coalesce($7, contact_phone) WHERE id = $1`,
+        supply_pct = coalesce($4::int, supply_pct), supply_as_of = CASE WHEN $4::int IS NULL THEN supply_as_of ELSE now() END, crew = coalesce($5, crew), equipment = coalesce($6, equipment), contact_phone = coalesce($7, contact_phone), details = details || coalesce($8::jsonb, '{}') WHERE id = $1`,
             [
               id,
               b.quantity ?? null,
@@ -327,6 +330,7 @@ export function opsRoutes(d: Deps): { facilities: Router; resources: Router; not
               b.crew ?? null,
               b.equipment ?? null,
               b.contactPhone ?? null,
+              b.details ?? null,
             ],
           );
           if (u.rowCount)

@@ -20,6 +20,7 @@ import { validateObservation, errorsOf, stableHash, OBS_TYPES } from '../ingest/
 const NOTICE =
   'Official alert relayed verbatim from the issuing authority. ResQNet has not independently verified it and is not the issuer. Follow instructions from official channels; in an emergency call 112.';
 
+const MADE_UP = /\(made up\)$/;
 /** Coverage is measured per dataset and per district. A boundary alone never implies readiness. */
 async function computeCoverage(q: Queryable, expectedDistricts: number, detail: boolean) {
   const districts = (
@@ -48,8 +49,8 @@ async function computeCoverage(q: Queryable, expectedDistricts: number, detail: 
     WHERE a.level='district' AND a.valid_to IS NULL GROUP BY a.id, d.id`)
   ).rows;
   const verifiedBoundaries = districts.filter(
-    (x: any) => x.verification === 'verified' && x.hasGeometry,
-  ).length;
+    (x: any) => x.verification === 'verified' && x.hasGeometry && !MADE_UP.test(x.name),
+  ).length; // practice areas have boxes that somebody invented; they are never counted as verified
   const out: any = {
     expectedDistricts,
     districtsKnown: districts.length,
@@ -147,8 +148,22 @@ export function dataPublicRoutes(d: Deps): Router {
           [areaId],
         ),
       );
+      const connected = rows.rowCount
+        ? true
+        : (
+            await d.db.withContext({ kind: 'anon' }, q =>
+              q.query(
+                `SELECT EXISTS (SELECT 1 FROM public_data_sources WHERE enabled AND classification = 'official_warning') AS on`,
+              ),
+            )
+          ).rows[0].on;
       res.json({
-        ...available(rows.rows, undefined, 'no_active_official_alerts_in_ingested_sources'),
+        ...available(
+          rows.rows,
+          undefined,
+          connected ? 'no_active_official_alerts_in_ingested_sources' : 'no_official_alert_feed_is_connected',
+        ),
+        connected,
         relayedOfficialAlerts: true,
         verifiedByResQNet: false,
         notice: NOTICE,

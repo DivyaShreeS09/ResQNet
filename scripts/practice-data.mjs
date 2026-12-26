@@ -125,6 +125,13 @@ export async function addPracticeData(c, auth, tag) {
         ...(a === north ? [13.1, 80.27] : [12.97, 80.24]),
       ],
     );
+  for (const [kind, d] of Object.entries({
+    boat: { carries: '8', motor: 'yes', jackets: '10' },
+    pump: { flow: '1200', power: 'diesel', hose: '30' },
+    ambulance: { carries: '2', road: '30' },
+    food: { expiry: '2027-03-31', serves: '650', store: 'EXERCISE store' },
+  }))
+    await c.query("UPDATE resources SET details = $2 WHERE kind = $1 AND label LIKE 'EXERCISE %'", [kind, d]);
   for (const [a, kind, name, total, free, lat, lng, services] of [
     [
       north,

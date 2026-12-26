@@ -1,4 +1,4 @@
-/** What ResQNet can and cannot do per hazard. `analysis` lists only things that run today on data we hold. No entry offers prediction. */
+/** What ResQNet can and cannot do per hazard. `analysis` lists only things that run today on past records. For forecasts see HAZARD_NOW. */
 export interface HazardCapability {
   key: string;
   name: string;
@@ -20,6 +20,67 @@ const h = (
   limits: string,
 ): HazardCapability => ({ key, name, authority, monitoring, evidence, analysis, status, limits });
 const RELAY = 'Official warnings only; relay is switched off until reuse is permitted.';
+/** How each hazard stands today, in the words shown to everybody. */
+export const NOW = {
+  tested: ['Forecast, tested', 'Did better than simple guesses on days the model had never seen.'],
+  early: ['Forecast, experimental', 'Tested on few events. It misses many of them.'],
+  untested: ['Forecast, not tested here', 'Taken from a world weather model as it is.'],
+  weak: ['Too weak to rely on', 'Shown for research. It failed too often in our test.'],
+  watched: ['Watched only', 'What has already happened is shown. Nothing is forecast.'],
+  none: ['Not known', 'No usable data. Silence here says nothing about safety.'],
+} as const;
+/** Kept beside the register so that the start page, the outlook and this table cannot disagree. */
+export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
+  heatwave: [
+    'tested',
+    'Highest temperature up to 7 days ahead, within 60 km of 12 weather stations. Only IMD declares a heat wave.',
+  ],
+  heavy_rain: [
+    'early',
+    'Chance of 64.5 mm or more up to 3 days ahead. In our test it caught 9 of 27 such days one day ahead.',
+  ],
+  lightning: [
+    'tested',
+    'Chance of thunder near four airports. Slightly better than the season average. Single strikes cannot be forecast.',
+  ],
+  forest_fire: [
+    'early',
+    'Chance for the same day in named forests, only slightly better than counting the fires of yesterday.',
+  ],
+  cyclone: [
+    'untested',
+    'Wind from a world model and the international list of active cyclones. Tracks are forecast by IMD only.',
+  ],
+  river_flood: [
+    'weak',
+    'Modelled flow of 7 rivers. In our test it showed 16 of 62 real floods. Dam releases are unknown.',
+  ],
+  urban_flood: [
+    'none',
+    'Which street will flood cannot be forecast. Heavy rain is the only early sign shown. Past floods can be studied.',
+  ],
+  coastal_flood: [
+    'untested',
+    'Modelled sea level with tides and waves. No tide gauge near Chennai is connected.',
+  ],
+  storm_surge: ['none', 'No surge forecast and no measured surge heights. Follow INCOIS and IMD.'],
+  drought: [
+    'watched',
+    'Rain of the last 30 days against the same days since 1991. Reservoirs and wells are not covered.',
+  ],
+  tsunami: [
+    'watched',
+    'Strong recent earthquakes are listed, not tsunamis. Only INCOIS can warn. Long shaking near the sea: go to high ground.',
+  ],
+  earthquake: ['watched', 'Listed after they happen. Nobody can predict an earthquake.'],
+  landslide: [
+    'none',
+    'No dated landslide list is held, so the simple rain-and-slope rule could not be tested.',
+  ],
+  urban_fire: ['none', 'Only reports by citizens. No official records are connected.'],
+  industrial: ['none', 'Only reports by citizens. No register of dangerous sites is held.'],
+  coastal_erosion: ['none', 'Not analysed.'],
+};
 export const HAZARDS: HazardCapability[] = [
   h(
     'urban_flood',
