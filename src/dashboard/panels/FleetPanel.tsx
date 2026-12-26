@@ -84,48 +84,52 @@ export default function FleetPanel() {
             </button>
           ))}
       </header>
-      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className={stat}>
-          <dt className="micro text-text-muted">{t('Stock records')}</dt>
-          <dd className="text-2xl font-bold">
-            {rows.length}
-            <span className="mt-1 block font-mono text-xs font-normal text-brand">
-              {t('{0} with items set aside, {1} marked as deployed', [
-                rows.filter(r => r.allocated).length,
-                rows.filter(r => r.status === 'deployed' || r.status === 'en_route').length,
-              ])}
-            </span>
-          </dd>
-        </div>
-        <div className={stat}>
-          <dt className="micro text-text-muted">{t('Average supply level')}</dt>
-          <dd className="font-mono text-2xl font-bold">
-            {known.length
-              ? `${Math.round(known.reduce((x, r) => x + r.supplyPct!, 0) / known.length)}%`
-              : t('Not reported')}
-            <span className="mt-1 block text-xs font-normal text-text-muted">
-              {t('from {0} of {1} records', [known.length, rows.length])}
-            </span>
-          </dd>
-        </div>
-        <div className={stat}>
-          <dt className="micro text-text-muted">{t('Records low on supply')}</dt>
-          <dd className={`text-2xl font-bold ${known.some(r => r.supplyPct! < LOW) ? 'text-critical' : ''}`}>
-            {known.filter(r => r.supplyPct! < LOW).length}
-            <span className="mt-1 block font-mono text-xs font-normal text-text-muted">
-              {t('below {0}%', [LOW])}
-            </span>
-          </dd>
-        </div>
-        <div className={stat}>
-          <dt className="micro text-text-muted">{t('Crew on record')}</dt>
-          <dd className="text-2xl font-bold">
-            {rows.some(r => r.crew !== null)
-              ? rows.reduce((x, r) => x + (r.crew ?? 0), 0)
-              : t('Not reported')}
-          </dd>
-        </div>
-      </dl>
+      {l.value && (
+        <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className={stat}>
+            <dt className="micro text-text-muted">{t('Stock records')}</dt>
+            <dd className="text-2xl font-bold">
+              {rows.length}
+              <span className="mt-1 block font-mono text-xs font-normal text-brand">
+                {t('{0} with items set aside, {1} marked as deployed', [
+                  rows.filter(r => r.allocated).length,
+                  rows.filter(r => r.status === 'deployed' || r.status === 'en_route').length,
+                ])}
+              </span>
+            </dd>
+          </div>
+          <div className={stat}>
+            <dt className="micro text-text-muted">{t('Average supply level')}</dt>
+            <dd className="font-mono text-2xl font-bold">
+              {known.length
+                ? `${Math.round(known.reduce((x, r) => x + r.supplyPct!, 0) / known.length)}%`
+                : t('Not reported')}
+              <span className="mt-1 block text-xs font-normal text-text-muted">
+                {t('from {0} of {1} records', [known.length, rows.length])}
+              </span>
+            </dd>
+          </div>
+          <div className={stat}>
+            <dt className="micro text-text-muted">{t('Records low on supply')}</dt>
+            <dd
+              className={`text-2xl font-bold ${known.some(r => r.supplyPct! < LOW) ? 'text-critical' : ''}`}
+            >
+              {known.filter(r => r.supplyPct! < LOW).length}
+              <span className="mt-1 block font-mono text-xs font-normal text-text-muted">
+                {t('below {0}%', [LOW])}
+              </span>
+            </dd>
+          </div>
+          <div className={stat}>
+            <dt className="micro text-text-muted">{t('Crew on record')}</dt>
+            <dd className="text-2xl font-bold">
+              {rows.some(r => r.crew !== null)
+                ? rows.reduce((x, r) => x + (r.crew ?? 0), 0)
+                : t('Not reported')}
+            </dd>
+          </div>
+        </dl>
+      )}
       {a.note}
       <DataGate label={t('Resources')} state={l.value ? { ...l, loading: false } : l}>
         {rs => (

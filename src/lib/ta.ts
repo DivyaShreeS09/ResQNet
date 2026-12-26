@@ -4220,4 +4220,257 @@ export default {
   'Not an Indian government source': 'இந்திய அரசு ஆதாரம் அல்ல',
   'Chennai with all streets': 'எல்லாத் தெருக்களுடன் சென்னை',
   'Tamil Nadu, towns and main roads': 'தமிழ்நாடு, ஊர்களும் முதன்மைச் சாலைகளும்',
+  'Three weather models together give 64.5 mm or more a highest chance of {0}, on {1}.':
+    'மூன்று வானிலை மாதிரிகள் சேர்ந்து 64.5 மி.மீ. அல்லது அதற்கு மேல் மழைக்குத் தரும் அதிகபட்ச வாய்ப்பு {0}, {1} அன்று.',
+  'The three-model chance could not be calculated now.': 'மூன்று மாதிரிகளின் வாய்ப்பை இப்போது கணக்கிட முடியவில்லை.',
+  'One day ahead, our test caught {0} of {1} such cases, with {2} false alarms. Which streets will flood cannot be forecast.':
+    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நிகழ்வுகளில் {0} ஐக் கண்டது; {2} தவறான எச்சரிக்கைகள். எந்தத் தெருவில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
+  'Assessment for this place': 'இந்த இடத்திற்கான மதிப்பீடு',
+  'An official warning is active. Read it first.':
+    'அதிகாரப்பூர்வ எச்சரிக்கை நடைமுறையில் உள்ளது. முதலில் அதைப் படியுங்கள்.',
+  'Next 7 days, the models point to: {0}.': 'அடுத்த 7 நாட்களில் மாதிரிகள் சுட்டுவது: {0}.',
+  'Heavy rain cannot be ruled out in the next 5 days. The models show no strong sign of it.':
+    'அடுத்த 5 நாட்களில் கனமழை வராது என்று சொல்ல முடியாது. மாதிரிகளில் அதற்கான வலுவான அறிகுறி இல்லை.',
+  'The models show no strong sign of a hazard here. They cannot tell you that it is safe.':
+    'இங்கு ஆபத்திற்கான வலுவான அறிகுறி மாதிரிகளில் இல்லை. பாதுகாப்பானது என்று அவற்றால் சொல்ல முடியாது.',
+  'What cannot be known here': 'இங்கு அறிய முடியாதவை',
+  'Which streets will flood, and: {0}.': 'எந்தத் தெருக்களில் வெள்ளம் வரும் என்பதும், இவையும்: {0}.',
+  'How reliable': 'எவ்வளவு நம்பலாம்',
+  'Heavy rain one day ahead: {0} of {1} cases caught, {2} false alarms. Three days ahead only {3} were caught.':
+    'ஒரு நாள் முன்னதாகக் கனமழை: {1} இல் {0} கண்டறியப்பட்டன, {2} தவறான எச்சரிக்கைகள். மூன்று நாட்கள் முன்னதாக {3} மட்டுமே.',
+  'Not connected to ResQNet. Check IMD and TNSDMA yourself.':
+    'ResQNet உடன் இணைக்கப்படவில்லை. IMD, TNSDMA பக்கங்களை நீங்களே பாருங்கள்.',
+  'Local measurements': 'உள்ளூர் அளவீடுகள்',
+  'No live rain gauge, river gauge or dam report is connected.':
+    'நேரடி மழைமானி, ஆற்று அளவி, அணை அறிக்கை எதுவும் இணைக்கப்படவில்லை.',
+  'What to do now': 'இப்போது செய்ய வேண்டியது',
+  'Read the official warning, avoid low ground and moving water, and keep phones charged.':
+    'அதிகாரப்பூர்வ எச்சரிக்கையைப் படியுங்கள், தாழ்வான இடங்களையும் ஓடும் நீரையும் தவிருங்கள், கைபேசிகளை மின்னேற்றி வையுங்கள்.',
+  'Look at the official forecast once a day and finish your household checklist.':
+    'நாளுக்கு ஒருமுறை அதிகாரப்பூர்வ முன்னறிவிப்பைப் பாருங்கள்; வீட்டுப் பட்டியலை முடித்து வையுங்கள்.',
+  'Place and time': 'இடமும் நேரமும்',
+  'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. Above the warning line, about one call in four was right.':
+    'ஒரு நாள் முன்னதான சோதனையில் {1} கனமழை நாட்களில் {0} மட்டுமே வந்த ஒரு கோட்டுக்குக் கீழே இருந்தால்தான் வாய்ப்பு குறைவு என்று சொல்கிறோம். எச்சரிக்கைக் கோட்டுக்கு மேலே, நான்கில் ஒன்று சரியாக இருந்தது.',
+  '{0} station forecasts are stored since {1}: {2} compared, {3} waiting, {4} without a published measurement. Measurements arrive one or more days late.':
+    '{1} முதல் {0} நிலைய முன்னறிவிப்புகள் சேமிக்கப்பட்டுள்ளன: {2} ஒப்பிடப்பட்டன, {3} காத்திருக்கின்றன, {4} க்கு அளவீடு வெளியாகவில்லை. அளவீடுகள் ஒன்று அல்லது அதற்கு மேற்பட்ட நாட்கள் தாமதமாக வரும்.',
+  'heavy rain {0}%': 'கனமழை {0}%',
+  'Practice record': 'பயிற்சிப் பதிவு',
+  'Checking your sign-in…': 'உங்கள் உள்நுழைவு சரிபார்க்கப்படுகிறது…',
+  'Signed in': 'உள்நுழைந்துள்ளீர்கள்',
+  'Only for looking.': 'பார்ப்பதற்கு மட்டும்.',
+  'In this demonstration nobody can change roles, accounts, areas or imported data, so those controls are left out.':
+    'இந்தச் செயல்விளக்கத்தில் பொறுப்புகள், கணக்குகள், பகுதிகள், இறக்குமதித் தரவு ஆகியவற்றை யாரும் மாற்ற முடியாது. எனவே அந்தப் பொத்தான்கள் காட்டப்படவில்லை.',
+  'What is known or expected': 'தெரிந்ததும் எதிர்பார்க்கப்படுவதும்',
+  'What this means here': 'இங்கு இதன் பொருள்',
+  'What you can do': 'நீங்கள் செய்யக்கூடியது',
+  'a temporary account': 'தற்காலிகக் கணக்கு',
+  'This browser cannot draw buildings in 3D, so the same place is shown as a flat map.':
+    'இந்த உலாவியால் கட்டடங்களை முப்பரிமாணத்தில் வரைய முடியவில்லை. அதே இடம் தட்டையான வரைபடமாகக் காட்டப்படுகிறது.',
+  'Flat map of this place': 'இந்த இடத்தின் தட்டையான வரைபடம்',
+  'The source gave an error: {0}': 'ஆதாரம் பிழையைத் தந்தது: {0}',
+  'Answered, {0}': 'பதிலளித்தது, {0}',
+  'Not asked since the server started': 'சேவையகம் தொடங்கியதிலிருந்து கேட்கப்படவில்லை',
+  'Each request is judged by itself: a page can miss one answer while the source works for others. The page then says so.':
+    'ஒவ்வொரு கோரிக்கையும் தனியாக மதிப்பிடப்படுகிறது: ஆதாரம் மற்றவற்றுக்கு வேலை செய்தாலும் ஒரு பக்கத்திற்கு ஒரு பதில் கிடைக்காமல் போகலாம். அப்போது அந்தப் பக்கம் அதைச் சொல்லும்.',
+  'Newest request': 'கடைசிக் கோரிக்கை',
+  'Area and time covered': 'உள்ளடங்கும் பகுதியும் காலமும்',
+  'How complete': 'எவ்வளவு முழுமை',
+  'Used for': 'பயன்படுவது',
+  'Practice records': 'பயிற்சிப் பதிவுகள்',
+  'Records of your area': 'உங்கள் பகுதியின் பதிவுகள்',
+  'These figures belong to the area of your role. They do not change with the place chosen above.':
+    'இந்த எண்கள் உங்கள் பொறுப்புக்குரிய பகுதியைச் சேர்ந்தவை. மேலே தேர்ந்த இடத்துடன் இவை மாறாது.',
+  'All of them are made up for practice.': 'இவை அனைத்தும் பயிற்சிக்காக உருவாக்கப்பட்டவை.',
+  '{0} open in your area': 'உங்கள் பகுதியில் {0} திறந்துள்ளன',
+  Compared: 'ஒப்பிடப்பட்டது',
+  'Waiting for the day or its measurement': 'அந்த நாளுக்கோ அதன் அளவீட்டுக்கோ காத்திருக்கிறது',
+  'No measurement was published': 'அளவீடு வெளியாகவில்லை',
+  'Error of the heavy rain chance (Brier, 0 is perfect)': 'கனமழை வாய்ப்பின் பிழை (Brier, 0 என்றால் முழுச் சரி)',
+  '{0} people need a relief centre. {1} of them need transport; the other {2} make their own way.':
+    '{0} பேருக்கு நிவாரண மையம் தேவை. அவர்களில் {1} பேருக்குப் போக்குவரத்து தேவை; மற்ற {2} பேர் தாங்களே செல்வார்கள்.',
+  'Boats and vehicles carry {0} an hour, too few to carry everyone who needs transport within {1} hours.':
+    'படகுகளும் வாகனங்களும் மணிக்கு {0} பேரை ஏற்றும்; போக்குவரத்து தேவைப்படும் அனைவரையும் {1} மணி நேரத்தில் ஏற்ற இது போதாது.',
+  'Boats and vehicles carry {0} an hour, so those who need transport have been carried after {1} hours.':
+    'படகுகளும் வாகனங்களும் மணிக்கு {0} பேரை ஏற்றும்; எனவே போக்குவரத்து தேவைப்படுவோர் {1} மணி நேரத்தில் ஏற்றப்பட்டிருப்பர்.',
+  'Some are still on their way after {0} hours.': '{0} மணி நேரத்திற்குப் பிறகும் சிலர் வழியில் உள்ளனர்.',
+  'All {0}, with and without transport, have left after {1} hours.':
+    'போக்குவரத்துடனும் இல்லாமலும் {0} பேரும் {1} மணி நேரத்தில் புறப்பட்டிருப்பர்.',
+  'Boats or vehicles short to carry those who need transport in 24 hours':
+    'போக்குவரத்து தேவைப்படுவோரை 24 மணி நேரத்தில் ஏற்றக் குறையும் படகுகள் அல்லது வாகனங்கள்',
+  'The most urgent incidents are served first. Among equally urgent ones, as many needs as possible are covered with the least total distance. Stock without crew or with less than 15% fuel is left out. Critical incidents get two units, because the number of people is not recorded. Distances are straight lines. Staff decide: nothing is reserved, moved or sent.':
+    'மிக அவசரமான நிகழ்வுகளுக்கு முதலில் ஒதுக்கப்படுகிறது. சம அவசரமுள்ளவற்றில், குறைந்த மொத்தத் தூரத்தில் முடிந்த அளவு தேவைகள் நிறைவேற்றப்படுகின்றன. பணியாளர் இல்லாத அல்லது 15% க்கும் குறைவான எரிபொருள் உள்ளவை சேர்க்கப்படவில்லை. மக்கள் எண்ணிக்கை பதிவாகாததால் மிக அவசர நிகழ்வுகளுக்கு இரண்டு அலகுகள். தூரங்கள் நேர்கோட்டில். பணியாளர்களே முடிவு செய்வர்: எதுவும் ஒதுக்கப்படவோ, நகர்த்தப்படவோ, அனுப்பப்படவோ இல்லை.',
+  'Check first': 'முதலில் சரிபார்க்க',
+  'there is some, but without crew or fuel': 'உள்ளது, ஆனால் பணியாளரோ எரிபொருளோ இல்லை',
+  'Shown first because of the 7-day forecast for {0}.':
+    '{0} இன் 7 நாள் முன்னறிவிப்பின் காரணமாக இது முதலில் காட்டப்படுகிறது.',
+  'Who lives with you?': 'உங்களுடன் யார் வசிக்கிறார்கள்?',
+  People: 'நபர்கள்',
+  'Drinking water to store for 3 days: {0} litres.': '3 நாட்களுக்குச் சேமிக்க வேண்டிய குடிநீர்: {0} லிட்டர்.',
+  'Our own numbers: family, neighbour, doctor': 'எங்கள் எண்கள்: குடும்பம், அண்டை வீட்டார், மருத்துவர்',
+  'Not tied to an incident': 'எந்த நிகழ்வுடனும் இணைக்கப்படவில்லை',
+  'Recovery by event': 'நிகழ்வு வாரியாக மீட்பு',
+  '{0} of {1}': '{1} இல் {0}',
+  '{0} days': '{0} நாட்கள்',
+  '"Most behind" is the open need with the smallest part delivered, then the oldest record. It is a simple rule; people decide what comes first.':
+    '"மிகப் பின்தங்கியது" என்பது மிகக் குறைவாக வழங்கப்பட்ட திறந்த தேவை, அடுத்து பழைய பதிவு. இது எளிய விதி; எது முதலில் என்பதை மக்களே முடிவு செய்வர்.',
+  'What was learned': 'கற்றுக்கொண்டவை',
+  'No note was written yet. Notes added to a need or repair are collected here.':
+    'இன்னும் குறிப்பு எழுதப்படவில்லை. தேவை அல்லது பழுதுபார்ப்பில் சேர்க்கும் குறிப்புகள் இங்கே தொகுக்கப்படும்.',
+  'The source has one height every 30 m. It was thinned to cells of about 110 m so that phones can load it, so single streets, walls and drains cannot be seen. This is a picture of the ground, not a tested model of the city.':
+    'மூலத் தரவில் 30 மீட்டருக்கு ஓர் உயரம் உள்ளது. கைபேசிகள் ஏற்றும்படி இது சுமார் 110 மீ கட்டங்களாகக் குறைக்கப்பட்டது; எனவே தனித் தெருக்கள், சுவர்கள், வடிகால்கள் தெரியாது. இது நிலத்தின் படம்; நகரத்தின் சோதிக்கப்பட்ட மாதிரி அல்ல.',
+  'Save this scenario': 'இந்தச் சூழ்நிலையைச் சேமி',
+  'ResQNet in short': 'ResQNet சுருக்கமாக',
+  'No measured rain or river levels in real time, and no usable flood forecast. Weather and outlook come from computer models.':
+    'நேரடியாக அளந்த மழை அல்லது ஆற்று மட்டம் இல்லை; நம்பத்தக்க வெள்ள முன்னறிவிப்பும் இல்லை. வானிலையும் வரவிருக்கும் நிலையும் கணினி மாதிரிகளிலிருந்து வருகின்றன.',
+  'Everyone can look up a place, prepare and report. Staff also coordinate incidents, stock and recovery. Practice roles use made-up records.':
+    'அனைவரும் ஓர் இடத்தைப் பார்க்கலாம், தயாராகலாம், தெரிவிக்கலாம். பணியாளர்கள் நிகழ்வுகள், இருப்பு, மீட்பு ஆகியவற்றையும் ஒருங்கிணைப்பர். பயிற்சிப் பொறுப்புகள் புனையப்பட்ட பதிவுகளைப் பயன்படுத்துகின்றன.',
+  'Staff workspace': 'பணியாளர் பகுதி',
+  'Incidents, resources, exercises and recovery': 'நிகழ்வுகள், வளங்கள், பயிற்சிகள், மீட்பு',
+  'For everyone': 'அனைவருக்கும்',
+  'Outlook for your place, checklist, relief centres and reports':
+    'உங்கள் இடத்தின் நிலை, சரிபார்ப்புப் பட்டியல், நிவாரண மையங்கள், அறிக்கைகள்',
+  'Research and training project for Tamil Nadu': 'தமிழ்நாட்டிற்கான ஆய்வு மற்றும் பயிற்சித் திட்டம்',
+  'Low in our test, not zero': 'சோதனைப்படி குறைவு, பூச்சியம் அல்ல',
+  'Confirmed official warning': 'உறுதியான அதிகாரப்பூர்வ எச்சரிக்கை',
+  'Observed condition': 'கண்டறியப்பட்ட நிலை',
+  'Model-indicated potential hazard': 'மாதிரி சுட்டும் சாத்தியமான ஆபத்து',
+  'Experimental assessment': 'சோதனை நிலை மதிப்பீடு',
+  'Insufficient information': 'போதிய தகவல் இல்லை',
+  'No hazard indicated by available sources': 'கிடைக்கும் ஆதாரங்கள் ஆபத்தைச் சுட்டவில்லை',
+  'Open-Meteo forecast': 'Open-Meteo முன்னறிவிப்பு',
+  'Our chances from NOAA GFS': 'NOAA GFS இலிருந்து எங்கள் வாய்ப்புகள்',
+  'Our rain chances from three models': 'மூன்று மாதிரிகளிலிருந்து எங்கள் மழை வாய்ப்புகள்',
+  'Chance of 64.5 mm or more up to 5 days ahead, from three weather models. In our test it caught 19 of 27 such cases one day ahead, with 53 false alarms.':
+    'மூன்று வானிலை மாதிரிகளிலிருந்து, 5 நாட்கள் வரை 64.5 மி.மீ. அல்லது அதற்கு மேல் மழைக்கான வாய்ப்பு. எங்கள் சோதனையில் ஒரு நாள் முன்னதாக 27 இல் 19 ஐக் கண்டது; 53 தவறான எச்சரிக்கைகள்.',
+  'A simple rule for places above 500 m: rain expected in 3 days. No dated landslide list is held, so it could not be tested.':
+    '500 மீட்டருக்கு மேலுள்ள இடங்களுக்கான எளிய விதி: 3 நாட்களில் எதிர்பார்க்கும் மழை. தேதியுள்ள நிலச்சரிவுப் பட்டியல் இல்லாததால் இதைச் சோதிக்க முடியவில்லை.',
+  'Satellite pictures of any coast on two dates can be compared by eye. No shoreline is measured.':
+    'எந்தக் கடற்கரையின் இரு தேதிச் செயற்கைக்கோள் படங்களையும் கண்ணால் ஒப்பிடலாம். கரைக்கோடு அளக்கப்படவில்லை.',
+  'No forecast of events that strike together. The outlook shows each hazard side by side; chains of failures can only be tried as an exercise.':
+    'ஒன்றாகத் தாக்கும் நிகழ்வுகளுக்கு முன்னறிவிப்பு இல்லை. ஒவ்வோர் ஆபத்தும் அருகருகே காட்டப்படுகிறது; தொடர் பாதிப்புகளைப் பயிற்சியாக மட்டுமே பார்க்கலாம்.',
+  'Several disasters at once': 'ஒரே நேரத்தில் பல பேரிடர்கள்',
+  TNSDMA: 'TNSDMA',
+  'Dated records of linked events and their effects':
+    'தொடர்புடைய நிகழ்வுகளும் விளைவுகளும் பற்றிய தேதியுள்ள பதிவுகள்',
+  'The links between failures in the exercise are assumed, not measured.':
+    'பயிற்சியில் பாதிப்புகளுக்கிடையேயான தொடர்புகள் அனுமானங்கள்; அளக்கப்பட்டவை அல்ல.',
+  'Terrain in 3D and what-if exercises': 'முப்பரிமாண நிலப்பரப்பும் சூழ்நிலைப் பயிற்சிகளும்',
+  'What it does': 'என்ன செய்கிறது',
+  'Shows weather, hazards, past disasters and help near any place in Tamil Nadu, and how sure each answer is.':
+    'தமிழ்நாட்டின் எந்த இடத்திற்கும் வானிலை, ஆபத்துகள், கடந்த பேரிடர்கள், அருகிலுள்ள உதவி ஆகியவற்றையும் ஒவ்வொரு பதிலும் எவ்வளவு உறுதி என்பதையும் காட்டுகிறது.',
+  'Who it is for': 'யாருக்காக',
+  'Households that want to prepare, and staff, students and researchers who practise disaster response.':
+    'தயாராக விரும்பும் குடும்பங்களுக்கும், பேரிடர் நடவடிக்கையைப் பயிலும் பணியாளர், மாணவர், ஆய்வாளர்களுக்கும்.',
+  Tested: 'சோதிக்கப்பட்டது',
+  'Highest temperature up to 7 days ahead, and thunder near four airports. Both did better than the season average.':
+    '7 நாட்கள் வரை அதிகபட்ச வெப்பநிலை, நான்கு விமான நிலையங்கள் அருகே இடி. இரண்டும் பருவச் சராசரியைவிடச் சிறப்பாக இருந்தன.',
+  Experimental: 'சோதனை நிலை',
+  'Heavy rain up to 5 days ahead. One day ahead it caught 19 of 27 heavy days, with 53 false alarms.':
+    '5 நாட்கள் வரை கனமழை. ஒரு நாள் முன்னதாக 27 கனமழை நாட்களில் 19 ஐக் கண்டது; 53 தவறான எச்சரிக்கைகள்.',
+  'Not available': 'கிடைக்காதவை',
+  'Official warnings, live gauges and dam reports are not connected. River and street floods cannot be forecast.':
+    'அதிகாரப்பூர்வ எச்சரிக்கைகள், நேரடி அளவிகள், அணை அறிக்கைகள் இணைக்கப்படவில்லை. ஆற்று வெள்ளத்தையும் தெரு வெள்ளத்தையும் கணிக்க முடியாது.',
+  Landslide: 'நிலச்சரிவு',
+  'On a steep slope, leave early when rain is long and heavy. Do not wait for night.':
+    'செங்குத்தான சரிவில் நீண்ட கனமழை பெய்தால் முன்கூட்டியே வெளியேறுங்கள். இரவு வரை காத்திருக்க வேண்டாம்.',
+  'Watch for new cracks, leaning trees or poles, and muddy water where it was clear.':
+    'புதிய விரிசல்கள், சாயும் மரங்கள் அல்லது கம்பங்கள், தெளிந்த நீர் கலங்குவது ஆகியவற்றைக் கவனியுங்கள்.',
+  'Go sideways out of the path of a slide, not down the slope.':
+    'சரிவின் பாதையிலிருந்து பக்கவாட்டில் விலகுங்கள்; கீழ்நோக்கி ஓட வேண்டாம்.',
+  'Stay away afterwards. A second slide is common.': 'பிறகும் அருகே செல்ல வேண்டாம். மீண்டும் சரிவது வழக்கம்.',
+  'A baby or small child': 'கைக்குழந்தை அல்லது சிறு குழந்தை',
+  'Milk, diapers and a change of clothes for the child': 'குழந்தைக்குப் பால், அணையாடை, மாற்றுத் துணி',
+  'A paper with the name and phone of a parent in the child’s pocket':
+    'பெற்றோரின் பெயரும் தொலைபேசி எண்ணும் எழுதிய தாள் குழந்தையின் பையில்',
+  'An older person': 'முதியவர்',
+  'Spectacles, hearing aid and walking stick within reach': 'கண்ணாடி, செவிக் கருவி, ஊன்றுகோல் கைக்கெட்டும் இடத்தில்',
+  'A neighbour has agreed to help on the stairs': 'படிகளில் உதவ அண்டை வீட்டார் ஒப்புக்கொண்டுள்ளார்',
+  'Someone who needs care, medicine or a machine': 'பராமரிப்பு, மருந்து அல்லது கருவி தேவைப்படுபவர்',
+  'Doctor’s phone number and a list of medicines and doses': 'மருத்துவரின் எண்ணும் மருந்துகள், அளவுகளின் பட்டியலும்',
+  'Plan for medical machines when the power fails': 'மின்சாரம் நின்றால் மருத்துவக் கருவிகளுக்கான திட்டம்',
+  'Someone with a vehicle has agreed to help us leave early':
+    'முன்கூட்டியே வெளியேற வாகனம் உள்ள ஒருவர் உதவ ஒப்புக்கொண்டுள்ளார்',
+  Animals: 'விலங்குகள்',
+  'Food, rope and a carrier for the animals': 'விலங்குகளுக்கு உணவு, கயிறு, கூண்டு',
+  'We asked which relief centre accepts animals': 'எந்த நிவாரண மையம் விலங்குகளை ஏற்கும் என்று கேட்டுள்ளோம்',
+  'We live on the ground floor or near water': 'தரைத்தளத்தில் அல்லது நீர்நிலை அருகே வசிக்கிறோம்',
+  'Papers and electrical things are stored above knee height':
+    'ஆவணங்களும் மின்பொருட்களும் முழங்கால் உயரத்திற்கு மேல் உள்ளன',
+  'We agreed with an upstairs neighbour where to go': 'எங்கே செல்வது என்று மேல்தள அண்டை வீட்டாருடன் பேசிவைத்துள்ளோம்',
+  'All of Tamil Nadu, 7 days ahead': 'தமிழ்நாடு முழுவதும், 7 நாட்கள் முன்',
+  'Complete for each place asked': 'கேட்ட ஒவ்வோர் இடத்திற்கும் முழுமை',
+  '12 weather stations, 7 days ahead': '12 வானிலை நிலையங்கள், 7 நாட்கள் முன்',
+  'One run a day; a missed day is not filled in': 'நாளுக்கு ஒரு முறை; தவறிய நாள் நிரப்பப்படாது',
+  'Four airports, last days': 'நான்கு விமான நிலையங்கள், கடந்த சில நாட்கள்',
+  'Hours without a report are missing': 'அறிக்கை இல்லாத மணிநேரங்கள் விடுபட்டுள்ளன',
+  'All of India in squares of about 50 km': 'இந்தியா முழுவதும், சுமார் 50 கி.மீ. கட்டங்களில்',
+  'One map a day, 1 to 2 days late': 'நாளுக்கு ஒரு வரைபடம், 1 முதல் 2 நாட்கள் தாமதம்',
+  '12 stations in and near Tamil Nadu': 'தமிழ்நாட்டிலும் அருகிலும் 12 நிலையங்கள்',
+  'Days are missing, most often dry ones': 'சில நாட்கள் இல்லை, பெரும்பாலும் மழையற்ற நாட்கள்',
+  'All of Tamil Nadu since 1940': '1940 முதல் தமிழ்நாடு முழுவதும்',
+  'Complete, but calculated and about 5 days late': 'முழுமை, ஆனால் கணக்கிடப்பட்டது; சுமார் 5 நாட்கள் தாமதம்',
+  'All of Tamil Nadu': 'தமிழ்நாடு முழுவதும்',
+  'Complete, but calculated': 'முழுமை, ஆனால் கணக்கிடப்பட்டது',
+  '7 rivers of Tamil Nadu': 'தமிழ்நாட்டின் 7 ஆறுகள்',
+  'Dam releases are not in it': 'அணை நீர்த் திறப்பு இதில் இல்லை',
+  'Sea off the coast, 7 days ahead': 'கரையோரக் கடல், 7 நாட்கள் முன்',
+  'No answer for places inland': 'உள்நாட்டு இடங்களுக்குப் பதில் இல்லை',
+  'All of Tamil Nadu, daily since 2000': '2000 முதல் தினமும் தமிழ்நாடு முழுவதும்',
+  'Clouds hide the ground on many days': 'பல நாட்களில் மேகங்கள் நிலத்தை மறைக்கின்றன',
+  'All of Tamil Nadu since 2015': '2015 முதல் தமிழ்நாடு முழுவதும்',
+  'One picture every few days; clouds hide the ground': 'சில நாட்களுக்கு ஒரு படம்; மேகங்கள் நிலத்தை மறைக்கின்றன',
+  'All of Tamil Nadu, last 7 days': 'தமிழ்நாடு முழுவதும், கடந்த 7 நாட்கள்',
+  'Fires under clouds or between passes are missed': 'மேகத்தின் கீழோ செயற்கைக்கோள் கடக்கும் இடைவெளியிலோ உள்ள தீ தவறும்',
+  'India and its seas': 'இந்தியாவும் அதன் கடல்களும்',
+  'Small earthquakes are often missing': 'சிறு நிலநடுக்கங்கள் பெரும்பாலும் இல்லை',
+  'Whole world, larger events only': 'உலகம் முழுவதும், பெரிய நிகழ்வுகள் மட்டும்',
+  'Local events are not listed': 'உள்ளூர் நிகழ்வுகள் இல்லை',
+  'The source did not answer in time': 'ஆதாரம் நேரத்திற்குள் பதிலளிக்கவில்லை',
+  'The source could not be reached': 'ஆதாரத்தை அடைய முடியவில்லை',
+  'The source asked us to wait: too many requests': 'ஆதாரம் காத்திருக்கச் சொன்னது: அதிகக் கோரிக்கைகள்',
+  'The source refused this server': 'ஆதாரம் இந்தச் சேவையகத்தை மறுத்தது',
+  'rain of three models': 'மூன்று மாதிரிகளின் மழை',
+  'Three weather models together give {0}% as the highest chance of 64.5 mm or more in the next 5 days, on {1}.':
+    'மூன்று வானிலை மாதிரிகள் சேர்ந்து அடுத்த 5 நாட்களில் 64.5 மி.மீ. அல்லது அதற்கு மேல் மழைக்கு அதிகபட்சமாக {0}% வாய்ப்பைத் தருகின்றன, {1} அன்று.',
+  'Heavy rain on {0} is above our warning line. In the test about one such call in four came true, so prepare, but do not take it as certain.':
+    '{0} அன்று கனமழை வாய்ப்பு எங்கள் எச்சரிக்கைக் கோட்டுக்கு மேல் உள்ளது. சோதனையில் இத்தகைய நான்கில் ஒன்று உண்மையானது; தயாராகுங்கள், ஆனால் உறுதி என்று கொள்ள வேண்டாம்.',
+  'Heavy rain cannot be ruled out in the next 5 days, but the models show no strong sign of it.':
+    'அடுத்த 5 நாட்களில் கனமழை வராது என்று சொல்ல முடியாது; ஆனால் மாதிரிகளில் வலுவான அறிகுறி இல்லை.',
+  'The models give little chance of heavy rain. In the test {0} of {1} heavy days still came after such a reading.':
+    'கனமழைக்கு மாதிரிகள் குறைந்த வாய்ப்பையே தருகின்றன. சோதனையில் {1} கனமழை நாட்களில் {0} இத்தகைய கணிப்புக்குப் பிறகும் வந்தது.',
+  'This point lies lower than most ground around it, so water can collect here first. Whether this street floods is not known.':
+    'இந்த இடம் சுற்றியுள்ள நிலத்தைவிடத் தாழ்வானது; எனவே நீர் முதலில் இங்கே தேங்கலாம். இந்தத் தெருவில் வெள்ளம் வருமா என்பது தெரியாது.',
+  'This point lies lower than most ground around it. In long rain, water can collect here.':
+    'இந்த இடம் சுற்றியுள்ள நிலத்தைவிடத் தாழ்வானது. நீண்ட மழையில் இங்கே நீர் தேங்கலாம்.',
+  'Gusts near {0} km/h can break branches and lift loose roofing.':
+    'மணிக்கு சுமார் {0} கி.மீ. வேகக் காற்று கிளைகளை முறிக்கவும் தளர்ந்த கூரையைத் தூக்கவும் கூடும்.',
+  'The river model shows a rise, but it missed {0} of {1} real floods in our test. Do not judge the river by it.':
+    'ஆற்று மாதிரி உயர்வைக் காட்டுகிறது; ஆனால் எங்கள் சோதனையில் {1} உண்மை வெள்ளங்களில் {0} ஐத் தவறவிட்டது. இதை வைத்து ஆற்றை மதிப்பிட வேண்டாம்.',
+  'Call 112 now if anyone is in danger, or 108 for an ambulance.':
+    'யாராவது ஆபத்தில் இருந்தால் இப்போதே 112 ஐ அழையுங்கள்; ஆம்புலன்ஸுக்கு 108.',
+  'Read the IMD warning for your district today.': 'உங்கள் மாவட்டத்திற்கான IMD எச்சரிக்கையை இன்று படியுங்கள்.',
+  'Put papers and electrical things above knee height and choose where to go if water comes.':
+    'ஆவணங்களையும் மின்பொருட்களையும் முழங்கால் உயரத்திற்கு மேல் வையுங்கள்; நீர் வந்தால் எங்கே செல்வது என்று முடிவு செய்யுங்கள்.',
+  'Bring in loose things and keep away from trees, hoardings and old walls.':
+    'வெளியிலுள்ள தளர்வான பொருட்களை உள்ளே எடுங்கள்; மரங்கள், விளம்பரப் பலகைகள், பழைய சுவர்களிலிருந்து விலகி இருங்கள்.',
+  'Stay in the shade from 12 to 3 and drink water often.':
+    '12 முதல் 3 மணி வரை நிழலில் இருங்கள்; அடிக்கடி தண்ணீர் குடியுங்கள்.',
+  'Look at the official forecast once a day; this answer grows old within hours.':
+    'நாளுக்கு ஒருமுறை அதிகாரப்பூர்வ முன்னறிவிப்பைப் பாருங்கள்; இந்தப் பதில் சில மணி நேரத்தில் பழையதாகிவிடும்.',
+  'Phone 1077 to ask which relief centre is open and which roads are closed.':
+    'எந்த நிவாரண மையம் திறந்துள்ளது, எந்தச் சாலைகள் மூடப்பட்டுள்ளன என்று 1077 இல் கேளுங்கள்.',
+  'Rain of 64.5 mm or more, warning line': '64.5 மி.மீ. அல்லது அதற்கு மேல் மழை, எச்சரிக்கைக் கோடு',
+  'Rain of 64.5 mm or more, low line': '64.5 மி.மீ. அல்லது அதற்கு மேல் மழை, குறைந்த கோடு',
+  'Earlier rain method, one model': 'முந்தைய மழை முறை, ஒரு மாதிரி',
+  'River floods, flow and rain together (tried, not used)':
+    'ஆற்று வெள்ளம், நீரோட்டமும் மழையும் சேர்ந்து (முயன்றோம், பயன்படுத்தவில்லை)',
+  Made: 'உருவாக்கிய நேரம்',
+  Measured: 'அளந்தது',
+  Error: 'பிழை',
+  'Needs met': 'நிறைவேறிய தேவைகள்',
+  'Longest open': 'நீண்ட நாள் திறந்தது',
+  'Most behind': 'மிகப் பின்தங்கியது',
+  'Chains of failure': 'தொடர் பாதிப்புகள்',
+  'What-if exercises': 'சூழ்நிலைப் பயிற்சிகள்',
+  'Hospitals and relief centres': 'மருத்துவமனைகளும் நிவாரண மையங்களும்',
 } as Record<string, string>;

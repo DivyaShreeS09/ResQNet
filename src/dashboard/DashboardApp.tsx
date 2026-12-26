@@ -106,8 +106,19 @@ const Later = ({ children }: { children: React.ReactNode }) => (
 );
 /** Workspaces are shown from server-reported permissions for convenience only; every call is authorised again by the server. */
 export default function DashboardApp({ entered }: { entered: boolean }) {
-  const { me, may, signOut, config, loading, configError, token, asCitizen, setAsCitizen, isStaff } =
-    useAuth();
+  const {
+    me,
+    may,
+    signOut,
+    config,
+    loading,
+    checking,
+    configError,
+    token,
+    asCitizen,
+    setAsCitizen,
+    isStaff,
+  } = useAuth();
   const path = usePath();
   const main = useRef<HTMLElement>(null);
   const first = useRef(!entered);
@@ -700,7 +711,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       sub: t('Check a file first, then load it'),
       icon: Database,
       art: 'sheet',
-      show: may('data.import'),
+      show: may('data.import') && !config?.demo, // the demonstration refuses every import, so the form is not offered
       staff: true,
       page: () => <ImportPanel />,
     },
@@ -783,6 +794,17 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [here]);
+  const unsure = checking && !configError,
+    whoName = unsure
+      ? t('Checking your sign-in…')
+      : me
+        ? (me.displayName ?? me.email ?? t('Signed in'))
+        : t('Public visitor'),
+    whoRole = unsure
+      ? '…'
+      : me
+        ? me.assignments.map(a => nice(a.roleKey)).join(', ') || t('citizen')
+        : t('No account needed');
   const Side = slim ? PanelLeftOpen : PanelLeftClose;
   const to = (p: Space) => (p.group === 'overview' ? '/app' : `/app/${p.group}/${p.key}`);
   const item = ([g, label, Icon]: (typeof GROUPS)[number]) => {
@@ -913,14 +935,8 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
                   className="min-w-0 text-xs leading-snug"
                   title={me?.assignments.map(a => nice(a.roleKey)).join(', ')}
                 >
-                  <b className="block truncate text-[13px]">
-                    {me ? (me.displayName ?? me.email ?? me.id) : t('Public visitor')}
-                  </b>
-                  <span className="block truncate text-text-muted">
-                    {me
-                      ? me.assignments.map(a => nice(a.roleKey)).join(', ') || t('citizen')
-                      : t('No account needed')}
-                  </span>
+                  <b className="block truncate text-[13px]">{whoName}</b>
+                  <span className="block truncate text-text-muted">{whoRole}</span>
                 </span>
               </p>
             </>
@@ -1022,20 +1038,14 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
               aria-hidden
               className="hidden h-9 items-center rounded-md bg-brand sm:flex px-2 font-mono text-[11px] font-semibold text-ink"
             >
-              {staffView ? 'GOV' : 'PUB'}
+              {unsure ? '…' : staffView ? 'GOV' : 'PUB'}
             </span>
             <span
               className="hidden max-w-48 truncate text-xs md:inline lg:hidden"
               title={me?.assignments.map(a => nice(a.roleKey)).join(', ')}
             >
-              {me ? (
-                <>
-                  <b>{me.displayName ?? me.email ?? me.id}</b> ·{' '}
-                  {me.assignments.map(a => nice(a.roleKey)).join(', ') || t('citizen')}
-                </>
-              ) : (
-                t('Public visitor')
-              )}
+              <b>{whoName}</b>
+              {me && !unsure && ` · ${whoRole}`}
             </span>
             {me && (
               <button onClick={() => signOut()} className={`${btn} flex items-center gap-1.5`}>
@@ -1056,12 +1066,18 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
               <User size={14} aria-hidden className="shrink-0 text-brand" />
             )}
             <span>
-              <b>{staffView ? t('Authority mode:') : t('Citizen view:')}</b>{' '}
-              <span className="max-sm:sr-only">
-                {staffView
-                  ? t('You see what your verified role allows.')
-                  : t('Public map, relief centres and reporting.')}
-              </span>
+              {unsure ? (
+                <b>{t('Checking your sign-in…')}</b>
+              ) : (
+                <>
+                  <b>{staffView ? t('Authority mode:') : t('Citizen view:')}</b>{' '}
+                  <span className="max-sm:sr-only">
+                    {staffView
+                      ? t('You see what your verified role allows.')
+                      : t('Public map, relief centres and reporting.')}
+                  </span>
+                </>
+              )}
             </span>
           </p>
           <p className="max-sm:order-last max-sm:basis-full">
@@ -1078,7 +1094,8 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
               {asCitizen ? t('Switch back to authority view') : t('Switch to citizen view')}
             </button>
           ) : (
-            !me && (
+            !me &&
+            !unsure && (
               <button className={`${btn} min-h-8! py-0.5!`} onClick={() => go('/app/you/account')}>
                 {t('Authority sign-in')}
               </button>
@@ -1143,7 +1160,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           )}
           <div className={here === 'map' || here === 'twin' ? '' : 'px-4 py-5 lg:px-6'}>
             {(loading || configError || !cur) && <h1 className="sr-only">{title}</h1>}
-            {loading ? (
+            {loading || (unsure && here !== 'account') ? (
               <Wait what="settings and sign-in" className="p-4" />
             ) : configError && cur && (here === 'map' || here === 'twin' || here === 'ready') ? (
               <>

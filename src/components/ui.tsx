@@ -68,6 +68,19 @@ export const Head = ({
     {children && <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>}
   </div>
 );
+/** Beside every single made-up record of the public demonstration, so that it is never read as a real one. */
+export const Practice = () =>
+  useAuth().config?.demo ? (
+    <span className="inline-block whitespace-nowrap border border-warning/60 bg-warning/10 px-1.5 text-[11px] font-semibold text-warning">
+      {t('Practice record')}
+    </span>
+  ) : null;
+/** Stands where a number will be. A zero shown too early would be a false statement. */
+export const Loading = () => (
+  <span role="status" className="skeleton inline-block h-6 w-12 align-middle">
+    <span className="sr-only">{t('Loading…')}</span>
+  </span>
+);
 /** Marks everything that comes from a scenario, so it can never be read as a real situation. */
 export const Hypothetical = ({ children, checked }: { children?: React.ReactNode; checked?: string }) => (
   <p role="note" className="flex items-start gap-2 border border-warning/50 bg-warning/10 px-3 py-2 text-sm">

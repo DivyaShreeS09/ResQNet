@@ -37,7 +37,7 @@ export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
   ],
   heavy_rain: [
     'early',
-    'Chance of 64.5 mm or more up to 3 days ahead. In our test it caught 9 of 27 such cases one day ahead.',
+    'Chance of 64.5 mm or more up to 5 days ahead, from three weather models. In our test it caught 19 of 27 such cases one day ahead, with 53 false alarms.',
   ],
   lightning: [
     'tested',
@@ -74,12 +74,19 @@ export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
   ],
   earthquake: ['watched', 'Listed after they happen. Nobody can predict an earthquake.'],
   landslide: [
-    'none',
-    'No dated landslide list is held, so the simple rain-and-slope rule could not be tested.',
+    'untested',
+    'A simple rule for places above 500 m: rain expected in 3 days. No dated landslide list is held, so it could not be tested.',
   ],
   urban_fire: ['none', 'Only reports by citizens. No official records are connected.'],
   industrial: ['none', 'Only reports by citizens. No register of dangerous sites is held.'],
-  coastal_erosion: ['none', 'Not analysed.'],
+  coastal_erosion: [
+    'watched',
+    'Satellite pictures of any coast on two dates can be compared by eye. No shoreline is measured.',
+  ],
+  compound: [
+    'none',
+    'No forecast of events that strike together. The outlook shows each hazard side by side; chains of failures can only be tried as an exercise.',
+  ],
 };
 export const HAZARDS: HazardCapability[] = [
   h(
@@ -241,5 +248,15 @@ export const HAZARDS: HazardCapability[] = [
     [],
     'None',
     'Not analysed yet.',
+  ),
+  h(
+    'compound',
+    'Several disasters at once',
+    'TNSDMA',
+    'no_data',
+    'Dated records of linked events and their effects',
+    [],
+    'None',
+    'The links between failures in the exercise are assumed, not measured.',
   ),
 ];

@@ -6,7 +6,7 @@ import { go } from '../../lib/router';
 import { useLive, useLiveState } from '../../lib/live';
 import { useGet, useListing, Status } from '../../lib/useApi';
 import { DataGate } from '../../components/Provenance';
-import { AreaSelect, btn, field, primary, Priority, useAction } from '../../components/ui';
+import { AreaSelect, btn, field, Practice, primary, Priority, useAction } from '../../components/ui';
 import { HAZARD_TYPES, INCIDENT_STATUS, NOT_DISPATCH, PRIORITIES } from '../../shared/incidents';
 
 export interface Incident {
@@ -138,7 +138,7 @@ export default function IncidentsPanel() {
                     >
                       <span className="flex flex-wrap items-center gap-2">
                         <b>
-                          #{i.number} {i.title}
+                          #{i.number} {i.title} <Practice />
                         </b>
                         <Priority p={i.priority} />
                         <span className="text-text-muted">{nice(i.status)}</span>
@@ -364,7 +364,7 @@ function IncidentDetail({
     >
       <header>
         <h3 className="text-base font-semibold">
-          #{i.number} {i.title}
+          #{i.number} {i.title} <Practice />
         </h3>
         <p className="text-text-muted">
           {nice(i.hazardType)} · {i.areaName} ·{' '}

@@ -21,7 +21,7 @@ export function AccountPanel() {
       }}
     >
       <h2 className="text-lg font-semibold">{t('Account')}</h2>
-      <p>{t('Signed in as {0}.', [me?.email ?? me?.displayName ?? me?.id])}</p>
+      <p>{t('Signed in as {0}.', [me?.email ?? me?.displayName ?? t('a temporary account')])}</p>
       <p>
         {me?.assignments.length
           ? t('Roles: {0}.', [me.assignments.map(x => nice(x.roleKey)).join(', ')])

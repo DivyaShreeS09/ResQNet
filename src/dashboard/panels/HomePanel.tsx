@@ -36,7 +36,7 @@ import Outlook from '../../components/Outlook';
 import { placeName, usePlaceState } from '../../components/Place';
 import LocalMap from '../../components/LocalMap';
 import { api } from '../../lib/api';
-import { btn, Head, primary, Priority } from '../../components/ui';
+import { btn, Head, Loading, Practice, primary, Priority } from '../../components/ui';
 import { AgentStream, factorText, STRENGTH } from '../../components/Plan';
 import type { CommandPlan } from '../../shared/agents';
 import { HAZARDS, HAZARD_NOW, NOW } from '../../shared/hazards';
@@ -335,13 +335,17 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
     may('incidents.read') || may('reports.read') || may('resources.read') || may('facilities.read_detail');
   const place = usePlaceState().spot;
   const alerts = useListing<{ id: string; event: string | null; headline: string | null }>('/alerts/active');
-  const cases = useListing<Incident>(may('incidents.read') ? '/incidents' : null, [tick]).value?.data ?? [],
+  const caseList = useListing<Incident>(may('incidents.read') ? '/incidents' : null, [tick]),
+    cases = caseList.value?.data ?? [],
     incidents = cases.filter(i => i.status !== 'closed');
-  const reports =
-    useListing<{ id: string; hazardType: string; lat: number; lng: number; createdAt: string }>(
-      '/reports/public',
-      [tick],
-    ).value?.data ?? [];
+  const reportList = useListing<{
+      id: string;
+      hazardType: string;
+      lat: number;
+      lng: number;
+      createdAt: string;
+    }>('/reports/public', [tick]),
+    reports = reportList.value?.data ?? [];
   const pending = useListing<{ status: string }>(
     may('roles.verify') ? '/admin/assignments' : null,
   ).value?.data.filter(a => a.status === 'pending').length;
@@ -354,17 +358,21 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
   const n = alerts.value?.data.length ?? 0,
     linked = Boolean((alerts.value as { connected?: boolean } | null)?.connected);
   const small = (x: string) => <span className="text-lg">{x}</span>; // words in place of a number that would mislead
+  /** A figure from a list: nothing before the list has come, and "not known" when it failed. */
+  const from = (l: { value: unknown; error: string | null }, v: () => React.ReactNode) =>
+    l.value ? v() : l.error ? small(t('Not known')) : <Loading />;
+  const entered = config?.demo ? t('Practice records') : t('Entered by staff');
   const placed = incidents.filter(i => i.lat != null);
   const critical = s?.openByPriority.critical ?? 0;
-  const care =
-    useListing<{
+  const careList = useListing<{
       id: string;
       name: string;
       lat: number | null;
       lng: number | null;
       kind: string;
       capacityAvailable: number | null;
-    }>(may('facilities.read_detail') ? '/facility-admin' : '/facilities', [tick]).value?.data ?? [];
+    }>(may('facilities.read_detail') ? '/facility-admin' : '/facilities', [tick]),
+    care = careList.value?.data ?? [];
   const beds = care.filter(f => f.kind === 'hospital'),
     relief = care.filter(f => f.kind === 'shelter');
   const gauges =
@@ -557,19 +565,30 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
             </button>
           </div>
         </LocalMap>
-        {placed.length + reports.length === 0 && (
+        {!caseList.loading && !reportList.loading && placed.length + reports.length === 0 && (
           <p className="mt-1 text-sm text-text-muted">
             {t('Nothing is placed on the map now. An empty map does not mean there is no hazard.')}
           </p>
         )}
       </section>
+      {staff && (
+        <div className="border-t border-op-border pt-4">
+          <h2 className="text-xl font-semibold tracking-tight">{t('Records of your area')}</h2>
+          <p className="text-sm text-text-muted">
+            {t(
+              'These figures belong to the area of your role. They do not change with the place chosen above.',
+            )}{' '}
+            {config?.demo && t('All of them are made up for practice.')}
+          </p>
+        </div>
+      )}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-testid="stat-cards">
-        {s && may('incidents.read') ? (
+        {may('incidents.read') ? (
           <Stat
             label={t('Active incidents')}
-            value={open}
-            sub={t('{0} critical', [critical])}
-            tag={t('Entered by staff')}
+            value={s ? open : <Loading />}
+            sub={s ? t('{0} critical', [critical]) : t('Loading…')}
+            tag={entered}
             tone={critical ? 'bad' : 'info'}
             icon={TriangleAlert}
             to="/app/respond/incidents"
@@ -577,20 +596,26 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         ) : (
           <Stat
             label={t('Verified reports')}
-            value={reports.length || small(t('None yet'))}
-            sub={reports.length ? t('Checked by a person') : t('No report has been checked by a person')}
+            value={from(reportList, () => reports.length || small(t('None yet')))}
+            sub={
+              !reportList.value
+                ? ''
+                : reports.length
+                  ? t('Checked by a person')
+                  : t('No report has been checked by a person')
+            }
             tag={t('Citizen reports')}
             tone="info"
             icon={TriangleAlert}
             to="/app/maps/map"
           />
         )}
-        {s && may('resources.read') ? (
+        {may('resources.read') ? (
           <Stat
             label={t('Resources set aside')}
-            value={s.inventory.allocated.toLocaleString()}
-            sub={t('of {0} units in stock', [s.inventory.units.toLocaleString()])}
-            tag={t('Entered by staff')}
+            value={s ? s.inventory.allocated.toLocaleString() : <Loading />}
+            sub={s ? t('of {0} units in stock', [s.inventory.units.toLocaleString()]) : t('Loading…')}
+            tag={entered}
             tone="info"
             icon={Truck}
             to="/app/respond/fleet"
@@ -598,7 +623,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         ) : (
           <Stat
             label={t('Official alerts')}
-            value={linked ? n : small(alerts.error ? t('Not known') : t('Not connected'))}
+            value={from(alerts, () => (linked ? n : small(t('Not connected'))))}
             sub={
               n
                 ? t('Read the official text')
@@ -614,28 +639,39 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         )}
         <Stat
           label={t('Shelters')}
-          value={(s ? s.shelters.records : relief.length) || small(t('No verified data'))}
+          value={from(
+            careList,
+            () => (s ? s.shelters.records : relief.length) || small(t('No verified data')),
+          )}
           sub={
-            s?.shelters.records
-              ? t('{0} with free places', [s.shelters.withSpace])
-              : relief.length
-                ? t('Verified centres')
-                : t('Ask 1077 for an open centre')
+            !careList.value
+              ? ''
+              : s?.shelters.records
+                ? t('{0} with free places', [s.shelters.withSpace])
+                : relief.length
+                  ? t('Verified centres')
+                  : t('Ask 1077 for an open centre')
           }
-          tag={staff ? t('Staff entries and unchecked lists') : t('Verified only')}
+          tag={
+            staff
+              ? config?.demo
+                ? t('Practice records')
+                : t('Staff entries and unchecked lists')
+              : t('Verified only')
+          }
           tone="info"
           icon={House}
           to="/app/prepare/shelters"
         />
         <Stat
           label={t('Hospitals')}
-          value={beds.length || small(t('See the map'))}
+          value={from(careList, () => beds.length || small(t('See the map')))}
           sub={
             beds.length
               ? t('{0} report free beds', [beds.filter(b => b.capacityAvailable).length])
               : t('Mapped hospitals near you. Free beds are not known.')
           }
-          tag={beds.length ? (staff ? t('Entered by staff') : t('Verified only')) : t('OpenStreetMap')}
+          tag={beds.length ? (staff ? entered : t('Verified only')) : t('OpenStreetMap')}
           tone="info"
           icon={BriefcaseMedical}
           to="/app/prepare/hospitals"
@@ -658,7 +694,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                   <span className="grow">{t(HAZARDS.find(x => x.key === k)!.name)}</span>
                   {live > 0 ? (
                     <span className="border border-critical/60 bg-critical/10 px-2 text-xs font-semibold text-critical">
-                      {t('{0} open', [live])}
+                      {t('{0} open in your area', [live])}
                     </span>
                   ) : (
                     <span className="text-xs text-text-muted">{t(NOW[HAZARD_NOW[k][0]][0])}</span>
@@ -675,14 +711,20 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
               title={may('incidents.read') ? t('Incident trend') : t('Report trend')}
               id="hm-t"
             />
-            <Trend
-              dates={(may('incidents.read') ? cases : reports).map(x => x.createdAt)}
-              label={
-                may('incidents.read')
-                  ? t('Incidents opened on each of the last 7 days')
-                  : t('Verified reports sent on each of the last 7 days')
-              }
-            />
+            {!(may('incidents.read') ? caseList : reportList).value ? (
+              <div role="status" className="skeleton h-44">
+                <span className="sr-only">{t('Loading…')}</span>
+              </div>
+            ) : (
+              <Trend
+                dates={(may('incidents.read') ? cases : reports).map(x => x.createdAt)}
+                label={
+                  may('incidents.read')
+                    ? t('Incidents opened on each of the last 7 days')
+                    : t('Verified reports sent on each of the last 7 days')
+                }
+              />
+            )}
           </section>
         )}
         <section aria-labelledby="hm-q" className="panel p-4">
@@ -746,7 +788,15 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                   {t('View all')}
                 </button>
               </Head>
-              {incidents.length === 0 ? (
+              {!caseList.value ? (
+                caseList.error ? (
+                  <p role="alert" className="text-sm">
+                    {caseList.error}
+                  </p>
+                ) : (
+                  <Loading />
+                )
+              ) : incidents.length === 0 ? (
                 <p className="text-sm text-text-muted">{t('No open incidents.')}</p>
               ) : (
                 <ul className="space-y-2">
@@ -764,7 +814,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                               #{i.number} {i.title}
                             </b>
                             <span className="text-xs text-text-muted">
-                              {i.areaName} · {nice(i.status)}
+                              {i.areaName} · {nice(i.status)} <Practice />
                             </span>
                           </span>
                           <Priority p={i.priority} />
@@ -933,17 +983,18 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
 /** Rain expected at the chosen place by the weather model, always named as a model. Without it, the card says what is missing. */
 function RainStat({ newest }: { newest: string | null | undefined }) {
   const p = usePlaceState().spot,
-    w = useGet<{
+    got = useGet<{
       data: {
         current: { time: string; temperatureC: number };
         hourly: { time: string[]; precipitation: (number | null)[] };
       };
-    }>(`/open/weather?lat=${p.lat}&lng=${p.lng}`).value?.data;
+    }>(`/open/weather?lat=${p.lat}&lng=${p.lng}`),
+    w = got.value?.data;
   if (!w)
     return (
       <Stat
         label={t('Rainfall (24 h)')}
-        value={<span className="text-lg">{t('Not known')}</span>}
+        value={got.loading ? <Loading /> : <span className="text-lg">{t('Not known')}</span>}
         sub={newest ? t('Newest gauge record held: {0}', [newest]) : t('No live gauge is connected')}
         tag={t('No live source')}
         tone="none"

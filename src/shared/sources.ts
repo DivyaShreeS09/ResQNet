@@ -61,6 +61,30 @@ export const LIVE_USE: Record<string, string> = {
   quake: 'Recent and past earthquakes',
   gdacs: 'Active cyclones and other world alerts',
 };
+/** Where each live source reaches, and what its answers leave out. */
+export const LIVE_COVER: Record<string, readonly [string, string]> = {
+  weather: ['All of Tamil Nadu, 7 days ahead', 'Complete for each place asked'],
+  gfs: ['12 weather stations, 7 days ahead', 'One run a day; a missed day is not filled in'],
+  airport: ['Four airports, last days', 'Hours without a report are missing'],
+  gauge: ['All of India in squares of about 50 km', 'One map a day, 1 to 2 days late'],
+  station: ['12 stations in and near Tamil Nadu', 'Days are missing, most often dry ones'],
+  archive: ['All of Tamil Nadu since 1940', 'Complete, but calculated and about 5 days late'],
+  air: ['All of Tamil Nadu', 'Complete, but calculated'],
+  river: ['7 rivers of Tamil Nadu', 'Dam releases are not in it'],
+  marine: ['Sea off the coast, 7 days ahead', 'No answer for places inland'],
+  gibs: ['All of Tamil Nadu, daily since 2000', 'Clouds hide the ground on many days'],
+  sentinel: ['All of Tamil Nadu since 2015', 'One picture every few days; clouds hide the ground'],
+  fire: ['All of Tamil Nadu, last 7 days', 'Fires under clouds or between passes are missed'],
+  quake: ['India and its seas', 'Small earthquakes are often missing'],
+  gdacs: ['Whole world, larger events only', 'Local events are not listed'],
+};
+/** Short codes of the last request, in words. */
+export const REQUEST: Record<string, string> = {
+  timeout: 'The source did not answer in time',
+  network_error: 'The source could not be reached',
+  http_429: 'The source asked us to wait: too many requests',
+  http_403: 'The source refused this server',
+};
 /** What a registered source holds or would give if it could be used. First match counts. */
 export const WOULD_GIVE: [RegExp, string][] = [
   [/SACHET/i, 'Official warnings of all agencies. The most important missing source.'],

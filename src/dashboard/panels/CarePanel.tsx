@@ -7,7 +7,7 @@ import { go } from '../../lib/router';
 import { Status, useGet, useListing } from '../../lib/useApi';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { DataGate, StateBadge } from '../../components/Provenance';
-import { btn, field, primary, useAction } from '../../components/ui';
+import { btn, field, Practice, primary, useAction } from '../../components/ui';
 import { emergencyLikely, MAPPED, metres, type PlaceHit } from '../../shared/places';
 
 type Supply = 'ok' | 'low' | 'out';
@@ -168,7 +168,9 @@ function Card({
     <li className="panel space-y-4 p-5 text-sm">
       <div className="flex flex-wrap items-start gap-2">
         <div className="grow">
-          <h3 className="text-base font-bold">{x.name}</h3>
+          <h3 className="text-base font-bold">
+            {x.name} <Practice />
+          </h3>
           <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-text-muted">
             <MapPin size={13} aria-hidden />
             {x.lat !== null

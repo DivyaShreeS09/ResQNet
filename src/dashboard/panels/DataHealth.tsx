@@ -8,7 +8,9 @@ import { Waiting } from '../../components/OpenSource';
 import { KIND, type H } from '../../components/SourceHealth';
 import { LICENCE, type Src } from './DataCoverage';
 import {
+  LIVE_COVER,
   LIVE_USE,
+  REQUEST,
   STATES,
   stateOfLive,
   stateOfRegistered,
@@ -41,8 +43,22 @@ interface Row {
   limits: string;
   /** The notes of registered sources are kept in English, as they were checked. */
   official?: boolean;
+  covers: string;
+  complete: string;
+  /** Result of the newest request. Empty for files that are never asked. */
+  request: string;
   more: string[];
 }
+/** Sources whose answer changes what the outlook says stand first. */
+const KEY = ['weather', 'gfs', 'river', 'marine', 'quake', 'fire', 'gdacs'];
+const rank = (k: string) => KEY.indexOf(k) + 1 || 99;
+/** A code without words of its own, such as http_502, is shown with its number. */
+const requestOf = (h: H) =>
+  h.lastError
+    ? `${REQUEST[h.lastError] ? t(REQUEST[h.lastError]) : t('The source gave an error: {0}', [h.lastError.replace(/_/g, ' ')])}${h.lastAttemptAt ? `, ${when(h.lastAttemptAt)}` : ''}`
+    : h.lastAttemptAt
+      ? t('Answered, {0}', [when(h.lastAttemptAt)])
+      : t('Not asked since the server started');
 /** The one list of every source: those that answer now, those that hold past records, and those that are missing. A registered source is not a working one, so they are counted apart. */
 export default function DataHealth() {
   const { configError } = useAuth(),
@@ -63,6 +79,9 @@ export default function DataHealth() {
       every: h.everyMin < 60 ? t('{0} min', [h.everyMin]) : t('{0} h', [Math.round(h.everyMin / 60)]),
       licence: h.licence,
       limits: h.limits,
+      covers: t(LIVE_COVER[h.key]?.[0] ?? '–'),
+      complete: t(LIVE_COVER[h.key]?.[1] ?? '–'),
+      request: requestOf(h),
       more: (reg.value?.data ?? []).filter(r => twinOf(r.name) === h.key).map(r => r.name),
     })),
     ...(reg.value?.data ?? [])
@@ -81,14 +100,19 @@ export default function DataHealth() {
         every: r.temporal_coverage ?? '–',
         licence: t(LICENCE[r.licence] ?? r.licence),
         limits: r.known_limitations ?? '',
+        covers: r.geographic_coverage ?? '',
+        complete: '',
+        request: '',
         official: true,
         more: [
-          ...(r.geographic_coverage ? [r.geographic_coverage] : []),
           ...(r.access_verified_on ? [t('checked {0}', [String(r.access_verified_on).slice(0, 10)])] : []),
           ...(r.licence_note ? [r.licence_note] : []),
         ],
       })),
   ];
+  rows.sort((a, b) => rank(a.key) - rank(b.key));
+  // Nothing is counted before both lists have come or failed; an early count would be a false one.
+  const both = !live.loading && !reg.loading && (live.value || reg.value);
   const count = (s: State) => rows.filter(r => r.state === s).length,
     list = (Object.keys(STATES) as State[]).filter(s => show === 'all' || s === show);
   return (
@@ -99,17 +123,25 @@ export default function DataHealth() {
             <RefreshCw size={13} aria-hidden className="inline" /> {t('Check again')}
           </button>
         </Head>
-        {!live.value && <Waiting s={live} what={t('Source list')} />}
-        {(live.value || reg.value) && (
+        {!live.value ? (
+          <Waiting s={live} what={t('Source list')} />
+        ) : (
+          !reg.value && <Waiting s={reg} what={t('Source registry')} />
+        )}
+        {both && (
           <p className="max-w-prose text-sm" data-testid="health-short">
-            <b>
-              {t('{0} sources deliver data now or on request.', [
-                count('working') + count('old') + count('idle'),
-              ])}
-            </b>{' '}
-            {count('failed') > 0
-              ? t('{0} did not answer when last asked.', [count('failed')])
-              : live.value && t('None of them failed when last asked.')}{' '}
+            {live.value && (
+              <>
+                <b>
+                  {t('{0} sources deliver data now or on request.', [
+                    count('working') + count('old') + count('idle'),
+                  ])}
+                </b>{' '}
+                {count('failed') > 0
+                  ? t('{0} did not answer when last asked.', [count('failed')])
+                  : t('None of them failed when last asked.')}{' '}
+              </>
+            )}
             {t(
               '{0} more hold past files only, {1} need permission or a key, {2} refuse automatic access and {3} offer no data feed we could find. No official warning, river gauge or dam feed is connected.',
               [count('past'), count('permission'), count('blocked'), count('none')],
@@ -117,27 +149,29 @@ export default function DataHealth() {
           </p>
         )}
         <p className="mt-2 text-sm">
+          {t(
+            'Each request is judged by itself: a page can miss one answer while the source works for others. The page then says so.',
+          )}
+        </p>
+        <p className="mt-2 text-sm">
           {t('ResQNet server')}: <b>{configError ? t('No connection') : t('Server answers')}</b>
         </p>
       </section>
-      <div role="group" aria-label={t('Show')} className="flex flex-wrap gap-1.5">
-        {(['all', ...Object.keys(STATES)] as (State | 'all')[])
-          .filter(s => s === 'all' || count(s))
-          .map(s => (
-            <button
-              key={s}
-              aria-pressed={show === s}
-              onClick={() => setShow(s)}
-              className={`${btn} ${show === s ? 'border-brand! bg-brand/15!' : ''}`}
-            >
-              {s === 'all' ? t('All') : t(STATES[s][0])} ({s === 'all' ? rows.length : count(s)})
-            </button>
-          ))}
-      </div>
-      {reg.error && (
-        <p role="alert" className="text-sm">
-          {t('Could not load {0}: {1}. Nothing is substituted.', [t('Source registry'), reg.error])}
-        </p>
+      {both && (
+        <div role="group" aria-label={t('Show')} className="flex flex-wrap gap-1.5">
+          {(['all', ...Object.keys(STATES)] as (State | 'all')[])
+            .filter(s => s === 'all' || count(s))
+            .map(s => (
+              <button
+                key={s}
+                aria-pressed={show === s}
+                onClick={() => setShow(s)}
+                className={`${btn} ${show === s ? 'border-brand! bg-brand/15!' : ''}`}
+              >
+                {s === 'all' ? t('All') : t(STATES[s][0])} ({s === 'all' ? rows.length : count(s)})
+              </button>
+            ))}
+        </div>
       )}
       {list.map(s => {
         const own = rows.filter(r => r.state === s);
@@ -169,8 +203,14 @@ export default function DataHealth() {
                         {(
                           [
                             [t('Provider'), r.owner],
+                            [t('Connection'), t(STATES[s][0])],
+                            [t('Newest request'), r.request],
+                            [t('Last answer'), r.last ? when(r.last) : r.official ? '' : t('None yet')],
                             [t('Kind'), t(r.kind)],
-                            [r.last || s === 'idle' ? t('Refreshed every') : t('Period covered'), r.every],
+                            [t('Area and time covered'), r.covers],
+                            [t('How complete'), r.complete],
+                            [t('Used for'), t(r.use)],
+                            [r.official ? t('Period covered') : t('Refreshed every'), r.every],
                             [t('Licence'), r.licence],
                             [t('Known limits'), r.official ? r.limits : t(r.limits)],
                             [t('More'), r.more.join(' · ')],

@@ -111,7 +111,7 @@ const CAPS: [typeof MapPin, string, string][] = [
   ],
   [
     GitBranch,
-    'Digital twin and what-if simulation',
+    'Terrain in 3D and what-if exercises',
     'See how a flood, cyclone, earthquake, fire, landslide or tsunami could spread through power, roads and hospitals.',
   ],
   [
@@ -142,6 +142,29 @@ const TRUST = [
   'Assumptions the model made',
   'Data freshness and source status',
   'A human approval step',
+];
+/** What a visitor should know after fifteen seconds. */
+const BRIEF: [string, string][] = [
+  [
+    'What it does',
+    'Shows weather, hazards, past disasters and help near any place in Tamil Nadu, and how sure each answer is.',
+  ],
+  [
+    'Who it is for',
+    'Households that want to prepare, and staff, students and researchers who practise disaster response.',
+  ],
+  [
+    'Tested',
+    'Highest temperature up to 7 days ahead, and thunder near four airports. Both did better than the season average.',
+  ],
+  [
+    'Experimental',
+    'Heavy rain up to 5 days ahead. One day ahead it caught 19 of 27 heavy days, with 53 false alarms.',
+  ],
+  [
+    'Not available',
+    'Official warnings, live gauges and dam reports are not connected. River and street floods cannot be forecast.',
+  ],
 ];
 const PROBLEM: [string, string][] = [
   [
@@ -193,19 +216,19 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
     shots: [
       [
         'home',
-        'Command Centre',
+        'Overview',
         'Incidents, reports, centres and stock for the areas you are responsible for, on one map.',
         '/app',
       ],
       [
         'twin',
-        'Digital Twin',
+        'Terrain in 3D',
         'Turn the real terrain of Chennai, drop a flood zone on it and see what lies inside.',
         '/app/maps/twin',
       ],
       [
         'studies',
-        'Satellite Intelligence',
+        'Satellite pictures',
         'Radar images from late 2015 and reservoir photos from 2018 and 2019, each with its date.',
         '/app/maps/satellite',
       ],
@@ -217,13 +240,13 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
     shots: [
       [
         'cascading',
-        'Cascading AI',
+        'Chains of failure',
         'Follow a failure from a substation to hospitals, roads and relief centres, hour by hour.',
         '/app/research/cascading',
       ],
       [
         'simulation',
-        'Simulation Studio',
+        'What-if exercises',
         'Change the rain, the release or the tide. Compare runs and find the closest past event.',
         '/app/research/simulation',
       ],
@@ -241,19 +264,19 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
     shots: [
       [
         'map',
-        'Evacuation Planner',
+        'Map and routes',
         'Compare ways out on real roads, with low ground marked and places you choose to avoid.',
         '/app/maps/map',
       ],
       [
         'hospitals',
-        'Hospitals and Relief',
+        'Hospitals and relief centres',
         'Beds and free places as staff reported them, beside every mapped hospital.',
         '/app/prepare/hospitals',
       ],
       [
         'resources',
-        'Fleet and Resources',
+        'Resources',
         'Set boats, pumps and supplies aside for an incident, and see who holds what.',
         '/app/respond/fleet',
       ],
@@ -265,13 +288,13 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
     shots: [
       [
         'report',
-        'Citizen Portal',
+        'Report an incident',
         'Report with a place and photos, even without a connection. No account is needed.',
         '/app/respond/report',
       ],
       [
         'analytics',
-        'Analytics and Sensors',
+        'Sensors and services',
         'What is connected, what is only on record, and what does not exist yet.',
         '/app/data/sensors',
       ],
@@ -697,7 +720,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               </p>
             </aside>
             <button onClick={citizen} className="link-go text-[13px]">
-              {t('Citizen portal')}
+              {t('Report an incident')}
               <ArrowRight size={14} aria-hidden />
             </button>
             <a href="#outlook" className="hero-down">
@@ -736,6 +759,21 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
           )}
         </p>
 
+        <section aria-labelledby="brief-h" className="border-b border-op-border" data-testid="brief">
+          <div className={`${wrap} py-8`}>
+            <h2 id="brief-h" className="text-xl font-semibold tracking-tight sm:text-2xl">
+              {t('ResQNet in short')}
+            </h2>
+            <dl className="mt-4 grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2 lg:grid-cols-5">
+              {BRIEF.map(([a, b]) => (
+                <div key={a} className="border-t-2 border-brand/50 pt-3">
+                  <dt className="font-semibold">{t(a)}</dt>
+                  <dd className="mt-1 text-text-muted">{t(b)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
         <section id="outlook" className="scroll-mt-16 border-b border-op-border bg-surface">
           <div className={`${wrap} py-8 lg:py-10`}>
             <h2 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -937,7 +975,9 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
                     t(
                       'No official alerts, SMS or cell broadcast. Those channels stay off until an authorised provider approves them.',
                     ),
-                    t('No current weather, river levels or satellite images, and no flood forecasts.'),
+                    t(
+                      'No measured rain or river levels in real time, and no usable flood forecast. Weather and outlook come from computer models.',
+                    ),
                     t('No verified evacuation routes. No route is ever labelled safe.'),
                     t(
                       'No guarantee that anyone reads a report in time. A received report does not mean help is on the way.',
@@ -1106,19 +1146,19 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               </h2>
               <p className="mt-3 text-sm text-text-muted">
                 {t(
-                  'Both views run on the same records. The authority console adds coordination, simulation and decision support for verified staff.',
+                  'Everyone can look up a place, prepare and report. Staff also coordinate incidents, stock and recovery. Practice roles use made-up records.',
                 )}
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <button onClick={command} className="entry">
-                <b>{t('Authority console')}</b>
-                <span>{t('Digital twin map, coordination, simulation, decision support')}</span>
+                <b>{t('Staff workspace')}</b>
+                <span>{t('Incidents, resources, exercises and recovery')}</span>
                 <ChevronRight size={20} aria-hidden />
               </button>
               <button onClick={citizen} className="entry">
-                <b>{t('Citizen portal')}</b>
-                <span>{t('Report an incident, plan a route, find a relief centre')}</span>
+                <b>{t('For everyone')}</b>
+                <span>{t('Outlook for your place, checklist, relief centres and reports')}</span>
                 <ChevronRight size={20} aria-hidden />
               </button>
               <ul className="grid gap-x-6 gap-y-2 text-xs text-text-muted sm:col-span-2 sm:grid-cols-2">
@@ -1154,11 +1194,12 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
             <ul className="mt-3 space-y-2">
               {(
                 [
-                  [t('Command Centre'), '/app'],
-                  [t('Map View'), '/app/maps/map'],
-                  [t('3D digital twin'), '/app/maps/twin'],
-                  [t('Citizen portal'), '/app/respond/report'],
-                  [t('Sensors and analytics'), '/app/data/sensors'],
+                  [t('Overview'), '/app'],
+                  [t('Weather and outlook'), '/app/hazards/weather'],
+                  [t('Map and routes'), '/app/maps/map'],
+                  [t('Be ready'), '/app/prepare/ready'],
+                  [t('Report an incident'), '/app/respond/report'],
+                  [t('Data and system health'), '/app/data/health'],
                 ] as [string, string][]
               ).map(([l, to]) => (
                 <li key={to}>
@@ -1201,7 +1242,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
           className={`${wrap} mt-10 flex flex-col justify-between gap-2 border-t border-op-border pt-5 text-xs text-text-muted sm:flex-row`}
         >
           <span>© {new Date().getFullYear()} ResQNet · Divya Shree.S</span>
-          <span>{t('Pilot scope · South Chennai flood response')}</span>
+          <span>{t('Research and training project for Tamil Nadu')}</span>
         </div>
       </footer>
     </div>

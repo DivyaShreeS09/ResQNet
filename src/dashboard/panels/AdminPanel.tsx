@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
 import { useListing } from '../../lib/useApi';
 import { DataGate } from '../../components/Provenance';
 
@@ -77,7 +78,8 @@ function Areas({
   l: ReturnType<typeof useListing<Area & { hasBoundary: boolean; verification: string }>>;
 }) {
   const [f, setF] = useState({ level: 'state', name: '', parentId: '' });
-  const a = useAction(l.reload);
+  const a = useAction(l.reload),
+    looking = useAuth().config?.demo;
   const LEVELS = ['state', 'district', 'taluk', 'urban_local_body', 'ward', 'village'];
   return (
     <section aria-labelledby="ad-r">
@@ -89,61 +91,63 @@ function Areas({
           'An area added here has a name but no boundary. Citizen reports are matched to areas automatically only when a verified boundary exists; until then the state authority places them by hand.',
         )}
       </p>
-      <form
-        className="mb-2 grid max-w-3xl gap-2 sm:grid-cols-4"
-        onSubmit={async e => {
-          e.preventDefault();
-          if (
-            await a.run(
-              () =>
-                api('/admin/areas', {
-                  method: 'POST',
-                  body: { level: f.level, name: f.name, ...(f.parentId ? { parentId: f.parentId } : {}) },
-                }),
-              t('Added.'),
+      {!looking && (
+        <form
+          className="mb-2 grid max-w-3xl gap-2 sm:grid-cols-4"
+          onSubmit={async e => {
+            e.preventDefault();
+            if (
+              await a.run(
+                () =>
+                  api('/admin/areas', {
+                    method: 'POST',
+                    body: { level: f.level, name: f.name, ...(f.parentId ? { parentId: f.parentId } : {}) },
+                  }),
+                t('Added.'),
+              )
             )
-          )
-            setF({ ...f, name: '' });
-        }}
-      >
-        <label className="text-sm">
-          {t('Level')}
-          <select className={field} value={f.level} onChange={e => setF({ ...f, level: e.target.value })}>
-            {LEVELS.map(x => (
-              <option key={x} value={x}>
-                {nice(x)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm">
-          {t('Name')}
-          <input
-            required
-            className={field}
-            value={f.name}
-            onChange={e => setF({ ...f, name: e.target.value })}
-          />
-        </label>
-        <label className="text-sm">
-          {t('Inside')}
-          <select
-            className={field}
-            value={f.parentId}
-            onChange={e => setF({ ...f, parentId: e.target.value })}
-          >
-            <option value="">{t('nothing')}</option>
-            {l.value?.data.map(x => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button disabled={a.busy} className={`${primary} self-end`}>
-          {t('Add area')}
-        </button>
-      </form>
+              setF({ ...f, name: '' });
+          }}
+        >
+          <label className="text-sm">
+            {t('Level')}
+            <select className={field} value={f.level} onChange={e => setF({ ...f, level: e.target.value })}>
+              {LEVELS.map(x => (
+                <option key={x} value={x}>
+                  {nice(x)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            {t('Name')}
+            <input
+              required
+              className={field}
+              value={f.name}
+              onChange={e => setF({ ...f, name: e.target.value })}
+            />
+          </label>
+          <label className="text-sm">
+            {t('Inside')}
+            <select
+              className={field}
+              value={f.parentId}
+              onChange={e => setF({ ...f, parentId: e.target.value })}
+            >
+              <option value="">{t('nothing')}</option>
+              {l.value?.data.map(x => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button disabled={a.busy} className={`${primary} self-end`}>
+            {t('Add area')}
+          </button>
+        </form>
+      )}
       {a.note}
       <DataGate label={t('Areas')} state={l}>
         {rows => (
@@ -161,6 +165,7 @@ function Areas({
   );
 }
 export default function AdminPanel() {
+  const looking = useAuth().config?.demo; // the server refuses every change in the public demonstration, so none is offered
   const users = useListing<any>('/admin/users');
   const asg = useListing<any>('/admin/assignments');
   const areas = useListing<Area & { hasBoundary: boolean; verification: string }>('/areas');
@@ -223,81 +228,93 @@ export default function AdminPanel() {
           'Official roles exist only when an administrator provisions them and a different administrator verifies the person out-of-band. Nobody can grant themselves access.',
         )}
       </p>
+      {looking && (
+        <p role="note" data-testid="read-only" className="border border-brand/50 bg-brand/5 p-3 text-sm">
+          <b>{t('Only for looking.')}</b>{' '}
+          {t(
+            'In this demonstration nobody can change roles, accounts, areas or imported data, so those controls are left out.',
+          )}
+        </p>
+      )}
       {msg && (
         <p role="status" className="border border-op-border p-2 text-sm">
           {msg}
         </p>
       )}
-      <form onSubmit={create} className="grid max-w-2xl gap-2 sm:grid-cols-3">
-        <select
-          required
-          className={field}
-          value={f.userId}
-          onChange={e => setF({ ...f, userId: e.target.value })}
-          aria-label={t('Person')}
-        >
-          <option value="">{t('Choose a person…')}</option>
-          {users.value?.data
-            .filter((u: any) => u.status === 'active')
-            .map((u: any) => (
-              <option key={u.id} value={u.id}>
-                {u.email ?? u.id}
+      {!looking && (
+        <form onSubmit={create} className="grid max-w-2xl gap-2 sm:grid-cols-3">
+          <select
+            required
+            className={field}
+            value={f.userId}
+            onChange={e => setF({ ...f, userId: e.target.value })}
+            aria-label={t('Person')}
+          >
+            <option value="">{t('Choose a person…')}</option>
+            {users.value?.data
+              .filter((u: any) => u.status === 'active')
+              .map((u: any) => (
+                <option key={u.id} value={u.id}>
+                  {u.email ?? u.id}
+                </option>
+              ))}
+          </select>
+          <select
+            className={field}
+            value={f.roleKey}
+            onChange={e => setF({ ...f, roleKey: e.target.value })}
+            aria-label={t('Role')}
+          >
+            {[
+              'emergency_responder',
+              'medical_personnel',
+              'shelter_manager',
+              'verified_volunteer',
+              'ngo_coordinator',
+              'local_authority',
+              'district_authority',
+              'state_authority',
+              'research_analyst',
+              'system_admin',
+            ].map(r => (
+              <option key={r} value={r}>
+                {nice(r)}
               </option>
             ))}
-        </select>
-        <select
-          className={field}
-          value={f.roleKey}
-          onChange={e => setF({ ...f, roleKey: e.target.value })}
-          aria-label={t('Role')}
-        >
-          {[
-            'emergency_responder',
-            'medical_personnel',
-            'shelter_manager',
-            'verified_volunteer',
-            'ngo_coordinator',
-            'local_authority',
-            'district_authority',
-            'state_authority',
-            'research_analyst',
-            'system_admin',
-          ].map(r => (
-            <option key={r} value={r}>
-              {nice(r)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.areaId}
-          onChange={e => setF({ ...f, areaId: e.target.value })}
-          aria-label={t('Area')}
-          required={f.roleKey !== 'system_admin'}
-          disabled={f.roleKey === 'system_admin'}
-        >
-          <option value="">{t('Choose an area…')}</option>
-          {areas.value?.data.map(x => (
-            <option key={x.id} value={x.id}>
-              {x.name} ({nice(x.level)})
-            </option>
-          ))}
-        </select>
-        <button className="rounded-md bg-brand px-3 py-2 text-sm font-semibold text-ink hover:brightness-110 sm:col-span-3">
-          {t('Provision (pending)')}
-        </button>
-      </form>
+          </select>
+          <select
+            className={field}
+            value={f.areaId}
+            onChange={e => setF({ ...f, areaId: e.target.value })}
+            aria-label={t('Area')}
+            required={f.roleKey !== 'system_admin'}
+            disabled={f.roleKey === 'system_admin'}
+          >
+            <option value="">{t('Choose an area…')}</option>
+            {areas.value?.data.map(x => (
+              <option key={x.id} value={x.id}>
+                {x.name} ({nice(x.level)})
+              </option>
+            ))}
+          </select>
+          <button className="rounded-md bg-brand px-3 py-2 text-sm font-semibold text-ink hover:brightness-110 sm:col-span-3">
+            {t('Provision (pending)')}
+          </button>
+        </form>
+      )}
       <section aria-labelledby="ad-a">
         <h3 id="ad-a" className="mb-1 font-semibold">
           {t('Role assignments')}
         </h3>
-        <input
-          placeholder={t('Verification note (how identity was independently confirmed)')}
-          className={`${field} mb-2 max-w-2xl`}
-          value={note}
-          onChange={e => setNote(e.target.value)}
-          aria-label={t('Verification note')}
-        />
+        {!looking && (
+          <input
+            placeholder={t('Verification note (how identity was independently confirmed)')}
+            className={`${field} mb-2 max-w-2xl`}
+            value={note}
+            onChange={e => setNote(e.target.value)}
+            aria-label={t('Verification note')}
+          />
+        )}
         <label className="mb-2 flex items-center gap-1.5 text-sm">
           <input type="checkbox" checked={old} onChange={e => setOld(e.target.checked)} />
           {t('Show revoked roles and deactivated accounts')}
@@ -311,12 +328,12 @@ export default function AdminPanel() {
                   <li key={a.id} className="border border-op-border p-2">
                     {person(a.userId)}: {nice(a.roleKey)}
                     {a.areaId ? `, ${areaName(a.areaId)}` : ''} — <b>{nice(a.status)}</b>
-                    {a.status === 'pending' && (
+                    {!looking && a.status === 'pending' && (
                       <button className="ml-2 underline" onClick={() => act(a.id, 'verify')}>
                         {t('verify')}
                       </button>
                     )}
-                    {a.status !== 'revoked' && (
+                    {!looking && a.status !== 'revoked' && (
                       <button className="ml-2 underline" onClick={() => act(a.id, 'revoke')}>
                         {t('revoke')}
                       </button>
@@ -340,12 +357,12 @@ export default function AdminPanel() {
                 .map((u: any) => (
                   <li key={u.id} className="border border-op-border p-2">
                     {u.email ?? u.id} — {nice(u.status)}{' '}
-                    {u.status === 'active' && (
+                    {!looking && u.status === 'active' && (
                       <button className="ml-2 underline" onClick={() => deact(u.id)}>
                         {t('deactivate')}
                       </button>
                     )}
-                    {u.status !== 'active' && (
+                    {!looking && u.status !== 'active' && (
                       <button
                         className="ml-2 underline"
                         onClick={async () => {

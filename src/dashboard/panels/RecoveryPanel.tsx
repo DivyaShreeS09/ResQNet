@@ -6,7 +6,7 @@ import { go } from '../../lib/router';
 import { useListing } from '../../lib/useApi';
 import { DataGate } from '../../components/Provenance';
 import { Record } from '../../components/Outlook';
-import { AreaSelect, btn, field, primary, useAction } from '../../components/ui';
+import { AreaSelect, btn, field, Loading, Practice, primary, useAction } from '../../components/ui';
 import { NEEDS, RECOVERY_NOTICE, RECOVERY_STATUS, REPAIRS } from '../../shared/recovery';
 import type { Incident } from './IncidentsPanel';
 
@@ -15,6 +15,8 @@ interface Item {
   areaName: string;
   incidentId: string | null;
   incidentNumber: number | null;
+  incidentTitle: string | null;
+  createdAt: string;
   kind: 'need' | 'repair';
   category: string;
   title: string;
@@ -42,16 +44,28 @@ export default function RecoveryPanel() {
     seen = rows.filter(r =>
       show === 'open' ? r.status !== 'done' : show === 'done' ? r.status === 'done' : true,
     );
-  const steps: [string, string, string][] = [
+  const steps: [string, React.ReactNode, string][] = [
     [t('Prepare'), t('Outlook, checklist and stock before anything happens'), '/app/prepare/ready'],
     [
       t('Respond'),
-      t('Open incidents: {0}', [incidents.filter(i => i.status !== 'closed').length]),
+      inc.value ? (
+        t('Open incidents: {0}', [incidents.filter(i => i.status !== 'closed').length])
+      ) : inc.error ? (
+        t('Not known')
+      ) : (
+        <Loading />
+      ),
       '/app/respond/incidents',
     ],
     [
       t('Recover'),
-      t('Needs open: {0}, repairs open: {1}, finished: {2}', [left('need'), left('repair'), done]),
+      l.value ? (
+        t('Needs open: {0}, repairs open: {1}, finished: {2}', [left('need'), left('repair'), done])
+      ) : l.error ? (
+        t('Not known')
+      ) : (
+        <Loading />
+      ),
       '/app/recover/needs',
     ],
   ];
@@ -113,6 +127,7 @@ export default function RecoveryPanel() {
           )
         }
       </DataGate>
+      {rows.length > 0 && <Report rows={rows} />}
       <details className="panel p-4 text-sm">
         <summary className="cursor-pointer font-semibold">
           {t('Look back: forecast, picture and outcome')}
@@ -129,6 +144,106 @@ export default function RecoveryPanel() {
           <Record />
         </div>
       </details>
+    </section>
+  );
+}
+
+const DAY = 86_400_000;
+/** The same records by event: how far each is, what is most behind, and what was written down on the way. */
+function Report({ rows }: { rows: Item[] }) {
+  const by = new Map<string, Item[]>();
+  for (const r of rows) {
+    const k = r.incidentNumber
+      ? `#${r.incidentNumber} ${r.incidentTitle ?? ''}`
+      : t('Not tied to an incident');
+    by.set(k, [...(by.get(k) ?? []), r]);
+  }
+  const groups = [...by].map(([name, own]) => {
+    const needs = own.filter(r => r.kind === 'need' && r.quantity),
+      open = own.filter(r => r.status !== 'done'),
+      behind = [...open].sort(
+        (a, b) =>
+          (a.quantity ? a.delivered / a.quantity : 1) - (b.quantity ? b.delivered / b.quantity : 1) ||
+          a.createdAt.localeCompare(b.createdAt),
+      )[0];
+    return {
+      name,
+      areas: [...new Set(own.map(r => r.areaName))].join(', '),
+      done: own.length - open.length,
+      all: own.length,
+      // each need counts the same, because litres and blankets cannot be added up
+      share: needs.length
+        ? Math.round(
+            (100 * needs.reduce((a, r) => a + Math.min(1, r.delivered / r.quantity!), 0)) / needs.length,
+          )
+        : null,
+      oldest: open.length
+        ? Math.floor((Date.now() - Math.min(...open.map(r => Date.parse(r.createdAt)))) / DAY)
+        : null,
+      behind,
+    };
+  });
+  const notes = rows.filter(r => r.note);
+  return (
+    <section className="panel space-y-3 p-4 text-sm" data-testid="recovery-report">
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="font-semibold">{t('Recovery by event')}</h3>
+        <button className={`${btn} ml-auto`} onClick={() => window.print()}>
+          {t('Print')}
+        </button>
+      </div>
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        role="group"
+        aria-label={t('Table, scrolls sideways or down')}
+      >
+        <table className="w-full min-w-[40rem] text-left">
+          <thead>
+            <tr>
+              {['Event', 'Finished', 'Needs met', 'Longest open', 'Most behind'].map(h => (
+                <th key={h} className="py-1 pr-3">
+                  {t(h)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map(g => (
+              <tr key={g.name} className="border-t border-op-border align-top">
+                <td className="py-1.5 pr-3">
+                  <b>{g.name}</b> <Practice />
+                  <br />
+                  <span className="text-xs text-text-muted">{g.areas}</span>
+                </td>
+                <td className="pr-3 tabular-nums">{t('{0} of {1}', [g.done, g.all])}</td>
+                <td className="pr-3 tabular-nums">{g.share === null ? '–' : `${g.share}%`}</td>
+                <td className="pr-3 tabular-nums">{g.oldest === null ? '–' : t('{0} days', [g.oldest])}</td>
+                <td>{g.behind?.title ?? '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-text-muted">
+        {t(
+          '"Most behind" is the open need with the smallest part delivered, then the oldest record. It is a simple rule; people decide what comes first.',
+        )}
+      </p>
+      <h3 className="font-semibold">{t('What was learned')}</h3>
+      {notes.length ? (
+        <ul className="list-disc space-y-1 pl-5">
+          {notes.map(r => (
+            <li key={r.id}>
+              <b>{r.title}</b>: {r.note}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-text-muted">
+          {t('No note was written yet. Notes added to a need or repair are collected here.')}
+        </p>
+      )}
     </section>
   );
 }
@@ -159,7 +274,7 @@ function Row({ r, edit, reload }: { r: Item; edit: boolean; reload: () => unknow
   return (
     <li className="panel space-y-2 p-3 text-sm">
       <p>
-        <b>{r.title}</b> <span className="text-text-muted">{nice(r.status)}</span>
+        <b>{r.title}</b> <span className="text-text-muted">{nice(r.status)}</span> <Practice />
       </p>
       <p className="text-xs text-text-muted">
         {[

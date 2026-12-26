@@ -4,7 +4,7 @@ import type { DemoRole } from '../shared/demo';
 import { go } from './router';
 import { t } from './i18n';
 import { noteFault } from './diagnostics';
-import { api, forgetRequests, setAuthExpiredHandler, setTokenProvider } from './api';
+import { api, ApiError, forgetRequests, setAuthExpiredHandler, setTokenProvider } from './api';
 
 interface Assignment {
   roleKey: string;
@@ -40,6 +40,8 @@ interface Ctx {
   configError: string | null;
   me: Me | null;
   loading: boolean;
+  /** A stored sign-in or a role change is not settled yet, so nothing may say who this person is. */
+  checking: boolean;
   sessionExpired: boolean;
   signIn(email: string, password: string): Promise<string | null>;
   signUp(email: string, password: string): Promise<string | null>;
@@ -59,6 +61,13 @@ interface Ctx {
   refresh(): Promise<void>;
 }
 const STORE = 'resqnet-auth';
+const held = () => {
+  try {
+    return Boolean(localStorage.getItem(STORE));
+  } catch {
+    return false;
+  }
+};
 const AuthCtx = createContext<Ctx | null>(null);
 export const useAuth = () => {
   const c = useContext(AuthCtx);
@@ -72,12 +81,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [configError, setConfigError] = useState<string | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
+  const [checking, setChecking] = useState(held);
+  const choosing = useRef(false);
   const [sessionExpired, setExpired] = useState(false);
   const [asCitizen, setAsCitizen] = useState(false);
   const sb = useRef<GoTrueClient | null>(null);
   const session = useRef<Session | null>(null);
 
-  const loadMe = useCallback(async () => {
+  const loadMe = useCallback(async (tries = 3): Promise<void> => {
     try {
       const r = await api('/me');
       setMe({
@@ -87,9 +98,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         assignments: r.assignments,
       });
       setExpired(false);
-    } catch {
+    } catch (e) {
+      // A server that does not answer says nothing about the person; only a refusal does.
+      if (tries > 0 && session.current && !(e instanceof ApiError && [401, 403].includes(e.status))) {
+        await new Promise(r => setTimeout(r, 4000));
+        return loadMe(tries - 1);
+      }
       setMe(null);
     }
+    setChecking(false);
   }, []);
 
   useEffect(() => {
@@ -138,13 +155,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ]);
           if (held === undefined) noteFault('sign-in check slow');
           session.current = held ?? null;
+          if (held === null) setChecking(false);
           client.onAuthStateChange((_e, s) => {
             session.current = s;
+            if (choosing.current) return; // the role comes a moment after the account
             if (s) void loadMe();
-            else setMe(null);
+            else {
+              setMe(null);
+              setChecking(false);
+            }
           });
           if (held) await loadMe();
-        }
+        } else setChecking(false);
       } catch (e) {
         setConfigError((e as Error).message);
       } finally {
@@ -169,6 +191,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       configError,
       me,
       loading,
+      checking,
       sessionExpired,
       signIn: (email, password) =>
         !sb.current
@@ -192,6 +215,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             )(),
       tryRole: async role => {
         if (!sb.current) return t('Sign-in is not configured on this deployment.');
+        choosing.current = true;
+        setChecking(true);
         try {
           if (!session.current) {
             const { data, error } = await sb.current.signInAnonymously();
@@ -205,6 +230,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return null;
         } catch (e) {
           return (e as Error).message;
+        } finally {
+          choosing.current = false;
+          setChecking(false);
         }
       },
       signOut: async () => {
@@ -229,7 +257,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       who: me ? [me.id, ...me.assignments.map(a => `${a.roleKey}@${a.areaId}`).sort()].join(' ') : '',
       refresh: loadMe,
     }),
-    [config, configError, me, loading, sessionExpired, asCitizen, loadMe],
+    [config, configError, me, loading, checking, sessionExpired, asCitizen, loadMe],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
