@@ -1161,8 +1161,9 @@ describe('platform hardening', () => {
   });
   it('API rate limit answers 429 with retry guidance', async () => {
     const x = await buildApp({ limits: { global: { windowMs: 60_000, max: 3 } } } as any);
-    for (let i = 0; i < 3; i++) await request(x.app).get('/api/health');
-    const r = await request(x.app).get('/api/health');
+    for (let i = 0; i < 3; i++) await request(x.app).get('/api/config/public');
+    const r = await request(x.app).get('/api/config/public');
+    expect((await request(x.app).get('/api/health')).status).toBe(200); // the host's own check is never refused
     expect(r.status).toBe(429);
     expect(r.body.error.retryAfterSeconds).toBeGreaterThan(0);
     await x.close();

@@ -34,6 +34,7 @@ it('refuses a database with accounts, unmarked records, contact details or unkno
   try {
     await expect(checkDemo(c)).rejects.toThrow(/profiles holds accounts/);
     await c.query('BEGIN');
+    await c.query('CREATE TABLE public.unknown_table AS SELECT 1 AS a');
     await c.query(
       "INSERT INTO data_sources (organisation, name, classification, is_synthetic) VALUES ('TEST Agency','TEST list','official_reference',false)",
     );

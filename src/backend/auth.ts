@@ -92,12 +92,15 @@ export interface Principal {
  */
 async function loadPrincipal(db: Db, v: VerifiedClaims): Promise<Principal> {
   return db.withContext({ kind: 'service' }, async q => {
-    const p = await q.query(
-      `INSERT INTO profiles (id, email) VALUES ($1, $2)
+    // Read first: writing on every request made one person's parallel requests queue for the same row, each holding a connection.
+    let p = await q.query('SELECT status, display_name, email FROM profiles WHERE id = $1', [v.sub]);
+    if (!p.rows[0] || (v.email && !p.rows[0].email))
+      p = await q.query(
+        `INSERT INTO profiles (id, email) VALUES ($1, $2)
        ON CONFLICT (id) DO UPDATE SET email = coalesce(profiles.email, EXCLUDED.email)
        RETURNING status, display_name`,
-      [v.sub, v.email ?? null],
-    );
+        [v.sub, v.email ?? null],
+      );
     const a = await q.query(
       `SELECT a.id, a.role_key, a.area_id, r.technical,
               array_agg(rp.permission_key ORDER BY rp.permission_key) AS permissions

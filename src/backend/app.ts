@@ -200,8 +200,11 @@ export function createApp(config: AppConfig, o: Overrides = {}): { app: Express;
   const tiles = /^\/(basemap\/tiles|open\/satellite\/tile)\//,
     global = lim(L.global, 'API'),
     pieces = lim(L.tiles, 'map', undefined, 'tiles');
+  // The host asks for /health to decide whether this server lives, so it must not wait for the database that counts requests.
   app.use('/api', (req, res, next) =>
-    (req.method === 'GET' && tiles.test(req.path) ? pieces : global)(req, res, next),
+    req.path === '/health'
+      ? next()
+      : (req.method === 'GET' && tiles.test(req.path) ? pieces : global)(req, res, next),
   );
 
   const authn = authenticate({ db, verifier, audit });

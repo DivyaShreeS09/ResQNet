@@ -282,7 +282,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
           `SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(observed_on)::text AS "endsOn", max(coalesce((properties->>'windNewDelhiKt')::float,(properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(80.27,13.08),4326)::geography))/1000)::int AS "nearestKm" FROM hazard_records WHERE kind='cyclone_position' GROUP BY 1 HAVING min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(79.5,11),4326)::geography)) < 900000 ORDER BY 3 DESC`,
         ),
       );
-      res.json({
+      res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400').json({
         success: true,
         availability: rows.rows.length ? 'available' : 'no_data',
         source: 'NOAA IBTrACS v04r01',

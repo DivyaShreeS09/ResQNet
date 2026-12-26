@@ -22,10 +22,10 @@ describe('shared (Postgres) rate-limit store', () => {
   it('counts requests across two app instances and answers with explicit retry guidance', async () => {
     const a = await inst(3),
       b = await inst(3);
-    expect((await request(a).get('/api/health')).status).toBe(200);
-    expect((await request(b).get('/api/health')).status).toBe(200);
-    expect((await request(a).get('/api/health')).status).toBe(200);
-    const r = await request(b).get('/api/health');
+    expect((await request(a).get('/api/config/public')).status).toBe(200);
+    expect((await request(b).get('/api/config/public')).status).toBe(200);
+    expect((await request(a).get('/api/config/public')).status).toBe(200);
+    const r = await request(b).get('/api/config/public');
     expect(r.status).toBe(429);
     expect(r.headers['retry-after']).toBeDefined();
     expect(r.body.error).toMatchObject({ code: 'rate_limited' });
@@ -35,11 +35,11 @@ describe('shared (Postgres) rate-limit store', () => {
     const a = await inst(2, 'memory'),
       b = await inst(2, 'memory');
     for (let i = 0; i < 2; i++) {
-      await request(a).get('/api/health');
-      await request(b).get('/api/health');
+      await request(a).get('/api/config/public');
+      await request(b).get('/api/config/public');
     }
-    expect((await request(a).get('/api/health')).status).toBe(429);
-    expect((await request(b).get('/api/health')).status).toBe(429); // each instance counted only its own 2
+    expect((await request(a).get('/api/config/public')).status).toBe(429);
+    expect((await request(b).get('/api/config/public')).status).toBe(429); // each instance counted only its own 2
   });
   it('windows expire and counters restart', async () => {
     const db = createDb(API_URL);
