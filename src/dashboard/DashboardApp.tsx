@@ -207,16 +207,8 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       {x}
     </div>
   ); // openly licensed, so a public demonstration shows it too
-  const note = (x: React.ReactNode) =>
-    config?.demo ? (
-      <p className="max-w-prose" data-testid="demo-no-data">
-        {t(
-          'This page needs past records and analysis files. They are not part of this public demonstration, so nothing is shown. An installed copy of ResQNet can hold them.',
-        )}
-      </p>
-    ) : (
-      openly(x)
-    );
+  // Past records and analysis files are not part of the public demonstration, so pages that only show them are left out there.
+  const past = intel && !config?.demo;
   const pages: Space[] = [
     {
       key: 'home',
@@ -567,8 +559,8 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       sub: t('Answers from stored past records, with their sources'),
       icon: Bot,
       art: 'orbit',
-      show: intel,
-      page: () => note(<Assistant />),
+      show: past,
+      page: () => openly(<Assistant />),
     },
     {
       key: 'brief',
@@ -656,8 +648,8 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       sub: t('A flood-mapping model, tested and explained'),
       icon: Cpu,
       art: 'network',
-      show: intel,
-      page: () => note(<Model />),
+      show: past,
+      page: () => openly(<Model />),
     },
     {
       key: 'health',

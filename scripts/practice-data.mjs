@@ -169,5 +169,80 @@ export async function addPracticeData(c, auth, tag) {
       `INSERT INTO reports (hazard_type, reported_severity, description, location, location_text, area_id) VALUES ($1,'high',$2, CASE WHEN $3::float8 IS NOT NULL THEN ST_SetSRID(ST_MakePoint($4,$3),4326) END,$5,$6)`,
       [type, `EXERCISE: ${text}`, lat, lng, lat ? null : 'EXERCISE market', a],
     );
+  await addRecovery(c, id.state);
   return { password, lines };
+}
+
+/** Made-up needs and repairs for the first two practice incidents, one of them finished. */
+export async function addRecovery(c, by) {
+  for (const [incident, kind, category, title, quantity, unit, delivered, status, days, note] of [
+    [
+      'water over the underpass',
+      'need',
+      'water',
+      'drinking water',
+      5000,
+      'litres',
+      3500,
+      'in_progress',
+      6,
+      'Two tankers could not pass the underpass. Send smaller vehicles first.',
+    ],
+    [
+      'water over the underpass',
+      'repair',
+      'road',
+      'underpass road surface',
+      null,
+      null,
+      0,
+      'in_progress',
+      5,
+      null,
+    ],
+    [
+      'water over the underpass',
+      'repair',
+      'power',
+      'street transformer',
+      null,
+      null,
+      0,
+      'done',
+      6,
+      'Work started only after the water was pumped out. Pump first, then call the repair team.',
+    ],
+    ['families on a roof', 'need', 'shelter', 'blankets', 200, 'pieces', 40, 'in_progress', 4, null],
+    ['families on a roof', 'need', 'medicine', 'first-aid kits', 50, 'kits', 50, 'done', 5, null],
+    [
+      'families on a roof',
+      'repair',
+      'housing',
+      'roof and wall check of 12 homes',
+      null,
+      null,
+      0,
+      'open',
+      3,
+      null,
+    ],
+  ])
+    await c.query(
+      `WITH x AS (INSERT INTO recovery_items (area_id, incident_id, kind, category, title, quantity, unit, delivered, status, created_by, created_at)
+         SELECT area_id, id, $2, $3, $4, $5, $6, $7, $8, $11, now() - make_interval(days => $9) FROM incidents WHERE title = $1 RETURNING id)
+       INSERT INTO recovery_updates (item_id, actor_id, status, delivered, note) SELECT id, $11, $8, $7, $10 FROM x`,
+      [
+        `EXERCISE: ${incident}`,
+        kind,
+        category,
+        `EXERCISE: ${title}`,
+        quantity,
+        unit,
+        delivered,
+        status,
+        days,
+        note,
+        by,
+      ],
+    );
 }

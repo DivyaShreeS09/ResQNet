@@ -24,9 +24,15 @@ const MADE_UP: Record<string, string> = {
   'public.reports': 'description',
   'public.facilities': 'name',
   'public.resources': 'label',
+  'public.recovery_items': 'title',
   'public.admin_areas': 'name',
 };
-const PRACTICE = ['public.incident_updates', 'public.profiles', 'public.audit_log'],
+const PRACTICE = [
+    'public.incident_updates',
+    'public.recovery_updates',
+    'public.profiles',
+    'public.audit_log',
+  ],
   CITED = ['public.hazard_events', 'public.hazard_event_references'],
   PEOPLE = ['public.user_role_assignments'];
 /** Openly licensed records copied by demo-open-data.mjs. Each query counts the rows that must not be there. */
@@ -103,7 +109,7 @@ export async function checkDemo(c: pg.Client | pg.PoolClient, accounts = false):
   return `Checked ${tables.length} tables and ${texts} stored records: only made-up and publicly cited records, ${accounts ? 'practice accounts' : 'no accounts'}, no e-mail addresses, telephone numbers or keys.\n  ${held.join('\n  ')}`;
 }
 
-if (process.argv[1] && /demo-check\.ts$/.test(process.argv[1])) {
+if (process.argv[1] && /demo[\\/]check\.ts$/.test(process.argv[1])) {
   const url = process.env.DATABASE_ADMIN_URL;
   if (!url) throw new Error('DATABASE_ADMIN_URL is required');
   const c = new pg.Client({ connectionString: url });

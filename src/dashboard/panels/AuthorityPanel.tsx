@@ -232,7 +232,7 @@ export default function AuthorityPanel() {
                       true,
                     ],
                     [t('Trace cascading impacts'), '/app/research/cascading', drills],
-                    [t('Ask past records'), '/app/research/ask', may('intel.read')],
+                    [t('Ask past records'), '/app/research/ask', may('intel.read') && !config?.demo],
                     [t('Draft a summary'), '/app/research/brief', true],
                   ] as [string, string, boolean][]
                 )

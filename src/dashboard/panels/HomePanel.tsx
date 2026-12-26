@@ -678,7 +678,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
         />
         <RainStat newest={newest} />
       </ul>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
         <section aria-labelledby="hm-z" className="panel p-4">
           <Head icon={ShieldAlert} title={t('Hazard overview')} id="hm-z">
             <button className={btn} onClick={() => go('/app/hazards/register')}>
@@ -770,8 +770,14 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
           </button>
         </section>
       )}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="space-y-5">{may('ai.use') && me && <Agents who={who} />}</div>
+      <div
+        className={`grid grid-cols-1 items-start gap-5 ${may('ai.use') && me ? 'xl:grid-cols-[minmax(0,1fr)_24rem]' : ''}`}
+      >
+        {may('ai.use') && me && (
+          <div className="space-y-5">
+            <Agents who={who} />
+          </div>
+        )}
         <div className="space-y-6">
           {staff && !s && (
             <p role="status" className="text-sm">

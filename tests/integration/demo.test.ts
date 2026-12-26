@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { Db } from '../../src/backend/db.js';
 import { admin, bearer, buildApp, ID, resetFixtures } from '../helpers/env.js';
+import { addRecovery } from '../../scripts/practice-data.mjs';
 
 const VISITOR = '60000000-0000-4000-8000-000000000001';
 const OTHER = '60000000-0000-4000-8000-000000000002';
@@ -93,7 +94,17 @@ it('puts the made-up records back, but not while somebody is working', async () 
         q.query('SELECT app.demo_reset($1) AS done', [evenIfBusy]),
       )
     ).rows[0].done;
-  await admin(c => c.query(fs.readFileSync('scripts/demo/reset.sql', 'utf8')));
+  await admin(async c => {
+    const by = (await c.query('SELECT id FROM profiles LIMIT 1')).rows[0].id;
+    await c.query(
+      `INSERT INTO incidents (area_id, title, hazard_type, priority, created_by) SELECT id, 'EXERCISE: families on a roof', 'flood', 'high', $1 FROM admin_areas WHERE name = 'DEMO North (made up)'`,
+      [by],
+    );
+    await addRecovery(c, by);
+    await c.query(fs.readFileSync('scripts/demo/reset.sql', 'utf8'));
+    await c.query("UPDATE demo_seed.recovery_updates SET at = at - interval '90 days'");
+    await c.query("UPDATE demo_seed.recovery_items SET created_at = created_at - interval '90 days'");
+  });
   const before = await count();
   const sent = await request(app).post('/api/reports').send({
     hazardType: 'flood',
@@ -107,4 +118,10 @@ it('puts the made-up records back, but not while somebody is working', async () 
   expect(await reset(false)).toBe(false);
   expect(await reset(true)).toBe(true);
   expect(await count()).toBe(before);
+  const kept = await admin(c =>
+    c.query(
+      "SELECT count(*)::int AS n, max(now() - created_at) < interval '7 days' AS fresh, (SELECT count(*)::int FROM recovery_updates) AS notes FROM recovery_items",
+    ),
+  );
+  expect(kept.rows[0]).toEqual({ n: 3, fresh: true, notes: 3 });
 });

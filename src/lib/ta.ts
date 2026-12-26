@@ -1355,8 +1355,6 @@ export default {
   'Choose photos': 'படங்களைத் தேர்வு செய்க',
   'I understand this is a demonstration. My report reaches nobody, and I will not write real names, numbers or addresses.':
     'இது ஒரு செயல்விளக்கம் என்பதைப் புரிந்துகொண்டேன். எனது அறிக்கை யாரையும் சென்றடையாது; உண்மையான பெயர்கள், எண்கள், முகவரிகளை எழுத மாட்டேன்.',
-  'This page needs past records and analysis files. They are not part of this public demonstration, so nothing is shown. An installed copy of ResQNet can hold them.':
-    'இந்தப் பக்கத்திற்குக் கடந்தகாலப் பதிவுகளும் பகுப்பாய்வுக் கோப்புகளும் தேவை. அவை இந்தப் பொதுச் செயல்விளக்கத்தில் இல்லை; எனவே எதுவும் காட்டப்படவில்லை. நிறுவப்பட்ட ResQNet நகலில் அவை இருக்கலாம்.',
   'AI is switched off on this server. Everything else works without it.':
     'இந்தச் சேவையகத்தில் AI அணைக்கப்பட்டுள்ளது. மற்ற அனைத்தும் அது இல்லாமலே செயல்படும்.',
   'Table, scrolls sideways or down': 'அட்டவணை; பக்கவாட்டிலோ கீழாகவோ உருட்டலாம்',

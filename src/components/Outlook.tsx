@@ -462,7 +462,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
             ? 'early'
             : 'none';
   const watch = cards.filter(c => (c.level ?? 0) > 0),
-    unknown = cards.filter(c => c.level === null && !c.seen),
+    unknown = cards.filter(c => c.level === null && !c.seen && !(c.key === 'slide' && f && !hill)),
     alarm = official.value?.data.length ?? 0,
     order = [...cards].sort(
       (a, b) => (b.level ?? -1) - (a.level ?? -1) || cards.indexOf(a) - cards.indexOf(b),
