@@ -43,8 +43,8 @@ export function placeRoutes(d: Deps): Router {
       const run = async (loose: boolean) =>
         (
           await q(
-            `WITH x AS (SELECT p.*, similarity(p.search, $1) AS s, (lower(p.name) = $1) AS same, (lower(p.name) LIKE $1 || '%') AS begins, ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)) AS far FROM osm_places p WHERE ${loose ? 'p.search % $1' : words.map((_, i) => `p.search LIKE '%' || $${i + 5} || '%'`).join(' AND ')} AND ($4::text IS NULL OR p.kind = $4) ORDER BY (lower(p.name) = $1) DESC, similarity(p.search, $1) + p.weight / 200.0 - least(ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)), 3) / 4 DESC LIMIT 60)
-      SELECT ${COL.replaceAll('p.', 'x.')}, round(ST_Distance(x.location::geography, ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography))::int AS metres, CASE WHEN x.kind = 'locality' THEN NULL ELSE ${area} END AS area FROM x ORDER BY (x.same::int * 0.5 + x.begins::int * 0.35 + x.s + x.weight / 160.0 - least(x.far, 3) / 4) DESC LIMIT 12`,
+            `WITH x AS (SELECT p.*, similarity(p.search, $1) AS s, ($1 IN (lower(p.name), p.name_ta)) AS same, (lower(p.name) LIKE $1 || '%' OR p.name_ta LIKE $1 || '%') AS begins, ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)) AS far FROM osm_places p WHERE ${loose ? 'p.search % $1' : words.map((_, i) => `p.search LIKE '%' || $${i + 5} || '%'`).join(' AND ')} AND ($4::text IS NULL OR p.kind = $4) ORDER BY ($1 IN (lower(p.name), p.name_ta)) IS TRUE DESC, similarity(p.search, $1) + p.weight / 200.0 - least(ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)), 3) / 4 DESC LIMIT 60)
+      SELECT ${COL.replaceAll('p.', 'x.')}, round(ST_Distance(x.location::geography, ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography))::int AS metres, CASE WHEN x.kind = 'locality' THEN NULL ELSE ${area} END AS area FROM x ORDER BY (coalesce(x.same, false)::int * 0.5 + coalesce(x.begins, false)::int * 0.35 + x.s + x.weight / 160.0 - least(x.far, 3) / 4) DESC LIMIT 12`,
             [text, b.lat, b.lng, b.kind ?? null, ...(loose ? [] : words)],
           )
         ).rows;

@@ -39,6 +39,8 @@ interface Row {
   every: string;
   licence: string;
   limits: string;
+  /** The notes of registered sources are kept in English, as they were checked. */
+  official?: boolean;
   more: string[];
 }
 /** The one list of every source: those that answer now, those that hold past records, and those that are missing. A registered source is not a working one, so they are counted apart. */
@@ -79,6 +81,7 @@ export default function DataHealth() {
         every: r.temporal_coverage ?? '–',
         licence: t(LICENCE[r.licence] ?? r.licence),
         limits: r.known_limitations ?? '',
+        official: true,
         more: [
           ...(r.geographic_coverage ? [r.geographic_coverage] : []),
           ...(r.access_verified_on ? [t('checked {0}', [String(r.access_verified_on).slice(0, 10)])] : []),
@@ -169,7 +172,7 @@ export default function DataHealth() {
                             [t('Kind'), t(r.kind)],
                             [r.last || s === 'idle' ? t('Refreshed every') : t('Period covered'), r.every],
                             [t('Licence'), r.licence],
-                            [t('Known limits'), t(r.limits)],
+                            [t('Known limits'), r.official ? r.limits : t(r.limits)],
                             [t('More'), r.more.join(' · ')],
                           ] as const
                         )

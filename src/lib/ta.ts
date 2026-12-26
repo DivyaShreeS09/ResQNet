@@ -4216,4 +4216,8 @@ export default {
   'Forecast, error measured': 'கணிப்பு, பிழை அளக்கப்பட்டது',
   'Below the warning mark': 'எச்சரிக்கை அளவுக்குக் கீழே',
   '{0} km from your place in a straight line': 'உங்கள் இடத்திலிருந்து நேர்கோட்டில் {0} கிமீ',
+  'Government source': 'அரசு ஆதாரம்',
+  'Not an Indian government source': 'இந்திய அரசு ஆதாரம் அல்ல',
+  'Chennai with all streets': 'எல்லாத் தெருக்களுடன் சென்னை',
+  'Tamil Nadu, towns and main roads': 'தமிழ்நாடு, ஊர்களும் முதன்மைச் சாலைகளும்',
 } as Record<string, string>;

@@ -254,7 +254,7 @@ export function drawRoute(g: L.LayerGroup, p: RoutePlan, dark = isDark(), pickin
   ] as const)
     if (x)
       L.marker([x.lat, x.lng], {
-        alt: `${letter}: ${t(x.label)}`,
+        alt: `${letter}: ${x.label}`,
         keyboard: false,
         icon: L.divIcon({ className: 'route-pin', html: letter, iconSize: [24, 24] }),
       }).addTo(g);

@@ -76,7 +76,7 @@ beforeAll(async () => {
   await admin(async c => {
     await c.query('DELETE FROM osm_places');
     await c.query(`INSERT INTO osm_places (id, kind, detail, name, name_ta, address, phone, weight, location, line, search) VALUES
-    ('t1','hospital','hospital','TEST Clinic One',NULL,'1 TEST Road','044 0000',40,ST_SetSRID(ST_MakePoint(80.2,13.1),4326),NULL,'test clinic one'), ('t2','pharmacy','pharmacy','TEST Medicals','சோதனை மருந்தகம்',NULL,NULL,30,ST_SetSRID(ST_MakePoint(80.205,13.1),4326),NULL,'test medicals'),
+    ('t1','hospital','hospital','TEST Clinic One',NULL,'1 TEST Road','044 0000',40,ST_SetSRID(ST_MakePoint(80.2,13.1),4326),NULL,'test clinic one'), ('t2','pharmacy','pharmacy','TEST Medicals','சோதனை மருந்தகம்',NULL,NULL,30,ST_SetSRID(ST_MakePoint(80.205,13.1),4326),NULL,'test medicals சோதனை மருந்தகம்'),
     ('t3','locality','suburb','TEST Nagar',NULL,NULL,NULL,70,ST_SetSRID(ST_MakePoint(80.201,13.101),4326),NULL,'test nagar'), ('t4','street','residential','TEST Second Street',NULL,NULL,NULL,20,ST_SetSRID(ST_MakePoint(80.2,13.1005),4326),ST_Multi(ST_GeomFromText('LINESTRING(80.19 13.1005, 80.21 13.1005)',4326)),'test second street')`);
   });
 });
@@ -92,6 +92,10 @@ beforeEach(async () => {
 
 describe('places on this server', () => {
   it('finds a street or shop without an account, offers a close spelling, and names the source', async () => {
+    // A Tamil name finds the place that bears exactly this name first.
+    expect(
+      (await request(app).get('/api/places/search').query({ q: 'சோதனை மருந்தகம்' })).body.data[0]?.name ?? null,
+    ).toBe('TEST Medicals');
     const r = await request(app).get('/api/places/search').query({ q: 'test medicals' });
     expect(r.status).toBe(200);
     expect(r.body.data[0]).toMatchObject({ name: 'TEST Medicals', nameTa: 'சோதனை மருந்தகம்' });
