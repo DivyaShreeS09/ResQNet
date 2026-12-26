@@ -21,7 +21,17 @@ import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
 import { StudyPlace } from '../../components/Place';
 import { RESEARCH_ONLY } from '../../shared/simulation';
-import { btn, field, Head, Hypothetical, Modal, primary, Range, useAction } from '../../components/ui';
+import {
+  btn,
+  field,
+  Head,
+  Hypothetical,
+  Modal,
+  primary,
+  Range,
+  SaveRun,
+  useAction,
+} from '../../components/ui';
 import {
   ASSET_LABELS,
   CASCADE_ASSUMPTIONS,
@@ -1118,6 +1128,7 @@ function Report({
         <button className={btn} onClick={onSave}>
           <Download size={13} aria-hidden className="inline" /> {t('Save as a file')}
         </button>
+        <SaveRun key={JSON.stringify(s)} kind="cascade" params={s} />
         <button className={btn} onClick={() => print()}>
           <Printer size={13} aria-hidden className="inline" /> {t('Print')}
         </button>

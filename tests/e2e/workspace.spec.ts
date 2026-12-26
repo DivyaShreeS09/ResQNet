@@ -215,6 +215,8 @@ test('simulation studio runs, exports, and matching finds the real 2015 floods',
   expect(JSON.parse(fs.readFileSync((await d.path())!, 'utf8')).notice).toMatch(
     /not a forecast.*education and research only/,
   );
+  await s.getByRole('button', { name: 'Save this scenario' }).click();
+  await expect(s.getByText('Saved.')).toBeVisible();
   await shot(page, 'studio');
   await page.goto('/app/simulation/knowledge');
   const k = page.getByTestId('knowledge');

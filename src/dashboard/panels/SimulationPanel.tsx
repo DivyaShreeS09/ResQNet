@@ -17,7 +17,7 @@ import {
   type StudioInput,
   type StudioResult,
 } from '../../shared/simulation';
-import { btn, field, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
+import { btn, field, Head, Hypothetical, primary, Range, SaveRun, useAction } from '../../components/ui';
 
 export type StudioRun = StudioResult & { sensors: SensorSeries[] };
 const Title = ({ children }: { children: React.ReactNode }) => (
@@ -194,6 +194,7 @@ export default function SimulationPanel() {
                 >
                   <Download size={13} aria-hidden className="inline" /> {t('Export')}
                 </button>
+                {ran && <SaveRun key={JSON.stringify(ran)} kind="studio" params={ran} />}
               </Head>
               <div>
                 <div
@@ -419,6 +420,8 @@ export function KnowledgeBase() {
     cascade: t('Cascading impact'),
     terrain_scenario: t('3D twin drill'),
     exercise_decision: t('Exercise decision'),
+    cyclone: t('Cyclone and strong wind'),
+    response: t('Response'),
   };
   return (
     <div className="space-y-4" data-testid="knowledge">

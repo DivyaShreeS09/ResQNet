@@ -2705,7 +2705,6 @@ export default {
   'Move east or west': 'கிழக்கு அல்லது மேற்கே நகர்த்து',
   'Strength of the recorded wind': 'பதிவான காற்றின் வலிமை',
   'Distance from the centre to the strongest wind': 'மையத்திலிருந்து மிக வலுவான காற்றுக்குத் தொலைவு',
-  'Run and save': 'இயக்கிச் சேமி',
   'As recorded': 'பதிவானபடி',
   'Wind along the path': 'பாதை நெடுகக் காற்று',
   'Map of the moved storm': 'நகர்த்திய புயலின் வரைபடம்',

@@ -10,7 +10,7 @@ import Chart from '../../components/Chart';
 import LocalMap from '../../components/LocalMap';
 import { Waiting } from '../../components/OpenSource';
 import { RESEARCH_ONLY } from '../../shared/simulation';
-import { btn, field, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
+import { btn, field, Head, Hypothetical, primary, Range, SaveRun, useAction } from '../../components/ui';
 import {
   PER_PERSON,
   RESPONSE_ASSUMPTIONS,
@@ -571,11 +571,12 @@ export function CyclonePath() {
               value={s.radiusKm}
               onChange={put('radiusKm')}
             />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button className={`${primary} grow`} disabled={act.busy} onClick={() => void run(s)}>
                 <Play size={13} aria-hidden className="inline" />{' '}
-                {act.busy ? t('Running the scenario…') : t('Run and save')}
+                {act.busy ? t('Running the scenario…') : t('Run what-if simulation')}
               </button>
+              {ran && <SaveRun key={JSON.stringify(ran)} kind="cyclone" params={ran} />}
               <button
                 className={btn}
                 onClick={() => {

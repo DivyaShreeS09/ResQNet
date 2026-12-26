@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Equal, FlaskConical, OctagonAlert, X } from 'lucide-react';
+import { api } from '../lib/api';
 import { nice, t } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { useListing } from '../lib/useApi';
@@ -211,6 +212,27 @@ export function useAction(after?: () => unknown) {
       </p>
     ),
   };
+}
+/** Working a scenario out stores nothing; this button is how a person keeps one. */
+export function SaveRun({ kind, params }: { kind: 'studio' | 'cascade' | 'cyclone'; params: object }) {
+  const a = useAction();
+  return (
+    <>
+      <button
+        className={btn}
+        disabled={a.busy}
+        onClick={() =>
+          void a.run(
+            () => api('/simulation/run', { method: 'POST', body: { kind, params, save: true } }),
+            t('Saved.'),
+          )
+        }
+      >
+        {t('Save this scenario')}
+      </button>
+      {a.note}
+    </>
+  );
 }
 const PRI: Record<string, string> = {
   critical: 'border-critical text-critical',
