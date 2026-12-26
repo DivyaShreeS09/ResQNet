@@ -64,6 +64,7 @@ export default function AnalysisPanel() {
     [runs, setRuns] = useState<AgentRun[]>([]),
     [check, setCheck] = useState<Verdict | null>(null),
     [ans, setAns] = useState<Extract<AnalysisEvent, { type: 'answer' }> | null>(null),
+    [tells, setTells] = useState<Extract<AnalysisEvent, { type: 'meaning' }> | null>(null),
     [ms, setMs] = useState(0);
   const ctl = useRef<AbortController | null>(null);
   async function ask(text: string) {
@@ -78,6 +79,7 @@ export default function AnalysisPanel() {
     setRuns([]);
     setCheck(null);
     setAns(null);
+    setTells(null);
     setMs(0);
     let quiet = 0;
     const heard = () => {
@@ -106,6 +108,7 @@ export default function AnalysisPanel() {
           else if (e.type === 'agent') setRuns(r => [...r, e]);
           else if (e.type === 'check') setCheck(e);
           else if (e.type === 'answer') setAns(e);
+          else if (e.type === 'meaning') setTells(e);
           else setMs(e.ms);
         },
         c.signal,
@@ -211,6 +214,7 @@ export default function AnalysisPanel() {
                         place: plan.place,
                         runs,
                         check,
+                        meaning: tells,
                         answer: ans,
                       })
                     }
@@ -248,6 +252,7 @@ export default function AnalysisPanel() {
                 </>
               ) : (
                 <>
+                  <h3 className="font-semibold">{t('What is known or expected')}</h3>
                   <ol className="space-y-3">
                     {ans.statements.map((s, i) => (
                       <li key={i} className="border-l-2 border-brand pl-3">
@@ -275,6 +280,39 @@ export default function AnalysisPanel() {
                       </li>
                     ))}
                   </ol>
+                  {tells && tells.means.length > 0 && (
+                    <>
+                      <h3 className="font-semibold">{t('What this means here')}</h3>
+                      <ul className="list-disc space-y-1.5 pl-5" data-testid="means">
+                        {tells.means.map(x => (
+                          <li key={x.k}>
+                            {t(x.k, x.v)}{' '}
+                            <span className="font-mono text-xs text-text-muted">{x.ids.join(', ')}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {check && check.limits.length > 0 && (
+                    <>
+                      <h3 className="font-semibold">{t('What is not known')}</h3>
+                      <ul className="list-disc space-y-1 pl-5 text-sm">
+                        {check.limits.slice(0, 4).map(x => (
+                          <li key={x}>{t(x)}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {tells && (
+                    <>
+                      <h3 className="font-semibold">{t('What you can do')}</h3>
+                      <ul className="list-disc space-y-1.5 pl-5" data-testid="does">
+                        {tells.does.map(x => (
+                          <li key={x}>{t(x)}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                   <p className="text-xs text-text-muted">
                     {ans.by === 'rules'
                       ? t('Put together by fixed rules from the findings. No AI wording.')

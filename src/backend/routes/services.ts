@@ -517,7 +517,10 @@ export function simulationRoutes(d: Deps): Router {
   r.post(
     '/run',
     wrap(async (req, res) => {
-      const b = simBody.parse(req.body);
+      // Only an explicit save leaves a record; working a scenario out never does.
+      const { save, ...asked } = (req.body ?? {}) as Record<string, unknown>,
+        keep = z.boolean().default(false).parse(save),
+        b = simBody.parse(asked);
       const service = (f: (q: any) => Promise<any>): Promise<any> => d.db.withContext({ kind: 'service' }, f);
       const sites = async () =>
         (
@@ -557,7 +560,18 @@ export function simulationRoutes(d: Deps): Router {
             message: 'The terrain and map layers are not installed on this server.',
           },
         });
+      if (!keep) return void res.json({ success: true, ...SIM_MARK, runId: null, saved: false, result });
       const id = await d.db.withContext(userCtx(req), async q => {
+        // Saving the same scenario twice, even at the same moment, keeps one record.
+        await q.query('SELECT pg_advisory_xact_lock(hashtext(auth.uid()::text || $1 || $2))', [
+          b.kind,
+          JSON.stringify(b.params),
+        ]);
+        const same = await q.query(
+          'SELECT id FROM simulation.runs WHERE created_by = auth.uid() AND kind = $1 AND params = $2::jsonb LIMIT 1',
+          [b.kind, JSON.stringify(b.params)],
+        );
+        if (same.rows[0]) return same.rows[0].id as string;
         const ins = await q.query(
           'INSERT INTO simulation.runs (created_by, kind, seed, params, result) VALUES (auth.uid(),$1,$2,$3,$4) RETURNING id',
           [b.kind, 0, JSON.stringify(b.params), JSON.stringify(result)],
@@ -573,7 +587,7 @@ export function simulationRoutes(d: Deps): Router {
         });
         return ins.rows[0].id as string;
       });
-      res.json({ success: true, ...SIM_MARK, runId: id, result });
+      res.json({ success: true, ...SIM_MARK, runId: id, saved: true, result });
     }),
   );
 

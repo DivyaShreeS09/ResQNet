@@ -152,6 +152,8 @@ export type AnalysisEvent =
     }
   | ({ type: 'agent' } & AgentRun)
   | ({ type: 'check' } & Verdict)
+  /** Written by fixed rules from the findings named in `ids`: what they mean at this place, and what a person can do. */
+  | { type: 'meaning'; means: { k: string; v: (string | number)[]; ids: string[] }[]; does: string[] }
   | {
       type: 'answer';
       by: string;

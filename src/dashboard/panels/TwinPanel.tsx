@@ -65,6 +65,10 @@ export default function TwinPanel() {
   };
   place.current = (lat, lng) => add(lat, lng, tool);
 
+  const flat = () =>
+    t('The 3D view cannot run in this browser, so the same ground is shown as a flat map.{0}', [
+      drills ? ` ${t('The scenario tools below still work.')}` : '',
+    ]);
   useEffect(() => {
     let live = true;
     loadTerrain().then(
@@ -75,6 +79,13 @@ export default function TwinPanel() {
           const s = await createTwin(el.current, x, {
             onPick: setPicked,
             onGround: (a, b) => place.current(a, b),
+            onLost: () => {
+              if (!live) return;
+              twin.current?.dispose();
+              twin.current = null;
+              setReady(false);
+              setErr(flat());
+            },
           });
           if (!live) {
             s.dispose();
@@ -83,12 +94,8 @@ export default function TwinPanel() {
           twin.current = s;
           setPhoto(s.photoDate);
           setReady(true);
-        } catch (e) {
-          setErr(
-            t('The 3D view cannot run in this browser, so the same ground is shown as a flat map.{0}', [
-              drills ? ` ${t('The scenario tools below still work.')}` : '',
-            ]),
-          );
+        } catch {
+          if (live) setErr(flat());
         }
       },
       e => live && setErr((e as Error).message),
@@ -151,6 +158,9 @@ export default function TwinPanel() {
           {t(
             'Real terrain and mapped places. Heights are stretched {0} times so that flat land can be read. It shows no current conditions.',
             [scale],
+          )}{' '}
+          {t(
+            'The source has one height every 30 m. It was thinned to cells of about 110 m so that phones can load it, so single streets, walls and drains cannot be seen. This is a picture of the ground, not a tested model of the city.',
           )}
         </p>
       </header>
@@ -538,6 +548,22 @@ function Drill({
           }
         >
           {t('Work out what is affected')}
+        </button>
+        <button
+          className={btn}
+          disabled={!ok || a.busy || !sc.name.trim()}
+          onClick={() =>
+            a.run(
+              () =>
+                api('/simulation/run', {
+                  method: 'POST',
+                  body: { kind: 'terrain_scenario', params: sc, save: true },
+                }),
+              t('Saved.'),
+            )
+          }
+        >
+          {t('Save this scenario')}
         </button>
         <button className={btn} onClick={() => load(EMPTY)}>
           {t('Clear')}

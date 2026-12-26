@@ -83,7 +83,7 @@ export function analysisRoutes(d: Deps): Router {
         ).rows as Need[],
         stores: (
           await q.query(
-            `SELECT r.id, r.kind, r.label, r.unit, (r.quantity - app.allocated(r.id))::int AS free, ST_Y(r.location) AS lat, ST_X(r.location) AS lng, r.area_id AS "areaId" FROM resources r WHERE r.quantity - app.allocated(r.id) > 0 LIMIT 500`,
+            `SELECT r.id, r.kind, r.label, r.unit, (r.quantity - app.allocated(r.id))::int AS free, ST_Y(r.location) AS lat, ST_X(r.location) AS lng, r.area_id AS "areaId", r.crew, r.supply_pct AS "supplyPct", r.status_as_of AS "statusAsOf" FROM resources r WHERE r.quantity - app.allocated(r.id) > 0 LIMIT 500`,
           )
         ).rows as Store[],
       }));

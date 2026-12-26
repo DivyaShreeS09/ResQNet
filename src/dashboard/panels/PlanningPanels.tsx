@@ -59,9 +59,10 @@ export function ResponsePlanner() {
     Or = dark ? '#e0702f' : '#c2571a',
     Pu = dark ? '#a77bd6' : '#8a4fb5';
   const rows: [string, (k: Kept) => string][] = [
-    ['People needing help', k => n(k.r.need)],
+    ['Need a relief centre', k => n(k.r.need)],
+    ['Need transport', k => n(k.r.assisted)],
     [
-      'Everyone moved after',
+      'All have left after',
       k => (k.r.allMovedAtH === null ? t('not within {0} h', [k.s.hours]) : t('{0} h', [k.r.allMovedAtH])),
     ],
     ['Most people without a place', k => n(k.r.peakNoPlace)],
@@ -272,13 +273,26 @@ export function ResponsePlanner() {
               </button>
             </Head>
             <p className="text-base">
-              {t('{0} people need help. Boats and vehicles can move {1} an hour.', [
-                n(r.need),
-                n(r.movedPerHour),
-              ])}{' '}
+              {t(
+                '{0} people need a relief centre. {1} of them need transport; the other {2} make their own way.',
+                [n(r.need), n(r.assisted), n(r.own)],
+              )}{' '}
+              {r.assisted > 0 &&
+                (r.assistedDoneAtH === null
+                  ? t(
+                      'Boats and vehicles carry {0} an hour, too few to carry everyone who needs transport within {1} hours.',
+                      [n(r.movedPerHour), s.hours],
+                    )
+                  : t(
+                      'Boats and vehicles carry {0} an hour, so those who need transport have been carried after {1} hours.',
+                      [n(r.movedPerHour), r.assistedDoneAtH],
+                    ))}{' '}
               {r.allMovedAtH === null
-                ? t('Not everyone is moved within {0} hours.', [s.hours])
-                : t('Everyone is moved after {0} hours.', [r.allMovedAtH])}{' '}
+                ? t('Some are still on their way after {0} hours.', [s.hours])
+                : t('All {0}, with and without transport, have left after {1} hours.', [
+                    n(r.need),
+                    r.allMovedAtH,
+                  ])}{' '}
               {r.peakNoPlace > 0 ? (
                 <b className="text-critical">
                   {t('Up to {0} people arrive and find no place.', [n(r.peakNoPlace)])}
@@ -307,7 +321,10 @@ export function ResponsePlanner() {
             <dl className="grid gap-x-6 text-sm sm:grid-cols-2">
               {(
                 [
-                  [t('Boats or vehicles short to move everyone in 24 hours'), n(r.moreBoats)],
+                  [
+                    t('Boats or vehicles short to carry those who need transport in 24 hours'),
+                    n(r.moreBoats),
+                  ],
                   [t('Relief centres short'), n(r.moreShelters)],
                   [t('Water each day ({0} L a person)', [PER_PERSON.waterL]), `${n(r.waterPerDayL)} L`],
                   [
@@ -342,7 +359,10 @@ export function ResponsePlanner() {
               onSubmit={e => {
                 e.preventDefault();
                 void act.run(async () => {
-                  await api('/simulation/run', { method: 'POST', body: { kind: 'response', params: s } });
+                  await api('/simulation/run', {
+                    method: 'POST',
+                    body: { kind: 'response', params: s, save: true },
+                  });
                   setKept(
                     [...kept, { name: name.trim() || t('Scenario {0}', [kept.length + 1]), s, r }].slice(-4),
                   );
@@ -738,13 +758,21 @@ interface Given {
   unit: string;
   quantity: number;
   km: number | null;
+  checks: string[];
 }
+const CHECK: Record<string, string> = {
+  other_area: 'belongs to another area',
+  no_place: 'place not recorded',
+  crew_unknown: 'crew not recorded',
+  supply_unknown: 'fuel not recorded',
+  old_record: 'record older than a day',
+};
 /** Free stock set against open incidents, most urgent first. Nothing is reserved. */
 export function Allocation() {
   const s = useGet<{
       incidents: number;
       stock: number;
-      data: { given: Given[]; unmet: Omit<Given, 'label' | 'unit' | 'quantity' | 'km'>[] };
+      data: { given: Given[]; unmet: (Pick<Given, 'ref' | 'title' | 'want'> & { why: string })[] };
     }>('/analysis/allocation'),
     v = s.value;
   return (
@@ -752,7 +780,7 @@ export function Allocation() {
       <Head icon={Truck} title={t('Which stock could go where')} />
       <p className="max-w-prose text-sm">
         {t(
-          'Each open incident, most urgent first, gets the nearest free stock of the kind it needs. Critical ones get two. This is arithmetic for staff to check: nothing is reserved, moved or sent.',
+          'The most urgent incidents are served first. Among equally urgent ones, as many needs as possible are covered with the least total distance. Stock without crew or with less than 15% fuel is left out. Critical incidents get two units, because the number of people is not recorded. Distances are straight lines. Staff decide: nothing is reserved, moved or sent.',
         )}
       </p>
       {!v ? (
@@ -780,7 +808,8 @@ export function Allocation() {
                   <th className="pr-3">{t('Priority')}</th>
                   <th className="pr-3">{t('Stock')}</th>
                   <th className="pr-3">{t('Quantity')}</th>
-                  <th>{t('Distance')}</th>
+                  <th className="pr-3">{t('Distance')}</th>
+                  <th>{t('Check first')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -794,7 +823,8 @@ export function Allocation() {
                     <td className="pr-3 font-mono">
                       {g.quantity} {g.unit}
                     </td>
-                    <td className="font-mono">{g.km === null ? t('place not recorded') : `${g.km} km`}</td>
+                    <td className="pr-3 font-mono">{g.km === null ? '–' : `${g.km} km`}</td>
+                    <td className="text-xs">{g.checks.map(c => t(CHECK[c])).join(', ') || '–'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -807,6 +837,7 @@ export function Allocation() {
                 {v.data.unmet.map((u, i) => (
                   <li key={i}>
                     {u.ref} {u.title}: {t(u.want)}
+                    {u.why === 'unfit' && ` (${t('there is some, but without crew or fuel')})`}
                   </li>
                 ))}
               </ul>

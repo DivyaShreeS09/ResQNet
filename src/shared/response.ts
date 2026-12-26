@@ -58,6 +58,11 @@ interface ResponseStep {
 }
 export interface ResponseResult {
   need: number;
+  /** Of `need`: carried by boats and vehicles, and those who make their own way. */
+  assisted: number;
+  own: number;
+  /** The hour after which the last person who needs transport has been carried. */
+  assistedDoneAtH: number | null;
   steps: ResponseStep[];
   allMovedAtH: number | null;
   peakWaiting: number;
@@ -88,7 +93,8 @@ export function runResponse(s: ResponseInput): ResponseResult {
     ownLeft = own,
     moved = 0,
     water = 0,
-    out: number | null = null;
+    out: number | null = null,
+    carried: number | null = assisted ? null : 0;
   const steps: ResponseStep[] = [{ h: 0, sheltered: 0, waiting: need, noPlace: 0, places: cap, waterL: 0 }];
   for (let h = 1; h <= s.hours; h++) {
     const open = !halted(h - 1),
@@ -97,6 +103,7 @@ export function runResponse(s: ResponseInput): ResponseResult {
     left -= a;
     ownLeft -= b;
     moved += a + b;
+    if (carried === null && left < 0.5) carried = h;
     const places = h > s.lostAtH ? after : cap,
       sheltered = Math.min(moved, places);
     water += (sheltered * PER_PERSON.waterL) / 24;
@@ -118,6 +125,9 @@ export function runResponse(s: ResponseInput): ResponseResult {
     perBoat = (s.perTrip * 60) / (s.tripMin * slow);
   return {
     need,
+    assisted,
+    own,
+    assistedDoneAtH: carried,
     steps,
     allMovedAtH: all,
     peakWaiting: steps[Math.min(steps.length - 1, Math.ceil(s.delayH))].waiting,

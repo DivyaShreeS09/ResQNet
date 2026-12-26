@@ -43,15 +43,30 @@ const colour = (m: number) => {
 export async function createTwin(
   el: HTMLElement,
   t: Terrain,
-  on: { onPick: (p: Picked | null) => void; onGround: (lat: number, lng: number) => void },
+  on: {
+    onPick: (p: Picked | null) => void;
+    onGround: (lat: number, lng: number) => void;
+    /** The graphics card gave up. The picture is gone and will not come back by itself. */
+    onLost: () => void;
+  },
 ): Promise<Twin> {
   const get = (n: string) =>
     api<GeoJSON.FeatureCollection>(`/basemap/${n}`, { auth: false }).then(
       g => g.features,
       () => [] as GeoJSON.Feature[],
     ); // a missing layer leaves that layer out
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  let renderer: THREE.WebGLRenderer,
+    weak = false;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch {
+    weak = true; // a weak graphics card may still manage without smooth edges
+    renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' });
+  }
+  renderer.setPixelRatio(
+    weak || (navigator.hardwareConcurrency ?? 8) <= 4 ? 1 : Math.min(2, devicePixelRatio),
+  );
+  renderer.domElement.addEventListener('webglcontextlost', () => on.onLost());
   el.appendChild(renderer.domElement);
   renderer.domElement.style.display = 'block';
   const image = async () => {

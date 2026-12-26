@@ -1,5 +1,5 @@
 import { placeState } from '../../components/Place';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Building2, Play } from 'lucide-react';
 import * as gl from 'maplibre-gl';
 import { t, useLang } from '../../lib/i18n';
@@ -11,8 +11,10 @@ import { fontsReady, FONTS } from '../../lib/streetMap';
 import { streetStyle } from '../../lib/streetStyle';
 import { PlaceSearch } from '../../components/PlaceFinder';
 import { btn, Head, Hypothetical, Range, useAction } from '../../components/ui';
+import Wait from '../../components/Wait';
 import { STUDIO_START, type StudioInput, type StudioResult } from '../../shared/simulation';
 
+const LocalMap = lazy(() => import('../../components/LocalMap'));
 const VIEW: [string, number, number][] = [
   ['Marina and Fort St George', 80.2835, 13.0725],
   ['T. Nagar', 80.2335, 13.0405],
@@ -59,6 +61,7 @@ export default function City3D() {
     [rain, setRain] = useState(110),
     [runs, setRuns] = useState<Water[]>([]),
     [on, setOn] = useState(-1),
+    [at, setAt] = useState<[number, number]>([placeState().spot.lat, placeState().spot.lng]),
     act = useAction();
   const cur = runs[on] ?? null,
     now = useRef(cur);
@@ -103,6 +106,18 @@ export default function City3D() {
           cooperativeGestures: true,
         } as gl.MapOptions);
         m.current = g;
+        // Maplibre rebuilds the picture when the graphics card comes back. If it does not within five seconds, the flat map takes over.
+        let gone = 0;
+        g.on('webglcontextlost', () => {
+          clearTimeout(gone);
+          gone = window.setTimeout(() => {
+            if (!live) return;
+            m.current = null;
+            g.remove();
+            setOk(false);
+          }, 5000);
+        });
+        g.on('webglcontextrestored', () => clearTimeout(gone));
         g.addControl(new gl.NavigationControl({ visualizePitch: true }), 'bottom-right');
         g.on('styledata', water);
         g.on('idle', water);
@@ -137,12 +152,14 @@ export default function City3D() {
     m.current?.setStyle(style(), { diff: false });
   }, [dark, lang, solid, names]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(water, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fly = (lng: number, lat: number) =>
+  const fly = (lng: number, lat: number) => {
+    setAt([lat, lng]);
     m.current?.[matchMedia('(prefers-reduced-motion: reduce)').matches ? 'jumpTo' : 'flyTo']({
       center: [lng, lat],
       zoom: 15.8,
       pitch: 60,
     });
+  };
   return (
     <section className="panel space-y-4 p-5" data-testid="city3d">
       <Head icon={Building2} title={t('Streets and buildings in 3D')} />
@@ -171,8 +188,13 @@ export default function City3D() {
       </div>
       {ok === false && (
         <p role="alert" className="border border-warning/50 bg-warning/10 p-3 text-sm">
-          {t('This browser or server cannot draw the building view. The terrain view above still works.')}
+          {t('This browser cannot draw buildings in 3D, so the same place is shown as a flat map.')}
         </p>
+      )}
+      {ok === false && (
+        <Suspense fallback={<Wait what="flat map" />}>
+          <LocalMap key={at.join()} label={t('Flat map of this place')} center={at} zoom={15} deps={[]} />
+        </Suspense>
       )}
       <div
         ref={el}

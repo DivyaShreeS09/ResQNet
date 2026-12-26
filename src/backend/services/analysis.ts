@@ -9,6 +9,8 @@ import {
   selectFacts,
   type Fact,
 } from './evidence.js';
+import { SKILL } from '../../shared/outlook.js';
+import type { RainDay } from '../../shared/chances.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
 import { NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
@@ -133,7 +135,11 @@ const STORM_TA: Record<string, string> = {
   தானே: 'thane',
 };
 type Work = (b: Bench, a: Ask, d: AnalysisDeps, m: Memo) => Promise<void>;
-interface Memo {
+export interface Memo {
+  /** Heavy rain from three models: the strongest signal of the next five days. */
+  wet?: { signal: RainDay['signal']; day: string; id: string };
+  gust?: { kmh: number; id: string };
+  hot?: { c: number; id: string };
   rain24?: { mm: number; id: string };
   rank?: { p: number; id: string };
   flow?: { up: boolean; id: string };
@@ -152,12 +158,24 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       return;
     }
     const o = d.open;
-    const [w, n, rv, al] = await Promise.all([
+    const [w, n, rv, al, three] = await Promise.all([
       b.use('weather model', () => o.weather(a.lat, a.lng)),
       b.use('rain of earlier years', () => o.normal(a.lat, a.lng)),
       b.use('river flow model', () => o.rivers()),
       b.use('international alerts', () => o.alerts()),
+      b.use('rain of three models', () => o.rain(a.lat, a.lng)),
     ]);
+    const wet = three?.data.reduce<RainDay | null>((x, y) => (!x || y.chance > x.chance ? y : x), null);
+    if (wet && three) {
+      b.say(
+        'Three weather models together give {0}% as the highest chance of 64.5 mm or more in the next 5 days, on {1}.',
+        [r1(100 * wet.chance), wet.day],
+        'ECMWF, NOAA and DWD models via Open-Meteo, chance worked out by ResQNet',
+        'computed',
+        { at: three.fetchedAt, weight: 3 },
+      );
+      m.wet = { signal: wet.signal, day: wet.day, id: b.findings.at(-1)!.id };
+    }
     if (w) {
       const c = w.data.current,
         h = w.data.hourly,
@@ -189,7 +207,8 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         at: w.fetchedAt,
         weight: g > 60 ? 3 : 1,
       });
-      if (c.heatIndexC !== null && c.heatIndexC >= 32)
+      m.gust = { kmh: g, id: b.findings.at(-1)!.id };
+      if (c.heatIndexC !== null && c.heatIndexC >= 32) {
         b.say(
           'The heat index is {0}°C now. Long work outside can cause heat exhaustion.',
           [c.heatIndexC],
@@ -197,6 +216,8 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           'computed',
           { at: c.time, weight: 2 },
         );
+        m.hot = { c: c.heatIndexC, id: b.findings.at(-1)!.id };
+      }
     } else b.gaps.push('No current weather could be read.');
     if (n?.data.last30Mm != null && n.data.percentile != null) {
       b.say(
@@ -835,6 +856,61 @@ export function judge(runs: AgentRun[], m: Memo, now: Date): Verdict {
     limits: [...new Set(runs.flatMap(r => r.gaps))],
   };
 }
+/** What the findings mean here and what a person can do. Fixed rules; nothing is said that no finding carries. */
+export function interpret(m: Memo, urgent: boolean) {
+  const means: { k: string; v: (string | number)[]; ids: string[] }[] = [],
+    does: string[] = [],
+    heavy = m.wet?.signal === 'warn' || (m.rain24?.mm ?? 0) >= 35;
+  if (m.wet?.signal === 'warn')
+    means.push({
+      k: 'Heavy rain on {0} is above our warning line. In the test about one such call in four came true, so prepare, but do not take it as certain.',
+      v: [m.wet.day],
+      ids: [m.wet.id],
+    });
+  else if (m.wet?.signal === 'possible')
+    means.push({
+      k: 'Heavy rain cannot be ruled out in the next 5 days, but the models show no strong sign of it.',
+      v: [],
+      ids: [m.wet.id],
+    });
+  else if (m.wet)
+    means.push({
+      k: 'The models give little chance of heavy rain. In the test {0} of {1} heavy days still came after such a reading.',
+      v: [SKILL.three['1'].watch.fn, SKILL.three['1'].events],
+      ids: [m.wet.id],
+    });
+  if (m.low)
+    means.push({
+      k: heavy
+        ? 'This point lies lower than most ground around it, so water can collect here first. Whether this street floods is not known.'
+        : 'This point lies lower than most ground around it. In long rain, water can collect here.',
+      v: [],
+      ids: [m.low.id],
+    });
+  if (m.gust && m.gust.kmh >= 60)
+    means.push({
+      k: 'Gusts near {0} km/h can break branches and lift loose roofing.',
+      v: [Math.round(m.gust.kmh)],
+      ids: [m.gust.id],
+    });
+  if (m.flow?.up)
+    means.push({
+      k: 'The river model shows a rise, but it missed {0} of {1} real floods in our test. Do not judge the river by it.',
+      v: [SKILL.river.events.fn, SKILL.river.events.floods],
+      ids: [m.flow.id],
+    });
+  if (urgent) does.push('Call 112 now if anyone is in danger, or 108 for an ambulance.');
+  if (heavy) {
+    does.push('Read the IMD warning for your district today.');
+    does.push('Put papers and electrical things above knee height and choose where to go if water comes.');
+  }
+  if (m.gust && m.gust.kmh >= 60)
+    does.push('Bring in loose things and keep away from trees, hoardings and old walls.');
+  if (m.hot && m.hot.c >= 32) does.push('Stay in the shade from 12 to 3 and drink water often.');
+  if (!heavy) does.push('Look at the official forecast once a day; this answer grows old within hours.');
+  does.push('Phone 1077 to ask which relief centre is open and which roads are closed.');
+  return { means, does };
+}
 const toFact = (f: Finding): Fact => ({
   id: f.id,
   topic: f.agent,
@@ -904,6 +980,7 @@ export async function analyse(
   );
   const v = judge(runs, memo, d.now());
   emit({ type: 'check', ...v });
+  emit({ type: 'meaning', ...interpret(memo, byRule[0] === 'urgent') });
   const all = runs
       .flatMap(r => r.findings)
       .sort(
@@ -950,83 +1027,4 @@ export async function analyse(
   emit({ type: 'end', ms: Math.round(performance.now() - t0) });
 }
 
-/** Which free stock could cover which open incident. The most urgent is served first with the nearest matching stock. A suggestion for staff: nothing is reserved. */
-export interface Need {
-  ref: string;
-  title: string;
-  hazard: string;
-  priority: string;
-  lat: number | null;
-  lng: number | null;
-  areaId: string | null;
-}
-export interface Store {
-  id: string;
-  kind: string;
-  label: string;
-  unit: string;
-  free: number;
-  lat: number | null;
-  lng: number | null;
-  areaId: string | null;
-}
-const NEEDS: Record<string, string[]> = {
-  flood: ['boat', 'pump'],
-  waterlogging: ['pump'],
-  trapped_persons: ['boat', 'ambulance'],
-  medical_emergency: ['ambulance'],
-  fire: ['fire'],
-  road_blocked: ['truck'],
-  storm_damage: ['truck', 'generator'],
-  building_collapse: ['truck', 'ambulance'],
-};
-export function allocate(needs: Need[], stores: Store[]) {
-  const left = new Map(stores.map(s => [s.id, s.free])),
-    order = ['critical', 'high', 'medium', 'low'],
-    given: {
-      ref: string;
-      title: string;
-      priority: string;
-      want: string;
-      stockId: string;
-      label: string;
-      unit: string;
-      quantity: number;
-      km: number | null;
-    }[] = [],
-    unmet: { ref: string; title: string; priority: string; want: string }[] = [];
-  for (const n of [...needs].sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority)))
-    for (const want of NEEDS[n.hazard] ?? []) {
-      const q = n.priority === 'critical' ? 2 : 1,
-        fit = stores
-          .filter(s => `${s.kind} ${s.label}`.toLowerCase().includes(want) && left.get(s.id)! > 0)
-          .map(s => ({
-            s,
-            km: n.lat != null && s.lat != null ? r1(metres(n.lat, n.lng!, s.lat, s.lng!) / 1000) : null,
-          }))
-          .sort(
-            (a, b) =>
-              Number(b.s.areaId === n.areaId) - Number(a.s.areaId === n.areaId) ||
-              (a.km ?? 1e6) - (b.km ?? 1e6),
-          )[0];
-      if (!fit) {
-        unmet.push({ ref: n.ref, title: n.title, priority: n.priority, want });
-        continue;
-      }
-      const take = Math.min(q, left.get(fit.s.id)!);
-      left.set(fit.s.id, left.get(fit.s.id)! - take);
-      given.push({
-        ref: n.ref,
-        title: n.title,
-        priority: n.priority,
-        want,
-        stockId: fit.s.id,
-        label: fit.s.label,
-        unit: fit.s.unit,
-        quantity: take,
-        km: fit.km,
-      });
-      if (take < q) unmet.push({ ref: n.ref, title: n.title, priority: n.priority, want });
-    }
-  return { given, unmet };
-}
+export { allocate, type Need, type Store } from './allocate.js';
