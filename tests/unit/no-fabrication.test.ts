@@ -46,7 +46,9 @@ describe('repository guard: no fabricated operational data', () => {
     const importers = operational
       .filter(f => /from\s+['"][./]*(?:\.\.\/)*simulation\//.test(fs.readFileSync(f, 'utf8')))
       .map(rel);
-    expect(importers).toEqual(['src/backend/routes/services.ts']);
+    expect(importers.sort()).toEqual(['src/backend/routes/services.ts', 'src/backend/services/simulate.ts']);
+    const callers = operational.filter(f => /\/simulate\.js/.test(fs.readFileSync(f, 'utf8')));
+    expect(callers.map(rel)).toEqual(['src/backend/routes/services.ts']);
   });
   it('the browser bundle never imports server-only or simulation code', () => {
     const browser = operational.filter(

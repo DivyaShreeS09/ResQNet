@@ -17,6 +17,7 @@ async function radarMask(west: number, north: number, w: number, h: number): Pro
         for (const poly of f.geometry.type === 'Polygon'
           ? [f.geometry.coordinates]
           : f.geometry.coordinates) {
+          await new Promise(setImmediate); // lets waiting requests through between two shapes
           const ring = poly as [number, number][][];
           const ys = ring[0].map(p => (north - p[1]) / step);
           const y0 = Math.max(0, Math.ceil(Math.min(...ys) - 0.5)),
@@ -44,12 +45,19 @@ async function radarMask(west: number, north: number, w: number, h: number): Pro
     return undefined;
   }
 }
-let cached: { dir: string; data: TwinData } | null = null;
+let cached: { dir: string; data: Promise<TwinData | null> } | null = null;
 /** Terrain, places and roads from BASEMAP_DIR. Null when they are not installed; nothing is substituted. */
 export async function loadTwin(): Promise<TwinData | null> {
   const dir = process.env.BASEMAP_DIR;
   if (!dir) return null;
-  if (cached?.dir === dir) return cached.data;
+  if (cached?.dir !== dir) {
+    const mine = { dir, data: read(dir) }; // kept while it is being read, so ten visitors do not read it ten times
+    cached = mine;
+    void mine.data.then(d => !d && cached === mine && (cached = null));
+  }
+  return cached!.data;
+}
+async function read(dir: string): Promise<TwinData | null> {
   try {
     const json = async (n: string) => JSON.parse(await fs.readFile(path.join(dir, `${n}.geojson`), 'utf8'));
     const some = (n: string) => json(n).catch(() => ({ features: [] }));
@@ -63,47 +71,43 @@ export async function loadTwin(): Promise<TwinData | null> {
     ]);
     const grid = new Int16Array(new Uint8Array(b).buffer);
     if (grid.length !== t.width * t.height) return null;
-    cached = {
-      dir,
-      data: {
-        width: t.width,
-        height: t.height,
-        west: t.west,
-        north: t.north,
-        stepDeg: t.stepDeg,
-        grid,
-        places: p.features.map((f: any) => ({
-          id: f.properties.id,
-          kind: f.properties.k,
-          name: f.properties.n,
-          lat: f.geometry.coordinates[1],
-          lng: f.geometry.coordinates[0],
-        })),
-        roads: r.features.map((f: any) => ({
-          c: f.properties.c,
-          n: f.properties.n,
-          line: f.geometry.coordinates,
-        })),
-        buildings: fp.features
-          .filter((f: any) => ['community_centre', 'school'].includes(f.properties.k) && f.properties.n)
-          .map((f: any, i: number) => {
-            const ring =
-              f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
-            return {
-              id: `building/${i}`,
-              kind: f.properties.k,
-              name: f.properties.n,
-              lat: ring[0][1],
-              lng: ring[0][0],
-            };
-          }),
-        adyar: ww.features
-          .filter((f: any) => /^Adyar River/.test(f.properties.n ?? ''))
-          .map((f: any) => f.geometry.coordinates),
-        radar2015: await radarMask(t.west, t.north, t.width * t.stepDeg, t.height * t.stepDeg),
-      },
+    return {
+      width: t.width,
+      height: t.height,
+      west: t.west,
+      north: t.north,
+      stepDeg: t.stepDeg,
+      grid,
+      places: p.features.map((f: any) => ({
+        id: f.properties.id,
+        kind: f.properties.k,
+        name: f.properties.n,
+        lat: f.geometry.coordinates[1],
+        lng: f.geometry.coordinates[0],
+      })),
+      roads: r.features.map((f: any) => ({
+        c: f.properties.c,
+        n: f.properties.n,
+        line: f.geometry.coordinates,
+      })),
+      buildings: fp.features
+        .filter((f: any) => ['community_centre', 'school'].includes(f.properties.k) && f.properties.n)
+        .map((f: any, i: number) => {
+          const ring =
+            f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
+          return {
+            id: `building/${i}`,
+            kind: f.properties.k,
+            name: f.properties.n,
+            lat: ring[0][1],
+            lng: ring[0][0],
+          };
+        }),
+      adyar: ww.features
+        .filter((f: any) => /^Adyar River/.test(f.properties.n ?? ''))
+        .map((f: any) => f.geometry.coordinates),
+      radar2015: await radarMask(t.west, t.north, t.width * t.stepDeg, t.height * t.stepDeg),
     };
-    return cached.data;
   } catch {
     return null;
   }

@@ -14,12 +14,9 @@ import {
   selectFacts,
 } from '../services/evidence.js';
 import { lat, lng, idParam, userCtx, uuid, type Deps } from './shared.js';
-import { runScenario } from '../../simulation/scenario.js';
 import { scenarioSchema, SIM_MARK, matchSchema, studioSchema } from '../../shared/simulation.js';
-import { loadTwin } from '../services/twinData.js';
+import { simulate } from '../services/simulate.js';
 import type { RoutePlan } from '../services/routing.js';
-import { runCascade } from '../../simulation/cascade.js';
-import { runStudio, virtualSensors } from '../../simulation/studio.js';
 import { matchEvents, matchStorms } from '../services/match.js';
 import { DRILLS } from '../../simulation/drills.js';
 import { cascadeSchema } from '../../shared/cascade.js';
@@ -521,18 +518,6 @@ export function simulationRoutes(d: Deps): Router {
     '/run',
     wrap(async (req, res) => {
       const b = simBody.parse(req.body);
-      const needsGround = b.kind !== 'response' && b.kind !== 'cyclone',
-        twin = await loadTwin();
-      if (!twin && needsGround)
-        return void res.status(503).json({
-          success: false,
-          availability: 'unavailable',
-          reason: 'terrain_not_installed',
-          error: {
-            code: 'terrain_not_installed',
-            message: 'The terrain and map layers are not installed on this server.',
-          },
-        });
       const service = (f: (q: any) => Promise<any>): Promise<any> => d.db.withContext({ kind: 'service' }, f);
       const sites = async () =>
         (
@@ -561,11 +546,17 @@ export function simulationRoutes(d: Deps): Router {
           ? runResponse(b.params)
           : b.kind === 'cyclone'
             ? await storm(b.params)
-            : b.kind === 'terrain_scenario'
-              ? runScenario(twin!, b.params)
-              : b.kind === 'cascade'
-                ? runCascade({ ...twin!, sites: await sites() }, b.params)
-                : { ...runStudio(twin!, b.params), sensors: virtualSensors(twin!, b.params) };
+            : await simulate(b.kind === 'cascade' ? { ...b, sites: await sites() } : b);
+      if (!result)
+        return void res.status(503).json({
+          success: false,
+          availability: 'unavailable',
+          reason: 'terrain_not_installed',
+          error: {
+            code: 'terrain_not_installed',
+            message: 'The terrain and map layers are not installed on this server.',
+          },
+        });
       const id = await d.db.withContext(userCtx(req), async q => {
         const ins = await q.query(
           'INSERT INTO simulation.runs (created_by, kind, seed, params, result) VALUES (auth.uid(),$1,$2,$3,$4) RETURNING id',
