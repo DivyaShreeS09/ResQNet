@@ -235,6 +235,7 @@ One row counts one place on one day. A chance is shown in the app only where the
 | 5 | 1.37 °C | 1.57 °C | 1.53 °C | 2.05 °C | 2.7 °C |
 | 7 | 1.42 °C | 1.68 °C | 1.54 °C | 2.11 °C | 2.7 °C |
 
+- **Checked twice.** [5_check.mjs](../scripts/science/forecast/5_check.mjs) works the first rain and heat rows out again from the raw files, without the code of the study: 9, 18 and 7 for rain, 1.24 °C and 1.31 °C for heat. Rivers, thunder and fires were not worked out a second time.
 - **Using three models together is better still:** heat 0.97 °C one day ahead, and 23 of 27 heavy-rain days (with 88 false alarms). The hosted server cannot count on the service that offers them, so the app uses the NOAA model alone.
 - **One untested step:** the regional NOAA file differs a little from the archive used for fitting. A fixed correction per station (up to 1.4 °C, from nine runs in December 2026) covers it. Other seasons may need another value; the app's own record will show it.
 - **Heavy rain stays experimental.** The 27 cases fall on only 12 different days. The amount is an average over about 50 km, so a cloudburst over one town can be missed.

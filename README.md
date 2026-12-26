@@ -29,6 +29,19 @@ When Chennai floods, the facts exist but they are scattered. Rain is in one plac
 
 It puts reports, places, stock, weather and satellite pictures on one map, and shows where every fact came from and how old it is. Seven agents gather the evidence and draft a plan. **A person makes every decision.**
 
+Choose any town, village, street or PIN code in Tamil Nadu once, and every page speaks about that place. The pages are grouped by what you want to do:
+
+| Workspace | What you find there |
+|---|---|
+| Overview | What is expected, what is known and what to do for your place |
+| Hazard intelligence | Weather and 7-day outlook, what can be forecast, past disasters |
+| Maps and Earth observation | Map and routes, satellite pictures, terrain in 3D |
+| Preparedness | Who to call, relief centres, hospitals |
+| Response | Reports, incidents, teams and supplies, Authority HQ |
+| Recovery | Going home safely, needs and repairs, forecast against outcome |
+| Research and AI | Agents, past records, simulations |
+| Data and system health | Which sources work, and which are missing |
+
 | For citizens | For response teams |
 |---|---|
 | Report a problem without an account, even with no connection | Review reports, open incidents, set stock aside without promising it twice |
@@ -123,7 +136,7 @@ Without them the app still runs, and each page says what is missing.
 
 | Check | Result on 26 December 2026 |
 |---|---|
-| Unit | 187 passed |
+| Unit | 191 passed |
 | Integration, on real PostgreSQL | 277 passed, 1 needs local government files |
 | Browser: Chromium, Firefox, WebKit and a phone profile | Run by GitHub on every push. The last full local run, before the files were reorganised: 103 passed, 0 failed, 6 skipped |
 | Flood-night exercise with citizens and staff | 30 of 30 steps |
@@ -134,11 +147,11 @@ npm run typecheck && npm run test:unit && npm run test:integration
 npm run build && npm run test:e2e
 ```
 
-The scenarios for the agents were written by the developer, not by an outside tester. [The readiness report](docs/READINESS.md) also lists what failed.
+The scenarios for the agents were written by the developer, not by an outside tester. [The readiness report](docs/READINESS.md) also lists what failed. [Audit findings](docs/DEFECTS.md) shows every known defect, what was changed and what is still open.
 
 ## What it cannot do
 
-- **Its forecasts are tested, and it shows the misses.** Every place gets a 7-day outlook for ten hazards. On 15 months the models had not seen, the corrected highest temperature, the chance of thunder and the chance of forest fires beat the season average. Heavy rain is experimental (9 of 27 cases caught one day ahead). River floods are too weak to warn (16 of 62). None of this is an official warning. [READINESS.md](docs/READINESS.md#11-forecasts-against-measurements) has the whole test.
+- **Its forecasts are tested, and it shows the misses.** Every place gets a 7-day outlook for ten hazards. On 15 months the models had not seen, the corrected highest temperature, the chance of thunder and the chance of forest fires beat the season average. Heavy rain is experimental (9 of 27 cases caught one day ahead). River floods are too weak to warn (16 of 62). None of this is an official warning. A second program, written apart from the study, gives the same numbers for rain and heat. [READINESS.md](docs/READINESS.md#11-forecasts-against-measurements) has the whole test.
 - **It follows a disaster to the end.** Staff record what people still need, what was delivered and what must be repaired. It estimates no damage and no percentage of recovery.
 - **It does not predict which street will flood.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
 - **It is not connected to official warnings or river gauges.** Weather and river flow come from open models and are labelled so. An empty map does not mean that there is no danger.
