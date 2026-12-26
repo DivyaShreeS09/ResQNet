@@ -31,12 +31,31 @@ export const setAuthExpiredHandler = (f: () => void) => {
   onAuthExpired = f;
 };
 
-export async function api<T = any>(
-  path: string,
-  opts: { method?: string; body?: unknown; auth?: boolean; signal?: AbortSignal } = {},
-): Promise<T> {
+interface Opts {
+  method?: string;
+  body?: unknown;
+  auth?: boolean;
+  signal?: AbortSignal;
+}
+const asking = new Map<string, Promise<any>>();
+/** After a change of person or role, answers still on their way belong to the old one and are not shared. */
+export const forgetRequests = () => asking.clear();
+/** Panels that ask the same question at the same moment share one request. */
+export function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
+  if ((opts.method ?? 'GET') !== 'GET' || opts.signal) return ask<T>(path, opts);
+  const key = `${opts.auth !== false} ${path}`;
+  let p = asking.get(key);
+  if (!p) {
+    p = ask<T>(path, opts).finally(() => asking.get(key) === p && asking.delete(key));
+    asking.set(key, p);
+  }
+  return p;
+}
+const WAITS = [1000, 3000];
+async function ask<T>(path: string, opts: Opts): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  const file = opts.body instanceof Blob;
+  const file = opts.body instanceof Blob,
+    read = (opts.method ?? 'GET') === 'GET';
   if (opts.body !== undefined)
     headers['Content-Type'] = file ? 'application/octet-stream' : 'application/json';
   if (opts.auth !== false) {
@@ -48,14 +67,20 @@ export async function api<T = any>(
       method: opts.method ?? 'GET',
       headers,
       body: file ? (opts.body as Blob) : opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: opts.signal,
+      signal: opts.signal ?? (read ? AbortSignal.timeout(60_000) : undefined), // a sleeping server needs up to about 40 s
     });
   let res: Response;
   try {
     res = await send();
-    // 502: the proxy lost the connection. Reading again is safe, writing again is not.
-    if (res.status === 502 && (opts.method ?? 'GET') === 'GET') res = await send();
-  } catch {
+    // 502 and 504: the proxy lost the server. Reading again is safe, writing again is not. Twice at most, so a struggling server is not flooded.
+    for (const ms of WAITS) {
+      if (!read || (res.status !== 502 && res.status !== 504)) break;
+      await new Promise(r => setTimeout(r, ms));
+      res = await send();
+    }
+  } catch (e) {
+    if ((e as Error).name === 'TimeoutError')
+      throw new ApiError(0, 'timeout', tr('The server took too long to answer. Try again in a minute.'));
     throw new ApiError(
       0,
       'network_unreachable',

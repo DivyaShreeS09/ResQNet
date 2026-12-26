@@ -4,7 +4,7 @@ import type { DemoRole } from '../shared/demo';
 import { go } from './router';
 import { t } from './i18n';
 import { noteFault } from './diagnostics';
-import { api, setAuthExpiredHandler, setTokenProvider } from './api';
+import { api, forgetRequests, setAuthExpiredHandler, setTokenProvider } from './api';
 
 interface Assignment {
   roleKey: string;
@@ -53,6 +53,8 @@ interface Ctx {
   asCitizen: boolean;
   setAsCitizen(on: boolean): void;
   isStaff: boolean;
+  /** Changes with the person or the role. Screens are rebuilt when it does, so nothing of the old role stays. */
+  who: string;
   token(): Promise<string | null>;
   refresh(): Promise<void>;
 }
@@ -197,6 +199,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             session.current = data.session;
           }
           await api('/demo/role', { method: 'POST', body: { role } });
+          forgetRequests();
+          setAsCitizen(false);
           await loadMe();
           return null;
         } catch (e) {
@@ -208,6 +212,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const access = session.current?.access_token;
         localStorage.removeItem(STORE);
         session.current = null;
+        forgetRequests();
         setMe(null);
         setAsCitizen(false);
         go('/app');
@@ -221,6 +226,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       asCitizen,
       setAsCitizen,
       isStaff: Boolean(me?.assignments.some(a => a.permissions?.length)),
+      who: me ? [me.id, ...me.assignments.map(a => `${a.roleKey}@${a.areaId}`).sort()].join(' ') : '',
       refresh: loadMe,
     }),
     [config, configError, me, loading, sessionExpired, asCitizen, loadMe],

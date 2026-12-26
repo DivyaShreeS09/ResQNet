@@ -40,6 +40,10 @@ function PracticeBanner() {
     )
   );
 }
+/** Rebuilt when the person or the role changes: lists, notices and live updates of the old role are gone at once. */
+const Workspace = ({ entered }: { entered: boolean }) => (
+  <DashboardApp key={useAuth().who} entered={entered} />
+);
 export default function App() {
   const path = usePath();
   const [entered, setEntered] = useState(false);
@@ -54,7 +58,7 @@ export default function App() {
       <PracticeBanner />
       {path[0] === 'app' ? (
         <Suspense fallback={<Splash />}>
-          <DashboardApp entered={entered} />
+          <Workspace entered={entered} />
         </Suspense>
       ) : (
         <LandingPage onOpen={open} />

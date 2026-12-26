@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from './i18n';
 import { api, ApiError, type Listing } from './api';
 import { placeUrl, readPlace, readState, stateUrl } from '../shared/outlook';
@@ -16,14 +16,19 @@ export function useListing<T>(path: string | null, deps: unknown[] = []): Listin
     error: null,
     value: null,
   });
+  const turn = useRef(0),
+    held = useRef(path);
   const load = useCallback(async () => {
-    if (!path) return;
-    setState(s => ({ ...s, loading: true }));
-    try {
-      setState({ loading: false, error: null, value: await api<Listing<T>>(path) });
-    } catch (e) {
-      setState({ loading: false, error: (e as Error).message, value: null });
-    }
+    const n = ++turn.current,
+      same = held.current === path;
+    held.current = path;
+    if (!path) return setState({ loading: false, error: null, value: null }); // a list the person may no longer read must not stay on the screen
+    setState(s => ({ ...s, loading: true, value: same ? s.value : null }));
+    const next = await api<Listing<T>>(path).then(
+      value => ({ loading: false, error: null, value }),
+      e => ({ loading: false, error: (e as Error).message, value: null }),
+    );
+    if (n === turn.current) setState(next); // a late answer to an older question is dropped
   }, [path, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     void load();
