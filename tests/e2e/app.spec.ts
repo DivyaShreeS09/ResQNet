@@ -109,7 +109,7 @@ test.describe('public experience', () => {
   }, info) => {
     test.skip(info.project.name === 'mobile', 'keyboard navigation checked on desktop');
     await page.goto('/');
-    const main = page.getByRole('button', { name: 'Citizen portal' }).first();
+    const main = page.getByRole('button', { name: 'Report an incident' }).first();
     for (let i = 0; i < 14 && !(await main.evaluate(e => e === document.activeElement)); i++)
       await page.keyboard.press('Tab'); // logo, five page links, language, colours, entry, two hero links, then the portal
     await expect(main).toBeFocused();

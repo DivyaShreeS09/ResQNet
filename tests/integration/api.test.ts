@@ -1010,11 +1010,23 @@ describe('simulation is authorised, labelled and isolated', () => {
       ).status,
     ).toBe(403);
   });
+  it('stores nothing unless asked to, and the same scenario only once', async () => {
+    const h = await simUser(),
+      n = async () => (await admin(c => c.query('SELECT count(*)::int n FROM simulation.runs'))).rows[0].n,
+      run = (b: object) => request(app).post('/api/simulation/run').set(h).send(b),
+      plain = await run(sim);
+    expect(plain.body).toMatchObject({ saved: false, runId: null });
+    expect(await n()).toBe(0);
+    const both = await Promise.all([run({ ...sim, save: true }), run({ ...sim, save: true })]);
+    expect(both.map(x => x.status)).toEqual([200, 200]);
+    expect(both[0].body.runId).toBe(both[1].body.runId);
+    expect(await n()).toBe(1);
+  });
   it('is clearly marked and stored only in the simulation schema', async () => {
     const r = await request(app)
       .post('/api/simulation/run')
       .set(await simUser())
-      .send(sim);
+      .send({ ...sim, save: true });
     expect(r.body).toMatchObject({
       use: 'education_and_research_only',
       restriction: expect.stringContaining('has not been validated'),
@@ -1064,7 +1076,7 @@ describe('simulation is authorised, labelled and isolated', () => {
     await request(app)
       .post('/api/simulation/run')
       .set(await simUser())
-      .send(sim);
+      .send({ ...sim, save: true });
     expect(
       (
         await request(app)

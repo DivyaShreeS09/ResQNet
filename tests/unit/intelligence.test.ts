@@ -282,9 +282,9 @@ describe('hazard record parsers', () => {
 });
 
 describe('registers', () => {
-  it('covers 16 hazards, claims no prediction, and lists nothing usable where no data is held', () => {
-    expect(HAZARDS).toHaveLength(16);
-    expect(new Set(HAZARDS.map(h => h.key)).size).toBe(16);
+  it('covers 17 hazards, claims no prediction, and lists nothing usable where no data is held', () => {
+    expect(HAZARDS).toHaveLength(17);
+    expect(new Set(HAZARDS.map(h => h.key)).size).toBe(17);
     for (const h of HAZARDS) {
       expect(h.limits.length).toBeGreaterThan(5);
       expect(h.analysis.join(' ')).not.toMatch(/predict|forecast|risk score|real.?time/i);

@@ -138,7 +138,7 @@ describe('cascade and studio', () => {
       expect((await post('/simulation/run', null, b)).status).toBe(401);
       for (const w of ['citizen1', 'volunteerA', 'responderA', 'admin1'])
         expect((await post('/simulation/run', w, b)).status, w).toBe(403);
-      const r = await post('/simulation/run', 'distAuthA', b);
+      const r = await post('/simulation/run', 'distAuthA', { ...b, save: true });
       expect(r.status, JSON.stringify(r.body).slice(0, 300)).toBe(200);
       expect(r.body).toMatchObject({ isSimulation: true });
       expect(r.headers['x-resqnet-mode']).toBe('simulation');

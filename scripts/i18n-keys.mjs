@@ -19,7 +19,7 @@ const parse = f =>
 const text = n => (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) ? n.text : null);
 /** Tables of wording that are translated where they are used: file, then the names of the constants. */
 const TABLES = {
-  'src/components/Outlook.tsx': ['BASIS', 'LEVEL', 'UNSURE'],
+  'src/components/Outlook.tsx': ['BASIS', 'LEVEL', 'UNSURE', 'LOW', 'EVIDENCE', 'METHODS', 'STATUS'],
   'src/components/Provenance.tsx': ['REASONS', 'STYLE:keys'],
   'src/dashboard/panels/IntelPanel.tsx': ['STATUS', 'AUTH', 'KINDS', 'METHODS', 'ASK'],
   'src/dashboard/panels/ReportForm.tsx': ['STATE'],
@@ -46,7 +46,15 @@ const TABLES = {
   'src/shared/agents.ts': ['AGENTS', 'FACTORS', 'CHECKS', 'STEPS', 'RULE_ACTIONS', 'ANALYSTS', 'NATURE'],
   'src/components/RoutePlanner.tsx': ['KIND', 'STEP', 'CLASS'],
   'src/components/Plan.tsx': ['STRENGTH'],
-  'src/landing/LandingPage.tsx': ['PINS', 'TONE', 'WORKFLOW:all', 'CAPS:all', 'TRUST', 'PROBLEM:all'],
+  'src/landing/LandingPage.tsx': [
+    'PINS',
+    'TONE',
+    'WORKFLOW:all',
+    'CAPS:all',
+    'TRUST',
+    'PROBLEM:all',
+    'BRIEF:all',
+  ],
   'src/dashboard/panels/SimulationPanel.tsx': ['HAZARD', 'PART'],
   'src/dashboard/panels/AuthorityPanel.tsx': ['PRESET'],
   'src/dashboard/panels/CarePanel.tsx': ['SUPPLY', 'KEYS', 'GROUPS:all'],
@@ -59,10 +67,10 @@ const TABLES = {
   'src/components/SourceHealth.tsx': ['KIND'],
   'src/dashboard/panels/WeatherPanel.tsx': ['SKY', 'DIR', 'HEAT'],
   'src/dashboard/panels/AnalysisPanel.tsx': ['STATE', 'EX'],
-  'src/dashboard/panels/ReadyPanel.tsx': ['CALL', 'GUIDE:all', 'KIT:all'],
+  'src/dashboard/panels/ReadyPanel.tsx': ['CALL', 'GUIDE:all', 'KIT:all', 'HOME:all'],
   'src/dashboard/panels/PlanningPanels.tsx': ['PRE:all'],
   'src/dashboard/panels/City3D.tsx': ['VIEW:all'],
-  'src/shared/sources.ts': ['STATES:all', 'LIVE_USE:all', 'WOULD_GIVE:all'],
+  'src/shared/sources.ts': ['STATES:all', 'LIVE_USE:all', 'WOULD_GIVE:all', 'LIVE_COVER:all', 'REQUEST'],
   'src/dashboard/panels/AfterPanel.tsx': ['STEPS:all'],
   'src/shared/resources.ts': ['RESOURCE_CLASSES'],
 };
@@ -126,11 +134,16 @@ export function keys() {
         a = n.arguments[0];
       if (
         a &&
-        (['say', 'use'].includes(m) || (m === 'push' && n.expression.expression.getText().endsWith('gaps')))
+        (['say', 'use'].includes(m) ||
+          (m === 'push' && /gaps$|^does$/.test(n.expression.expression.getText())))
       )
         put(text(a));
     }
-    if (ts.isPropertyAssignment(n) && n.name.getText() === 'k') put(text(n.initializer));
+    if (ts.isPropertyAssignment(n) && n.name.getText() === 'k')
+      for (const x of ts.isConditionalExpression(n.initializer)
+        ? [n.initializer.whenTrue, n.initializer.whenFalse]
+        : [n.initializer])
+        put(text(x));
     if (ts.isVariableDeclaration(n) && ['NOTICE', 'NAME', 'NONE', 'CARED'].includes(n.name.getText()))
       (function w(x) {
         const q = text(x);

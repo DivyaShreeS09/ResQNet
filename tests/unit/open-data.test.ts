@@ -11,12 +11,14 @@ import {
   townWinds,
   windAt,
 } from '../../src/shared/weather';
-import { careOf, emergencyLikely } from '../../src/shared/places';
+import { careOf, emergencyLikely, metres } from '../../src/shared/places';
 import { createOpenCache } from '../../src/backend/open/cache';
 import { parseFires } from '../../src/backend/open/sources';
 import { index, toUtm } from '../../src/backend/open/sentinel';
 import { RESPONSE_START, runResponse } from '../../src/shared/response';
-import { allocate, judge } from '../../src/backend/services/analysis';
+import { allocate, interpret, judge } from '../../src/backend/services/analysis';
+import { threeModelRain } from '../../src/shared/chances';
+import { score } from '../../src/shared/outlook';
 import { choose, notices, placeNamed, relevance } from '../../src/backend/services/question';
 import type { AgentRun } from '../../src/shared/agents';
 
@@ -291,11 +293,122 @@ describe('stock matching', () => {
     );
     expect(r.given.map(g => [g.ref, g.stockId, g.quantity])).toEqual([
       ['CRIT', 'near', 1],
+      ['CRIT', 'far', 1],
       ['LOW', 'far', 1],
     ]);
     expect(r.given[0].km).toBeCloseTo(1.1, 1);
     expect(r.unmet.filter(u => u.want === 'ambulance')).toHaveLength(2);
-    expect(r.unmet).toContainEqual(expect.objectContaining({ ref: 'CRIT', want: 'boat' }));
+    expect(r.unmet.map(u => u.why)).toEqual(['none', 'none']);
+  });
+  it('leaves out stock without crew or fuel, and says what to check by phone', () => {
+    const boat = { ...store('b', 'boat', 1), crew: 0 },
+      dry = { ...store('d', 'boat', 1), crew: 3, supplyPct: 5 };
+    const r = allocate([need('X', 'high', 'flood')], [boat, dry]);
+    expect(r.given).toEqual([]);
+    expect(r.unmet.find(u => u.want === 'boat')?.why).toBe('unfit');
+    const ok = allocate([need('X', 'high', 'flood')], [{ ...store('o', 'boat', 1), areaId: 'other' }]);
+    expect(ok.given[0].checks).toEqual(['other_area', 'crew_unknown', 'supply_unknown', 'old_record']);
+  });
+  it('covers at least as many needs as taking the nearest each time, and never at a greater distance for the same number', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let better = 0;
+    for (let i = 0; i < 300; i++) {
+      const needs = Array.from({ length: 5 }, (_, k) => ({
+          ...need(`N${k}`, 'high', rnd() < 0.5 ? 'waterlogging' : 'medical_emergency'),
+          lat: 13 + rnd(),
+          lng: 80 + rnd(),
+        })),
+        stock = Array.from({ length: 4 }, (_, k) => ({
+          ...store(
+            `S${k}`,
+            rnd() < 0.5 ? 'pump' : rnd() < 0.3 ? 'pump ambulance' : 'ambulance',
+            1,
+            13 + rnd(),
+          ),
+          lng: 80 + rnd(),
+        })),
+        far = (n: { lat: number; lng: number }, s: { lat: number; lng: number }) =>
+          metres(n.lat, n.lng, s.lat, s.lng) / 1000;
+      // the earlier rule: each need in turn takes the nearest unit that is left
+      const left = new Set(stock);
+      let met = 0,
+        km = 0;
+      for (const n of needs) {
+        const want = n.hazard === 'waterlogging' ? 'pump' : 'ambulance',
+          s = [...left].filter(x => x.kind.includes(want)).sort((a, b) => far(n, a) - far(n, b))[0];
+        if (!s) continue;
+        left.delete(s);
+        met++;
+        km += far(n, s);
+      }
+      const r = allocate(needs, stock),
+        sum = r.given.reduce((a, g) => a + g.km!, 0);
+      expect(r.given.length).toBeGreaterThanOrEqual(met);
+      if (r.given.length === met) expect(sum).toBeLessThanOrEqual(km + 0.5);
+      if (r.given.length > met || sum < km - 0.5) better++;
+      expect(new Set(r.given.map(g => g.stockId)).size).toBe(r.given.length);
+    }
+    expect(better).toBeGreaterThan(50);
+  });
+});
+
+describe('heavy rain from three models', () => {
+  const hours = (mm: number, models = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless']) => {
+    const time = Array.from({ length: 8 * 24 }, (_, i) =>
+      new Date(Date.UTC(2026, 10, 30) + i * 3_600_000).toISOString().slice(0, 16),
+    );
+    return {
+      time,
+      ...Object.fromEntries(models.map(m => [`precipitation_${m}`, time.map(() => mm / 24)])),
+    } as never;
+  };
+  it('gives five days, a higher chance for more rain, and all three signals', () => {
+    const dry = threeModelRain(hours(0), '2026-12-01'),
+      some = threeModelRain(hours(8), '2026-12-01'),
+      wet = threeModelRain(hours(120), '2026-12-01');
+    expect(wet.map(d => d.lead)).toEqual([1, 2, 3, 4, 5]);
+    expect(wet[0]).toMatchObject({ day: '2026-12-02', meanMm: 120, signal: 'warn' });
+    expect(dry[0].signal).toBe('low');
+    expect(some[0].signal).toBe('possible');
+    expect(dry[0].chance).toBeLessThan(some[0].chance);
+    expect(some[0].chance).toBeLessThan(wet[0].chance);
+  });
+  it('says nothing without the two main models, and carries on without the third', () => {
+    expect(threeModelRain(hours(50, ['gfs_seamless', 'icon_seamless']), '2026-12-01')).toEqual([]);
+    expect(threeModelRain(hours(50, ['ecmwf_ifs025', 'gfs_seamless']), '2026-12-01')).toHaveLength(5);
+  });
+});
+describe('scoring stored forecasts', () => {
+  const row = (rainMm: number, rainChance: number, seen: number | null) => ({
+    rainMm,
+    rainChance,
+    maxC: null,
+    seenRainMm: seen,
+    seenAreaRainMm: null,
+    seenMaxC: null,
+  });
+  it('counts hits, misses and false alarms and leaves out days without a measurement', () => {
+    const s = score([row(80, 0.5, 70), row(10, 0, 90), row(70, 1, 5), row(90, 1, null)]);
+    expect(s.rain).toEqual({ n: 3, hit: 1, miss: 1, false: 1 });
+    expect(s.chance.n).toBe(3);
+    expect(s.chance.brier).toBeCloseTo((0.25 + 1 + 1) / 3);
+    expect(score([]).chance.brier).toBeNull();
+  });
+});
+describe('what the agents make of their findings', () => {
+  it('names the finding behind every meaning, and never says safe', () => {
+    const wet = { signal: 'warn' as const, day: '2026-12-02', id: 'F1' },
+      r = interpret(
+        { wet, low: { id: 'F2' }, gust: { kmh: 70, id: 'F3' }, flow: { up: true, id: 'F4' } },
+        true,
+      );
+    expect(r.means.map(m => m.ids[0])).toEqual(['F1', 'F2', 'F3', 'F4']);
+    expect(r.does[0]).toContain('112');
+    expect(JSON.stringify(r)).not.toMatch(/\bsafe\b/i);
+    const calm = interpret({}, false);
+    expect(calm.means).toEqual([]);
+    expect(calm.does.join()).not.toContain('112');
   });
 });
 

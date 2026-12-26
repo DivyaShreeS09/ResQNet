@@ -406,12 +406,12 @@ test('planning pages follow the numbers a person enters, and stock is matched wi
   await signIn(page, chief);
   await page.goto('/app/simulation/response');
   const main = page.getByRole('main');
-  await expect(main).toContainText('8,000 people need help');
+  await expect(main).toContainText('8,000 people need a relief centre');
   await expect(main).toContainText('It does not predict how many people a disaster affects');
   await page.getByLabel(/^Boats or vehicles/).fill('0');
-  await expect(main).toContainText('Not everyone is moved within 48 hours');
+  await expect(main).toContainText('Some are still on their way after 48 hours');
   await page.getByRole('button', { name: 'Reset' }).click();
-  await expect(main).toContainText('Everyone is moved after 21 hours');
+  await expect(main).toContainText(/All 8,000, with and without transport, have left after \d+ hours/);
   await page.getByRole('button', { name: 'Save and compare' }).click();
   await expect(main.getByText('Scenario 1').first()).toBeVisible();
   const held = async () => (await sql('SELECT count(*)::int n FROM resource_allocations'))[0].n,
