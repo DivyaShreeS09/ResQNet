@@ -3571,8 +3571,8 @@ export default {
   'Highest chance of 64.5 mm or more around {0} in the next 3 days: {1}, on {2}.':
     'அடுத்த 3 நாட்களில் {0} சுற்றிலும் 64.5 மிமீ அல்லது அதற்கு மேல் மழை பெய்யும் அதிகபட்ச வாய்ப்பு: {1}, {2} அன்று.',
   'Last 2 days: {0} mm, next 3 days: {1} mm.': 'கடந்த 2 நாட்கள்: {0} மிமீ, அடுத்த 3 நாட்கள்: {1} மிமீ.',
-  'One day ahead, our test caught {0} of {1} such days. Which streets will flood cannot be forecast.':
-    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நாட்களில் {0} நாட்களைக் கண்டறிந்தது. எந்தத் தெருக்களில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
+  'One day ahead, our test caught {0} of {1} such cases. Which streets will flood cannot be forecast.':
+    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நிகழ்வுகளில் {0} நிகழ்வுகளைக் கண்டறிந்தது. எந்தத் தெருக்களில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
   'With the humidity it can feel like {0}°C.': 'ஈரப்பதத்துடன் {0}°C போல உணரலாம்.',
   'Corrected with past readings at {0}; 9 of 10 days are within {1}°C.':
     '{0} இல் எடுத்த பழைய அளவீடுகளால் திருத்தப்பட்டது; 10 இல் 9 நாட்கள் {1}°C க்குள் இருக்கும்.',
@@ -3666,8 +3666,8 @@ export default {
     'அடுத்த 7 நாட்களில் ஒவ்வொரு நாளும் 1 மி.மீ-க்கும் குறைவான மழையையே முன்னறிவிப்பு காட்டுகிறது.',
   'The model shows no high flow, which proves nothing about the river.':
     'மாதிரி அதிக நீரோட்டத்தைக் காட்டவில்லை; இது ஆற்றைப் பற்றி எதையும் நிரூபிக்காது.',
-  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} days of heavy rain.':
-    'இந்த 7 நாள் முன்னறிவிப்பில் எந்த ஆபத்தும் எங்கள் கவனிப்பு அளவை எட்டவில்லை. இது ஆபத்து இல்லை என்று பொருளல்ல: ஒரு நாள் முன்பு, கனமழை பெய்த {1} நாட்களில் {0} நாட்களை எங்கள் சோதனை தவறவிட்டது.',
+  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} cases of heavy rain.':
+    'இந்த 7 நாள் முன்னறிவிப்பில் எந்த ஆபத்தும் எங்கள் கவனிப்பு அளவை எட்டவில்லை. இது ஆபத்து இல்லை என்று பொருளல்ல: ஒரு நாள் முன்பு, {1} கனமழை நிகழ்வுகளில் {0} நிகழ்வுகளை எங்கள் சோதனை தவறவிட்டது.',
   'Place: {0}. Forecast loaded {1}. Reliability is written on every card.':
     'இடம்: {0}. முன்னறிவிப்பு பெறப்பட்டது {1}. ஒவ்வொரு அட்டையிலும் நம்பகத்தன்மை எழுதப்பட்டுள்ளது.',
   'Example place. Choose yours below.': 'எடுத்துக்காட்டு இடம். உங்கள் இடத்தைக் கீழே தேர்ந்தெடுக்கவும்.',
@@ -3906,8 +3906,8 @@ export default {
   'Highest temperature up to 7 days ahead, within 60 km of 12 weather stations. Only IMD declares a heat wave.':
     '7 நாட்கள் வரை அதிகபட்ச வெப்பநிலை, 12 வானிலை நிலையங்களிலிருந்து 60 கி.மீ-க்குள். வெப்ப அலையை IMD மட்டுமே அறிவிக்கும்.',
   early: 'தொடக்க நிலை',
-  'Chance of 64.5 mm or more up to 3 days ahead. In our test it caught 9 of 27 such days one day ahead.':
-    '3 நாட்கள் வரை 64.5 மி.மீ அல்லது அதற்கு மேல் மழைக்கான வாய்ப்பு. எங்கள் சோதனையில் அத்தகைய 27 நாட்களில் 9-ஐ ஒரு நாள் முன்பு பிடித்தது.',
+  'Chance of 64.5 mm or more up to 3 days ahead. In our test it caught 9 of 27 such cases one day ahead.':
+    '3 நாட்கள் வரை 64.5 மி.மீ அல்லது அதற்கு மேல் மழைக்கான வாய்ப்பு. எங்கள் சோதனையில் அத்தகைய 27 நிகழ்வுகளில் 9-ஐ ஒரு நாள் முன்பு பிடித்தது.',
   'Chance of thunder near four airports. Slightly better than the season average. Single strikes cannot be forecast.':
     'நான்கு விமான நிலையங்களுக்கு அருகில் இடி வாய்ப்பு. பருவச் சராசரியைவிடச் சற்றே சிறப்பு. தனித்தனி மின்னல்களை முன்னறிவிக்க முடியாது.',
   'Chance for the same day in named forests, only slightly better than counting the fires of yesterday.':

@@ -37,7 +37,7 @@ export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
   ],
   heavy_rain: [
     'early',
-    'Chance of 64.5 mm or more up to 3 days ahead. In our test it caught 9 of 27 such days one day ahead.',
+    'Chance of 64.5 mm or more up to 3 days ahead. In our test it caught 9 of 27 such cases one day ahead.',
   ],
   lightning: [
     'tested',

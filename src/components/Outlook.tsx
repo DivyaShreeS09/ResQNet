@@ -210,7 +210,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           : ''
       } ${
         o?.rain ? t('Last 2 days: {0} mm, next 3 days: {1} mm.', [o.rain.before, o.rain.next3 ?? '–']) : ''
-      } ${t('One day ahead, our test caught {0} of {1} such days. Which streets will flood cannot be forecast.', [rain1.model.tp, rain1.events])}`,
+      } ${t('One day ahead, our test caught {0} of {1} such cases. Which streets will flood cannot be forecast.', [rain1.model.tp, rain1.events])}`,
     },
     {
       key: 'heat',
@@ -435,7 +435,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
             {watch.length
               ? t('Next 7 days, take note of: {0}.', [watch.map(c => c.name).join(', ')])
               : t(
-                  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} days of heavy rain.',
+                  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} cases of heavy rain.',
                   [rain1.model.fn, rain1.events],
                 )}
           </p>

@@ -19,7 +19,7 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 |---|---|---|---|
 | "0 official alerts" although no feed is connected | The server says whether any official feed is connected. Without one, pages show "Not connected" and never a zero | `ingest.test.ts`, `app.spec.ts` | Fixed |
 | Zero reports, shelters or beds read like a result | "None yet", "No verified data" and "Not known" replace zeros that nobody measured | Browser tests | Fixed |
-| "Nothing unusual" and "below the warning mark" | "No signal in the forecast" and "Cannot be ruled out". The headline names the share of heavy-rain days the forecast missed | `outlook.test.ts` | Fixed |
+| "Nothing unusual" and "below the warning mark" | "No signal in the forecast" and "Cannot be ruled out". The headline names the share of heavy-rain cases the forecast missed | `outlook.test.ts` | Fixed |
 | "Nothing is predicted" beside a forecast | One table of hazards says for each what is forecast, only watched or unknown. Every page reads it | `restructure.test.ts` | Fixed |
 | Made-up districts counted as verified boundaries | They are never counted, and the map calls them practice areas | Live check | Fixed |
 | "Nearest dry hospital" | "Nearest mapped hospital outside the modelled water" | Text check | Fixed |
