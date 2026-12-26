@@ -51,6 +51,14 @@
     color: var(--color-text);
     font-family: var(--font-sans);
     font-variant-numeric: lining-nums;
+    overflow-wrap: break-word;
+  }
+  /* A long word or select box must not make a column wider than a small screen */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  label {
+    max-width: 100%;
   }
   :lang(ta) {
     line-height: 1.65;

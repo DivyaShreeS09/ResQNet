@@ -28,9 +28,9 @@ export default function HazardRegister() {
       </p>
       <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2 xl:grid-cols-3">
         {(Object.keys(NOW) as (keyof typeof NOW)[]).map(k => (
-          <div key={k} className="flex gap-2">
+          <div key={k} className="flex flex-wrap gap-x-2">
             <dt className={`shrink-0 self-start border px-1.5 font-semibold ${TONE[k]}`}>{t(NOW[k][0])}</dt>
-            <dd className="text-text-muted">{t(NOW[k][1])}</dd>
+            <dd className="min-w-0 flex-1 basis-40 text-text-muted">{t(NOW[k][1])}</dd>
           </div>
         ))}
       </dl>
