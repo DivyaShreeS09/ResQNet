@@ -77,6 +77,6 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 
 | Finding | Change | Proof | State |
 |---|---|---|---|
-| Widths from 320 to 1920 pixels, light and dark | Every page of every role measured for sideways scrolling | Live check | Fixed |
+| Widths from 320 to 1920 pixels, light and dark | Every page of all six views (visitor and five roles, 197 page openings) measured on the public site at seven widths. The check found five pages too wide on phones, and they were corrected. Each role was measured in one language and one colour mode | Live check, 26 December 2026 | Fixed |
 | Automatic accessibility check | No violation on the checked pages, light and dark | `app.spec.ts`, `workspace.spec.ts` | Improved: no person with a disability has tested it |
 | Tamil | Every text is translated, and a test finds missing ones | `i18n.test.ts` | Open: no independent native speaker has reviewed it |
