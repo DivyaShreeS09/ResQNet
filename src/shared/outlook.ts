@@ -1,3 +1,4 @@
+import { MODELS } from './chances.js';
 import { TOWNS } from './places.js';
 import { heatBand, heatIndexC } from './weather.js';
 import skill from './forecast-skill.json' with { type: 'json' };
@@ -7,33 +8,63 @@ const near = (n: number) => Math.round(n * 20) / 20; // about 5 km, so nobody's 
 const Z = 'timezone=Asia%2FKolkata',
   CUR =
     'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
-interface Stored {
+/** One stored forecast, with what was measured later. */
+export interface ForecastRow {
+  /** Made of the method, the day it was made, the station and the day it is for: never two alike. */
+  id: string;
+  issuedOn: string;
+  issuedAt: string;
+  station: string;
+  validOn: string;
+  leadDays: number;
+  method: string;
   rainMm: number | null;
   maxC: number | null;
+  rainChance: number | null;
+  stormChance: number | null;
   seenRainMm: number | null;
   seenAreaRainMm: number | null;
   seenMaxC: number | null;
+  seenStorm: boolean | null;
+  /** missing: 15 days after the day still nothing was published. */
+  status: 'pending' | 'evaluated' | 'missing';
 }
-/** Stored forecasts against later measurements. Rain days are judged at 64.5 mm, the Indian mark for heavy rain. */
+type Stored = Pick<ForecastRow, 'rainMm' | 'maxC' | 'seenRainMm' | 'seenAreaRainMm' | 'seenMaxC'> &
+  Partial<Pick<ForecastRow, 'rainChance'>>;
+/** Rain measured on the day: the gauge map of the area where it exists, else the station. */
+export const seenRain = (r: Pick<ForecastRow, 'seenRainMm' | 'seenAreaRainMm'>) =>
+  r.seenAreaRainMm ?? r.seenRainMm;
+/** Stored forecasts of one method against later measurements. Rain days are judged at 64.5 mm, the Indian mark for heavy rain. */
 export function score(rows: Stored[]) {
   const heat = rows.filter(r => r.maxC !== null && r.seenMaxC !== null),
     rain = rows
-      .map(r => [r.rainMm, r.seenAreaRainMm ?? r.seenRainMm] as const)
+      .map(r => [r.rainMm, seenRain(r)] as const)
       .filter((x): x is readonly [number, number] => x[0] !== null && x[1] !== null),
+    odds = rows.filter(r => r.rainChance != null && seenRain(r) !== null),
     n = (a: boolean, b: boolean) => rain.filter(([f, s]) => f >= 64.5 === a && s >= 64.5 === b).length;
   return {
-    compared: rows.filter(r => (r.seenAreaRainMm ?? r.seenRainMm ?? r.seenMaxC) !== null).length,
+    compared: rows.filter(r => (seenRain(r) ?? r.seenMaxC) !== null).length,
     heat: {
       n: heat.length,
       mae: heat.length ? heat.reduce((a, r) => a + Math.abs(r.maxC! - r.seenMaxC!), 0) / heat.length : null,
     },
     rain: { n: rain.length, hit: n(true, true), miss: n(false, true), false: n(true, false) },
+    /** Brier score of the heavy rain chance: 0 is perfect. It means little until heavy days have come. */
+    chance: {
+      n: odds.length,
+      brier: odds.length
+        ? odds.reduce((a, r) => a + (r.rainChance! - +(seenRain(r)! >= 64.5)) ** 2, 0) / odds.length
+        : null,
+    },
   };
 }
 export const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 type Vals = (number | null)[];
 export const placeUrl = (lat: number, lng: number) =>
   `${FORECAST}?latitude=${near(lat)}&longitude=${near(lng)}&current=${CUR}&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,wind_direction_10m_dominant&past_days=2&forecast_days=7&${Z}`;
+/** Hourly rain of three weather models, for one place or several. */
+export const rainUrl = (at: { lat: number; lng: number }[]) =>
+  `${FORECAST}?latitude=${at.map(p => near(p.lat)).join(',')}&longitude=${at.map(p => near(p.lng)).join(',')}&hourly=precipitation&models=${MODELS.join(',')}&past_days=1&forecast_days=7&${Z}`;
 export const stateUrl = () =>
   `${FORECAST}?latitude=${TOWNS.map(t => t[1]).join(',')}&longitude=${TOWNS.map(t => t[2]).join(',')}&current=${CUR}&daily=precipitation_sum,temperature_2m_max,wind_gusts_10m_max&forecast_days=3&${Z}`;
 const current = (x: any) => {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { HttpError, wrap } from '../errors.js';
 import { createOpenCache, OPEN_SOURCES, OpenDataError, type Held } from '../open/cache.js';
 import { openSources } from '../open/sources.js';
-import { forecastRecord, latestChances } from '../open/record.js';
+import { forecastRecord, lastStored, latestChances } from '../open/record.js';
 import { SCENE_ID, sentinel } from '../open/sentinel.js';
 import { DAILY, VIEWS, type DailyKey, type ViewKey } from '../../shared/satellite.js';
 import type { Deps } from './shared.js';
@@ -86,14 +86,30 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
     throw e;
   };
 
-  r.get('/sources', (_q, res) => {
-    res.json({ success: true, data: cache.health() });
-  });
+  /** Requests are counted since the last start. What was stored before it still counts as the last answer. */
+  r.get(
+    '/sources',
+    wrap(async (_q, res) => {
+      const last = await lastStored(d.db).catch(() => ({}) as Record<string, string>);
+      res.json({
+        success: true,
+        data: cache.health().map(h => ({ ...h, lastSuccessAt: h.lastSuccessAt ?? last[h.key] ?? null })),
+      });
+    }),
+  );
   r.get(
     '/weather',
     wrap(async (q, res) => {
       const p = at.parse(q.query);
       await send(res, 'weather', src.weather(p.lat, p.lng));
+    }),
+  );
+  /** Chance of heavy rain from three weather models together. */
+  r.get(
+    '/rain',
+    wrap(async (q, res) => {
+      const p = at.parse(q.query);
+      await send(res, 'weather', src.rain(p.lat, p.lng));
     }),
   );
   r.get(

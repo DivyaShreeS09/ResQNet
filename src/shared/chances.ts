@@ -34,6 +34,50 @@ const dot = (a: number[], b: number[]) => a.reduce((x, y, i) => x + y * b[i], 0)
 /** Chance that 64.5 mm or more falls over the square of about 50 km around the station. */
 export const rainChance = (lead: number, mm: number, day: string) =>
   RAIN_LEADS.includes(lead) ? chance(S.rain[lead], [Math.sqrt(mm), ...season(day)]) : null;
+/** Heavy rain from three weather models together. It was also tested at places left out of the fitting, so it may be used anywhere in Tamil Nadu. */
+export const THREE_METHOD = 'resqnet-three-1';
+export const MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] as const;
+export interface RainDay {
+  /** The rain day ends at 08:30 on this date, as Indian gauges are read. */
+  day: string;
+  lead: number;
+  /** Largest and mean amount of the three models. */
+  mostMm: number;
+  meanMm: number;
+  chance: number;
+  /** warn: over the line with the best balance. possible: cannot be ruled out. low: under the line that only 1 of 27 heavy days fell below. */
+  signal: 'warn' | 'possible' | 'low';
+}
+export function threeModelRain(
+  hourly: { time: string[] } & Record<string, (number | null)[] | string[]>,
+  today: string,
+): RainDay[] {
+  return hourly.time.flatMap((t, k) => {
+    const day = t.slice(0, 10),
+      lead = Math.round((utc(day) - utc(today)) / DAY);
+    if (!t.endsWith('T00:00') || k < 15 || lead < 1 || lead > 5) return [];
+    const sums = MODELS.map(m => {
+      const v = (hourly[`precipitation_${m}`] ?? []).slice(k - 15, k + 9) as (number | null)[];
+      return v.length === 24 && v.every(x => x != null) ? (v as number[]).reduce((a, b) => a + b, 0) : null;
+    });
+    if (sums[0] === null || sums[1] === null) return []; // without the two main models nothing was tested
+    const mm = sums.map(v => Math.max(0, v ?? (sums[0]! + sums[1]!) / 2)),
+      roots = mm.map(Math.sqrt),
+      m = S.three[lead === 4 ? 5 : lead], // four days ahead was not tested, so the weaker five-day numbers hold
+      p = chance(m, [roots.reduce((a, b) => a + b, 0) / 3, Math.max(...roots), ...season(day)]);
+    if (p === null) return [];
+    return [
+      {
+        day,
+        lead,
+        mostMm: Math.round(Math.max(...mm) * 10) / 10,
+        meanMm: Math.round((mm.reduce((a, b) => a + b, 0) / 3) * 10) / 10,
+        chance: p,
+        signal: p >= m.balance.line ? 'warn' : p >= m.watch.line ? 'possible' : 'low',
+      } as RainDay,
+    ];
+  });
+}
 /** Chance that the airport reports thunder. The test covers airports only. */
 export const stormChance = (lead: number, mm: number, cape: number, day: string) =>
   STORM_LEADS.includes(lead) ? chance(S.storm[lead], [Math.sqrt(mm), ...season(day), Math.sqrt(cape)]) : null;

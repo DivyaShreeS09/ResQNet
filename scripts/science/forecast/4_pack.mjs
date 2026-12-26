@@ -3,6 +3,8 @@ import fs from 'node:fs';
 const D = process.argv[2] + '/',
   r = JSON.parse(fs.readFileSync(D + 'res.json')),
   f = JSON.parse(fs.readFileSync(D + 'res2.json')),
+  three = JSON.parse(fs.readFileSync(D + 'rain3.json')),
+  upstream = JSON.parse(fs.readFileSync(D + 'river3.json')),
   out = 'src/shared/forecast-skill.json',
   old = JSON.parse(fs.readFileSync(process.argv[3]));
 // Difference between the regional NOAA file and the source used for fitting, mean of nine runs in December 2026
@@ -52,6 +54,13 @@ const J = {
     heat: Object.fromEntries(Object.entries(r.gfsheat).map(([l, h]) => [l, h.coef[s.id]])),
   })),
   rain: all(r['gfs64.5']),
+  /** Three models together (6_three_models.py): `watch` is the low line, `balance` the line for a warning. */
+  three: Object.fromEntries(
+    Object.entries(three).map(([l, { three: m, events, days, eventDates }]) => [
+      l,
+      { events, days, eventDates, ...m },
+    ]),
+  ),
   rain35: all(r.gfs35),
   storm: all(r.gfsthunder),
   heat: Object.fromEntries(
@@ -77,6 +86,8 @@ const J = {
   },
   river: {
     events: f.river.events,
+    /** The attempt with measured upstream rain (7_river_rain.py). Not in use: no better. */
+    withRain: upstream.events,
     days: cut(f.river.days),
     climatologyDays: cut(f.river.climatologyDays),
     gauges: f.river.gauges.map(g =>

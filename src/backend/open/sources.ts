@@ -2,13 +2,22 @@ import type { Held, OpenCache } from './cache.js';
 import { RIVERS } from '../../shared/places.js';
 import { percentileOf } from '../../shared/weather.js';
 import { gfsDays } from './gfs.js';
-import { FOREST_HALF_DEG, FORESTS, fireChance, plusDays } from '../../shared/chances.js';
-import { FORECAST, placeUrl, readPlace, readState, stateUrl, STATIONS } from '../../shared/outlook.js';
+import { FOREST_HALF_DEG, FORESTS, fireChance, plusDays, threeModelRain } from '../../shared/chances.js';
+import {
+  FORECAST,
+  placeUrl,
+  rainUrl,
+  readPlace,
+  readState,
+  stateUrl,
+  STATIONS,
+} from '../../shared/outlook.js';
 
 /** Places are rounded to about 5 km before they leave this server, so nobody's exact position is passed on. */
 const near = (n: number) => Math.round(n * 20) / 20;
 const T = 'timezone=Asia%2FKolkata';
 const day = (d: Date) => d.toISOString().slice(0, 10);
+const indiaDay = (d: Date) => day(new Date(d.getTime() + 5.5 * 3_600_000));
 const round = (n: number | null | undefined, p = 10) => (n == null ? null : Math.round(n * p) / p);
 interface Series {
   time: string[];
@@ -30,6 +39,17 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
           ozone: x.current.ozone as number | null,
           no2: x.current.nitrogen_dioxide as number | null,
         }),
+      ),
+    /** Chance of heavy rain from three models, at one place. */
+    rain: (lat: number, lng: number) =>
+      c.json('weather', rainUrl([{ lat, lng }]), 60, x => threeModelRain(x.hourly, indiaDay(now()))),
+    /** The same at every weather station, for the record. */
+    stationRain: () =>
+      c.json('weather', rainUrl(STATIONS), 180, x =>
+        (x as any[]).map((r, i) => ({
+          station: STATIONS[i].id as string,
+          days: threeModelRain(r.hourly, indiaDay(now())),
+        })),
       ),
     /** Current model values and the next three days of rain at the 38 district head towns, in one request. */
     state: () => c.json('weather', stateUrl(), 60, readState),

@@ -1,31 +1,17 @@
 import type { Db } from '../db.js';
 import { log } from '../logger.js';
-import { METHOD } from '../../shared/outlook.js';
+import { METHOD, type ForecastRow } from '../../shared/outlook.js';
 import {
   CHANCE_METHOD,
   heatC,
   plusDays,
   rainChance,
+  THREE_METHOD,
   stormChance,
   type StationChances,
 } from '../../shared/chances.js';
 import type { OpenSources } from './sources.js';
 
-export interface ForecastRow {
-  issuedOn: string;
-  issuedAt: string;
-  station: string;
-  validOn: string;
-  method: string;
-  rainMm: number | null;
-  maxC: number | null;
-  rainChance: number | null;
-  stormChance: number | null;
-  seenRainMm: number | null;
-  seenAreaRainMm: number | null;
-  seenMaxC: number | null;
-  seenStorm: boolean | null;
-}
 /** Today's date in India. */
 const today = (now: Date) => new Date(now.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 const service = { kind: 'service' } as const;
@@ -49,7 +35,11 @@ const store = (db: Db, rows: object[]) =>
 
 /** Once a day and method: stores the forecast for each weather station before the days come, and fills in what older forecasts turned out to be. */
 export async function recordForecasts(db: Db, src: OpenSources, now: Date): Promise<number> {
-  const parts = await Promise.allSettled([recordChances(db, src, now), recordOpenMeteo(db, src, now)]);
+  const parts = await Promise.allSettled([
+    recordChances(db, src, now),
+    recordOpenMeteo(db, src, now),
+    recordThree(db, src, now),
+  ]);
   await fillIn(db, src, now);
   for (const p of parts)
     if (p.status === 'rejected') log.warn('forecasts_not_recorded', { why: (p.reason as Error).message });
@@ -71,6 +61,24 @@ async function recordOpenMeteo(db: Db, src: OpenSources, now: Date) {
         rain_mm: d.rainMm,
         max_c: d.maxC,
       })),
+  );
+  await store(db, rows);
+  return rows.length;
+}
+async function recordThree(db: Db, src: OpenSources, now: Date) {
+  const issued = today(now);
+  if (await stored(db, issued, THREE_METHOD)) return 0;
+  const f = await src.stationRain();
+  if (f.stale || today(new Date(f.fetchedAt)) !== issued) return 0;
+  const rows = f.data.flatMap(s =>
+    s.days.map(d => ({
+      issued_on: issued,
+      station: s.station,
+      valid_on: d.day,
+      method: THREE_METHOD,
+      rain_mm: d.meanMm,
+      rain_chance: d.chance,
+    })),
   );
   await store(db, rows);
   return rows.length;
@@ -143,11 +151,25 @@ async function fillIn(db: Db, src: OpenSources, now: Date) {
       );
   }
 }
+/** When each source last gave a forecast that was stored. */
+export async function lastStored(db: Db): Promise<Record<string, string>> {
+  const r = await db.withContext(service, q =>
+    q.query<{ method: string; at: Date }>(
+      'SELECT method, max(issued_at) AS at FROM forecast_records GROUP BY method',
+    ),
+  );
+  const of: Record<string, string> = { [METHOD]: 'weather', [CHANCE_METHOD]: 'gfs' };
+  return Object.fromEntries(
+    r.rows.filter(x => of[x.method]).map(x => [of[x.method], new Date(x.at).toISOString()]),
+  );
+}
 export async function forecastRecord(db: Db): Promise<ForecastRow[]> {
   const n = (c: string) => `round(${c}::numeric, 1)::float`,
     r = await db.withContext(service, q =>
       q.query(
-        `SELECT issued_on::text AS "issuedOn", issued_at AS "issuedAt", station, valid_on::text AS "validOn", method, ${n('rain_mm')} AS "rainMm", ${n('max_c')} AS "maxC",
+        `SELECT concat_ws('/', method, issued_on, station, valid_on) AS id, (valid_on - issued_on)::int AS "leadDays",
+              CASE WHEN coalesce(seen_area_rain_mm, seen_rain_mm, seen_max_c) IS NOT NULL THEN 'evaluated' WHEN valid_on < current_date - 15 THEN 'missing' ELSE 'pending' END AS status,
+              issued_on::text AS "issuedOn", issued_at AS "issuedAt", station, valid_on::text AS "validOn", method, ${n('rain_mm')} AS "rainMm", ${n('max_c')} AS "maxC",
               round(rain_chance::numeric, 3)::float AS "rainChance", round(storm_chance::numeric, 3)::float AS "stormChance",
               ${n('seen_rain_mm')} AS "seenRainMm", ${n('seen_area_rain_mm')} AS "seenAreaRainMm", ${n('seen_max_c')} AS "seenMaxC", seen_storm AS "seenStorm"
        FROM forecast_records WHERE valid_on > current_date - 60 ORDER BY valid_on DESC, issued_on DESC, station LIMIT 4000`,

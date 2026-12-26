@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from './i18n';
 import { api, ApiError, type Listing } from './api';
-import { placeUrl, readPlace, readState, stateUrl } from '../shared/outlook';
+import { placeUrl, rainUrl, readPlace, readState, stateUrl } from '../shared/outlook';
+import { threeModelRain } from '../shared/chances';
 import { useAuth } from './auth';
 
 export interface ListingState<T> {
@@ -53,21 +54,28 @@ const WORLD = {
 /** When the weather service refuses the server, the browser asks it, with the place rounded to about 5 km. The page says so (see SourceNote). */
 async function direct<T>(path: string, e: Error): Promise<T> {
   const u = new URL(path, location.origin),
-    one = u.pathname === '/open/weather';
-  if (!(e instanceof ApiError) || e.status !== 503 || !(one || u.pathname === '/open/weather/state')) throw e;
-  const r = await fetch(
-    one ? placeUrl(+u.searchParams.get('lat')!, +u.searchParams.get('lng')!) : stateUrl(),
-    {
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(15_000),
+    lat = +u.searchParams.get('lat')!,
+    lng = +u.searchParams.get('lng')!,
+    ask: Record<string, [() => string, (x: any) => unknown]> = {
+      '/open/weather': [() => placeUrl(lat, lng), readPlace],
+      '/open/weather/state': [stateUrl, readState],
+      '/open/rain': [
+        () => rainUrl([{ lat, lng }]),
+        x => threeModelRain(x.hourly, new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)),
+      ],
     },
-  ).catch(() => null);
+    q = ask[u.pathname];
+  if (!(e instanceof ApiError) || e.status !== 503 || !q) throw e;
+  const r = await fetch(q[0](), {
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
   if (!r?.ok) throw e;
   const x = await r.json();
   return {
     ...WORLD,
     fetchedAt: new Date().toISOString(),
-    data: one ? readPlace(x) : readState(x),
+    data: q[1](x),
   } as T;
 }
 export function useGet<T>(path: string | null) {

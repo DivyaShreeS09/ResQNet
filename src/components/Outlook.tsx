@@ -20,12 +20,14 @@ import {
   METHOD,
   outlook,
   riverLevel,
+  seenRain,
+  type ForecastRow,
   SKILL,
   STATIONS,
   type Level,
   type PlaceForecast,
 } from '../shared/outlook';
-import type { StationChances } from '../shared/chances';
+import { THREE_METHOD, type RainDay, type StationChances } from '../shared/chances';
 import { SourceNote, Waiting, type OpenReply } from './OpenSource';
 import { PlaceBar, placeName, usePlace } from './Place';
 import { btn } from './ui';
@@ -41,13 +43,36 @@ const BASIS = {
 const LEVEL = ['No signal in the forecast', 'Watch', 'High', 'Very high'];
 /** A forecast that misses most events cannot say "no signal" and be understood. */
 const UNSURE = 'Cannot be ruled out';
+const LOW = 'Low in our test, not zero';
+/** What kind of statement a card makes. These are never mixed up with each other. */
+const EVIDENCE = {
+  official: 'Confirmed official warning',
+  seen: 'Observed condition',
+  model: 'Model-indicated potential hazard',
+  early: 'Experimental assessment',
+  unknown: 'Insufficient information',
+  none: 'No hazard indicated by available sources',
+} as const;
 type Counts = { tp: number; fp: number; fn: number; tn?: number };
 const gain = (x: { brierSkill: number; brierSkill90: number[] }) => [x.brierSkill, ...x.brierSkill90];
 /** Every row of the test, good or bad: what, days ahead, counts, gain over the season average with its likely range. */
 const TESTS: [string, number, Counts, number[] | null][] = [
-  ...(['1', '2', '3', '5', '7'] as const).map(
+  ...(['1', '2', '3', '5'] as const).map(
     k =>
-      ['Rain of 64.5 mm or more', +k, SKILL.rain[k].model, gain(SKILL.rain[k])] as [
+      ['Rain of 64.5 mm or more, warning line', +k, SKILL.three[k].balance, gain(SKILL.three[k])] as [
+        string,
+        number,
+        Counts,
+        number[],
+      ],
+  ),
+  ...(['1', '2', '3', '5'] as const).map(
+    k =>
+      ['Rain of 64.5 mm or more, low line', +k, SKILL.three[k].watch, null] as [string, number, Counts, null],
+  ),
+  ...(['1', '2', '3'] as const).map(
+    k =>
+      ['Earlier rain method, one model', +k, SKILL.rain[k].model, gain(SKILL.rain[k])] as [
         string,
         number,
         Counts,
@@ -68,6 +93,7 @@ const TESTS: [string, number, Counts, number[] | null][] = [
   ),
   ['Forest fires, same day', 0, SKILL.fire.model, gain(SKILL.fire)],
   ['River floods, modelled past flow', 0, SKILL.river.events, null],
+  ['River floods, flow and rain together (tried, not used)', 0, SKILL.river.withRain, null],
 ];
 const TONE = [
   'border-op-border text-text-muted',
@@ -83,6 +109,10 @@ interface Card {
   level: Level | null;
   main: string;
   why: string;
+  /** Words for the level, where the usual ones would say too much. */
+  says?: string;
+  /** Something was measured or seen, not calculated. */
+  seen?: boolean;
 }
 const open = (to: string) => {
   go(to);
@@ -99,6 +129,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
   const w = useGet<OpenReply<PlaceForecast>>(
       `/open/weather?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`,
     ),
+    rain = useGet<OpenReply<RainDay[]>>(`/open/rain?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`),
     rivers = useGet<
       OpenReply<
         {
@@ -172,7 +203,10 @@ export default function Outlook({ full = true }: { full?: boolean }) {
     mine = chances.value?.data.days.filter(d => d.station === near?.id) ?? [],
     highest = (v: (d: StationChances) => number | null) =>
       mine.reduce<StationChances | null>((a, d) => (v(d) !== null && (!a || v(d)! > v(a)!) ? d : a), null),
-    wet = highest(d => d.rainChance),
+    days = rain.value?.data ?? [],
+    wet = days.reduce<RainDay | null>((a, d) => (!a || d.chance > a.chance ? d : a), null),
+    warned = days.filter(d => d.signal === 'warn'),
+    maybe = !days.length || days.some(d => d.signal === 'possible'),
     hot = highest(d => d.maxC),
     thunder = highest(d => d.stormChance),
     over = (
@@ -186,7 +220,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       .sort((a, b) => a.d - b.d)
       .find(q => q.d <= 60)?.x,
     raise = (l: Level | null, up: unknown) => (up ? (Math.max(1, l ?? 0) as Level) : l),
-    rain1 = SKILL.rain['1'],
+    rain1 = SKILL.three['1'],
     fireTest = SKILL.fire;
   const cards: Card[] = [
     {
@@ -194,23 +228,23 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       icon: CloudRain,
       name: t('Heavy rain and street flooding'),
       basis: wet ? 'early' : 'weak',
-      level: raise(o?.rain?.level ?? null, over(wet, wet?.rainChance, SKILL.rain)),
+      level: raise(o?.rain?.level ?? null, warned.length),
+      says: wet && !warned.length && !o?.rain?.level && !maybe ? LOW : undefined,
       main: o?.rain
         ? o.rain.value < 1
           ? t('The forecast shows less than 1 mm of rain on every one of the next 7 days.')
           : t('Wettest day: {0}, about {1} mm.', [day(o.rain.day), Math.round(o.rain.value)])
         : none,
       why: `${
-        wet && near
-          ? t('Highest chance of 64.5 mm or more around {0} in the next 3 days: {1}, on {2}.', [
-              near.name,
-              pct(wet.rainChance!),
+        wet
+          ? t('Three weather models together give 64.5 mm or more a highest chance of {0}, on {1}.', [
+              pct(wet.chance),
               day(wet.day),
             ])
-          : ''
+          : t('The three-model chance could not be calculated now.')
       } ${
         o?.rain ? t('Last 2 days: {0} mm, next 3 days: {1} mm.', [o.rain.before, o.rain.next3 ?? '–']) : ''
-      } ${t('One day ahead, our test caught {0} of {1} such cases. Which streets will flood cannot be forecast.', [rain1.model.tp, rain1.events])}`,
+      } ${t('One day ahead, our test caught {0} of {1} such cases, with {2} false alarms. Which streets will flood cannot be forecast.', [rain1.balance.tp, rain1.events, rain1.balance.fp])}`,
     },
     {
       key: 'heat',
@@ -400,6 +434,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       name: t('Earthquakes and tsunamis'),
       basis: 'watch',
       level: null,
+      seen: Boolean(shook?.length),
       main: shook
         ? `${t('Earthquakes of magnitude 4.5 or more within 500 km in 30 days: {0}.', [shook.length])} ${
             big
@@ -414,7 +449,21 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       ),
     },
   ];
+  const evidence = (c: Card): keyof typeof EVIDENCE =>
+    c.seen
+      ? 'seen'
+      : c.level === null
+        ? 'unknown'
+        : c.level > 0
+          ? c.basis === 'tested'
+            ? 'model'
+            : 'early'
+          : ['early', 'weak'].includes(c.basis) && !c.says
+            ? 'early'
+            : 'none';
   const watch = cards.filter(c => (c.level ?? 0) > 0),
+    unknown = cards.filter(c => c.level === null && !c.seen),
+    alarm = official.value?.data.length ?? 0,
     order = [...cards].sort(
       (a, b) => (b.level ?? -1) - (a.level ?? -1) || cards.indexOf(a) - cards.indexOf(b),
     ),
@@ -427,31 +476,68 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           <p>{t('The risk cannot be assessed now. This does not mean that there is no danger.')}</p>
         </Waiting>
       ) : (
-        <div
-          role="status"
-          className={`border-l-4 p-3 ${watch.length ? 'border-warning bg-warning/10' : 'border-brand bg-brand/5'}`}
+        <section
+          aria-label={t('Assessment for this place')}
+          className={`border-l-4 p-4 ${alarm ? 'border-critical bg-critical/10' : watch.length ? 'border-warning bg-warning/10' : 'border-brand bg-brand/5'}`}
         >
-          <p className="text-lg font-semibold" data-testid="outlook-main">
-            {watch.length
-              ? t('Next 7 days, take note of: {0}.', [watch.map(c => c.name).join(', ')])
-              : t(
-                  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} cases of heavy rain.',
-                  [rain1.model.fn, rain1.events],
-                )}
+          <p role="status" className="text-lg font-semibold" data-testid="outlook-main">
+            {alarm
+              ? t('An official warning is active. Read it first.')
+              : watch.length
+                ? t('Next 7 days, the models point to: {0}.', [watch.map(c => c.name).join(', ')])
+                : maybe
+                  ? t(
+                      'Heavy rain cannot be ruled out in the next 5 days. The models show no strong sign of it.',
+                    )
+                  : t(
+                      'The models show no strong sign of a hazard here. They cannot tell you that it is safe.',
+                    )}
           </p>
-          <p className="text-sm">
-            {t('This is a computer forecast, not an official warning.')}{' '}
-            {official.value?.data.length
-              ? t('An official alert is active. Read it on the map page.')
-              : t('No official warning feed is connected to ResQNet, so always check IMD and TNSDMA.')}
-          </p>
-          <p className="mt-1 text-xs text-text-muted" data-testid="outlook-age">
-            {t('Place: {0}. Forecast loaded {1}. Reliability is written on every card.', [
-              placeName(place) || t('Chosen point'),
-              when(w.value.fetchedAt),
-            ])}
-          </p>
-        </div>
+          <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm md:grid-cols-2" data-testid="outlook-facts">
+            {(
+              [
+                [
+                  t('What cannot be known here'),
+                  t('Which streets will flood, and: {0}.', [unknown.map(c => c.name).join(', ')]),
+                ],
+                [
+                  t('How reliable'),
+                  t(
+                    'Heavy rain one day ahead: {0} of {1} cases caught, {2} false alarms. Three days ahead only {3} were caught.',
+                    [rain1.balance.tp, rain1.events, rain1.balance.fp, SKILL.three['3'].balance.tp],
+                  ),
+                ],
+                [
+                  t('Official warnings'),
+                  alarm
+                    ? t('An official alert is active. Read it on the map page.')
+                    : t('Not connected to ResQNet. Check IMD and TNSDMA yourself.'),
+                ],
+                [t('Local measurements'), t('No live rain gauge, river gauge or dam report is connected.')],
+                [
+                  t('What to do now'),
+                  watch.length || alarm
+                    ? t(
+                        'Read the official warning, avoid low ground and moving water, and keep phones charged.',
+                      )
+                    : t('Look at the official forecast once a day and finish your household checklist.'),
+                ],
+                [
+                  t('Place and time'),
+                  t('Place: {0}. Forecast loaded {1}. Reliability is written on every card.', [
+                    placeName(place) || t('Chosen point'),
+                    when(w.value.fetchedAt),
+                  ]),
+                ],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xs font-semibold text-text-muted">{k}</dt>
+                <dd data-testid={k === t('Place and time') ? 'outlook-age' : undefined}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
       <ul className={`grid gap-3 sm:grid-cols-2 ${full ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
         {first.map(c => (
@@ -463,16 +549,18 @@ export default function Outlook({ full = true }: { full?: boolean }) {
             <span className={`self-start border px-1.5 py-0.5 text-xs font-semibold ${TONE[c.level ?? 0]}`}>
               {c.level === null
                 ? t('Not rated')
-                : c.level === 0 && ['early', 'weak'].includes(c.basis)
-                  ? t(UNSURE)
-                  : t(LEVEL[c.level])}
+                : c.says
+                  ? t(c.says)
+                  : c.level === 0 && ['early', 'weak'].includes(c.basis)
+                    ? t(UNSURE)
+                    : t(LEVEL[c.level])}
             </span>
             <p>{c.main}</p>
             {c.why && <p className="text-xs text-text-muted">{c.why}</p>}
             <p
               className={`mt-auto pt-1 text-xs font-semibold ${c.basis === 'weak' ? 'text-warning' : 'text-text-muted'}`}
             >
-              {t(BASIS[c.basis])}
+              {t(EVIDENCE[evidence(c)])} · {t(BASIS[c.basis])}
             </p>
           </li>
         ))}
@@ -560,6 +648,13 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           </p>
           <Record />
           {w.value && <SourceNote r={w.value} />}
+          <p>
+            {t(
+              'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. Above the warning line, about one call in four was right.',
+              [rain1.watch.fn, rain1.events],
+            )}
+          </p>
+          {rain.value && <SourceNote r={rain.value} />}
           {rivers.value && <SourceNote r={rivers.value} />}
         </div>
       </details>
@@ -567,13 +662,24 @@ export default function Outlook({ full = true }: { full?: boolean }) {
   );
 }
 
+const METHODS: Record<string, string> = {
+  [METHOD]: 'Open-Meteo forecast',
+  'resqnet-gfs-1': 'Our chances from NOAA GFS',
+  [THREE_METHOD]: 'Our rain chances from three models',
+};
+const STATUS: Record<ForecastRow['status'], string> = {
+  pending: 'Waiting for the day or its measurement',
+  evaluated: 'Compared',
+  missing: 'No measurement was published',
+};
+export const methodName = (m: string) => t(METHODS[m] ?? m);
 /** Forecasts stored before the day, beside what was measured. Misses stay in the list. */
-export function Record() {
-  const s = useGet<{ data: ForecastRow[] }>('/open/forecast-record');
-  if (!s.value) return null;
-  const all = s.value.data,
-    rain = (r: ForecastRow) => r.seenAreaRainMm ?? r.seenRainMm,
-    seen = all.filter(r => rain(r) !== null || r.seenMaxC !== null),
+export function Record({ rows }: { rows?: ForecastRow[] }) {
+  const s = useGet<{ data: ForecastRow[] }>(rows ? null : '/open/forecast-record'),
+    all = rows ?? s.value?.data;
+  if (!all) return null;
+  const n = (k: ForecastRow['status']) => all.filter(r => r.status === k).length,
+    shown = [...all].sort((a, b) => +(b.status === 'evaluated') - +(a.status === 'evaluated')).slice(0, 60),
     name = (id: string) => STATIONS.find(x => x.id === id)?.name ?? id,
     v = (x: number | null, p = 0) => (x === null ? '–' : x.toFixed(p));
   return (
@@ -582,45 +688,71 @@ export function Record() {
       <p>
         {all.length
           ? t(
-              '{0} station forecasts are stored since {1}; {2} can be compared so far. Measurements arrive one or more days late.',
-              [all.length, when(all.map(r => r.issuedAt).sort()[0]), seen.length],
+              '{0} station forecasts are stored since {1}: {2} compared, {3} waiting, {4} without a published measurement. Measurements arrive one or more days late.',
+              [
+                all.length,
+                when(all.map(r => r.issuedAt).sort()[0]),
+                n('evaluated'),
+                n('pending'),
+                n('missing'),
+              ],
             )
           : t('No forecast has been stored yet. One is stored each day the server runs.')}
       </p>
-      {seen.length > 0 && (
-        <ul className="mt-2 max-h-56 overflow-y-auto" tabIndex={0} aria-label={t('Our own record')}>
-          {seen.slice(0, 60).map(r => (
-            <li
-              key={r.issuedOn + r.station + r.validOn + r.method}
-              className="border-t border-op-border py-1"
-            >
-              {t('{0}, {1}: forecast {2} mm, measured {3} mm; forecast {4}°C, measured {5}°C', [
-                name(r.station),
-                r.validOn,
-                v(r.rainMm),
-                v(rain(r)),
-                v(r.maxC),
-                v(r.seenMaxC),
-              ])}{' '}
-              <span className="text-text-muted">
-                {t('made {0}, {1}', [when(r.issuedAt), r.method === METHOD ? 'Open-Meteo' : 'NOAA GFS'])}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {shown.length > 0 && (
+        <div
+          className="mt-2 max-h-72 overflow-auto"
+          tabIndex={0}
+          role="group"
+          aria-label={t('Table, scrolls sideways or down')}
+        >
+          <table className="w-full min-w-[46rem] text-left text-xs">
+            <thead>
+              <tr>
+                {['Made', 'For', 'Place', 'Method', 'Forecast', 'Measured', 'Error', 'Status'].map(h => (
+                  <th key={h} className="py-1 pr-3">
+                    {t(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {shown.map(r => {
+                const wet = seenRain(r);
+                return (
+                  <tr key={r.id} className="border-t border-op-border align-top">
+                    <td className="py-1 pr-3">{when(r.issuedAt)}</td>
+                    <td className="pr-3">
+                      {r.validOn}
+                      <br />
+                      {r.leadDays === 1 ? t('1 day ahead') : t('{0} days ahead', [r.leadDays])}
+                    </td>
+                    <td className="pr-3">{name(r.station)}</td>
+                    <td className="pr-3">
+                      {methodName(r.method)}
+                      <br />
+                      <span className="text-text-muted">{r.method}</span>
+                    </td>
+                    <td className="pr-3">
+                      {v(r.rainMm)} mm{r.maxC !== null && `, ${v(r.maxC)}°C`}
+                      {r.rainChance !== null &&
+                        `, ${t('heavy rain {0}%', [(100 * r.rainChance).toFixed(1)])}`}
+                    </td>
+                    <td className="pr-3">
+                      {r.status === 'evaluated' ? `${v(wet)} mm, ${v(r.seenMaxC)}°C` : '–'}
+                    </td>
+                    <td className="pr-3">
+                      {r.rainMm !== null && wet !== null && `${v(r.rainMm - wet)} mm `}
+                      {r.maxC !== null && r.seenMaxC !== null && `${v(r.maxC - r.seenMaxC, 1)}°C`}
+                    </td>
+                    <td>{t(STATUS[r.status])}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
-}
-export interface ForecastRow {
-  issuedOn: string;
-  issuedAt: string;
-  station: string;
-  validOn: string;
-  method: string;
-  rainMm: number | null;
-  maxC: number | null;
-  seenRainMm: number | null;
-  seenAreaRainMm: number | null;
-  seenMaxC: number | null;
 }
