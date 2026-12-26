@@ -261,6 +261,15 @@ test('the 3D twin draws real terrain; a scenario is labelled hypothetical and le
   await page.waitForTimeout(500);
   await shot(page, '04-digital-twin');
   expect(await count()).toBe(before);
+  // Working a scenario out stores nothing; only a person's save does.
+  const kept = async () =>
+    (await sql(`SELECT count(*)::int n FROM simulation.runs WHERE kind = 'terrain_scenario'`))[0].n;
+  const held = await kept();
+  await page.getByRole('button', { name: 'Work out what is affected' }).click();
+  await page.waitForTimeout(1000);
+  expect(await kept()).toBe(held);
+  await page.getByRole('button', { name: 'Save this scenario' }).click();
+  await expect.poll(kept).toBe(held + 1);
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.getByText('HYPOTHETICAL SCENARIO', { exact: true })).toHaveCount(0);
   await page.getByLabel('Earlier scenarios').selectOption({ index: 1 });

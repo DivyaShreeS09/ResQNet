@@ -30,7 +30,7 @@ export default function OutcomePanel() {
           )}
         </p>
       )}
-      <ul className="grid gap-3 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {[...new Set(rows.map(r => r.method))].sort().map(m => {
           const own = rows.filter(r => r.method === m),
             r = score(own),
@@ -39,7 +39,7 @@ export default function OutcomePanel() {
             <li key={m} className="panel p-4 text-sm">
               <h3 className="font-semibold">{methodName(m)}</h3>
               <p className="mb-2 text-xs text-text-muted">{m}</p>
-              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+              <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] break-words gap-x-4 gap-y-1 tabular-nums">
                 {(
                   [
                     [t('Forecasts stored'), own.length],
