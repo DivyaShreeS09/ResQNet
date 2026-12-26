@@ -4471,4 +4471,7 @@ export default {
   'Chains of failure': 'தொடர் பாதிப்புகள்',
   'What-if exercises': 'சூழ்நிலைப் பயிற்சிகள்',
   'Hospitals and relief centres': 'மருத்துவமனைகளும் நிவாரண மையங்களும்',
+  'Need a relief centre': 'நிவாரண மையம் தேவைப்படுவோர்',
+  'Need transport': 'போக்குவரத்து தேவைப்படுவோர்',
+  'All have left after': 'அனைவரும் வெளியேற ஆகும் நேரம்',
 } as Record<string, string>;

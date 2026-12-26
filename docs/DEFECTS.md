@@ -4,6 +4,25 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 
 **Fixed**: the fault is gone and a test or a live check shows it. **Improved**: better, but a limit remains and is named. **Open**: needs data, a permission or a person that this project does not have.
 
+## Second audit
+
+| Finding | Cause and change | Proof | State |
+|---|---|---|---|
+| Reassuring hazard statement | The outlook starts with what the models point to, what cannot be known, how reliable they are, that no official warning or gauge is connected, and what to do. Every card names one of six kinds of evidence | `app.spec.ts` | Fixed |
+| Opening a page stored a scenario | Every calculation was written to the database. Now only an explicit Save stores it, and the same scenario only once | `api.test.ts` | Fixed |
+| A researcher or administrator briefly looked like a citizen, with an internal number | The page loaded the account before its role was set, and took a server fault for a visitor. It now waits and says "Checking your sign-in" | Live check | Fixed |
+| Read-only administrator saw forms | Forms and buttons the demonstration refuses are left out, with a note | Live check | Fixed |
+| Zeros while loading | Figures show a grey bar until their list has come, and "Not known" if it failed | Browser tests | Fixed |
+| Made-up records beside real weather | "Records of your area" stands apart from the chosen place, and each made-up record has its own label | Live check | Fixed |
+| Source health contradicts failed requests | Shows the newest request, last answer, coverage and gaps of each source. Counts wait for both lists. Forecasts stored before a restart count as the last answer | `app.spec.ts` | Fixed |
+| 3D fails on weak graphics | Lighter drawing, and a flat map if the graphics card gives up, in both 3D views. The page explains 30 m source heights and 110 m cells | Live check | Fixed |
+| Rescue scenario wording | People who need a centre, who need transport and who go by themselves are counted apart | `workspace.spec.ts` | Fixed |
+| Simple stock matching | Covers the most needs with the least distance, leaves out stock without crew or fuel, and lists what to check by phone. In 300 random cases it was never worse than taking the nearest | `open-data.test.ts` | Improved: nobody records how many people an incident affects, and distances are straight lines |
+| Agents list facts without meaning | Answers now say what is known, what it means here, what is not known and what to do. Fixed rules write this and name the finding behind it | `open-data.test.ts` | Improved |
+| Recovery incomplete | Table by event: finished, needs met, longest open, most behind, and lessons. The demonstration now holds made-up recovery records, so the page is no longer empty there | Live check, `demo.test.ts` | Improved |
+| Unavailable features filled nearly empty pages | "Ask past records" and "Model study" need files the demonstration does not hold, so they are left out of its menu | Live check | Fixed |
+| Landing page contradicts the outlook | Five lines say what it does, for whom, and what is tested, experimental or missing | `app.spec.ts` | Fixed |
+
 ## Reliability
 
 | Finding | Cause and change | Proof | State |
@@ -49,8 +68,8 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Finding | Change | Proof | State |
 |---|---|---|---|
 | Are the published results right? | Recalculated from the raw files by a second program that shares no code with the study: heavy rain 9 caught, 18 missed, 7 false; heat 1.24 °C against 1.31 °C. Same numbers | [5_check.mjs](../scripts/science/forecast/5_check.mjs) | Confirmed for rain and heat |
-| Heavy rain is weak (9 of 27) | A version with three models finds 23 of 27, with 88 false alarms. The free server cannot rely on that service, so it is not in use. The page says that rain is experimental | [READINESS.md](READINESS.md#11-forecasts-against-measurements) | Open: needs a dependable source |
-| Rivers (16 of 62 floods, 57 false alarms) | Marked "Too weak to rely on" | Same | Open: needs gauges and dam releases |
+| Heavy rain is weak (9 of 27) | Three weather models together catch 19 of 27 one day ahead, with 53 false alarms instead of 7. Better at two and three days, still experimental. If the service refuses the server, the visitor's browser asks it | [READINESS.md](READINESS.md#11-forecasts-against-measurements) | Improved |
+| Rivers (16 of 62 floods, 57 false alarms) | Measured upstream rain was added and tested: 22 of 62 with 108 false alarms, which is no better. Not used. Marked "Too weak to rely on" and never rated | Same | Open: needs gauges and dam releases |
 | Stored forecasts were never compared | *Forecast and outcome* compares them by itself when measurements are published, misses included. Until then it says "Not assessed" | `score()` and its page | Improved: the first days are still waiting for measurements |
 
 ## Pages

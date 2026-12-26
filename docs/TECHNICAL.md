@@ -136,7 +136,8 @@ The Red Hills figure for June 2019 may be too low: a dark area in the image was 
 
 - **The 7-day outlook** (`src/shared/outlook.ts`, `src/components/Outlook.tsx`) reads open weather, river and sea models and applies published rain, wind and heat marks. `src/shared/chances.ts` adds what passed our own test: a corrected highest temperature and the chance of heavy rain, thunder and forest fires. The numbers and the test results are in `src/shared/forecast-skill.json` and are shown on the page. Results: [READINESS.md](READINESS.md#11-forecasts-against-measurements).
 - To repeat the test, run the files in `scripts/science/forecast` in the order of their numbers (the downloads take about 40 minutes because of the free limits).
-- **The chances use NOAA's GFS forecast**, read once a day as 36 regional files of about 4 KB (`src/backend/open/gfs.ts`). This works on any server, without a key.
+- **Heavy rain uses three models** (ECMWF, GFS and ICON through Open-Meteo, `/api/open/rain`, `threeModelRain` in `src/shared/chances.ts`).
+- **Heat and thunder use NOAA's GFS forecast**, read once a day as 36 regional files of about 4 KB (`src/backend/open/gfs.ts`). This works on any server, without a key.
 - **Stored forecasts:** `src/backend/open/record.ts` keeps one forecast a day and method in `forecast_records`. The database role may add rows and fill in the measured values, but not change a forecast.
 - **When Open-Meteo refuses the server** (shared addresses of free hosts reach its limit), the server uses the last answer kept in `kept_answers`, marked old. Without one, the visitor's browser asks Open-Meteo itself. The place is rounded to about 5 km, and the page says that it happened.
 - A test of filling gaps in river records gained only 1 to 3% over a straight line, so the model is not used.

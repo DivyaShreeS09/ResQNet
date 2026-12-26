@@ -203,7 +203,11 @@ The first test of 26 December was replaced the same day because it had three fau
 
 | Forecast | Caught | Missed | False alarms | Quiet days right | Right when it warns | Events caught | Chance against the season average (90% range) |
 |---|---|---|---|---|---|---|---|
-| Rain of 64.5 mm or more, 1 day ahead | 9 | 18 | 7 | 5318 | 56% | 33% | 28% better (2 to 44%) |
+| **Rain of 64.5 mm or more, three models, 1 day ahead (in use)** | 19 | 8 | 53 | 5272 | 26% | 70% | 30% better (7 to 45%) |
+| Three models, 2 days ahead (in use) | 9 | 18 | 24 | 5301 | 27% | 33% | 27% better (6 to 41%) |
+| Three models, 3 days ahead (in use) | 10 | 17 | 26 | 5299 | 28% | 37% | 22% better (3 to 35%) |
+| Three models, 5 days ahead (in use) | 7 | 20 | 19 | 5234 | 27% | 26% | 9% better (2 to 13%) |
+| One model (earlier method): rain of 64.5 mm or more, 1 day ahead | 9 | 18 | 7 | 5318 | 56% | 33% | 28% better (2 to 44%) |
 | Rain of 64.5 mm or more, 2 days ahead | 11 | 16 | 111 | 5214 | 9% | 41% | 19% better (3 to 33%) |
 | Rain of 64.5 mm or more, 3 days ahead | 15 | 12 | 138 | 5187 | 10% | 56% | 16% better (4 to 24%) |
 | Rain of 64.5 mm or more, 5 days ahead | 9 | 18 | 192 | 5061 | 4% | 33% | 3% better (-8 to 9%) |
@@ -223,7 +227,7 @@ The first test of 26 December was replaced the same day because it had three fau
 | River floods (62 floods, 8 gauges) | 16 | 46 | 57 | – | 22% | 26% | not better in use |
 | River flood days | 113 | 509 | 1227 | 22711 | 8% | 18% | – |
 
-One row counts one place on one day. A chance is shown in the app only where the whole range is above zero: rain up to 3 days, thunder at 1 and 3 days, fires for the same day.
+One row counts one place on one day. A chance is shown in the app only where the whole range is above zero: rain up to 5 days, thunder at 1 and 3 days, fires for the same day.
 
 **Highest temperature, usual error**
 
@@ -236,7 +240,11 @@ One row counts one place on one day. A chance is shown in the app only where the
 | 7 | 1.42 °C | 1.68 °C | 1.54 °C | 2.11 °C | 2.7 °C |
 
 - **Checked twice.** [5_check.mjs](../scripts/science/forecast/5_check.mjs) works the first rain and heat rows out again from the raw files, without the code of the study: 9, 18 and 7 for rain, 1.24 °C and 1.31 °C for heat. Rivers, thunder and fires were not worked out a second time.
-- **Using three models together is better still:** heat 0.97 °C one day ahead, and 23 of 27 heavy-rain days (with 88 false alarms). The hosted server cannot count on the service that offers them, so the app uses the NOAA model alone.
+- **Heavy rain now uses three models together** (ECMWF, GFS and ICON, through Open-Meteo; [6_three_models.py](../scripts/science/forecast/6_three_models.py)). One day ahead it catches 19 of 27 instead of 9, and gives 53 false alarms instead of 7. By F1, which weighs both, that is no gain at one day (0.38 against 0.42) and a clear gain at two days (0.30 against 0.15) and three (0.32 against 0.17). It was chosen because a missed heavy day costs more than a false call. With so few cases the true share caught one day ahead may lie anywhere between 33% and 90%. Four days ahead was not tested, so the five-day numbers are used there.
+- **A second, lower line** decides when the page may call the chance low. One day ahead 1 of 27 heavy days fell under it; the price is 1,344 quiet days above it. Between the two lines the page says "Cannot be ruled out".
+- **Other places:** fitted without the station that was then tested, it caught 19 of 27 with 50 false alarms. That is why the chance is shown anywhere in Tamil Nadu. All stations saw the same weather, so this is weaker proof than a new season.
+- **Tried and not used:** random forest (9 caught, 4 false) and boosting (15 caught, 43 false) gave no better chances for rain. For rivers, adding measured upstream rain ([7_river_rain.py](../scripts/science/forecast/7_river_rain.py)) caught 22 of 62 floods with 108 false alarms, F1 0.23 against 0.24 before, so nothing changed.
+- **Three models for heat** give 0.97 °C one day ahead, but the app still uses the NOAA model for heat.
 - **One untested step:** the regional NOAA file differs a little from the archive used for fitting. A fixed correction per station (up to 1.4 °C, from nine runs in December 2026) covers it. Other seasons may need another value; the app's own record will show it.
 - **Heavy rain stays experimental.** The 27 cases fall on only 12 different days. The amount is an average over about 50 km, so a cloudburst over one town can be missed.
 - **Fires** (NOAA-20 satellite, 5 or more hot spots in a box of about 65 km)**:** the chance is only 4% better than one made from yesterday's fires and the season. Hot spots can also be farm fires. In the Kolli Hills it found 0 of 9.
@@ -248,7 +256,7 @@ One row counts one place on one day. A chance is shown in the app only where the
 | Heat | Corrected highest temperature, 7 days | Tested, better than both baselines |
 | Thunderstorms | Chance at four airports | Tested, better than the season average |
 | Forest fires | Chance for today in eight forests, satellite hot spots | Tested, better than the season average |
-| Heavy rain, street flooding | Amount for 7 days, chance for 3 days; no street forecast | Experimental, few events |
+| Heavy rain, street flooding | Amount for 7 days, chance for 5 days; no street forecast | Experimental, few events |
 | River flooding | 10-day modelled flow | Tested, too weak to warn |
 | Coastal flooding, waves | Wave height and sea level with tide | Level checked at two foreign or distant gauges, no surge |
 | Wind | 7-day forecast | Not tested here |
@@ -257,4 +265,4 @@ One row counts one place on one day. A chance is shown in the app only where the
 | Drought | Last 30 days of rain against the years since 1991 | Watching |
 | Earthquakes | Catalogue of recorded earthquakes | Cannot be predicted by anyone |
 
-**The app keeps its own record.** Each day it stores the forecast for the 12 stations before the days come, with the time it was made. The database does not let anyone change it afterwards. Measurements from gauges and airports are added beside it.
+**The app keeps its own record.** Each day it stores the forecast for the 12 stations before the days come, with the time it was made. The database does not let anyone change it afterwards. Measurements from gauges and airports are added beside it. Every row has its method and version, days ahead, error and one of three states: waiting, compared, or no measurement published. *Forecast and outcome* scores each method by itself.
