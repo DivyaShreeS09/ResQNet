@@ -129,9 +129,9 @@ test('overview and events show sources, limits and no prediction claim', async (
   real();
   await open(page);
   await tab(page, 'Hazard register');
-  await expect(page.getByTestId('hazard-matrix').locator('tbody tr')).toHaveCount(16);
+  await expect(page.getByTestId('hazard-matrix').locator('tbody tr')).toHaveCount(17);
   await expect(page.getByRole('main')).toContainText('Nothing here replaces an official warning');
-  await expect(page.getByTestId('hazard-grid')).toContainText('Too weak to rely on');
+  await expect(page.getByTestId('hazard-grid')).toContainText('Research only');
   if (info.project.name === 'intel_chromium') await page.screenshot({ path: shot('01-overview') });
   await tab(page, 'Past events');
   const card = page.getByTestId('event-card');
