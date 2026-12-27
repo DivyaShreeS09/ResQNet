@@ -16,7 +16,8 @@ import { createOpenCache } from '../../src/backend/open/cache';
 import { parseFires } from '../../src/backend/open/sources';
 import { index, toUtm } from '../../src/backend/open/sentinel';
 import { RESPONSE_START, runResponse } from '../../src/shared/response';
-import { allocate, interpret, judge } from '../../src/backend/services/analysis';
+import { allocate, driveTimes, interpret, judge } from '../../src/backend/services/analysis';
+import type { Drive } from '../../src/backend/services/allocate';
 import { threeModelRain } from '../../src/shared/chances';
 import { score } from '../../src/shared/outlook';
 import { choose, notices, placeNamed, relevance } from '../../src/backend/services/question';
@@ -309,6 +310,64 @@ describe('stock matching', () => {
     const ok = allocate([need('X', 'high', 'flood')], [{ ...store('o', 'boat', 1), areaId: 'other' }]);
     expect(ok.given[0].checks).toEqual(['other_area', 'crew_unknown', 'supply_unknown', 'old_record']);
   });
+  it('goes by driving time where the street engine gave one, and says so', () => {
+    const near = store('near', 'ambulance', 1),
+      far = store('far', 'ambulance', 1, 13.05),
+      n = need('X', 'high', 'medical_emergency'),
+      by = (a: Drive, b: Drive) =>
+        allocate(
+          [n],
+          [near, far],
+          Date.now(),
+          new Map([
+            [
+              'X',
+              new Map([
+                ['near', a],
+                ['far', b],
+              ]),
+            ],
+          ]),
+        ).given[0];
+    expect(by({ minutes: 50, km: 30 }, { minutes: 9, km: 6 })).toMatchObject({
+      stockId: 'far',
+      minutes: 9,
+      km: 6,
+    });
+    expect(by(null, { minutes: 9, km: 6 }).stockId).toBe('far');
+    expect(by(null, null).checks).toContain('no_road');
+    expect(allocate([n], [near, far]).given[0]).toMatchObject({ stockId: 'near', minutes: null });
+  });
+  it('asks the street engine only about usable stock, and carries on when it fails', async () => {
+    const n = need('X', 'high', 'medical_emergency'),
+      stock = [store('a', 'ambulance', 1), { ...store('b', 'ambulance', 1), status: 'Under repair' }],
+      asked: number[] = [],
+      engine = (times: object) => ({ times }) as never;
+    const ok = await driveTimes(
+      engine(async (from: unknown[]) => (asked.push(from.length), [{ minutes: 5, km: 3 }])),
+      [n],
+      stock,
+    );
+    expect([asked, ok.get('X')!.get('a')]).toEqual([[1], { minutes: 5, km: 3 }]);
+    expect(
+      (
+        await driveTimes(
+          engine(async () => Promise.reject(new Error('down'))),
+          [n],
+          stock,
+        )
+      ).size,
+    ).toBe(0);
+    expect((await driveTimes(null, [n], stock)).size).toBe(0);
+  });
+  it('offers no more units than there is crew for, and nothing that is in use or broken', () => {
+    const n = [need('A', 'high', 'medical_emergency'), need('B', 'high', 'medical_emergency')];
+    const r = allocate(n, [{ ...store('s', 'ambulance', 2), crew: 1 }]);
+    expect([r.given.length, r.unmet.length]).toEqual([1, 1]);
+    expect(r.given[0].checks).toContain('few_crew');
+    for (const status of ['Deployed', 'Under repair', 'In use'])
+      expect(allocate(n, [{ ...store('s', 'ambulance', 2), status }]).unmet[0].why).toBe('unfit');
+  });
   it('covers at least as many needs as taking the nearest each time, and never at a greater distance for the same number', () => {
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -363,14 +422,17 @@ describe('heavy rain from three models', () => {
       ...Object.fromEntries(models.map(m => [`precipitation_${m}`, time.map(() => mm / 24)])),
     } as never;
   };
-  it('gives five days, a higher chance for more rain, and all three signals', () => {
+  it('gives five days, a higher chance for more rain, and every signal', () => {
     const dry = threeModelRain(hours(0), '2026-12-01'),
       some = threeModelRain(hours(8), '2026-12-01'),
+      much = threeModelRain(hours(40), '2026-12-01'),
       wet = threeModelRain(hours(120), '2026-12-01');
     expect(wet.map(d => d.lead)).toEqual([1, 2, 3, 4, 5]);
     expect(wet[0]).toMatchObject({ day: '2026-12-02', meanMm: 120, signal: 'warn' });
     expect(dry[0].signal).toBe('low');
     expect(some[0].signal).toBe('possible');
+    expect(much[0].signal).toBe('watch');
+    for (const d of [...dry, ...some, ...much, ...wet]) expect(d.signal === 'warn').toBe(d.chance >= 0.2);
     expect(dry[0].chance).toBeLessThan(some[0].chance);
     expect(some[0].chance).toBeLessThan(wet[0].chance);
   });
@@ -399,11 +461,8 @@ describe('scoring stored forecasts', () => {
 describe('what the agents make of their findings', () => {
   it('names the finding behind every meaning, and never says safe', () => {
     const wet = { signal: 'warn' as const, day: '2026-12-02', id: 'F1' },
-      r = interpret(
-        { wet, low: { id: 'F2' }, gust: { kmh: 70, id: 'F3' }, flow: { up: true, id: 'F4' } },
-        true,
-      );
-    expect(r.means.map(m => m.ids[0])).toEqual(['F1', 'F2', 'F3', 'F4']);
+      r = interpret({ wet, low: { id: 'F2' }, gust: { kmh: 70, id: 'F3' } }, true);
+    expect(r.means.map(m => m.ids[0])).toEqual(['F1', 'F2', 'F3']);
     expect(r.does[0]).toContain('112');
     expect(JSON.stringify(r)).not.toMatch(/\bsafe\b/i);
     const calm = interpret({}, false);
@@ -442,9 +501,15 @@ describe('understanding a question', () => {
       'வீட்டுக்குள் தண்ணீர் வந்துவிட்டது, காப்பாற்றுங்கள்',
       'snake bite, where do I go',
       'बचाओ, पानी घर में आ गया',
+      'he swallowed some pesticide',
+      'our boat has not returned',
+      'दीवार गिर गई, दो लोग दबे हैं',
+      'అన్న వరదలో కొట్టుకుపోయాడు',
     ])
       expect(notices(q)[0], q).toBe('urgent');
     expect(notices('How many people were trapped in the 2015 floods?')).toEqual([]);
+    expect(notices('where can we stay in Chennai')).toEqual([]);
+    expect(notices('can we stay at home by the canal')).toContain('safe');
     expect(choose('Help, she is not breathing', ['urgent'])).toEqual(
       expect.arrayContaining(['place', 'network']),
     );

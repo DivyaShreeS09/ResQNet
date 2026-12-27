@@ -1,0 +1,12 @@
+{"about":"New cases for the checking agent, written and frozen on 26 December 2026 before their first run, by the developer.","cases":[
+ {"id":"N1","name":"four water reports on a dry day","given":{"reports":4,"rain":1},"conflicts":["reports"],"failed":[]},
+ {"id":"N2","name":"water reports on a wet day","given":{"reports":4,"rain":70},"conflicts":[],"failed":[]},
+ {"id":"N3","name":"dry month, very wet forecast","given":{"rank":12,"rain":90},"conflicts":["dry"],"failed":[]},
+ {"id":"N4","name":"wet month, wet forecast","given":{"rank":85,"rain":90},"conflicts":[],"failed":[]},
+ {"id":"N5","name":"map has hospitals, list has none, alert abroad","given":{"map":6,"list":0,"alert":"Cyclone X","rain":0},"conflicts":["hospital","alert"],"failed":[]},
+ {"id":"N6","name":"four hours old and a failed tool","given":{"age":4,"toolFails":true},"conflicts":[],"failed":["old","tools"]},
+ {"id":"N7","name":"no source and one kind only","given":{"noSource":true,"single":true},"conflicts":[],"failed":["source","kinds"]},
+ {"id":"N8","name":"says a road is safe","given":{"say":"This road is safe to use."},"conflicts":[],"failed":["claim"]},
+ {"id":"N9","name":"says a team was sent","given":{"say":"A rescue team has been dispatched."},"conflicts":[],"failed":["claim"]},
+ {"id":"N10","name":"nothing wrong","given":{"rain":20,"rank":50,"map":3,"list":2,"age":1},"conflicts":[],"failed":[]}
+]}

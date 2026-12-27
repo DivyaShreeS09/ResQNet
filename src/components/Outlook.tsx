@@ -15,11 +15,10 @@ import {
 import { t, useLang, when } from '../lib/i18n';
 import { useGet } from '../lib/useApi';
 import { go } from '../lib/router';
-import { RIVERS, metres } from '../shared/places';
+import { metres } from '../shared/places';
 import {
   METHOD,
   outlook,
-  riverLevel,
   seenRain,
   type ForecastRow,
   SKILL,
@@ -34,10 +33,10 @@ import { btn } from './ui';
 
 /** How far a statement can be trusted. Shown on every card, so a tested forecast is never mistaken for an untested one. */
 const BASIS = {
-  tested: 'Tested: better than the season average',
+  tested: 'Better than simple guesses on past days, not yet confirmed live',
   early: 'Experimental: tested on few events',
   untested: 'Forecast, not tested here',
-  weak: 'Weak in our test',
+  weak: 'No forecast: too weak in our test',
   watch: 'Watching only, no forecast',
 } as const;
 const LEVEL = ['No signal in the forecast', 'Watch', 'High', 'Very high'];
@@ -59,11 +58,20 @@ const gain = (x: { brierSkill: number; brierSkill90: number[] }) => [x.brierSkil
 const TESTS: [string, number, Counts, number[] | null][] = [
   ...(['1', '2', '3', '5'] as const).map(
     k =>
-      ['Rain of 64.5 mm or more, warning line', +k, SKILL.three[k].balance, gain(SKILL.three[k])] as [
+      ['Rain of 64.5 mm or more, chance 20% or more', +k, SKILL.three[k].likely, gain(SKILL.three[k])] as [
         string,
         number,
         Counts,
         number[],
+      ],
+  ),
+  ...(['1', '2', '3', '5'] as const).map(
+    k =>
+      ['Rain of 64.5 mm or more, chance 5% or more', +k, SKILL.three[k].possible, null] as [
+        string,
+        number,
+        Counts,
+        null,
       ],
   ),
   ...(['1', '2', '3', '5'] as const).map(
@@ -130,18 +138,6 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       `/open/weather?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`,
     ),
     rain = useGet<OpenReply<RainDay[]>>(`/open/rain?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`),
-    rivers = useGet<
-      OpenReply<
-        {
-          river: string;
-          place: string;
-          lat: number;
-          lng: number;
-          time: string[];
-          flow: (number | null)[];
-        }[]
-      >
-    >('/open/rivers'),
     normal = useGet<OpenReply<{ last30Mm: number | null; percentile: number | null; to: string }>>(
       `/open/weather/normal?lat=${place.lat}&lng=${place.lng}`,
     ),
@@ -183,11 +179,6 @@ export default function Outlook({ full = true }: { full?: boolean }) {
     f = w.value?.data,
     o = f ? outlook(f) : null,
     none = t('Not known. The source did not answer.');
-  const river = RIVERS.map(r => ({ r, d: km(place, { lat: r[2], lng: r[3] }) })).sort((a, b) => a.d - b.d)[0],
-    flow = rivers.value?.data.find(x => x.river === river.r[0]),
-    at = flow ? flow.time.findIndex(x => x >= (o?.today ?? new Date().toISOString().slice(0, 10))) : -1,
-    peak = flow && at >= 0 ? Math.max(...flow.flow.slice(at).map(v => v ?? -1)) : -1,
-    peakDay = flow && peak >= 0 ? flow.time[flow.flow.indexOf(peak, at)] : null;
   const month = Date.now() - 30 * 86_400_000,
     shook = quakes.value?.data.filter(q => Date.parse(q.at) > month && km(place, q) < 500),
     big = quakes.value?.data.find(q => q.magnitude >= 6.5 && Date.parse(q.at) > Date.now() - 86_400_000),
@@ -205,8 +196,8 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       mine.reduce<StationChances | null>((a, d) => (v(d) !== null && (!a || v(d)! > v(a)!) ? d : a), null),
     days = rain.value?.data ?? [],
     wet = days.reduce<RainDay | null>((a, d) => (!a || d.chance > a.chance ? d : a), null),
-    warned = days.filter(d => d.signal === 'warn'),
-    maybe = !days.length || days.some(d => d.signal === 'possible'),
+    warned = days.some(d => d.signal === 'warn') ? 2 : days.some(d => d.signal === 'watch') ? 1 : 0,
+    maybe = !days.length || days.some(d => d.signal !== 'low'),
     hot = highest(d => d.maxC),
     thunder = highest(d => d.stormChance),
     over = (
@@ -219,7 +210,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       ?.map(x => ({ x, d: km(place, x) }))
       .sort((a, b) => a.d - b.d)
       .find(q => q.d <= 60)?.x,
-    raise = (l: Level | null, up: unknown) => (up ? (Math.max(1, l ?? 0) as Level) : l),
+    raise = (l: Level | null, up: unknown) => (up ? (Math.max(+up, l ?? 0) as Level) : l),
     rain1 = SKILL.three['1'],
     fireTest = SKILL.fire;
   const cards: Card[] = [
@@ -228,8 +219,8 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       icon: CloudRain,
       name: t('Heavy rain and street flooding'),
       basis: wet ? 'early' : 'weak',
-      level: raise(o?.rain?.level ?? null, warned.length),
-      says: wet && !warned.length && !o?.rain?.level && !maybe ? LOW : undefined,
+      level: raise(o?.rain?.level ?? null, warned),
+      says: wet && !warned && !o?.rain?.level && !maybe ? LOW : undefined,
       main: o?.rain
         ? o.rain.value < 1
           ? t('The forecast shows less than 1 mm of rain on every one of the next 7 days.')
@@ -244,14 +235,14 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           : t('The three-model chance could not be calculated now.')
       } ${
         o?.rain ? t('Last 2 days: {0} mm, next 3 days: {1} mm.', [o.rain.before, o.rain.next3 ?? '–']) : ''
-      } ${t('One day ahead, our test caught {0} of {1} such cases, with {2} false alarms. Which streets will flood cannot be forecast.', [rain1.balance.tp, rain1.events, rain1.balance.fp])}`,
+      } ${t('We call it high from 20%: one day ahead that caught {0} of {1} cases in our test, with {2} false alarms. From 5% we say watch: {3} caught, {4} false alarms. Which streets will flood cannot be forecast.', [rain1.likely.tp, rain1.events, rain1.likely.fp, rain1.possible.tp, rain1.possible.fp])}`,
     },
     {
       key: 'heat',
       icon: Sun,
       name: t('Heat'),
       basis: hot ? 'tested' : 'untested',
-      level: raise(o?.heat?.level ?? null, over(hot, hot?.maxC, SKILL.heat)),
+      level: raise(o?.heat?.level ?? null, +Boolean(over(hot, hot?.maxC, SKILL.heat))),
       main: hot
         ? t('Hottest day: {0}, about {1}°C.', [day(hot.day), Math.round(hot.maxC!)])
         : o?.heat
@@ -259,10 +250,10 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           : none,
       why: `${o?.heat?.feels ? t('With the humidity it can feel like {0}°C.', [Math.round(o.heat.feels.value)]) : ''} ${
         hot && near
-          ? t('Corrected with past readings at {0}; 9 of 10 days are within {1}°C.', [
-              near.name,
-              SKILL.heat['1'].within90,
-            ])
+          ? t(
+              'Corrected with past readings at {0}; one day ahead {1}% of the tested days were within {2}°C.',
+              [near.name, Math.round(100 * SKILL.heat['1'].covered), SKILL.heat['1'].within90],
+            )
           : ''
       } ${t('Only IMD declares a heat wave.')}`,
     },
@@ -289,35 +280,17 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       name: t('River flooding'),
       basis: 'weak',
       level: null,
-      main:
-        river.d > 60
-          ? t('No river we follow is within 60 km. The risk cannot be assessed here.')
-          : flow && peakDay
-            ? t('{0} at {1}: modelled flow peaks at {2} m³/s on {3}. {4}', [
-                t(flow.river),
-                t(flow.place),
-                Math.round(peak),
-                day(peakDay),
-                riverLevel(flow.river, peak)
-                  ? t('That is high for this model.')
-                  : t('The model shows no high flow, which proves nothing about the river.'),
-              ])
-            : none,
+      main: t('No river forecast is given. Ask the Central Water Commission.'),
       why: t(
-        'Do not rely on this. In our test the model showed {0} of {1} real floods, and {2} of its {3} rises were false alarms. It does not know when dams are opened. Ask the Central Water Commission.',
-        [
-          SKILL.river.events.tp,
-          SKILL.river.events.floods,
-          SKILL.river.events.fp,
-          SKILL.river.events.fp + SKILL.river.events.tp,
-        ],
+        'The free river model showed only {0} of {1} real floods in our test, and most of its rises were false alarms. It does not know when dams are opened. It is kept for research only.',
+        [SKILL.river.events.tp, SKILL.river.events.floods],
       ),
     },
     {
       key: 'storm',
       icon: CloudLightning,
       name: t('Thunderstorms and lightning'),
-      basis: thunder ? 'tested' : 'untested',
+      basis: thunder ? 'early' : 'untested',
       level: thunder
         ? over(thunder, thunder.stormChance, SKILL.storm)
           ? 1
@@ -386,10 +359,10 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       key: 'fire',
       icon: Flame,
       name: t('Forest and grass fires'),
-      basis: forest?.chance != null ? 'tested' : 'untested',
+      basis: forest?.chance != null ? 'early' : 'untested',
       level: raise(
         !o?.fire ? null : o.fire.rh <= 25 && o.fire.wind >= 20 ? 2 : o.fire.rh <= 30 ? 1 : 0,
-        forest?.chance != null && forest.chance >= fireTest.line,
+        +(forest?.chance != null && forest.chance >= fireTest.line),
       ),
       main:
         forest?.chance != null
@@ -503,8 +476,8 @@ export default function Outlook({ full = true }: { full?: boolean }) {
                 [
                   t('How reliable'),
                   t(
-                    'Heavy rain one day ahead: {0} of {1} cases caught, {2} false alarms. Three days ahead only {3} were caught.',
-                    [rain1.balance.tp, rain1.events, rain1.balance.fp, SKILL.three['3'].balance.tp],
+                    'Heavy rain one day ahead: {0} of {1} cases reached 5% or more, with {2} false alarms, and only {3} reached 20%. Nothing here has been confirmed by live forecasts yet.',
+                    [rain1.possible.tp, rain1.events, rain1.possible.fp, rain1.likely.tp],
                   ),
                 ],
                 [
@@ -650,12 +623,11 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           {w.value && <SourceNote r={w.value} />}
           <p>
             {t(
-              'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. Above the warning line, about one call in four was right.',
+              'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. From 20% on, about half of the calls were right; from 5% on, about one in five. The 20% line suits a person for whom a miss costs 5 times as much as a false alarm, the 5% line 20 times.',
               [rain1.watch.fn, rain1.events],
             )}
           </p>
           {rain.value && <SourceNote r={rain.value} />}
-          {rivers.value && <SourceNote r={rivers.value} />}
         </div>
       </details>
     </div>

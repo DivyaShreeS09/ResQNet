@@ -77,12 +77,6 @@ interface Normal {
   monthMm: (number | null)[];
   wettest: { day: string; mm: number }[];
 }
-interface River {
-  river: string;
-  place: string;
-  time: string[];
-  flow: Vals;
-}
 const SKY: [number[], string][] = [
   [[0], 'Clear sky'],
   [[1, 2], 'Some cloud'],
@@ -590,46 +584,34 @@ function PastWeather({ place }: { place: Spot }) {
     </div>
   );
 }
-function Rivers() {
-  const s = useGet<OpenReply<River[]>>('/open/rivers'),
-    sea =
-      useGet<OpenReply<{ waveM: number | null; periodS: number | null; seaC: number | null; time: string }>>(
-        '/open/sea',
-      ),
-    dark = useDark();
-  if (!s.value) return <Waiting s={s} what={t('River flow')} />;
-  const today = new Date().toISOString().slice(0, 10);
+function Sea() {
+  const sea =
+    useGet<OpenReply<{ waveM: number | null; periodS: number | null; seaC: number | null; time: string }>>(
+      '/open/sea',
+    );
   return (
-    <div className="space-y-4" data-testid="rivers">
-      <p className="text-sm">
-        {t(
-          'Flow that a global model works out from rain and terrain. It does not include water let out of reservoirs, and it is not a gauge or a flood warning.',
-        )}
+    <div className="space-y-3 text-sm" data-testid="rivers">
+      <p>
+        {t('No river forecast is given. Ask the Central Water Commission.')}{' '}
+        <a className="underline" href="https://ffs.india-water.gov.in/" target="_blank" rel="noreferrer">
+          {t('CWC: flood forecasts for rivers')}
+          <span className="sr-only"> {t('(opens in a new tab)')}</span>
+        </a>
       </p>
-      <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
-        {s.value.data.map(r => (
-          <Chart
-            key={r.river}
-            height={150}
-            title={`${t(r.river)}, ${t(r.place)}`}
-            unit="m³/s"
-            labels={r.time}
-            now={r.time.indexOf(today)}
-            tick={(l, i) => (i % 10 === 0 ? l.slice(5) : null)}
-            lines={[{ name: t('Modelled flow'), colour: dark ? '#4f9bd9' : '#1d5f96', values: r.flow }]}
-          />
-        ))}
-      </div>
-      {sea.value && (
-        <p className="text-sm">
-          {t('Sea off Chennai: modelled waves {0} m, water {1}°C ({2}).', [
-            sea.value.data.waveM ?? '–',
-            sea.value.data.seaC ?? '–',
-            sea.value.data.time.replace('T', ' '),
-          ])}
-        </p>
+      {sea.value ? (
+        <>
+          <p>
+            {t('Sea off Chennai: modelled waves {0} m, water {1}°C ({2}).', [
+              sea.value.data.waveM ?? '–',
+              sea.value.data.seaC ?? '–',
+              sea.value.data.time.replace('T', ' '),
+            ])}
+          </p>
+          <SourceNote r={sea.value} />
+        </>
+      ) : (
+        <Waiting s={sea} what={t('Sea')} />
       )}
-      <SourceNote r={s.value} />
     </div>
   );
 }
@@ -664,7 +646,7 @@ export default function WeatherPanel() {
       </section>
       <section className="panel p-5">
         <Head icon={Waves} title={t('Rivers and sea')} />
-        <Rivers />
+        <Sea />
       </section>
     </div>
   );

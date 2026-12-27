@@ -87,7 +87,7 @@ A question is read twice: by word rules, and by the local model if it is loaded.
 
 | Agent | Tools |
 |---|---|
-| Weather and water | Forecast model, 30-day rain rank since 1991, modelled river flow, GDACS, gauge records (staff with access) |
+| Weather and water | Forecast model, 30-day rain rank since 1991, GDACS, gauge records (staff with access) |
 | Place | Address, nearest help, ground height, 2015 radar water |
 | Infrastructure | Mapped power, water, telephone and rail sites, road time to the nearest hospitals |
 | History | Written-up events, storm tracks near the place, stored evidence |
@@ -101,7 +101,7 @@ A tool that fails leaves a stated gap. Questions about safety, a coming flood, e
 
 - **Shelters, rescue and supplies** counts people hour by hour from numbers the user enters. Needs per person follow the Sphere Handbook 2018.
 - **Cyclone path** moves a recorded NOAA track. Wind follows a modified Rankine vortex (exponent 0.52, fitted on storms before 2018). It leaves out rain, surge and slowing over land.
-- **Stock and needs** gives the most urgent incident the nearest matching free stock. It reserves nothing.
+- **Stock and needs** (`src/backend/services/allocate.ts`) serves the most urgent incidents first and covers as many needs as possible with the least total driving time. Valhalla gives the time for every usable pair; without it, or for a pair further than 150 km, the straight line is used and the page says so. Stock in use, under repair, without crew or with less than 15% fuel is left out. No more units are offered than there is crew. It lists what to check by phone: another area, no road found, too few crew, no life jackets, deep water, old record. It reserves nothing.
 
 ## Satellite pictures
 
@@ -134,9 +134,9 @@ The Red Hills figure for June 2019 may be too low: a dark area in the image was 
 
 ## Models
 
-- **The 7-day outlook** (`src/shared/outlook.ts`, `src/components/Outlook.tsx`) reads open weather, river and sea models and applies published rain, wind and heat marks. `src/shared/chances.ts` adds what passed our own test: a corrected highest temperature and the chance of heavy rain, thunder and forest fires. The numbers and the test results are in `src/shared/forecast-skill.json` and are shown on the page. Results: [READINESS.md](READINESS.md#11-forecasts-against-measurements).
+- **The 7-day outlook** (`src/shared/outlook.ts`, `src/components/Outlook.tsx`) reads open weather and sea models and applies published rain, wind and heat marks. `src/shared/chances.ts` adds what passed our own test: a corrected highest temperature and the chance of heavy rain, thunder and forest fires. The numbers and the test results are in `src/shared/forecast-skill.json` and are shown on the page. Results: [EVALUATION.md](EVALUATION.md).
 - To repeat the test, run the files in `scripts/science/forecast` in the order of their numbers (the downloads take about 40 minutes because of the free limits).
-- **Heavy rain uses three models** (ECMWF, GFS and ICON through Open-Meteo, `/api/open/rain`, `threeModelRain` in `src/shared/chances.ts`).
+- **Heavy rain uses three models** (ECMWF, GFS and ICON through Open-Meteo, `/api/open/rain`, `threeModelRain` in `src/shared/chances.ts`). A chance of 20% or more is called high, 5% or more watch.
 - **Heat and thunder use NOAA's GFS forecast**, read once a day as 36 regional files of about 4 KB (`src/backend/open/gfs.ts`). This works on any server, without a key.
 - **Stored forecasts:** `src/backend/open/record.ts` keeps one forecast a day and method in `forecast_records`. The database role may add rows and fill in the measured values, but not change a forecast.
 - **When Open-Meteo refuses the server** (shared addresses of free hosts reach its limit), the server uses the last answer kept in `kept_answers`, marked old. Without one, the visitor's browser asks Open-Meteo itself. The place is rounded to about 5 km, and the page says that it happened.

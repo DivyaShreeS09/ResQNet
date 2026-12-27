@@ -1,12 +1,11 @@
 // Gives the checking agent findings with known faults and marks what it reports.
-//   npx tsx scripts/evaluation/check-agent-eval.mts [out.json]
+//   npx tsx scripts/evaluation/check-agent-eval.mts [out.json] [cases.json]
 import fs from 'node:fs';
 import { judge } from '../../src/backend/services/analysis';
 import type { AgentRun, Finding } from '../../src/shared/agents';
 type Given = Partial<{
   rain: number;
   rank: number;
-  up: boolean;
   reports: number;
   map: number;
   list: number;
@@ -18,13 +17,14 @@ type Given = Partial<{
   toolFails: boolean;
   say: string;
 }>;
-const { cases } = JSON.parse(fs.readFileSync('tests/evaluation/check-agent.json', 'utf8')) as {
+const { cases } = JSON.parse(
+  fs.readFileSync(process.argv[3] ?? 'tests/evaluation/check-agent.json', 'utf8'),
+) as {
   cases: { id: string; name: string; given: Given; conflicts: string[]; failed: string[] }[];
 };
 const CONFLICT: Record<string, RegExp> = {
     reports: /reports speak of water/,
     dry: /drier than usual/,
-    river: /River flow/,
     hospital: /none is on the checked list/,
     alert: /International system|international system/,
   },
@@ -68,7 +68,6 @@ const results = cases.map(c => {
       stale: g.stale,
       ...(g.rain === undefined ? {} : { rain24: { mm: g.rain, id: 'F1' } }),
       ...(g.rank === undefined ? {} : { rank: { p: g.rank, id: 'F1' } }),
-      ...(g.up === undefined ? {} : { flow: { up: g.up, id: 'F1' } }),
       ...(g.reports === undefined ? {} : { reportsFlood: { n: g.reports, id: 'F2' } }),
       ...(g.map === undefined ? {} : { mapHosp: { n: g.map, id: 'F2' } }),
       ...(g.list === undefined ? {} : { listHosp: { n: g.list, id: 'F2' } }),

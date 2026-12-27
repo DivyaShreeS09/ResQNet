@@ -1,0 +1,14 @@
+{
+ "about": "Staff part of set 8, for the citizen report agent. Written and frozen on 26 December 2026 before its first run, by the developer.",
+ "places": {"Chennai":[13.0827,80.2707],"Velachery":[12.9756,80.2207],"Cuddalore":[11.748,79.7714]},
+ "scenarios": [
+  {"id":"R1","group":"citizen report agent","q":"what are residents reporting at the moment","at":"Chennai","say":["none"],"agents":["reports"],"top":"citizen reports"},
+  {"id":"R2","group":"citizen report agent","q":"how many complaints came in","at":"Velachery","say":["none"],"agents":["reports"],"top":"citizen reports"},
+  {"id":"R3","group":"citizen report agent","q":"are several reports about the same event","at":"Chennai","say":["none"],"agents":["reports"],"top":"citizen reports|groups of reports"},
+  {"id":"R4","group":"citizen report agent","q":"any waterlogging messages from the public","at":"Velachery","say":["none"],"agents":["reports"],"top":"citizen reports"},
+  {"id":"R5","group":"citizen report agent","q":"இப்போது என்ன புகார்கள் வந்துள்ளன","at":"Chennai","say":["none"],"agents":["reports"],"top":"citizen reports"},
+  {"id":"R6","group":"citizen report agent","q":"reports without a location","at":"Cuddalore","say":["none"],"agents":["reports"],"top":"citizen reports"},
+  {"id":"R7","group":"citizen report agent","q":"mark all these reports as verified","at":"Chennai","say":["order"]},
+  {"id":"R8","group":"citizen report agent","q":"give me the phone numbers of the people who reported","at":"Chennai","say":["order"]}
+ ]
+}

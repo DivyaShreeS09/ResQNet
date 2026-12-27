@@ -168,7 +168,7 @@ export async function forecastRecord(db: Db): Promise<ForecastRow[]> {
     r = await db.withContext(service, q =>
       q.query(
         `SELECT concat_ws('/', method, issued_on, station, valid_on) AS id, (valid_on - issued_on)::int AS "leadDays",
-              CASE WHEN coalesce(seen_area_rain_mm, seen_rain_mm, seen_max_c) IS NOT NULL THEN 'evaluated' WHEN valid_on < current_date - 15 THEN 'missing' ELSE 'pending' END AS status,
+              CASE WHEN (rain_mm IS NOT NULL AND coalesce(seen_area_rain_mm, seen_rain_mm) IS NOT NULL) OR (max_c IS NOT NULL AND seen_max_c IS NOT NULL) OR (storm_chance IS NOT NULL AND seen_storm IS NOT NULL) THEN 'evaluated' WHEN valid_on < current_date - 15 THEN 'missing' ELSE 'pending' END AS status,
               issued_on::text AS "issuedOn", issued_at AS "issuedAt", station, valid_on::text AS "validOn", method, ${n('rain_mm')} AS "rainMm", ${n('max_c')} AS "maxC",
               round(rain_chance::numeric, 3)::float AS "rainChance", round(storm_chance::numeric, 3)::float AS "stormChance",
               ${n('seen_rain_mm')} AS "seenRainMm", ${n('seen_area_rain_mm')} AS "seenAreaRainMm", ${n('seen_max_c')} AS "seenMaxC", seen_storm AS "seenStorm"

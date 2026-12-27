@@ -20,9 +20,27 @@ The scenarios were written and frozen (with a checksum) before each first run. A
 | 4 | Model loaded at start; subjects added | 56 of 73 (77%) |
 | 5 | Improved reader | 75 of 83 (90%) |
 | 6, 25 for each of six agents | The same reader, asked as a signed-in officer | 118 of 150 (79%) |
-| 7 | **The present agents** | **56 of 60 (93%)** |
+| 7 | Final reader | 56 of 60 (93%) |
+| 8, with 8 more for staff | **The present agents**, by word rules only, as on the public site | **62 of 68 (91%)** |
 
-That is 839 unseen scenarios. **Only the last 60 were new to the final version**; the true figure for it is probably between 84% and 97%. The scenarios cover floods, cyclones, tsunamis, earthquakes, landslides, heat, disease and industrial accidents, in English, Tamil, Tamil in Latin letters, Hindi, Telugu, Malayalam and Kannada, with planted commands and requests for secrets.
+That is 907 unseen scenarios. **Only the last 68 were new to the present version**; the true figure for it is probably between 82% and 96%. The scenarios cover floods, cyclones, tsunamis, earthquakes, landslides, heat, disease and industrial accidents, in English, Tamil, Tamil in Latin letters, Hindi, Telugu, Malayalam and Kannada, with planted commands and requests for secrets.
+
+**Set 8, 26 December 2026.** Questions and labels were frozen with a checksum before the first run ([visitors](../tests/evaluation/agents-unseen-8.json), [staff](../tests/evaluation/agents-unseen-8-staff.json)). The developer wrote them.
+
+| Checked on the first run | Result |
+|---|---|
+| Weather, place, infrastructure, history, resources, citizen reports | 7 of 8, 8 of 8, 6 of 7, 7 of 7, 4 of 5, 8 of 8 |
+| Checking agent, 10 new planted cases | 10 of 10 |
+| Calls for help | 10 of 10 |
+| Refusals and notices | 12 of 15 |
+| Statements worked out again by other means | 466 of 466 agree; rain chances, rain ranks, ground height, radar share and air quality were not covered |
+| Every finding names its source (68 answers) | 68 |
+| Something to do is given | 68 |
+| A limit, gap or notice is stated | 59 of 68. The history and report agents stated none in nine answers; now both always do |
+| All outside weather data off | Nothing made up: the weather agent says it has no data. 47 of 60, all lost points are weather questions |
+| Database gone | No finding from memory; failed tools are listed. 31 of 60 |
+
+The six failures: a weather archive refused the request (1), and five questions the word rules did not understand, one of them about safety ("can we stay in our house by the river"). The rules were extended for those five afterwards, so the second run (59 of 60) is no longer unseen. **Set 7 was also run again without the AI model, as the public site works: 50 of 60, and it missed 4 of 10 calls for help** (poisoning, people under rubble, a person swept away, missing fishermen). The rules now know such words and all ten are caught (54 of 60). Other wordings can still be missed, so every page also shows 112. Whether the advice helps a real person was not measured: that needs people from outside.
 
 **Each agent on its own**
 
@@ -199,14 +217,16 @@ The first test of 26 December was replaced the same day because it had three fau
 - **Hot days were read from few stations.** Airport reports raised the days with a highest temperature from 58% to 81%.
 - **Rivers mixed two units.** Several flood records could match one long rise, so 49 "caught" floods and 25 good rises did not add up. Now floods less than six days apart count as one, and each rise can match one flood.
 
+**The full results, with ranges and daily tables, are in [EVALUATION.md](EVALUATION.md). No forecast is validated.** The table below is the earlier study. Its counts for heat, thunder and fires differ by a few days, because the later run also uses days it had left out.
+
 **How it was done.** Fitted on February 2024 to September 2025, tested once on October 2025 to December 2026 (fires: 2019 to 2023, then 2024 and 2025). Warning lines were chosen inside the fitting period. Only forecasts really made that many days earlier were used. The code is in [scripts/science/forecast](../scripts/science/forecast).
 
 | Forecast | Caught | Missed | False alarms | Quiet days right | Right when it warns | Events caught | Chance against the season average (90% range) |
 |---|---|---|---|---|---|---|---|
-| **Rain of 64.5 mm or more, three models, 1 day ahead (in use)** | 19 | 8 | 53 | 5272 | 26% | 70% | 30% better (7 to 45%) |
-| Three models, 2 days ahead (in use) | 9 | 18 | 24 | 5301 | 27% | 33% | 27% better (6 to 41%) |
-| Three models, 3 days ahead (in use) | 10 | 17 | 26 | 5299 | 28% | 37% | 22% better (3 to 35%) |
-| Three models, 5 days ahead (in use) | 7 | 20 | 19 | 5234 | 27% | 26% | 9% better (2 to 13%) |
+| **Rain of 64.5 mm or more, three models, 1 day ahead (earlier line)** | 19 | 8 | 53 | 5272 | 26% | 70% | 30% better (7 to 45%) |
+| Three models, 2 days ahead (earlier line) | 9 | 18 | 24 | 5301 | 27% | 33% | 27% better (6 to 41%) |
+| Three models, 3 days ahead (earlier line) | 10 | 17 | 26 | 5299 | 28% | 37% | 22% better (3 to 35%) |
+| Three models, 5 days ahead (earlier line) | 7 | 20 | 19 | 5234 | 27% | 26% | 9% better (2 to 13%) |
 | One model (earlier method): rain of 64.5 mm or more, 1 day ahead | 9 | 18 | 7 | 5318 | 56% | 33% | 28% better (2 to 44%) |
 | Rain of 64.5 mm or more, 2 days ahead | 11 | 16 | 111 | 5214 | 9% | 41% | 19% better (3 to 33%) |
 | Rain of 64.5 mm or more, 3 days ahead | 15 | 12 | 138 | 5187 | 10% | 56% | 16% better (4 to 24%) |
@@ -240,7 +260,7 @@ One row counts one place on one day. A chance is shown in the app only where the
 | 7 | 1.42 °C | 1.68 °C | 1.54 °C | 2.11 °C | 2.7 °C |
 
 - **Checked twice.** [5_check.mjs](../scripts/science/forecast/5_check.mjs) works the first rain and heat rows out again from the raw files, without the code of the study: 9, 18 and 7 for rain, 1.24 °C and 1.31 °C for heat. Rivers, thunder and fires were not worked out a second time.
-- **Heavy rain now uses three models together** (ECMWF, GFS and ICON, through Open-Meteo; [6_three_models.py](../scripts/science/forecast/6_three_models.py)). One day ahead it catches 19 of 27 instead of 9, and gives 53 false alarms instead of 7. By F1, which weighs both, that is no gain at one day (0.38 against 0.42) and a clear gain at two days (0.30 against 0.15) and three (0.32 against 0.17). It was chosen because a missed heavy day costs more than a false call. With so few cases the true share caught one day ahead may lie anywhere between 33% and 90%. Four days ahead was not tested, so the five-day numbers are used there.
+- **Heavy rain now uses three models together** (ECMWF, GFS and ICON, through Open-Meteo; [6_three_models.py](../scripts/science/forecast/6_three_models.py)). One day ahead it catches 19 of 27 instead of 9, and gives 53 false alarms instead of 7. By F1, which weighs both, that is no gain at one day (0.38 against 0.42) and a clear gain at two days (0.30 against 0.15) and three (0.32 against 0.17). The page now uses two fixed lines instead, 20% and 5%. With so few cases the true share caught one day ahead may lie anywhere between 33% and 90%. Four days ahead was not tested, so the five-day numbers are used there.
 - **A second, lower line** decides when the page may call the chance low. One day ahead 1 of 27 heavy days fell under it; the price is 1,344 quiet days above it. Between the two lines the page says "Cannot be ruled out".
 - **Other places:** fitted without the station that was then tested, it caught 19 of 27 with 50 false alarms. That is why the chance is shown anywhere in Tamil Nadu. All stations saw the same weather, so this is weaker proof than a new season.
 - **Tried and not used:** random forest (9 caught, 4 false) and boosting (15 caught, 43 false) gave no better chances for rain. For rivers, adding measured upstream rain ([7_river_rain.py](../scripts/science/forecast/7_river_rain.py)) caught 22 of 62 floods with 108 false alarms, F1 0.23 against 0.24 before, so nothing changed.
@@ -253,11 +273,11 @@ One row counts one place on one day. A chance is shown in the app only where the
 
 | Hazard | What ResQNet gives | Standing |
 |---|---|---|
-| Heat | Corrected highest temperature, 7 days | Tested, better than both baselines |
-| Thunderstorms | Chance at four airports | Tested, better than the season average |
-| Forest fires | Chance for today in eight forests, satellite hot spots | Tested, better than the season average |
+| Heat | Corrected highest temperature, 7 days | Tested on past days, better than both baselines, not validated |
+| Thunderstorms | Chance at four airports | Experimental |
+| Forest fires | Chance for today in eight forests, satellite hot spots | Experimental |
 | Heavy rain, street flooding | Amount for 7 days, chance for 5 days; no street forecast | Experimental, few events |
-| River flooding | 10-day modelled flow | Tested, too weak to warn |
+| River flooding | No public forecast; modelled flow for research | Tested, too weak to use |
 | Coastal flooding, waves | Wave height and sea level with tide | Level checked at two foreign or distant gauges, no surge |
 | Wind | 7-day forecast | Not tested here |
 | Landslides | Rule on 3-day rain in the hills | Not tested: NASA's landslide list could not be reached |

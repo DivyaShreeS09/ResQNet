@@ -759,11 +759,16 @@ interface Given {
   unit: string;
   quantity: number;
   km: number | null;
+  minutes: number | null;
   checks: string[];
 }
 const CHECK: Record<string, string> = {
   other_area: 'belongs to another area',
   no_place: 'place not recorded',
+  no_road: 'no road found on the map',
+  few_crew: 'crew too small for all units',
+  no_jackets: 'no life jackets listed',
+  deep_water: 'cannot drive through deep water',
   crew_unknown: 'crew not recorded',
   supply_unknown: 'fuel not recorded',
   old_record: 'record older than a day',
@@ -771,6 +776,7 @@ const CHECK: Record<string, string> = {
 /** Free stock set against open incidents, most urgent first. Nothing is reserved. */
 export function Allocation() {
   const s = useGet<{
+      timed: number;
       incidents: number;
       stock: number;
       data: { given: Given[]; unmet: (Pick<Given, 'ref' | 'title' | 'want'> & { why: string })[] };
@@ -781,7 +787,7 @@ export function Allocation() {
       <Head icon={Truck} title={t('Which stock could go where')} />
       <p className="max-w-prose text-sm">
         {t(
-          'The most urgent incidents are served first. Among equally urgent ones, as many needs as possible are covered with the least total distance. Stock without crew or with less than 15% fuel is left out. Critical incidents get two units, because the number of people is not recorded. Distances are straight lines. Staff decide: nothing is reserved, moved or sent.',
+          'The most urgent incidents are served first. Among equally urgent ones, as many needs as possible are covered with the least total driving time. Stock that is in use, broken, without crew or with less than 15% fuel is left out, and no more units are offered than there is crew for. Critical incidents get two units, because the number of people is not recorded. Staff decide: nothing is reserved, moved or sent.',
         )}
       </p>
       {!v ? (
@@ -794,7 +800,12 @@ export function Allocation() {
               v.stock,
               v.data.given.length,
               v.data.unmet.length,
-            ])}
+            ])}{' '}
+            {v.timed
+              ? t(
+                  'Driving times are for open, dry roads on the street map. Traffic, flooded and closed roads are not in them.',
+                )
+              : t('The street engine gave no driving times now, so straight lines are compared.')}
           </p>
           <div
             className="overflow-x-auto"
@@ -809,7 +820,7 @@ export function Allocation() {
                   <th className="pr-3">{t('Priority')}</th>
                   <th className="pr-3">{t('Stock')}</th>
                   <th className="pr-3">{t('Quantity')}</th>
-                  <th className="pr-3">{t('Distance')}</th>
+                  <th className="pr-3">{t('Way there')}</th>
                   <th>{t('Check first')}</th>
                 </tr>
               </thead>
@@ -824,7 +835,13 @@ export function Allocation() {
                     <td className="pr-3 font-mono">
                       {g.quantity} {g.unit}
                     </td>
-                    <td className="pr-3 font-mono">{g.km === null ? '–' : `${g.km} km`}</td>
+                    <td className="pr-3 font-mono">
+                      {g.km === null
+                        ? '–'
+                        : g.minutes === null
+                          ? t('{0} km, straight line', [g.km])
+                          : t('{0} min by road, {1} km', [g.minutes, g.km])}
+                    </td>
                     <td className="text-xs">{g.checks.map(c => t(CHECK[c])).join(', ') || '–'}</td>
                   </tr>
                 ))}
@@ -838,7 +855,8 @@ export function Allocation() {
                 {v.data.unmet.map((u, i) => (
                   <li key={i}>
                     {u.ref} {u.title}: {t(u.want)}
-                    {u.why === 'unfit' && ` (${t('there is some, but without crew or fuel')})`}
+                    {u.why === 'unfit' &&
+                      ` (${t('there is some, but in use, broken, or without crew or fuel')})`}
                   </li>
                 ))}
               </ul>

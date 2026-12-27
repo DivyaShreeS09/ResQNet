@@ -13,3 +13,14 @@ jobs:
         run: |
           curl -fsS --retry 6 --retry-all-errors --retry-delay 15 --max-time 90 https://resqnet-tn.vercel.app/api/ready | grep '"ready":true'
           curl -fsS https://resqnet-tn.vercel.app/app | grep -i resqnet
+      - name: Stored forecasts are compared once their day is over
+        run: |
+          curl -fsS --max-time 60 https://resqnet-tn.vercel.app/api/open/forecast-record -o record.json
+          node -e '
+            const rows = JSON.parse(require("fs").readFileSync("record.json")).data, n = {};
+            for (const r of rows) n[r.status] = (n[r.status] ?? 0) + 1;
+            console.log("rows", rows.length, n);
+            const line = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10),
+              late = rows.filter(r => r.status === "pending" && r.validOn < line);
+            if (!rows.length || late.length) throw new Error(`${late.length} forecasts are still waiting for a measurement a week after their day`);
+          '

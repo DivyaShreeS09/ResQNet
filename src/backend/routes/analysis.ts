@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requirePermission, userMay } from '../auth.js';
 import { wrap } from '../errors.js';
-import { allocate, analyse, type Need, type Store } from '../services/analysis.js';
+import { allocate, analyse, driveTimes, type Need, type Store } from '../services/analysis.js';
 import { loadTwin } from '../services/twinData.js';
 import { lat, lng, userCtx, type Deps } from './shared.js';
 
@@ -83,16 +83,19 @@ export function analysisRoutes(d: Deps): Router {
         ).rows as Need[],
         stores: (
           await q.query(
-            `SELECT r.id, r.kind, r.label, r.unit, (r.quantity - app.allocated(r.id))::int AS free, ST_Y(r.location) AS lat, ST_X(r.location) AS lng, r.area_id AS "areaId", r.crew, r.supply_pct AS "supplyPct", r.status_as_of AS "statusAsOf" FROM resources r WHERE r.quantity - app.allocated(r.id) > 0 LIMIT 500`,
+            `SELECT r.id, r.kind, r.label, r.unit, (r.quantity - app.allocated(r.id))::int AS free, ST_Y(r.location) AS lat, ST_X(r.location) AS lng, r.area_id AS "areaId", r.crew, r.supply_pct AS "supplyPct", r.status_as_of AS "statusAsOf", r.status, r.details FROM resources r WHERE r.quantity - app.allocated(r.id) > 0 LIMIT 500`,
           )
         ).rows as Store[],
       }));
+      const drives = await driveTimes(d.routing, x.needs, x.stores);
       res.json({
         success: true,
         advisory: true,
+        /** Incidents whose stock was timed on mapped streets; the others use the straight line. */
+        timed: drives.size,
         incidents: x.needs.length,
         stock: x.stores.length,
-        data: allocate(x.needs, x.stores),
+        data: allocate(x.needs, x.stores, Date.now(), drives),
       });
     }),
   );

@@ -17,7 +17,7 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Source health contradicts failed requests | Shows the newest request, last answer, coverage and gaps of each source. Counts wait for both lists. Forecasts stored before a restart count as the last answer | `app.spec.ts` | Fixed |
 | 3D fails on weak graphics | Lighter drawing, and a flat map if the graphics card gives up, in both 3D views. The page explains 30 m source heights and 110 m cells | Live check | Fixed |
 | Rescue scenario wording | People who need a centre, who need transport and who go by themselves are counted apart | `workspace.spec.ts` | Fixed |
-| Simple stock matching | Covers the most needs with the least distance, leaves out stock without crew or fuel, and lists what to check by phone. In 300 random cases it was never worse than taking the nearest | `open-data.test.ts` | Improved: nobody records how many people an incident affects, and distances are straight lines |
+| Simple stock matching | Covers the most needs with the least driving time on real streets, leaves out stock in use, broken, without crew or fuel, and lists what to check by phone. In 300 random cases it was never worse than taking the nearest | `open-data.test.ts` | Improved: nobody records how many people an incident affects, and distances are straight lines |
 | Agents list facts without meaning | Answers now say what is known, what it means here, what is not known and what to do. Fixed rules write this and name the finding behind it | `open-data.test.ts` | Improved |
 | Recovery incomplete | Table by event: finished, needs met, longest open, most behind, and lessons. The demonstration now holds made-up recovery records, so the page is no longer empty there | Live check, `demo.test.ts` | Improved |
 | Unavailable features filled nearly empty pages | "Ask past records" and "Model study" need files the demonstration does not hold, so they are left out of its menu | Live check | Fixed |
@@ -68,9 +68,11 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Finding | Change | Proof | State |
 |---|---|---|---|
 | Are the published results right? | Recalculated from the raw files by a second program that shares no code with the study: heavy rain 9 caught, 18 missed, 7 false; heat 1.24 °C against 1.31 °C. Same numbers | [5_check.mjs](../scripts/science/forecast/5_check.mjs) | Confirmed for rain and heat |
-| Heavy rain is weak (9 of 27) | Three weather models together catch 19 of 27 one day ahead, with 53 false alarms instead of 7. Better at two and three days, still experimental. If the service refuses the server, the visitor's browser asks it | [READINESS.md](READINESS.md#11-forecasts-against-measurements) | Improved |
-| Rivers (16 of 62 floods, 57 false alarms) | Measured upstream rain was added and tested: 22 of 62 with 108 false alarms, which is no better. Not used. Marked "Too weak to rely on" and never rated | Same | Open: needs gauges and dam releases |
+| Heavy rain: 19 of 27 caught, but 53 false alarms | Most of that catch came from a very low line (4.4%), not from better models. The page now says high from 20% (8 caught, 7 false) and watch from 5% (18 caught, 40 false), and gives the chance itself | [EVALUATION.md](EVALUATION.md) | Improved: still experimental, 27 cases only |
+| Forecasts were called tested although live forecasts had not been compared | No hazard is called validated. Thunder and fires went down to experimental | Same | Fixed |
+| Rivers (16 of 62 floods, 57 false alarms) | Measured upstream rain was added and tested: 22 of 62 with 108 false alarms, which is no better. Not used. Visitors get no river forecast any more; the curves are on a research page for staff | Same | Open: needs gauges and dam releases |
 | Stored forecasts were never compared | *Forecast and outcome* compares them by itself when measurements are published, misses included. Until then it says "Not assessed" | `score()` and its page | Improved: the first days are still waiting for measurements |
+| A rain-only forecast counted as compared when only a temperature had arrived | A row counts only when something it forecast was measured. A daily check on GitHub fails if a row waits longer than a week | `open.test.ts`, `live-check.yml` | Fixed |
 
 ## Pages
 

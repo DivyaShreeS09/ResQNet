@@ -1,0 +1,85 @@
+# Evaluation of the forecasts
+
+**No forecast of ResQNet is validated.** Everything below was measured on past days. The study had already looked at these test days when it was first made, so they are no longer a fresh test. Only the forecasts that the site stores every day before the event can give one (*Forecast and outcome* in the app). The first of them are for 27 December 2026.
+
+| Hazard | Standing | Why |
+|---|---|---|
+| Highest temperature | Tested on past days | Beats the season average and the last reading at every lead. The live input is a different file of the same model |
+| Heavy rain | Experimental | 27 cases on 12 dates in 9 rain spells. The ranges are very wide |
+| Thunderstorms | Experimental | Four airports only. One day ahead not clearly better than the last report |
+| Forest fires | Experimental | Counts satellite heat spots, not confirmed fires. Little better than yesterday's count |
+| River floods | Research only, no public forecast | 16 of 62 floods, 57 false alarms; no better with measured rain |
+
+**Data.** Rain: NOAA CPC daily gauge map (about 50 km squares). Temperature: NOAA GHCN-Daily stations and airport reports. Thunder: airport reports. Fires: NASA FIRMS, NOAA-20 satellite. Forecasts: ECMWF, NOAA GFS and DWD ICON as they were really issued, through Open-Meteo (CC BY 4.0). None of these is an observation published by the Government of India.
+
+**Fitted** on February 2024 to September 2025, **tested** on October 2025 to December 2026. Fires: 2019 to 2023, then 2024 and 2025. Ranges in brackets hold 90% of 600 repeated draws of whole ten-day blocks, because neighbouring days and stations are not independent.
+
+## Heavy rain: 64.5 mm or more in a day
+
+| Days ahead | Chance from | Caught | Missed | False alarms | Right when it warns | Events caught | Rain spells caught |
+|---|---|---|---|---|---|---|---|
+| 1 | 20% (in use: high) | 8 | 19 | 7 | 53% (0% to 67%) | 30% (0% to 50%) | 4 of 9, 0 false |
+| 1 | 10% | 12 | 15 | 15 | 44% (0% to 57%) | 44% (0% to 70%) | 4 of 9, 1 false |
+| 1 | 5% (in use: watch) | 18 | 9 | 40 | 31% (9% to 42%) | 67% (25% to 87%) | 6 of 9, 4 false |
+| 1 | 2% | 22 | 5 | 140 | 14% (4% to 20%) | 82% (50% to 94%) | 7 of 9, 7 false |
+| 1 | best F1 when fitting (earlier line) | 19 | 8 | 53 | 26% (9% to 37%) | 70% (33% to 90%) | 7 of 9, 4 false |
+| 2 | 20% (in use: high) | 9 | 18 | 5 | 64% (58% to 100%) | 33% (0% to 51%) | 2 of 9, 0 false |
+| 2 | 10% | 9 | 18 | 25 | 27% (0% to 36%) | 33% (0% to 51%) | 5 of 9, 5 false |
+| 2 | 5% (in use: watch) | 13 | 14 | 43 | 23% (6% to 33%) | 48% (13% to 67%) | 7 of 9, 6 false |
+| 2 | 2% | 20 | 7 | 153 | 12% (3% to 19%) | 74% (36% to 91%) | 7 of 9, 10 false |
+| 2 | best F1 when fitting (earlier line) | 9 | 18 | 24 | 27% (0% to 36%) | 33% (0% to 51%) | 5 of 9, 5 false |
+| 3 | 20% (in use: high) | 8 | 19 | 12 | 40% (0% to 54%) | 30% (0% to 50%) | 4 of 9, 0 false |
+| 3 | 10% | 11 | 16 | 28 | 28% (8% to 36%) | 41% (11% to 57%) | 5 of 9, 5 false |
+| 3 | 5% (in use: watch) | 15 | 12 | 64 | 19% (4% to 31%) | 56% (13% to 79%) | 6 of 9, 6 false |
+| 3 | 2% | 20 | 7 | 237 | 8% (2% to 15%) | 74% (30% to 95%) | 8 of 9, 8 false |
+| 3 | best F1 when fitting (earlier line) | 10 | 17 | 26 | 28% (6% to 38%) | 37% (6% to 53%) | 5 of 9, 5 false |
+| 5 | 20% (in use: high) | 3 | 24 | 3 | 50% (0% to 80%) | 11% (0% to 33%) | 2 of 9, 2 false |
+| 5 | 10% | 9 | 18 | 26 | 26% (5% to 40%) | 33% (7% to 51%) | 5 of 9, 2 false |
+| 5 | 5% (in use: watch) | 10 | 17 | 86 | 10% (1% to 22%) | 37% (7% to 56%) | 7 of 9, 6 false |
+| 5 | 2% | 16 | 11 | 274 | 6% (1% to 12%) | 59% (13% to 85%) | 8 of 9, 8 false |
+| 5 | best F1 when fitting (earlier line) | 7 | 20 | 19 | 27% (6% to 41%) | 26% (7% to 45%) | 5 of 9, 2 false |
+
+- **Why 19 caught with 53 false alarms was not a real gain.** The earlier line lay at a chance of only 4.4%. With the same number of warnings (43), the three models catch 16 cases and the NOAA model alone 15. Most of the higher catch came from warning more often. The gain in ranking days (average precision 0.481 against 0.424) may be zero one day ahead (-0.006 to 0.12). It is real two days ahead (0.414 against 0.297, 0.021 to 0.185).
+- **The lines now follow from costs.** From 20% it pays to prepare if a missed heavy day costs 5 times as much as a false alarm. From 5% it pays to watch if it costs 20 times as much. These are round numbers, not fitted ones. The test results were known when the two were picked, so they still need the live record as proof.
+- **The chances are honest in size.** One day ahead they add up to 25.4 cases, and 27 came. High chances are a little too low (slope 1.352, 1.104 to 1.61; 1 is perfect).
+- **What the false alarms were.** Of the 53 at the earlier line, 10 days had 35 to 64 mm and 18 had 15.6 to 35 mm. In 37 cases heavy rain fell at some station within a day. They are still counted as false.
+- **The trade-off cannot be tuned away.** With these models, fewer false alarms always mean more missed days. More heavy days, station rain or radar would be needed.
+
+## Highest temperature
+
+| Days ahead | Station-days | Usual error (90% range) | Bias | Last reading repeated | Season average | Said "9 of 10 within" | Really within | 38 °C or more: caught / missed / false |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 4112 | 1.25 °C (1.17 to 1.33) | +0.6 °C | 1.31 °C | 1.53 °C | 2.5 °C | 88% | 270 / 71 / 120 |
+| 2 | 4111 | 1.29 °C (1.22 to 1.38) | +0.6 °C | 1.42 °C | 1.53 °C | 2.5 °C | 88% | 282 / 58 / 203 |
+| 3 | 4111 | 1.32 °C (1.25 to 1.41) | +0.5 °C | 1.48 °C | 1.53 °C | 2.6 °C | 87% | 266 / 73 / 179 |
+| 5 | 4111 | 1.37 °C (1.29 to 1.47) | +0.5 °C | 1.57 °C | 1.53 °C | 2.7 °C | 88% | 266 / 73 / 197 |
+| 7 | 4111 | 1.41 °C (1.32 to 1.51) | +0.5 °C | 1.68 °C | 1.53 °C | 2.7 °C | 87% | 261 / 78 / 172 |
+
+It reads about half a degree too warm, and its range is slightly too narrow. **Not proven:** the live site reads NOAA's regional files, corrected by nine December runs, while the test used the Open-Meteo archive of the same model.
+
+## Thunderstorms at four airports
+
+| Days ahead | Days | With thunder | Caught | Missed | False alarms | Better than season average | Better than last report |
+|---|---|---|---|---|---|---|---|
+| 1 | 1774 | 298 | 197 | 101 | 280 | 8% (3% to 14%) | 4% (-1% to 10%) |
+| 3 | 1766 | 298 | 222 | 76 | 355 | 9% (4% to 13%) | 11% (6% to 15%) |
+
+## Forest fires, same day
+
+5848 forest-days, 297 with five or more heat spots: 183 caught, 114 missed, 169 false alarms. Better than the season average by 20% (12% to 26%), better than a chance made from yesterday by 4% (1% to 7%). Expected 265, seen 297.
+
+## River floods
+
+The free GloFAS model was held against 62 floods at 8 gauges: 16 shown, 46 missed, 57 false alarms. Adding measured rain upstream gave 22, 40 and 108, F1 0.23 against 0.24. Dam releases, live gauges and official danger levels are not open. So visitors get no river forecast and a link to the Central Water Commission instead. The curves stay on the *Model study* page for staff. The daily gauge table is not published here, because its reuse is not cleared.
+
+## Every number, and how to repeat it
+
+- [results.json](evaluation/results.json): all measures, including precision-recall curves, calibration and results by station and season.
+- Each tested day, with the chance or value and what was measured: [rain](evaluation/rain-daily.json), [temperature](evaluation/temperature-daily.json), [thunder](evaluation/thunder-daily.json), [fires](evaluation/fire-daily.json).
+- The code is in [scripts/science/forecast](../scripts/science/forecast). Run the files in the order of their numbers; [8_evaluate.py](../scripts/science/forecast/8_evaluate.py) writes everything on this page in about two minutes once the data is downloaded.
+
+## What is still needed
+
+- **More days.** A heavy-rain line can be judged only after new heavy days, which means at least one more north-east monsoon.
+- **Permission** for official rain gauges, river gauges and dam releases.
+- **Somebody independent.** The developer chose, ran and judged all of this.

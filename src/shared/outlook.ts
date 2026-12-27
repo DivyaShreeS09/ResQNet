@@ -43,7 +43,9 @@ export function score(rows: Stored[]) {
     odds = rows.filter(r => r.rainChance != null && seenRain(r) !== null),
     n = (a: boolean, b: boolean) => rain.filter(([f, s]) => f >= 64.5 === a && s >= 64.5 === b).length;
   return {
-    compared: rows.filter(r => (seenRain(r) ?? r.seenMaxC) !== null).length,
+    compared: rows.filter(
+      r => (r.rainMm !== null && seenRain(r) !== null) || (r.maxC !== null && r.seenMaxC !== null),
+    ).length,
     heat: {
       n: heat.length,
       mae: heat.length ? heat.reduce((a, r) => a + Math.abs(r.maxC! - r.seenMaxC!), 0) / heat.length : null,
@@ -190,19 +192,3 @@ export function outlook(f: PlaceForecast) {
     fire: dry as { at: string; rh: number; wind: number; temp: number } | null,
   };
 }
-
-/** Yearly highest modelled flow (GloFAS reanalysis, 2003 to 2021): the middle year and the fourth-highest of the years. Not a danger level. */
-const RIVER_HIGH: Record<string, { usual: number; rare: number }> = {
-  Adyar: { usual: 263, rare: 396 },
-  Kosasthalaiyar: { usual: 15, rare: 24 },
-  Palar: { usual: 1701, rare: 5332 },
-  Cauvery: { usual: 2122, rare: 3061 },
-  Vaigai: { usual: 88, rare: 190 },
-  Thamirabarani: { usual: 10, rare: 21 },
-  Ponnaiyar: { usual: 1113, rare: 3132 },
-};
-/** Where a modelled flow stands against its own past, or null when that past is not held. */
-export const riverLevel = (river: string, flow: number): Level | null => {
-  const r = RIVER_HIGH[river];
-  return !r ? null : flow >= r.rare ? 2 : flow >= r.usual ? 1 : 0;
-};

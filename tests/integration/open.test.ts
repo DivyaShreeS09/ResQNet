@@ -145,7 +145,7 @@ describe('open sources', () => {
     expect((await request(app).get('/api/open/weather/state')).body.data).toHaveLength(38);
   });
   it('stores forecasts before the day, once a day, and fills in only what was measured', async () => {
-    const { recordForecasts, latestChances } = await import('../../src/backend/open/record'),
+    const { recordForecasts, latestChances, forecastRecord } = await import('../../src/backend/open/record'),
       { createDb } = await import('../../src/backend/db'),
       db = createDb(API_URL),
       now = new Date('2026-01-02T04:00:00Z'),
@@ -173,14 +173,22 @@ describe('open sources', () => {
         },
         airportDays: async () => ({ stale: false, fetchedAt: now.toISOString(), data: [] }),
         areaRain: async () => [],
+        stationRain: async () => ({
+          stale: false,
+          fetchedAt: now.toISOString(),
+          data: [{ station: 'TEST2', days: [{ day: '2026-01-03', meanMm: 5, chance: 0.01 }] }],
+        }),
         stationReadings: async () => ({
           stale: false,
           fetchedAt: now.toISOString(),
-          data: [{ station: 'TEST1', day: '2026-01-03', rain: 80, max: null }],
+          data: [
+            { station: 'TEST1', day: '2026-01-03', rain: 80, max: null },
+            { station: 'TEST2', day: '2026-01-03', rain: null, max: 31 },
+          ],
         }),
       } as any;
     try {
-      expect(await recordForecasts(db, src, now)).toBe(3); // today itself is not a forecast
+      expect(await recordForecasts(db, src, now)).toBe(4); // today itself is not a forecast
       expect(await recordForecasts(db, src, now)).toBe(0);
       const newest = (await latestChances(db, now)).days.filter(x => x.station === 'TEST1');
       expect(newest).toMatchObject([{ day: '2026-01-03', lead: 2, rainMm: 90, maxC: null }]);
@@ -194,11 +202,26 @@ describe('open sources', () => {
           { d: '2026-01-04', rain_mm: 12, seen_rain_mm: null, seen_max_c: null },
         ]);
       });
+      // the record shows the last 60 days, so the two days are moved there; only a measured value of what was forecast counts as compared
+      await admin(c =>
+        c.query(
+          "UPDATE forecast_records SET issued_on = current_date - 3, valid_on = current_date - 2 WHERE valid_on = '2026-01-03' AND station IN ('TEST1', 'TEST2')",
+        ),
+      );
+      const seen = (await forecastRecord(db)).filter(r => r.station.startsWith('TEST'));
+      expect(new Set(seen.filter(r => r.station === 'TEST1').map(r => r.status))).toEqual(
+        new Set(['evaluated']),
+      );
+      expect(seen.find(r => r.station === 'TEST2')).toMatchObject({
+        status: 'pending',
+        seenMaxC: 31,
+        maxC: null,
+      });
       await expect(
         db.withContext({ kind: 'service' }, q => q.query('UPDATE forecast_records SET rain_mm = 80')),
       ).rejects.toThrow(/permission denied/);
     } finally {
-      await admin(c => c.query("DELETE FROM forecast_records WHERE station = 'TEST1'"));
+      await admin(c => c.query("DELETE FROM forecast_records WHERE station IN ('TEST1', 'TEST2')"));
       await db.close();
     }
   });

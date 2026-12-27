@@ -154,12 +154,12 @@ const BRIEF: [string, string][] = [
     'Households that want to prepare, and staff, students and researchers who practise disaster response.',
   ],
   [
-    'Tested',
-    'Highest temperature up to 7 days ahead, and thunder near four airports. Both did better than the season average.',
+    'Tested on past days',
+    'Highest temperature up to 7 days ahead. It did better than simple guesses, but is not yet confirmed by live forecasts.',
   ],
   [
     'Experimental',
-    'Heavy rain up to 5 days ahead. One day ahead it caught 19 of 27 heavy days, with 53 false alarms.',
+    'Heavy rain up to 5 days ahead, thunder near four airports and forest fires. They miss events and give false alarms.',
   ],
   [
     'Not available',

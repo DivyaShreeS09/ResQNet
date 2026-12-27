@@ -37,6 +37,9 @@ export const rainChance = (lead: number, mm: number, day: string) =>
 /** Heavy rain from three weather models together. It was also tested at places left out of the fitting, so it may be used anywhere in Tamil Nadu. */
 export const THREE_METHOD = 'resqnet-three-1';
 export const MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] as const;
+/** The lines follow from what a mistake costs, not from the test days: preparing pays from 20% when a miss costs 5 times a false alarm, watching from 5% when it costs 20 times. */
+export const LIKELY = 0.2,
+  POSSIBLE = 0.05;
 export interface RainDay {
   /** The rain day ends at 08:30 on this date, as Indian gauges are read. */
   day: string;
@@ -45,8 +48,8 @@ export interface RainDay {
   mostMm: number;
   meanMm: number;
   chance: number;
-  /** warn: over the line with the best balance. possible: cannot be ruled out. low: under the line that only 1 of 27 heavy days fell below. */
-  signal: 'warn' | 'possible' | 'low';
+  /** warn: 20% or more. watch: 5% or more. possible: cannot be ruled out. low: under the line that only 1 of 27 heavy days fell below. */
+  signal: 'warn' | 'watch' | 'possible' | 'low';
 }
 export function threeModelRain(
   hourly: { time: string[] } & Record<string, (number | null)[] | string[]>,
@@ -73,7 +76,7 @@ export function threeModelRain(
         mostMm: Math.round(Math.max(...mm) * 10) / 10,
         meanMm: Math.round((mm.reduce((a, b) => a + b, 0) / 3) * 10) / 10,
         chance: p,
-        signal: p >= m.balance.line ? 'warn' : p >= m.watch.line ? 'possible' : 'low',
+        signal: p >= LIKELY ? 'warn' : p >= POSSIBLE ? 'watch' : p >= m.watch.line ? 'possible' : 'low',
       } as RainDay,
     ];
   });

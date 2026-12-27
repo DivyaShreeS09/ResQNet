@@ -7,14 +7,7 @@ import {
   STORM_LEADS,
   stormChance,
 } from '../../src/shared/chances';
-import {
-  outlook,
-  placeUrl,
-  rainLevel,
-  riverLevel,
-  SKILL,
-  type PlaceForecast,
-} from '../../src/shared/outlook';
+import { outlook, placeUrl, rainLevel, SKILL, type PlaceForecast } from '../../src/shared/outlook';
 
 const time = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'];
 const make = (rain: (number | null)[], more: object = {}) =>
@@ -57,7 +50,6 @@ describe('what may happen at a place', () => {
     );
     expect([o.rain, o.heat, o.wind, o.storm]).toEqual([null, null, null, null]);
     expect(outlook(make([0, 0, 1, null, 3])).rain!.next3).toBeNull();
-    expect(riverLevel('Unknown', 9999)).toBeNull();
   });
   it('uses the rain classes of the India Meteorological Department and rounds the place before it is sent away', () => {
     expect([34.9, 35, 64.5, 115.6].map(rainLevel)).toEqual([0, 1, 2, 3]);

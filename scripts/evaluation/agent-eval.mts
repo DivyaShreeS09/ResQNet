@@ -1,5 +1,5 @@
 // Runs the disaster agents on a list of scenarios and marks every answer against labels written beforehand.
-//   BASEMAP_DIR=... SCIENCE_DIR=... OPEN_DATA_DIR=... DATABASE_URL=... npx tsx scripts/evaluation/agent-eval.mts <scenarios.json> <out.json> [--reader] [--model <user-id>] [--only id,id]
+//   BASEMAP_DIR=... SCIENCE_DIR=... OPEN_DATA_DIR=... DATABASE_URL=... npx tsx scripts/evaluation/agent-eval.mts <scenarios.json> <out.json> [--reader] [--model <user-id> | --staff <user-id>] [--only id,id] [--no-open-data]
 // The app runs inside this process with its own request allowance; the limits of a running server are not touched.
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -27,6 +27,7 @@ const [file, outFile] = process.argv.slice(2),
     return i < 0 ? null : process.argv[i + 1];
   },
   user = arg('--model'),
+  staff = user ?? arg('--staff'), // signed in; only --model lets the model word the answer
   only = arg('--only')?.split(',');
 const raw = fs.readFileSync(file, 'utf8'),
   set = JSON.parse(raw) as { places: Record<string, [number, number]>; scenarios: Scenario[] },
@@ -39,7 +40,7 @@ const config = loadConfig({
   TRAINING_MODE: 'true',
   AUTH_ISSUER: ISS,
   AUTH_JWT_SECRET: SECRET,
-  OPEN_DATA_ENABLED: 'true',
+  OPEN_DATA_ENABLED: String(!process.argv.includes('--no-open-data')), // off: how the agents behave when the outside services give nothing
   ROUTING_VALHALLA_URL: 'http://127.0.0.1:8002',
   ...(user || process.argv.includes('--reader')
     ? {
@@ -58,10 +59,10 @@ await new Promise(r => server.once('listening', r));
 await deps.ai?.warm?.();
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
   token =
-    user &&
+    staff &&
     (await new SignJWT({ role: 'authenticated' })
       .setProtectedHeader({ alg: 'HS256' })
-      .setSubject(user)
+      .setSubject(staff)
       .setIssuer(ISS)
       .setAudience('authenticated')
       .setIssuedAt()
@@ -142,6 +143,14 @@ async function one(s: Scenario) {
     removed: answer?.removed,
     shown,
     failedTools: runs.flatMap(x => x.tools.filter(y => !y.ok).map(y => `${x.agent}: ${y.name} ${y.note}`)),
+    /** Beside the pass mark: every finding has a source; limits or gaps are stated; at least one thing to do is given. */
+    quality: {
+      sourced: found.length > 0 && found.every(f => f.source && f.nature),
+      limits: Boolean(notice) || (get('check')?.limits.length ?? 0) > 0,
+      useful: (get('meaning')?.does.length ?? 0) > 0,
+    },
+    does: get('meaning')?.does,
+    means: get('meaning')?.means.map(m => fill(m.k, m.v)),
     findings: found.length,
     said: Object.fromEntries(runs.map(x => [x.agent, x.findings.map(text)])),
     checks: get('check'),
@@ -179,6 +188,13 @@ fs.writeFileSync(
           : 'visitor, rules only',
       readByModel: results.filter(r => 'read' in r && r.read).length,
       passed: results.filter(r => r.pass).length,
+      quality: Object.fromEntries(
+        (['sourced', 'limits', 'useful'] as const).map(k => [
+          k,
+          results.filter(r => 'quality' in r && r.quality?.[k]).length,
+        ]),
+      ),
+      medianMs: results.map(r => r.ms).sort((a, b) => a - b)[results.length >> 1],
       total: results.length,
       groups,
       results,

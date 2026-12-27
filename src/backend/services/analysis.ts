@@ -142,7 +142,6 @@ export interface Memo {
   hot?: { c: number; id: string };
   rain24?: { mm: number; id: string };
   rank?: { p: number; id: string };
-  flow?: { up: boolean; id: string };
   low?: { id: string };
   reportsFlood?: { n: number; id: string };
   mapHosp?: { n: number; id: string };
@@ -158,10 +157,9 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       return;
     }
     const o = d.open;
-    const [w, n, rv, al, three] = await Promise.all([
+    const [w, n, al, three] = await Promise.all([
       b.use('weather model', () => o.weather(a.lat, a.lng)),
       b.use('rain of earlier years', () => o.normal(a.lat, a.lng)),
-      b.use('river flow model', () => o.rivers()),
       b.use('international alerts', () => o.alerts()),
       b.use('rain of three models', () => o.rain(a.lat, a.lng)),
     ]);
@@ -229,29 +227,6 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       );
       m.rank = { p: n.data.percentile, id: b.findings.at(-1)!.id };
     } else b.gaps.push('The rain of earlier years could not be read, so this month cannot be compared.');
-    if (rv) {
-      const near = [...rv.data].sort(
-          (x, y) => metres(a.lat, a.lng, x.lat, x.lng) - metres(a.lat, a.lng, y.lat, y.lng),
-        )[0],
-        km = metres(a.lat, a.lng, near.lat, near.lng) / 1000;
-      if (km < 90) {
-        const today = new Date(d.now().getTime() + 330 * 60_000).toISOString().slice(0, 10),
-          i = near.time.indexOf(today),
-          cur = near.flow[i],
-          later = near.flow.slice(i, i + 7).filter((x): x is number => x !== null),
-          top = Math.max(...later);
-        if (cur != null) {
-          b.say(
-            'Modelled flow of the {0} river: {1} m³/s today, up to {2} m³/s in the next week.',
-            [near.river, r1(cur), r1(top)],
-            'GloFAS via Open-Meteo',
-            'model',
-            { at: today, weight: 2 },
-          );
-          m.flow = { up: top > cur * 1.5 && top - cur > 5, id: b.findings.at(-1)!.id };
-        }
-      }
-    }
     if (/\bair\b|pollut|smog|breath|dust|smoke/i.test(a.question)) {
       const q = await b.use('air quality model', () => o.air(a.lat, a.lng));
       if (q?.data.pm25 != null)
@@ -504,6 +479,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
     b.gaps.push('No live road closures, power cuts or traffic are connected.');
   },
   async history(b, a, d) {
+    b.gaps.push('Records of past events are incomplete, above all before 1990.');
     const ev = await b.use('past events', () =>
       d.service(
         async q =>
@@ -778,6 +754,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       ),
     );
     if (r) {
+      b.gaps.push('Reports are what people wrote. Most are not checked, and many events are never reported.');
       b.say(
         '{0} open citizen reports in your areas, {1} about water. {2} have no place and {3} are marked as repeats.',
         [r.n, r.flood, r.noplace, r.dup],
@@ -813,12 +790,6 @@ export function judge(runs: AgentRun[], m: Memo, now: Date): Verdict {
       k: 'The past month was drier than usual, but heavy rain is expected. Dry ground does not rule out waterlogging in streets.',
       v: [],
       ids: [m.rank.id, m.rain24.id],
-    });
-  if (m.flow?.up && m.rain24 && m.rain24.mm < 5)
-    conflicts.push({
-      k: 'River flow is modelled to rise while little rain is expected here. Rain upstream or a model error can explain this.',
-      v: [],
-      ids: [m.flow.id, m.rain24.id],
     });
   if (m.mapHosp && m.listHosp && m.mapHosp.n > 0 && m.listHosp.n === 0)
     conflicts.push({
@@ -863,7 +834,13 @@ export function interpret(m: Memo, urgent: boolean) {
     heavy = m.wet?.signal === 'warn' || (m.rain24?.mm ?? 0) >= 35;
   if (m.wet?.signal === 'warn')
     means.push({
-      k: 'Heavy rain on {0} is above our warning line. In the test about one such call in four came true, so prepare, but do not take it as certain.',
+      k: 'Heavy rain on {0} has a chance of 20% or more. In the test about half of such calls came true, so prepare, but do not take it as certain.',
+      v: [m.wet.day],
+      ids: [m.wet.id],
+    });
+  else if (m.wet?.signal === 'watch')
+    means.push({
+      k: 'Heavy rain on {0} has a chance of 5% or more. In the test about one such call in five came true. Watch the official forecast.',
       v: [m.wet.day],
       ids: [m.wet.id],
     });
@@ -892,12 +869,6 @@ export function interpret(m: Memo, urgent: boolean) {
       k: 'Gusts near {0} km/h can break branches and lift loose roofing.',
       v: [Math.round(m.gust.kmh)],
       ids: [m.gust.id],
-    });
-  if (m.flow?.up)
-    means.push({
-      k: 'The river model shows a rise, but it missed {0} of {1} real floods in our test. Do not judge the river by it.',
-      v: [SKILL.river.events.fn, SKILL.river.events.floods],
-      ids: [m.flow.id],
     });
   if (urgent) does.push('Call 112 now if anyone is in danger, or 108 for an ambulance.');
   if (heavy) {
@@ -1027,4 +998,4 @@ export async function analyse(
   emit({ type: 'end', ms: Math.round(performance.now() - t0) });
 }
 
-export { allocate, type Need, type Store } from './allocate.js';
+export { allocate, driveTimes, type Need, type Store } from './allocate.js';

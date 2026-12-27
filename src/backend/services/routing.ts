@@ -44,6 +44,12 @@ export interface RoutingProvider {
     minutes: number[],
     travel?: 'auto' | 'motor_scooter' | 'pedestrian',
   ): Promise<GeoJSON.FeatureCollection>;
+  /** Driving time from each start to one place, on open and dry roads. Null where no road joins them. */
+  times?(
+    from: [number, number][],
+    to: [number, number],
+    signal: AbortSignal,
+  ): Promise<({ minutes: number; km: number } | null)[]>;
 }
 
 const osrmSchema = z.object({
@@ -259,6 +265,32 @@ export function createStreets(base: string, spare: RoutingProvider | null): Rout
       const p = await ask(from, to, [], 'auto', signal);
       if (!p) throw new Error('no_route');
       return p.options[0];
+    },
+    async times(from, to, signal) {
+      const at = ([lat, lon]: [number, number]) => ({ lat, lon, radius: 50, search_cutoff: 3000 });
+      const r = await fetch(new URL('/sources_to_targets', base), {
+        method: 'POST',
+        signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sources: from.map(at),
+          targets: [at(to)],
+          costing: 'auto',
+          units: 'kilometers',
+        }),
+      });
+      if (!r.ok) throw new Error(`streets_http_${r.status}`);
+      const x = z
+        .object({
+          sources_to_targets: z.array(
+            z.array(z.object({ time: z.number().nullable(), distance: z.number().nullable() })).length(1),
+          ),
+        })
+        .parse(await r.json()).sources_to_targets;
+      if (x.length !== from.length) throw new Error('streets_short_answer');
+      return x.map(([c]) =>
+        c.time === null || c.distance === null ? null : { minutes: c.time / 60, km: c.distance },
+      );
     },
     async reach(at, minutes, travel = 'auto') {
       const r = await fetch(new URL('/isochrone', base), {

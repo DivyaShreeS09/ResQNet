@@ -4473,4 +4473,68 @@ export default {
   'Need a relief centre': 'நிவாரண மையம் தேவைப்படுவோர்',
   'Need transport': 'போக்குவரத்து தேவைப்படுவோர்',
   'All have left after': 'அனைவரும் வெளியேற ஆகும் நேரம்',
+  'We call it high from 20%: one day ahead that caught {0} of {1} cases in our test, with {2} false alarms. From 5% we say watch: {3} caught, {4} false alarms. Which streets will flood cannot be forecast.':
+    '20% முதல் ‘அதிகம்’ என்கிறோம்: எங்கள் சோதனையில் ஒரு நாள் முன்னதாக இது {1} நிகழ்வுகளில் {0}-ஐக் கண்டது, தவறான எச்சரிக்கைகள் {2}. 5% முதல் ‘கவனிக்கவும்’ என்கிறோம்: {3} கண்டறியப்பட்டன, தவறானவை {4}. எந்தத் தெருவில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
+  'Corrected with past readings at {0}; one day ahead {1}% of the tested days were within {2}°C.':
+    '{0} நிலையத்தின் பழைய அளவீடுகளால் திருத்தப்பட்டது; சோதித்த நாட்களில் {1}% ஒரு நாள் முன்னதாக {2}°C வேறுபாட்டுக்குள் இருந்தன.',
+  'No river forecast is given. Ask the Central Water Commission.':
+    'ஆற்று வெள்ளக் கணிப்பு வழங்கப்படுவதில்லை. மத்திய நீர் ஆணையத்திடம் கேளுங்கள்.',
+  'The free river model showed only {0} of {1} real floods in our test, and most of its rises were false alarms. It does not know when dams are opened. It is kept for research only.':
+    'இலவச ஆற்று மாதிரி எங்கள் சோதனையில் {1} உண்மையான வெள்ளங்களில் {0}-ஐ மட்டுமே காட்டியது; அது காட்டிய உயர்வுகளில் பெரும்பாலானவை தவறானவை. அணைகள் எப்போது திறக்கப்படும் என்று அதற்குத் தெரியாது. ஆய்வுக்காக மட்டுமே வைக்கப்பட்டுள்ளது.',
+  'Heavy rain one day ahead: {0} of {1} cases reached 5% or more, with {2} false alarms, and only {3} reached 20%. Nothing here has been confirmed by live forecasts yet.':
+    'ஒரு நாள் முன்னதாகக் கனமழை: {1} நிகழ்வுகளில் {0}, 5% அல்லது அதற்கு மேல் எட்டின, தவறான எச்சரிக்கைகள் {2}; {3} மட்டுமே 20%-ஐ எட்டின. இங்குள்ள எதுவும் நேரடிக் கணிப்புகளால் இன்னும் உறுதிசெய்யப்படவில்லை.',
+  'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. From 20% on, about half of the calls were right; from 5% on, about one in five. The 20% line suits a person for whom a miss costs 5 times as much as a false alarm, the 5% line 20 times.':
+    'ஒரு கோட்டுக்குக் கீழே இருந்தால் மட்டுமே கனமழை வாய்ப்பு குறைவு என்கிறோம்; சோதனையில் ஒரு நாள் முன்னதாக {1} கனமழை நாட்களில் {0} அதற்குக் கீழே இருந்தது. 20% முதல் சுமார் பாதி சரியாக இருந்தன; 5% முதல் சுமார் ஐந்தில் ஒன்று. தவறவிடுவதன் இழப்பு தவறான எச்சரிக்கையைவிட 5 மடங்கு என்றால் 20% கோடும், 20 மடங்கு என்றால் 5% கோடும் பொருந்தும்.',
+  'Models that were tested and not put into use': 'சோதிக்கப்பட்டு, பயன்பாட்டுக்கு எடுக்கப்படாத மாதிரிகள்',
+  'The most urgent incidents are served first. Among equally urgent ones, as many needs as possible are covered with the least total driving time. Stock that is in use, broken, without crew or with less than 15% fuel is left out, and no more units are offered than there is crew for. Critical incidents get two units, because the number of people is not recorded. Staff decide: nothing is reserved, moved or sent.':
+    'மிக அவசரமான சம்பவங்களுக்கு முதலிடம். சம அவசரம் கொண்டவற்றில், குறைந்த மொத்தப் பயண நேரத்தில் முடிந்தவரை அதிகத் தேவைகள் நிறைவேற்றப்படுகின்றன. பயன்பாட்டில் உள்ள, பழுதான, குழு இல்லாத அல்லது 15%-க்குக் குறைவான எரிபொருள் கொண்ட இருப்புகள் விடப்படுகின்றன; குழுவின் எண்ணிக்கையைவிட அதிக அலகுகள் பரிந்துரைக்கப்படுவதில்லை. மக்கள் எண்ணிக்கை பதிவாகாததால் மிக அவசரச் சம்பவங்களுக்கு இரண்டு அலகுகள். பணியாளர்களே முடிவு செய்கிறார்கள்: எதுவும் ஒதுக்கப்படவோ, நகர்த்தப்படவோ, அனுப்பப்படவோ இல்லை.',
+  'Driving times are for open, dry roads on the street map. Traffic, flooded and closed roads are not in them.':
+    'பயண நேரங்கள் தெரு வரைபடத்தில் உள்ள திறந்த, உலர்ந்த சாலைகளுக்கானவை. போக்குவரத்து நெரிசல், வெள்ளம் சூழ்ந்த மற்றும் மூடிய சாலைகள் சேர்க்கப்படவில்லை.',
+  'The street engine gave no driving times now, so straight lines are compared.':
+    'தெருக் கணிப்பு இப்போது பயண நேரம் தரவில்லை; எனவே நேர்கோட்டுத் தூரம் ஒப்பிடப்படுகிறது.',
+  'Way there': 'செல்லும் வழி',
+  '{0} km, straight line': '{0} கிமீ, நேர்கோடு',
+  '{0} min by road, {1} km': 'சாலையில் {0} நிமிடம், {1} கிமீ',
+  'there is some, but in use, broken, or without crew or fuel':
+    'இருப்பு உள்ளது, ஆனால் பயன்பாட்டில், பழுதாக, அல்லது குழு/எரிபொருள் இன்றி உள்ளது',
+  'no road found on the map': 'வரைபடத்தில் சாலை இல்லை',
+  'crew too small for all units': 'எல்லா அலகுகளுக்கும் குழு போதாது',
+  'no life jackets listed': 'உயிர்காப்பு அங்கிகள் பதிவில் இல்லை',
+  'cannot drive through deep water': 'ஆழமான நீரில் செல்ல முடியாது',
+  'River model (research only)': 'ஆற்று மாதிரி (ஆய்வுக்கு மட்டும்)',
+  'Do not act on these curves. At 8 gauges the model showed {0} of {1} real floods, with {2} false alarms. Adding measured rain upstream gave {3} caught and {4} false alarms, which is no better. It does not know the water let out of dams.':
+    'இந்த வளைவுகளை நம்பிச் செயல்பட வேண்டாம். 8 அளவு நிலையங்களில் மாதிரி {1} உண்மையான வெள்ளங்களில் {0}-ஐக் காட்டியது, தவறான எச்சரிக்கைகள் {2}. மேல்பகுதியில் அளந்த மழையைச் சேர்த்தபோது {3} கண்டறியப்பட்டன, {4} தவறானவை; இது மேம்பாடு அல்ல. அணைகளிலிருந்து திறக்கப்படும் நீர் அதற்குத் தெரியாது.',
+  Sea: 'கடல்',
+  'Better than simple guesses on past days, not yet confirmed live':
+    'கடந்த நாட்களில் எளிய ஊகங்களைவிடச் சிறந்தது, நேரடியாக இன்னும் உறுதியாகவில்லை',
+  'No forecast: too weak in our test': 'கணிப்பு இல்லை: எங்கள் சோதனையில் மிகப் பலவீனம்',
+  'Forecast, tested on past days': 'கணிப்பு, கடந்த நாட்களில் சோதிக்கப்பட்டது',
+  'Did better than simple guesses on 15 past months kept out of the fitting. Not validated: live forecasts have not been compared yet.':
+    'பயிற்சியில் சேர்க்காத 15 கடந்த மாதங்களில் எளிய ஊகங்களைவிடச் சிறப்பாக இருந்தது. சரிபார்க்கப்பட்டது அல்ல: நேரடிக் கணிப்புகள் இன்னும் ஒப்பிடப்படவில்லை.',
+  'Research only': 'ஆய்வுக்கு மட்டும்',
+  'No forecast is given to the public. It failed too often in our test.':
+    'பொதுமக்களுக்குக் கணிப்பு வழங்கப்படுவதில்லை. எங்கள் சோதனையில் பலமுறை தவறியது.',
+  'Highest temperature up to 7 days ahead, within 60 km of 12 weather stations. One day ahead it was usually wrong by 1.2°C, on past days. Only IMD declares a heat wave.':
+    '12 வானிலை நிலையங்களின் 60 கிமீ சுற்றளவில், 7 நாட்கள் வரை அதிகபட்ச வெப்பநிலை. கடந்த நாட்களில் ஒரு நாள் முன்னதாகச் சராசரிப் பிழை 1.2°C. வெப்ப அலையை IMD மட்டுமே அறிவிக்கும்.',
+  'Chance of 64.5 mm or more up to 5 days ahead, from three weather models. One day ahead, 18 of 27 cases reached 5% or more, with 40 false alarms; 8 reached 20%, with 7 false alarms.':
+    'மூன்று வானிலை மாதிரிகளிலிருந்து, 5 நாட்கள் வரை 64.5 மிமீ அல்லது அதற்கு மேல் பெய்யும் வாய்ப்பு. ஒரு நாள் முன்னதாக 27 நிகழ்வுகளில் 18, 5% அல்லது அதற்கு மேல் எட்டின, தவறானவை 40; 8 நிகழ்வுகள் 20%-ஐ எட்டின, தவறானவை 7.',
+  'Chance of thunder near four airports. Better than the season average, but one day ahead not clearly better than the last report. Single strikes cannot be forecast.':
+    'நான்கு விமான நிலையங்களுக்கு அருகில் இடி வாய்ப்பு. பருவச் சராசரியைவிடச் சிறந்தது; ஆனால் ஒரு நாள் முன்னதாக, கடைசி அறிக்கையைவிடத் தெளிவாகச் சிறந்தது அல்ல. தனித்தனி மின்னல்களைக் கணிக்க முடியாது.',
+  'No river forecast. A free model showed 16 of 62 real floods in our test, and adding measured rain did not help. Ask the Central Water Commission.':
+    'ஆற்று வெள்ளக் கணிப்பு இல்லை. இலவச மாதிரி எங்கள் சோதனையில் 62 உண்மையான வெள்ளங்களில் 16-ஐக் காட்டியது; அளந்த மழையைச் சேர்த்தும் பயனில்லை. மத்திய நீர் ஆணையத்திடம் கேளுங்கள்.',
+  'Tested on past days': 'கடந்த நாட்களில் சோதிக்கப்பட்டது',
+  'Highest temperature up to 7 days ahead. It did better than simple guesses, but is not yet confirmed by live forecasts.':
+    '7 நாட்கள் வரை அதிகபட்ச வெப்பநிலை. எளிய ஊகங்களைவிடச் சிறந்தது, ஆனால் நேரடிக் கணிப்புகளால் இன்னும் உறுதியாகவில்லை.',
+  'Heavy rain up to 5 days ahead, thunder near four airports and forest fires. They miss events and give false alarms.':
+    '5 நாட்கள் வரை கனமழை, நான்கு விமான நிலையங்களுக்கு அருகில் இடி, மற்றும் காட்டுத் தீ. இவை நிகழ்வுகளைத் தவறவிடுகின்றன, தவறான எச்சரிக்கைகளும் தருகின்றன.',
+  'Heavy rain on {0} has a chance of 20% or more. In the test about half of such calls came true, so prepare, but do not take it as certain.':
+    '{0} அன்று கனமழை வாய்ப்பு 20% அல்லது அதற்கு மேல். சோதனையில் இத்தகைய கணிப்புகளில் சுமார் பாதி உண்மையாயின; தயாராகுங்கள், ஆனால் உறுதி என்று எண்ண வேண்டாம்.',
+  'Heavy rain on {0} has a chance of 5% or more. In the test about one such call in five came true. Watch the official forecast.':
+    '{0} அன்று கனமழை வாய்ப்பு 5% அல்லது அதற்கு மேல். சோதனையில் இத்தகைய கணிப்புகளில் சுமார் ஐந்தில் ஒன்று உண்மையானது. அதிகாரப்பூர்வக் கணிப்பைக் கவனியுங்கள்.',
+  'Rain of 64.5 mm or more, chance 20% or more': '64.5 மிமீ அல்லது அதற்கு மேல் மழை, வாய்ப்பு 20% அல்லது அதற்கு மேல்',
+  'Rain of 64.5 mm or more, chance 5% or more': '64.5 மிமீ அல்லது அதற்கு மேல் மழை, வாய்ப்பு 5% அல்லது அதற்கு மேல்',
+  'Reports are what people wrote. Most are not checked, and many events are never reported.':
+    'அறிக்கைகள் மக்கள் எழுதியவை. பெரும்பாலானவை சரிபார்க்கப்படவில்லை; பல நிகழ்வுகள் தெரிவிக்கப்படுவதே இல்லை.',
+  'Records of past events are incomplete, above all before 1990.':
+    'கடந்த நிகழ்வுகளின் பதிவுகள் முழுமையானவை அல்ல, குறிப்பாக 1990-க்கு முன்.',
 } as Record<string, string>;

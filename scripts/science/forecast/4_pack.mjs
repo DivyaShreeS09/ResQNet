@@ -1,4 +1,4 @@
-// Puts the results together in src/shared/forecast-skill.json. node 4_pack.mjs <working folder> <earlier forecast-skill.json>
+// Puts the results together in src/shared/forecast-skill.json. node 4_pack.mjs <working folder> <earlier forecast-skill.json> <evaluation.json of 8_evaluate.py>
 import fs from 'node:fs';
 const D = process.argv[2] + '/',
   r = JSON.parse(fs.readFileSync(D + 'res.json')),
@@ -6,7 +6,8 @@ const D = process.argv[2] + '/',
   three = JSON.parse(fs.readFileSync(D + 'rain3.json')),
   upstream = JSON.parse(fs.readFileSync(D + 'river3.json')),
   out = 'src/shared/forecast-skill.json',
-  old = JSON.parse(fs.readFileSync(process.argv[3]));
+  old = JSON.parse(fs.readFileSync(process.argv[3])),
+  full = JSON.parse(fs.readFileSync(process.argv[4]));
 // Difference between the regional NOAA file and the source used for fitting, mean of nine runs in December 2026
 const off = {
     Vellore: -1.28,
@@ -54,11 +55,18 @@ const J = {
     heat: Object.fromEntries(Object.entries(r.gfsheat).map(([l, h]) => [l, h.coef[s.id]])),
   })),
   rain: all(r['gfs64.5']),
-  /** Three models together (6_three_models.py): `watch` is the low line, `balance` the line for a warning. */
+  /** Three models together (6_three_models.py): `watch` is the low line, `balance` the earlier warning line. In use now: `likely` (20%) and `possible` (5%). */
   three: Object.fromEntries(
     Object.entries(three).map(([l, { three: m, events, days, eventDates }]) => [
       l,
-      { events, days, eventDates, ...m },
+      {
+        events,
+        days,
+        eventDates,
+        ...m,
+        likely: { line: 0.2, ...cut(full.rain[l].lines.cost5) },
+        possible: { line: 0.05, ...cut(full.rain[l].lines.cost20) },
+      },
     ]),
   ),
   rain35: all(r.gfs35),

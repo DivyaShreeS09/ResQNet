@@ -90,7 +90,8 @@ type Space = {
   accent?: string;
 };
 const SIDE = 'resqnet-side';
-const WeatherPanel = lazy(() => import('./panels/WeatherPanel')),
+const RiverStudy = lazy(() => import('./panels/RiverStudy')),
+  WeatherPanel = lazy(() => import('./panels/WeatherPanel')),
   SatellitePanel = lazy(() => import('./panels/SatellitePanel')),
   TimelinePanel = lazy(() => import('./panels/TimelinePanel')),
   AnalysisPanel = lazy(() => import('./panels/AnalysisPanel')),
@@ -645,11 +646,16 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       key: 'model',
       group: 'research',
       label: t('Model study'),
-      sub: t('A flood-mapping model, tested and explained'),
+      sub: t('Models that were tested and not put into use'),
       icon: Cpu,
       art: 'network',
-      show: past,
-      page: () => openly(<Model />),
+      show: intel,
+      page: () => (
+        <Later>
+          {past && openly(<Model />)}
+          <RiverStudy />
+        </Later>
+      ),
     },
     {
       key: 'health',

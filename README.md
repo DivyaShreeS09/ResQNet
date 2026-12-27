@@ -151,10 +151,10 @@ The scenarios for the agents were written by the developer, not by an outside te
 
 ## What it cannot do
 
-- **Its forecasts are tested, and it shows the misses.** Every place gets a 7-day outlook for ten hazards. On 15 months the models had not seen, the corrected highest temperature, the chance of thunder and the chance of forest fires beat the season average. Heavy rain is experimental (19 of 27 cases caught one day ahead, with 53 false alarms). River floods are too weak to warn (16 of 62). None of this is an official warning. A second program, written apart from the study, gives the same numbers for rain and heat. [READINESS.md](docs/READINESS.md#11-forecasts-against-measurements) has the whole test.
+- **No forecast is validated.** Every place gets a 7-day outlook. On past days kept out of the fitting, the corrected highest temperature did better than simple guesses. Heavy rain, thunder and forest fires are experimental: one day ahead, 18 of 27 heavy-rain cases reached a chance of 5% or more, with 40 false alarms. There is no public river forecast, because the free model showed only 16 of 62 real floods. None of this is an official warning. [EVALUATION.md](docs/EVALUATION.md) has every result, with the misses, the daily tables and the code.
 - **It follows a disaster to the end.** Staff record what people still need, what was delivered and what must be repaired. It estimates no damage and no percentage of recovery.
 - **It does not predict which street will flood.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
-- **It is not connected to official warnings or river gauges.** Weather and river flow come from open models and are labelled so. An empty map does not mean that there is no danger.
+- **It is not connected to official warnings or river gauges.** Weather comes from open models and are labelled so. An empty map does not mean that there is no danger.
 - **It never calls a route safe.** It does not know today's closures or flooding.
 - **It holds no approved government dataset, and has no physical sensors.** The [sensor design](docs/TECHNICAL.md#sensor-design-not-built) is only a design.
 - **The Tamil text has not been reviewed** by an independent native speaker.

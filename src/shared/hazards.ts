@@ -22,10 +22,13 @@ const h = (
 const RELAY = 'Official warnings only; relay is switched off until reuse is permitted.';
 /** How each hazard stands today, in the words shown to everybody. */
 export const NOW = {
-  tested: ['Forecast, tested', 'Did better than simple guesses on days the model had never seen.'],
+  tested: [
+    'Forecast, tested on past days',
+    'Did better than simple guesses on 15 past months kept out of the fitting. Not validated: live forecasts have not been compared yet.',
+  ],
   early: ['Forecast, experimental', 'Tested on few events. It misses many of them.'],
   untested: ['Forecast, not tested here', 'Taken from a world weather model as it is.'],
-  weak: ['Too weak to rely on', 'Shown for research. It failed too often in our test.'],
+  weak: ['Research only', 'No forecast is given to the public. It failed too often in our test.'],
   watched: ['Watched only', 'What has already happened is shown. Nothing is forecast.'],
   none: ['Not known', 'No usable data. Silence here says nothing about safety.'],
 } as const;
@@ -33,15 +36,15 @@ export const NOW = {
 export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
   heatwave: [
     'tested',
-    'Highest temperature up to 7 days ahead, within 60 km of 12 weather stations. Only IMD declares a heat wave.',
+    'Highest temperature up to 7 days ahead, within 60 km of 12 weather stations. One day ahead it was usually wrong by 1.2°C, on past days. Only IMD declares a heat wave.',
   ],
   heavy_rain: [
     'early',
-    'Chance of 64.5 mm or more up to 5 days ahead, from three weather models. In our test it caught 19 of 27 such cases one day ahead, with 53 false alarms.',
+    'Chance of 64.5 mm or more up to 5 days ahead, from three weather models. One day ahead, 18 of 27 cases reached 5% or more, with 40 false alarms; 8 reached 20%, with 7 false alarms.',
   ],
   lightning: [
-    'tested',
-    'Chance of thunder near four airports. Slightly better than the season average. Single strikes cannot be forecast.',
+    'early',
+    'Chance of thunder near four airports. Better than the season average, but one day ahead not clearly better than the last report. Single strikes cannot be forecast.',
   ],
   forest_fire: [
     'early',
@@ -53,7 +56,7 @@ export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
   ],
   river_flood: [
     'weak',
-    'Modelled flow of 7 rivers. In our test it showed 16 of 62 real floods. Dam releases are unknown.',
+    'No river forecast. A free model showed 16 of 62 real floods in our test, and adding measured rain did not help. Ask the Central Water Commission.',
   ],
   urban_flood: [
     'none',

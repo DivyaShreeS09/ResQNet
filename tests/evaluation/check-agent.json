@@ -2,20 +2,6 @@
  "about": "25 cases for the checking agent, written before it was run on them. conflicts and failed name what it must report, and nothing else.",
  "cases": [
   {
-   "id": "C1",
-   "name": "quiet day, everything agrees",
-   "given": {
-    "rain": 0.4,
-    "rank": 55,
-    "up": false,
-    "reports": 0,
-    "map": 4,
-    "list": 2
-   },
-   "conflicts": [],
-   "failed": []
-  },
-  {
    "id": "C2",
    "name": "four reports of water on a dry day",
    "given": {
@@ -90,28 +76,6 @@
    "failed": []
   },
   {
-   "id": "C9",
-   "name": "river to rise without rain",
-   "given": {
-    "rain": 0,
-    "up": true
-   },
-   "conflicts": [
-    "river"
-   ],
-   "failed": []
-  },
-  {
-   "id": "C10",
-   "name": "river to rise with rain",
-   "given": {
-    "rain": 40,
-    "up": true
-   },
-   "conflicts": [],
-   "failed": []
-  },
-  {
    "id": "C11",
    "name": "hospitals on the map, none on the list",
    "given": {
@@ -153,23 +117,6 @@
     "alert": "Tropical Cyclone TEST"
    },
    "conflicts": [],
-   "failed": []
-  },
-  {
-   "id": "C15",
-   "name": "three contradictions at once",
-   "given": {
-    "rain": 0,
-    "reports": 2,
-    "up": true,
-    "map": 3,
-    "list": 0
-   },
-   "conflicts": [
-    "reports",
-    "river",
-    "hospital"
-   ],
    "failed": []
   },
   {

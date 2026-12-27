@@ -5,3 +5,4 @@ public
 *.md
 *.html
 tests/evaluation
+docs/evaluation/*.json
