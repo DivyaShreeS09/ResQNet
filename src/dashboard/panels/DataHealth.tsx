@@ -9,6 +9,8 @@ import { KIND, type H } from '../../components/SourceHealth';
 import { LICENCE, type Src } from './DataCoverage';
 import {
   LIVE_COVER,
+  LIVE_FALLBACK,
+  LIVE_HAZARD,
   LIVE_USE,
   REQUEST,
   STATES,
@@ -45,6 +47,8 @@ interface Row {
   official?: boolean;
   covers: string;
   complete: string;
+  hazards: readonly string[];
+  fallback: string;
   /** Result of the newest request. Empty for files that are never asked. */
   request: string;
   more: string[];
@@ -64,6 +68,7 @@ export default function DataHealth() {
   const { configError } = useAuth(),
     [n, again] = useState(0),
     [show, setShow] = useState<State | 'all'>('all'),
+    [hazard, setHazard] = useState(''),
     live = useGet<{ data: H[] }>(`/open/sources?v=${n}`),
     reg = useListing<Src & { geographic_coverage?: string; temporal_coverage?: string | null }>('/sources');
   const rows: Row[] = [
@@ -82,6 +87,8 @@ export default function DataHealth() {
       covers: t(LIVE_COVER[h.key]?.[0] ?? '–'),
       complete: t(LIVE_COVER[h.key]?.[1] ?? '–'),
       request: requestOf(h),
+      hazards: LIVE_HAZARD[h.key] ?? [],
+      fallback: LIVE_FALLBACK[h.key] ?? '',
       more: (reg.value?.data ?? []).filter(r => twinOf(r.name) === h.key).map(r => r.name),
     })),
     ...(reg.value?.data ?? [])
@@ -103,6 +110,8 @@ export default function DataHealth() {
         covers: r.geographic_coverage ?? '',
         complete: '',
         request: '',
+        hazards: [],
+        fallback: '',
         official: true,
         more: [
           ...(r.access_verified_on ? [t('checked {0}', [String(r.access_verified_on).slice(0, 10)])] : []),
@@ -113,6 +122,8 @@ export default function DataHealth() {
   rows.sort((a, b) => rank(a.key) - rank(b.key));
   // Nothing is counted before both lists have come or failed; an early count would be a false one.
   const both = !live.loading && !reg.loading && (live.value || reg.value);
+  const hazards = [...new Set(Object.values(LIVE_HAZARD).flat())],
+    shown = rows.filter(r => !hazard || r.hazards.includes(hazard));
   const count = (s: State) => rows.filter(r => r.state === s).length,
     list = (Object.keys(STATES) as State[]).filter(s => show === 'all' || s === show);
   return (
@@ -173,8 +184,24 @@ export default function DataHealth() {
             ))}
         </div>
       )}
+      {both && (
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          {t('Hazard')}
+          <select className={btn} value={hazard} onChange={e => setHazard(e.target.value)}>
+            <option value="">{t('All')}</option>
+            {hazards.map(h => (
+              <option key={h} value={h}>
+                {t(h)}
+              </option>
+            ))}
+          </select>
+          {hazard && (
+            <span className="text-text-muted">{t('Only sources in use are listed by hazard.')}</span>
+          )}
+        </label>
+      )}
       {list.map(s => {
-        const own = rows.filter(r => r.state === s);
+        const own = shown.filter(r => r.state === s);
         return (
           own.length > 0 && (
             <section key={s} aria-labelledby={`dh-${s}`} className="panel p-5">
@@ -210,6 +237,8 @@ export default function DataHealth() {
                             [t('Area and time covered'), r.covers],
                             [t('How complete'), r.complete],
                             [t('Used for'), t(r.use)],
+                            [t('Hazards'), r.hazards.map(h => t(h)).join(', ')],
+                            [t('If it does not answer'), r.fallback ? t(r.fallback) : ''],
                             [r.official ? t('Period covered') : t('Refreshed every'), r.every],
                             [t('Licence'), r.licence],
                             [t('Known limits'), r.official ? r.limits : t(r.limits)],

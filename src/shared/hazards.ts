@@ -30,6 +30,10 @@ export const NOW = {
   untested: ['Forecast, not tested here', 'Taken from a world weather model as it is.'],
   weak: ['Research only', 'No forecast is given to the public. It failed too often in our test.'],
   watched: ['Watched only', 'What has already happened is shown. Nothing is forecast.'],
+  rule: [
+    'Rain mark only, not a prediction',
+    'A fixed rain amount that has never been tested against local events.',
+  ],
   none: ['Not known', 'No usable data. Silence here says nothing about safety.'],
 } as const;
 /** Kept beside the register so that the start page, the outlook and this table cannot disagree. */
@@ -76,9 +80,13 @@ export const HAZARD_NOW: Record<string, readonly [keyof typeof NOW, string]> = {
     'Strong recent earthquakes are listed, not tsunamis. Only INCOIS can warn. Long shaking near the sea: go to high ground.',
   ],
   earthquake: ['watched', 'Listed after they happen. Nobody can predict an earthquake.'],
-  landslide: [
+  wind: [
     'untested',
-    'A simple rule for places above 500 m: rain expected in 3 days. No dated landslide list is held, so it could not be tested.',
+    'Strongest gust of a world weather model, not checked against local measurements. Follow IMD warnings.',
+  ],
+  landslide: [
+    'rule',
+    'For places above 500 m the rain expected in 3 days is shown. It does not predict a landslide: no dated landslide list is held, so nothing could be tested.',
   ],
   urban_fire: ['none', 'Only reports by citizens. No official records are connected.'],
   industrial: ['none', 'Only reports by citizens. No register of dangerous sites is held.'],
@@ -131,6 +139,16 @@ export const HAZARDS: HazardCapability[] = [
     ['Tracks near Tamil Nadu since 1842 (NOAA IBTrACS)', 'Event records'],
     RELAY,
     'Early tracks have few positions and often no wind value.',
+  ),
+  h(
+    'wind',
+    'Strong winds',
+    'IMD',
+    'no_data',
+    'Measured gusts by place and time',
+    [],
+    RELAY,
+    'No measured wind records held.',
   ),
   h(
     'storm_surge',

@@ -19,7 +19,7 @@ export default function OutcomePanel() {
     <div className="space-y-5" data-testid="outcomes">
       <p className="max-w-prose text-sm">
         {t(
-          'Each day the forecasts for the next days are stored before the days come, and compared by themselves when measurements are published. Nothing is removed, misses included.',
+          'Each day the forecasts for the next days are stored and compared by themselves when measurements are published. Nothing is removed, misses included. A rain forecast saved after its rain day had begun is not counted in the rain score.',
         )}
       </p>
       {rows.length > 0 && !rows.some(r => r.status === 'evaluated') && (

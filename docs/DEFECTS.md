@@ -101,3 +101,18 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Widths from 320 to 1920 pixels, light and dark | Every page of all six views (visitor and five roles, 197 page openings) measured on the public site at seven widths. The check found five pages too wide on phones, and they were corrected. Each role was measured in one language and one colour mode | Live check, 26 December 2026 | Fixed |
 | Automatic accessibility check | No violation on the checked pages, light and dark | `app.spec.ts`, `workspace.spec.ts` | Improved: no person with a disability has tested it |
 | Tamil | Every text is translated, and a test finds missing ones | `i18n.test.ts` | Open: no independent native speaker has reviewed it |
+
+## Audit of 27 December 2026
+
+| Finding | Cause | Change | Proof | Checked | State |
+|---|---|---|---|---|---|
+| Day-old weather shown as current, labelled "Today" | A saved copy was served with no age limit; dates came from the forecast's own old time | Each changing source has an oldest usable age; a forecast must also still cover the present; dates follow the Indian clock | `outlook.test.ts`, `open-data.test.ts`, `open.test.ts` | Live | Fixed |
+| The statewide map could still show old "now" values | The new rule covered single places only | Same six-hour rule for the 38 towns | Integration suite | Local | Fixed, not yet deployed |
+| Agents reported 0 relief centres and 0 places | A missing list was counted as zero | Says it is not known | `open.test.ts` | Live | Fixed |
+| Deployed pumps shown as free | Stock ignored its status | Deployed, en route and maintenance stock is not available | `open-data.test.ts`, `open.test.ts` | Live | Fixed |
+| A police office listed as a hospital | The volunteer map tags it so | Offices and stations are left out of hospital results | `open.test.ts` | Live | Fixed |
+| A disabled Incident summary page | Shown with no language model | Hidden without one | Live menu check | Live | Fixed |
+| A landslide rating from an untested rain rule | The rule fed the headline like a forecast | No rating; the rain amount is shown as a mark only | Unit tests | Local | Fixed, not yet deployed |
+| Rain forecasts scored although saved after their rain day began | The score ignored the time of saving | Kept in the record, left out of the rain score | `outlook.test.ts` | Local | Fixed, not yet deployed |
+| The map asked OpenStreetMap for tiles after a lost connection | Any failure to load local layers used online tiles | Only when the server answers that it has none | Firefox offline test | Local | Fixed, not yet deployed |
+| Agents have no weather when Open-Meteo refuses the server | The free host's address is refused (429), mostly just after a restart | None found that is free and needs no account or contact details; the browser asks itself, the agents say it is missing | Server logs | Live | **Open** |

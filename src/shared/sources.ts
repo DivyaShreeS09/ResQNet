@@ -78,6 +78,40 @@ export const LIVE_COVER: Record<string, readonly [string, string]> = {
   quake: ['India and its seas', 'Small earthquakes are often missing'],
   gdacs: ['Whole world, larger events only', 'Local events are not listed'],
 };
+/** The hazards each live source says something about. */
+export const LIVE_HAZARD: Record<string, readonly string[]> = {
+  weather: ['Rain and flood', 'Heat', 'Wind and cyclone', 'Fire', 'Drought'],
+  gfs: ['Rain and flood', 'Heat', 'Thunderstorm'],
+  airport: ['Heat', 'Thunderstorm'],
+  gauge: ['Rain and flood'],
+  station: ['Heat', 'Rain and flood'],
+  archive: ['Drought', 'Fire'],
+  air: ['Air quality'],
+  river: ['Rain and flood'],
+  marine: ['Sea'],
+  gibs: ['Rain and flood', 'Fire'],
+  sentinel: ['Rain and flood'],
+  fire: ['Fire'],
+  quake: ['Earthquake'],
+  gdacs: ['Wind and cyclone', 'Rain and flood', 'Earthquake'],
+};
+/** What happens to the pages when a live source does not answer. */
+export const LIVE_FALLBACK: Record<string, string> = {
+  weather: 'Your browser asks Open-Meteo itself. A saved copy stands in for at most 6 hours.',
+  gfs: 'No other source. The chance of rain, heat and thunder is left out.',
+  airport: 'No other source. The check waits.',
+  gauge: 'No other source. The forecast stays pending.',
+  station: 'No other source. The forecast stays pending.',
+  archive: 'No other source. The drought and forest fire figures are left out.',
+  air: 'A saved copy for at most 6 hours, then nothing.',
+  river: 'A saved copy for at most 2 days, then nothing.',
+  marine: 'A saved copy for at most 12 hours, then nothing.',
+  gibs: 'No other source. The satellite picture is left out.',
+  sentinel: 'No other source. The satellite picture is left out.',
+  fire: 'A saved copy for at most 1 day, then nothing.',
+  quake: 'A saved copy for at most 1 day, then nothing.',
+  gdacs: 'A saved copy for at most 12 hours, then nothing.',
+};
 /** Short codes of the last request, in words. */
 export const REQUEST: Record<string, string> = {
   timeout: 'The source did not answer in time',

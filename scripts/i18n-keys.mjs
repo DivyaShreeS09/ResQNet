@@ -71,7 +71,15 @@ const TABLES = {
   'src/dashboard/panels/ReadyPanel.tsx': ['CALL', 'GUIDE:all', 'KIT:all', 'HOME:all'],
   'src/dashboard/panels/PlanningPanels.tsx': ['PRE:all'],
   'src/dashboard/panels/City3D.tsx': ['VIEW:all'],
-  'src/shared/sources.ts': ['STATES:all', 'LIVE_USE:all', 'WOULD_GIVE:all', 'LIVE_COVER:all', 'REQUEST'],
+  'src/shared/sources.ts': [
+    'STATES:all',
+    'LIVE_USE:all',
+    'WOULD_GIVE:all',
+    'LIVE_COVER:all',
+    'LIVE_HAZARD:all',
+    'LIVE_FALLBACK:all',
+    'REQUEST',
+  ],
   'src/dashboard/panels/AfterPanel.tsx': ['STEPS:all'],
   'src/shared/resources.ts': ['RESOURCE_CLASSES'],
 };

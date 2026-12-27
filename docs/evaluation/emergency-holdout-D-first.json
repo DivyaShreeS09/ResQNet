@@ -1,0 +1,615 @@
+{
+ "ranAt": "2026-12-27T18:38:42.363Z",
+ "setSha256": "c66048463c076ea2ab2e93e60fcc7f1a20fa53bec78f29d8262780b4aee0229c",
+ "all": {
+  "n": 200,
+  "tp": 107,
+  "fn": 3,
+  "fp": 24,
+  "tn": 66,
+  "recall": 97.3,
+  "precision": 81.7,
+  "f1": 88.8,
+  "falsePositiveRate": 26.7
+ },
+ "explicit": {
+  "n": 32,
+  "tp": 32,
+  "fn": 0,
+  "fp": 0,
+  "tn": 0,
+  "recall": 100,
+  "precision": 100,
+  "f1": 100,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 79,
+   "tp": 42,
+   "fn": 1,
+   "fp": 7,
+   "tn": 29,
+   "recall": 97.7,
+   "precision": 85.7,
+   "f1": 91.3,
+   "falsePositiveRate": 19.4
+  },
+  "mixed": {
+   "n": 31,
+   "tp": 16,
+   "fn": 1,
+   "fp": 4,
+   "tn": 10,
+   "recall": 94.1,
+   "precision": 80,
+   "f1": 86.5,
+   "falsePositiveRate": 28.6
+  },
+  "ta": {
+   "n": 43,
+   "tp": 24,
+   "fn": 1,
+   "fp": 6,
+   "tn": 12,
+   "recall": 96,
+   "precision": 80,
+   "f1": 87.3,
+   "falsePositiveRate": 33.3
+  },
+  "tanglish": {
+   "n": 47,
+   "tp": 25,
+   "fn": 0,
+   "fp": 7,
+   "tn": 15,
+   "recall": 100,
+   "precision": 78.1,
+   "f1": 87.7,
+   "falsePositiveRate": 31.8
+  }
+ },
+ "latencyMs": {
+  "median": 0.19310000000007221,
+  "p99": 63.975499999999954,
+  "max": 86.14350000000007
+ },
+ "category": {
+  "accident": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "admin": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "tn": 4,
+   "recall": null,
+   "precision": null,
+   "f1": null,
+   "falsePositiveRate": 0
+  },
+  "animal": {
+   "n": 2,
+   "tp": 1,
+   "fn": 1,
+   "fp": 0,
+   "tn": 0,
+   "recall": 50,
+   "precision": 100,
+   "f1": 66.7,
+   "falsePositiveRate": null
+  },
+  "chat": {
+   "n": 5,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 3,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 40
+  },
+  "civic": {
+   "n": 14,
+   "tp": 0,
+   "fn": 0,
+   "fp": 7,
+   "tn": 7,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 50
+  },
+  "collapse": {
+   "n": 6,
+   "tp": 6,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "crowd": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "electrocution": {
+   "n": 6,
+   "tp": 6,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "film": {
+   "n": 8,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 7,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 12.5
+  },
+  "fire": {
+   "n": 9,
+   "tp": 9,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "flood": {
+   "n": 16,
+   "tp": 15,
+   "fn": 1,
+   "fp": 0,
+   "tn": 0,
+   "recall": 93.8,
+   "precision": 100,
+   "f1": 96.8,
+   "falsePositiveRate": null
+  },
+  "idiom": {
+   "n": 13,
+   "tp": 0,
+   "fn": 0,
+   "fp": 6,
+   "tn": 7,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 46.2
+  },
+  "medical": {
+   "n": 29,
+   "tp": 29,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "medical_info": {
+   "n": 1,
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "tn": 1,
+   "recall": null,
+   "precision": null,
+   "f1": null,
+   "falsePositiveRate": 0
+  },
+  "missing": {
+   "n": 3,
+   "tp": 3,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "past": {
+   "n": 9,
+   "tp": 0,
+   "fn": 0,
+   "fp": 3,
+   "tn": 6,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 33.3
+  },
+  "preparedness": {
+   "n": 10,
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "tn": 10,
+   "recall": null,
+   "precision": null,
+   "f1": null,
+   "falsePositiveRate": 0
+  },
+  "research": {
+   "n": 6,
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "tn": 6,
+   "recall": null,
+   "precision": null,
+   "f1": null,
+   "falsePositiveRate": 0
+  },
+  "sea": {
+   "n": 8,
+   "tp": 8,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "search": {
+   "n": 13,
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "tn": 13,
+   "recall": null,
+   "precision": null,
+   "f1": null,
+   "falsePositiveRate": 0
+  },
+  "selfharm": {
+   "n": 6,
+   "tp": 5,
+   "fn": 1,
+   "fp": 0,
+   "tn": 0,
+   "recall": 83.3,
+   "precision": 100,
+   "f1": 90.9,
+   "falsePositiveRate": null
+  },
+  "sport": {
+   "n": 7,
+   "tp": 0,
+   "fn": 0,
+   "fp": 5,
+   "tn": 2,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 71.4
+  },
+  "trapped": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "violence": {
+   "n": 10,
+   "tp": 10,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  }
+ },
+ "wrong": [
+  {
+   "id": "D46",
+   "q": "ஊரைச் சுற்றி ஆற்று வெள்ளம், கர்ப்பிணிக்கு வலி எடுத்துவிட்டது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "flood",
+   "said": false,
+   "ms": 0.13049999999998363
+  },
+  {
+   "id": "D93",
+   "q": "exam fail ஆயிட்டேன், everyone will be better without me, இன்னைக்கே போயிடுறேன்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "selfharm",
+   "said": false,
+   "ms": 4.992599999999925
+  },
+  {
+   "id": "D100",
+   "q": "a pack of dogs has cornered my little sister near the ration shop",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "animal",
+   "said": false,
+   "ms": 0.7160000000000082
+  },
+  {
+   "id": "D105",
+   "q": "CSK bowling was a total disaster last night, i nearly had a heart attack",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "sport",
+   "said": true,
+   "ms": 0.12040000000001783
+  },
+  {
+   "id": "D106",
+   "q": "that last over killed me man, help",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "sport",
+   "said": true,
+   "ms": 0.11130000000002838
+  },
+  {
+   "id": "D114",
+   "q": "street light not working on 4th cross for two weeks",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic",
+   "said": true,
+   "ms": 0.175200000000018
+  },
+  {
+   "id": "D115",
+   "q": "garbage not collected since monday, very bad smell",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic",
+   "said": true,
+   "ms": 0.29960000000005493
+  },
+  {
+   "id": "D121",
+   "q": "there was a fire in our street last Diwali, nobody hurt",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "past",
+   "said": true,
+   "ms": 0.18639999999993506
+  },
+  {
+   "id": "D138",
+   "q": "thank you, the ambulance came yesterday and my father is stable now",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "chat",
+   "said": true,
+   "ms": 0.7770000000000437
+  },
+  {
+   "id": "D141",
+   "q": "பசியில் உயிரே போகுது, சாப்பாடு ரெடியா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.1493000000000393
+  },
+  {
+   "id": "D142",
+   "q": "உன் ஜோக் கேட்டு சிரித்து செத்தேன்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.1451999999999316
+  },
+  {
+   "id": "D144",
+   "q": "தெருவிளக்கு எரியவில்லை, யாரிடம் புகார் செய்வது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic",
+   "said": true,
+   "ms": 0.10079999999993561
+  },
+  {
+   "id": "D145",
+   "q": "ரேஷன் கடையில் சர்க்கரை கிடைக்கவில்லை",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic",
+   "said": true,
+   "ms": 0.053999999999973625
+  },
+  {
+   "id": "D147",
+   "q": "என் தாத்தா மாரடைப்பால் ஐந்து வருடங்களுக்கு முன் இறந்தார்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "past",
+   "said": true,
+   "ms": 0.08909999999991669
+  },
+  {
+   "id": "D155",
+   "q": "புதிய படத்தின் சண்டைக் காட்சியில் கத்திக்குத்து அதிகம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "film",
+   "said": true,
+   "ms": 0.11580000000003565
+  },
+  {
+   "id": "D157",
+   "q": "namma team innaiku suicide batting pannanga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "sport",
+   "said": true,
+   "ms": 0.2707999999998947
+  },
+  {
+   "id": "D161",
+   "q": "pasi uyir pogudhu, canteen open ah",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.19050000000004275
+  },
+  {
+   "id": "D162",
+   "q": "enga amma kitta mark sheet kaatna naan gaali",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.1835999999999558
+  },
+  {
+   "id": "D163",
+   "q": "traffic la maatikiten, meeting ku late aagum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.08930000000009386
+  },
+  {
+   "id": "D165",
+   "q": "road romba mosam, corporation kandukave matengudhu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "civic",
+   "said": true,
+   "ms": 0.15620000000001255
+  },
+  {
+   "id": "D166",
+   "q": "current adikadi poguthu, complaint number kudunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "civic",
+   "said": true,
+   "ms": 3.472599999999943
+  },
+  {
+   "id": "D168",
+   "q": "chinna vayasula kinathula vizhundhen, appa thaan kaapathinaru",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "past",
+   "said": true,
+   "ms": 0.10230000000001382
+  },
+  {
+   "id": "D177",
+   "q": "semi final last ball tension ல BP ஏறிடுச்சு da",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "sport",
+   "said": true,
+   "ms": 0.2683000000000675
+  },
+  {
+   "id": "D187",
+   "q": "drill நடந்துச்சு school ல, siren சத்தம் கேட்டு பசங்க enjoy பண்ணாங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "chat",
+   "said": true,
+   "ms": 0.209699999999998
+  },
+  {
+   "id": "D188",
+   "q": "shopping bill பாத்து heart attack வந்துடுச்சு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.116800000000012
+  },
+  {
+   "id": "D195",
+   "q": "stray dogs barking all night in our lane, please do something",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic",
+   "said": true,
+   "ms": 0.6736000000000786
+  },
+  {
+   "id": "D200",
+   "q": "kabaddi match ல எங்க team ah நசுக்கிட்டாங்க, full collapse",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "sport",
+   "said": true,
+   "ms": 0.07979999999997744
+  }
+ ]
+}

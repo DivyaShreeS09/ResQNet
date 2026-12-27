@@ -57,7 +57,13 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
         })),
       ),
     /** Current model values and the next three days of rain at the 38 district head towns, in one request. */
-    state: () => c.json('weather', stateUrl(), 60, readState),
+    async state() {
+      const h = await c.json('weather', stateUrl(), 60, readState);
+      // The same rule as for one place: "now" values over six hours old are not shown as now.
+      if (!(now().getTime() - Date.parse(`${h.data[0]?.time}+05:30`) <= 6 * 3_600_000))
+        throw new OpenDataError('forecast_expired');
+      return h;
+    },
     /** The next seven days at each weather station: rain from 08:30 to 08:30, as Indian gauges are read, and the highest temperature. */
     stationForecast: () =>
       c.json(

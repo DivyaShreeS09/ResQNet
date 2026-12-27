@@ -134,11 +134,13 @@ Without them the app still runs, and each page says what is missing.
 
 ## Tests
 
-| Check | Result on 26 December 2026 |
+| Check | Result on 28 December 2026 |
 |---|---|
-| Unit | 197 passed |
-| Integration, on real PostgreSQL | 278 passed, 1 needs local government files |
-| Browser: Chromium, Firefox, WebKit and a phone profile | Run by GitHub on every push. The last full local run, before the files were reorganised: 103 passed, 0 failed, 6 skipped |
+| Unit | 232 passed |
+| Integration, on real PostgreSQL | 281 passed, 1 needs local government files |
+| Browser: Chromium, Firefox, WebKit and phone profiles | GitHub runs Chromium and a phone profile on every push; Firefox, WebKit and hydrology were run on the developer's computer |
+| Calls for help, on 200 new made-up messages | 107 of 110 caught, 24 of 90 false alarms |
+| Two browser tests that use the local AI model, 28 December | Failed on the developer's computer: the server stopped waiting for the model after 2 minutes. The release before fails them too. GitHub does not run them |
 | Flood-night exercise with citizens and staff | 30 of 30 steps |
 | Agents on 60 new questions | 56 correct on the first run |
 
@@ -151,6 +153,9 @@ The scenarios for the agents were written by the developer, not by an outside te
 
 ## What it cannot do
 
+- **It can miss a call for help.** A check on the device shows the 112 warning, but it was measured only on made-up messages and also warns on ordinary ones. Call 112 whether or not the warning appears.
+- **The public site runs no language model.** Its agents follow fixed rules. AI drafts work only where a local model is set up.
+- **Weather can be missing.** The free weather service sometimes refuses the shared server, mostly just after it restarts. The page then asks the service from the browser, and the agents say they have no weather.
 - **No forecast is validated.** Every place gets a 7-day outlook. On past days kept out of the fitting, the corrected highest temperature did better than simple guesses. Heavy rain, thunder and forest fires are experimental: one day ahead, 18 of 27 heavy-rain cases reached a chance of 5% or more, with 40 false alarms. There is no public river forecast, because the free model showed only 16 of 62 real floods. None of this is an official warning. [EVALUATION.md](docs/EVALUATION.md) has every result, with the misses, the daily tables and the code.
 - **It follows a disaster to the end.** Staff record what people still need, what was delivered and what must be repaired. It estimates no damage and no percentage of recovery.
 - **It does not predict which street will flood.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.

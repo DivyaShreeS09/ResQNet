@@ -7,7 +7,15 @@ import {
   STORM_LEADS,
   stormChance,
 } from '../../src/shared/chances';
-import { covers, outlook, placeUrl, rainLevel, SKILL, type PlaceForecast } from '../../src/shared/outlook';
+import {
+  covers,
+  outlook,
+  score,
+  placeUrl,
+  rainLevel,
+  SKILL,
+  type PlaceForecast,
+} from '../../src/shared/outlook';
 
 const time = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'];
 const make = (rain: (number | null)[], more: object = {}) =>
@@ -31,6 +39,21 @@ const make = (rain: (number | null)[], more: object = {}) =>
       ...more,
     },
   }) as unknown as PlaceForecast;
+const rain = (issuedAt: string) => ({
+  rainMm: 70,
+  maxC: null,
+  seenRainMm: 80,
+  seenAreaRainMm: null,
+  seenMaxC: null,
+  validOn: '2026-12-27',
+  issuedAt,
+});
+describe('the forecast record', () => {
+  it('does not score rain that was saved after its rain day had begun', () => {
+    expect(score([rain('2026-12-26T02:59:00Z')]).rain).toMatchObject({ n: 1, hit: 1 });
+    expect(score([rain('2026-12-26T10:14:00Z')]).rain.n).toBe(0);
+  });
+});
 const NINE = new Date('2026-12-26T03:30:00Z'); // 09:00 in India
 describe('whether a forecast still covers the present', () => {
   const f = {

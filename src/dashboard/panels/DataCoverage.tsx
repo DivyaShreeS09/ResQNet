@@ -184,7 +184,7 @@ export function PublicCoverage() {
             {cov.value.datasets.length === 0 ? (
               <p className="text-sm text-text-muted">
                 {t(
-                  'No dataset definitions are registered, so no verified records exist. This is a gap, not an all-clear.',
+                  'No government dataset has been imported and verified, so no verified records exist. The open sources listed under Source health are used live and are not imported. This is a gap, not an all-clear.',
                 )}
               </p>
             ) : (

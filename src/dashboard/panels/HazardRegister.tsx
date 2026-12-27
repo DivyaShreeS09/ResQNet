@@ -11,6 +11,7 @@ const TONE = {
   weak: 'border-warning/60 text-warning',
   untested: 'border-info/60 text-info',
   watched: 'border-info/60 text-info',
+  rule: 'border-op-border text-text-muted',
   none: 'border-op-border text-text-muted',
 };
 /** One honest line per hazard, for everybody: is it forecast here, only watched, or not known at all. The same table feeds the start page. */

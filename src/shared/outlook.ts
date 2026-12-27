@@ -30,7 +30,12 @@ export interface ForecastRow {
   status: 'pending' | 'evaluated' | 'missing';
 }
 type Stored = Pick<ForecastRow, 'rainMm' | 'maxC' | 'seenRainMm' | 'seenAreaRainMm' | 'seenMaxC'> &
-  Partial<Pick<ForecastRow, 'rainChance'>>;
+  Partial<Pick<ForecastRow, 'rainChance' | 'issuedAt' | 'validOn'>>;
+/** The rain day of a date ends at 08:30 in India on it, so it began 24 hours earlier: 03:00 UTC the day before. */
+export const savedLate = (r: Pick<Stored, 'issuedAt' | 'validOn'>) =>
+  Boolean(
+    r.issuedAt && r.validOn && Date.parse(r.issuedAt) > Date.parse(`${r.validOn}T03:00:00Z`) - 86_400_000,
+  );
 /** Rain measured on the day: the gauge map of the area where it exists, else the station. */
 export const seenRain = (r: Pick<ForecastRow, 'seenRainMm' | 'seenAreaRainMm'>) =>
   r.seenAreaRainMm ?? r.seenRainMm;
@@ -38,9 +43,10 @@ export const seenRain = (r: Pick<ForecastRow, 'seenRainMm' | 'seenAreaRainMm'>) 
 export function score(rows: Stored[]) {
   const heat = rows.filter(r => r.maxC !== null && r.seenMaxC !== null),
     rain = rows
+      .filter(r => !savedLate(r)) // a forecast saved after its rain had started is kept, but not scored
       .map(r => [r.rainMm, seenRain(r)] as const)
       .filter((x): x is readonly [number, number] => x[0] !== null && x[1] !== null),
-    odds = rows.filter(r => r.rainChance != null && seenRain(r) !== null),
+    odds = rows.filter(r => r.rainChance != null && seenRain(r) !== null && !savedLate(r)),
     n = (a: boolean, b: boolean) => rain.filter(([f, s]) => f >= 64.5 === a && s >= 64.5 === b).length;
   return {
     compared: rows.filter(

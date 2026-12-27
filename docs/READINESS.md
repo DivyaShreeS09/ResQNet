@@ -286,3 +286,35 @@ One row counts one place on one day. A chance is shown in the app only where the
 | Earthquakes | Catalogue of recorded earthquakes | Cannot be predicted by anyone |
 
 **The app keeps its own record.** Each day it stores the forecast for the 12 stations before the days come, with the time it was made. The database does not let anyone change it afterwards. Measurements from gauges and airports are added beside it. Every row has its method and version, days ahead, error and one of three states: waiting, compared, or no measurement published. *Forecast and outcome* scores each method by itself.
+
+## 13. Acceptance matrix, 28 December 2026
+
+"Complete" means checked in this cycle. "Partly" means something in the requirement was not done or not checked again.
+
+| # | Requirement | State | What is missing or blocking |
+|---|---|---|---|
+| 1 | Limits: design, free hosting, private repository, no invented results | Complete | |
+| 2 | Data freshness | Partly | Age limits and the validity rule work. Not every component shows issue time, coverage and quality |
+| 3 | No false zeros, consistent stock | Partly | Relief centres and stock fixed. Not every statistic and export was re-checked |
+| 4 | Data workspace | Partly | Hazard filter and fallback text added. No filter by data type or area, no record counts per live source |
+| 5 | Hazard classification and forecasting | Partly | 18 hazards labelled, landslide no longer rated. The ten suggested classes were not adopted; no model changed |
+| 6 | Forecast accountability | Partly, waits for observations | 528 stored, 48 compared by 28 December: too few to judge any model or lead time |
+| 7 | Public hazard wording | Partly | Not reviewed page by page |
+| 8 | Maps and search | Partly | Search and routes tried live. Villages with the same name cannot be told apart |
+| 9 | Hospitals and relief centres | Partly, externally blocked | No verified list of relief centres or emergency hospitals exists here |
+| 10 | Routing and allocation | Partly | Seven routes tried live. Demand assumptions unchanged |
+| 11 | Before, during and after workflows | Partly | Existing browser tests pass; no new walk of the whole life cycle |
+| 12 | Agents | Partly | Multilingual question sets not repeated. No weather when the source refuses the server |
+| 13 | Emergency recognition | Partly, needs human review | On a new set: 107 of 110 caught, 24 of 90 false alarms |
+| 14 | Simulations | Partly | Not re-examined; existing tests pass |
+| 15 | Interface and accessibility | Partly | Automated checks only; no person with a disability has tested it |
+| 16 | Roles and permissions | Partly | Browser and database tests pass; session expiry not tried by hand |
+| 17 | Security and history | Externally blocked | The GitGuardian alert is unresolved: its details are needed. History is not rewritten |
+| 18 | Repository cleanup | Partly | No tracked file was found clearly redundant, so none was removed |
+| 19 | Documentation | Partly | Screenshots predate these changes |
+| 20 | Acceptance testing | Partly | The project has no linter |
+| 21 | Release | Partly | The first correction is live; the rest waits for approval |
+| 22 | Completion criteria | Not met | See the rows above |
+| 23 | Final report | Complete | |
+
+Tamil wording and the emergency labels need an independent reader.

@@ -342,7 +342,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       icon: Mountain,
       name: t('Landslides'),
       basis: 'untested',
-      level: o?.rain?.next3 == null || !hill ? null : o.rain.next3 >= 150 ? 2 : o.rain.next3 >= 75 ? 1 : 0,
+      level: null, // no tested link between this rain and local slides, so no rating is given
       main: !f
         ? none
         : hill

@@ -78,7 +78,7 @@ The free GloFAS model was held against 62 floods at 8 gauges: 16 shown, 46 misse
 
 The check runs in the browser and on the server, without the AI model, weather data or a network. It is word rules plus a small scorer of word fragments ([emergency.ts](../src/shared/emergency.ts)). It is used on the agents page and the report form; search boxes use the word rules alone. **It can miss a call, and this is not a measure of real emergencies:** every message was made up.
 
-Three sets were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
+Four sets were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
 
 | Set, first run | Detector | Calls caught | Plainly stated calls | False alarms among other messages | F1 |
 |---|---|---|---|---|---|
@@ -86,9 +86,10 @@ Three sets were written and sealed by separate AI assistants that saw no code. N
 | A, 240 | word rules only | 65 of 130 (50%) | 55 of 80 | 9 of 110 | 0.64 |
 | B, 240 | before this work | 33 of 130 (25%) | 27 of 75 | 14 of 110 | 0.37 |
 | B, 240 | with the scorer | 124 of 130 (95%) | 73 of 75 | 18 of 110 | 0.91 |
-| **C, 300** | **released** | **162 of 165 (98%)** | **101 of 102** | **29 of 135 (21%)** | **0.91** |
+| C, 300 | released | 162 of 165 (98%) | 101 of 102 | 29 of 135 (21%) | 0.91 |
+| **D, 200** | **released, unchanged** | **107 of 110 (97%)** | **32 of 32** | **24 of 90 (27%)** | **0.89** |
 
-A and then B were used to improve the detector after their first run, so only C describes the released one.
+A and then B were used to improve the detector after their first run, so only C and D describe the released one. D was written and first run on 28 December 2026 with no change to the detector. It missed a woman starting labour during a river flood, a message about suicide in mixed Tamil and English, and a pack of dogs cornering a child. More than one in four ordinary messages raised the warning.
 
 | Set C by language | Calls caught | False alarms |
 |---|---|---|

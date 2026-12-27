@@ -4560,4 +4560,38 @@ export default {
   'Free places not reported': 'காலி இடங்கள் தெரிவிக்கப்படவில்லை',
   'Place: {0}. The source is not answering; this is the saved forecast of {1}.':
     'இடம்: {0}. தரவு மூலம் பதிலளிக்கவில்லை; இது {1} அன்று சேமித்த முன்னறிவிப்பு.',
+  'Rain and flood': 'மழை மற்றும் வெள்ளம்',
+  'Wind and cyclone': 'காற்று மற்றும் புயல்',
+  Fire: 'தீ',
+  'Air quality': 'காற்றுத் தரம்',
+  'If it does not answer': 'பதில் வராவிட்டால்',
+  'Only sources in use are listed by hazard.': 'பயன்பாட்டில் உள்ள மூலங்கள் மட்டுமே பேரிடர் வகைப்படி காட்டப்படுகின்றன.',
+  'Your browser asks Open-Meteo itself. A saved copy stands in for at most 6 hours.':
+    'உங்கள் உலாவி Open-Meteo-வை நேரடியாகக் கேட்கும். சேமித்த நகல் அதிகபட்சம் 6 மணி நேரம் பயன்படும்.',
+  'No other source. The chance of rain, heat and thunder is left out.':
+    'வேறு மூலம் இல்லை. மழை, வெப்பம், இடி வாய்ப்புகள் காட்டப்படாது.',
+  'No other source. The check waits.': 'வேறு மூலம் இல்லை. சரிபார்ப்பு காத்திருக்கும்.',
+  'No other source. The forecast stays pending.': 'வேறு மூலம் இல்லை. முன்னறிவிப்பு நிலுவையில் இருக்கும்.',
+  'No other source. The drought and forest fire figures are left out.':
+    'வேறு மூலம் இல்லை. வறட்சி, காட்டுத்தீ எண்கள் காட்டப்படாது.',
+  'A saved copy for at most 6 hours, then nothing.': 'சேமித்த நகல் அதிகபட்சம் 6 மணி நேரம்; பின்னர் எதுவும் இல்லை.',
+  'A saved copy for at most 2 days, then nothing.': 'சேமித்த நகல் அதிகபட்சம் 2 நாட்கள்; பின்னர் எதுவும் இல்லை.',
+  'A saved copy for at most 12 hours, then nothing.': 'சேமித்த நகல் அதிகபட்சம் 12 மணி நேரம்; பின்னர் எதுவும் இல்லை.',
+  'A saved copy for at most 1 day, then nothing.': 'சேமித்த நகல் அதிகபட்சம் 1 நாள்; பின்னர் எதுவும் இல்லை.',
+  'No other source. The satellite picture is left out.': 'வேறு மூலம் இல்லை. செயற்கைக்கோள் படம் காட்டப்படாது.',
+  'No government dataset has been imported and verified, so no verified records exist. The open sources listed under Source health are used live and are not imported. This is a gap, not an all-clear.':
+    'அரசுத் தரவுத்தொகுப்பு எதுவும் இறக்குமதி செய்து சரிபார்க்கப்படவில்லை; எனவே சரிபார்க்கப்பட்ட பதிவுகள் இல்லை. Source health-இல் உள்ள திறந்த மூலங்கள் நேரடியாகப் பயன்படுத்தப்படுகின்றன; அவை இறக்குமதி செய்யப்படுவதில்லை. இது ஒரு இடைவெளி; எல்லாம் பாதுகாப்பு என்று பொருள் அல்ல.',
+  'Rain mark only, not a prediction': 'மழை அளவு மட்டுமே; கணிப்பு அல்ல',
+  'A fixed rain amount that has never been tested against local events.':
+    'உள்ளூர் நிகழ்வுகளுடன் ஒருபோதும் சோதிக்கப்படாத ஒரு நிலையான மழை அளவு.',
+  'Strongest gust of a world weather model, not checked against local measurements. Follow IMD warnings.':
+    'உலக வானிலை மாதிரியின் மிக வலுவான காற்று வீச்சு; உள்ளூர் அளவீடுகளுடன் சரிபார்க்கப்படவில்லை. IMD எச்சரிக்கைகளைப் பின்பற்றுங்கள்.',
+  'For places above 500 m the rain expected in 3 days is shown. It does not predict a landslide: no dated landslide list is held, so nothing could be tested.':
+    '500 மீட்டருக்கு மேலுள்ள இடங்களுக்கு 3 நாட்களில் எதிர்பார்க்கப்படும் மழை காட்டப்படுகிறது. இது நிலச்சரிவைக் கணிப்பதில்லை: தேதியுடன் கூடிய நிலச்சரிவுப் பட்டியல் இல்லாததால் எதையும் சோதிக்க முடியவில்லை.',
+  'Strong winds': 'பலத்த காற்று',
+  'Measured gusts by place and time': 'இடம், நேரம் வாரியாக அளந்த காற்று வீச்சுகள்',
+  'No measured wind records held.': 'அளந்த காற்றுப் பதிவுகள் இல்லை.',
+  rule: 'விதி',
+  'Each day the forecasts for the next days are stored and compared by themselves when measurements are published. Nothing is removed, misses included. A rain forecast saved after its rain day had begun is not counted in the rain score.':
+    'ஒவ்வொரு நாளும் அடுத்த நாட்களுக்கான முன்னறிவிப்புகள் சேமிக்கப்பட்டு, அளவீடுகள் வெளியானதும் தானாக ஒப்பிடப்படுகின்றன. தவறியவை உட்பட எதுவும் நீக்கப்படுவதில்லை. மழை நாள் தொடங்கிய பிறகு சேமிக்கப்பட்ட மழை முன்னறிவிப்பு மழை மதிப்பெண்ணில் சேர்க்கப்படாது.',
 } as Record<string, string>;

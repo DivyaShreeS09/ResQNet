@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Crosshair, Layers, Maximize2, Minimize2, Navigation, Ruler } from 'lucide-react';
 import { nice, t, useLang, when } from '../../lib/i18n';
 import L from 'leaflet';
-import { api, apiBlobUrl } from '../../lib/api';
+import { api, apiBlobUrl, ApiError } from '../../lib/api';
 import {
   addLocalLayers,
   EDGE,
@@ -242,8 +242,9 @@ export default function MapPanel() {
           setLocal(true);
         }
       },
-      () => {
-        if (map.current === m)
+      e => {
+        // Only when the server answered that it has no layers. A lost connection must not send the viewed area elsewhere.
+        if (map.current === m && e instanceof ApiError && e.status > 0)
           L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '© OpenStreetMap contributors',
