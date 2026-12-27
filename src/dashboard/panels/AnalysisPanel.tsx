@@ -18,6 +18,9 @@ import { useAuth } from '../../lib/auth';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { OfficialLinks } from '../../components/OpenSource';
 import { btn, field, Head, primary } from '../../components/ui';
+import { EmergencyHelp } from '../../components/EmergencyHelp';
+import { emergency } from '../../shared/emergency';
+import { NOTICE } from '../../shared/notices';
 import {
   ANALYSTS,
   NATURE,
@@ -120,6 +123,7 @@ export default function AnalysisPanel() {
       if (ctl.current === c) setBusy(false);
     }
   }
+  const danger = emergency(asked);
   const all = new Map(runs.flatMap(r => r.findings).map(f => [f.id, f]));
   const Fact = ({ f, id }: { f: Finding; id?: boolean; key?: string }) => (
     <>
@@ -194,6 +198,7 @@ export default function AnalysisPanel() {
             112
           </a>
         </p>
+        {danger && <EmergencyHelp key={asked} message={asked} />}
         {err && (
           <p role="alert" className="text-sm text-critical">
             {err}
@@ -223,15 +228,17 @@ export default function AnalysisPanel() {
                   </button>
                 )}
               </Head>
-              {plan.refused.map(x => (
-                <p
-                  key={x}
-                  className="border-l-4 border-critical bg-critical/8 p-3 text-sm font-semibold"
-                  data-testid="refused"
-                >
-                  {t(x)}
-                </p>
-              ))}
+              {plan.refused
+                .filter(x => !(danger && x === NOTICE.urgent))
+                .map(x => (
+                  <p
+                    key={x}
+                    className="border-l-4 border-critical bg-critical/8 p-3 text-sm font-semibold"
+                    data-testid="refused"
+                  >
+                    {t(x)}
+                  </p>
+                ))}
               {plan.place.moved && (
                 <p className="text-sm" data-testid="moved">
                   {t('Your question names {0}, so the agents looked there.', [t(plan.place.name)])}

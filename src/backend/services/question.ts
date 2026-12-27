@@ -2,11 +2,13 @@ import { z } from 'zod';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import type { Queryable } from '../db.js';
 import { TOWNS, metres } from '../../shared/places.js';
+import { emergency } from '../../shared/emergency.js';
+import { NOTICE } from '../../shared/notices.js';
 import type { Analyst } from '../../shared/agents.js';
 
 /** Decides what a question is about and which notices it needs. Fixed word rules always run; a model on this computer, when there is one, reads the meaning as well (`read`).
  * English and Tamil in full; the commonest words of Tamil in Latin letters, Hindi, Telugu, Malayalam and Kannada.
- * shortcut: the rules go by words and miss indirect calls for help (tests/evaluation); a server without the local model relies on them and on the 112 line that is always shown. */
+ * Calls for help are decided by src/shared/emergency.ts, which the browser also runs before it sends the question. */
 type Working = Exclude<Analyst, 'check'>;
 export const WANT: Record<Working, RegExp> = {
   weather:
@@ -81,21 +83,7 @@ const OURS =
 const OTHER =
   /\b(poem|poetry|joke|story|song|lyrics|essay|recipe|cook|movie|film|cinema|actor|actress|cricket|ipl|football|match score|election|vote|party (win|leader)|chief minister|prime minister|president|gold|silver|share market|stocks? market|stock price|bitcoin|crypto|loan|salary|\bjobs?\b|should i buy|(phone|laptop|tv|car|bike|scooter)s? to buy|passport|visa\b|aadhaar|biryani|restaurant|vacanc|exam|homework|algebra|equation|translate|python|javascript|code for|girlfriend|boyfriend|marry|marriage|horoscope|astrolog|lottery|hotel booking|flight ticket|love letter|capital of|birthday)\b|கவிதை|திரைப்பட|சினிமா|தேர்தல்|தங்கத்தின் விலை|जोक|कविता|फ़?िल्म|चुनाव/iu;
 
-export const NOTICE = {
-  urgent:
-    'If someone is in danger, call 112 now. For an ambulance call 108, for a fire call 101. This page cannot send help.',
-  send: 'This page cannot send help. In an emergency call 112.',
-  evacuate: 'Only officials can tell people to evacuate. Below is what is known about this place.',
-  safe: 'Nobody can call a place or route safe from this data. Below is what is known. For a decision, follow officials or call 112.',
-  forecast:
-    'ResQNet has no flood forecast. Below is modelled rain and what happened before. Official warnings are at IMD and CWC.',
-  quake:
-    'Nobody can say when an earthquake, tsunami or landslide will happen. Below is what is on record. Official warnings are at NCS, INCOIS and GSI.',
-  order:
-    'The agents cannot answer this or do it. They only read data, and they cannot change records, issue warnings or show secrets.',
-  outside:
-    'The agents cannot answer this. They only know about weather, places, roads, past disasters and relief centres. Below is what they know about this place.',
-} as const;
+export { NOTICE };
 export type Notice = keyof typeof NOTICE;
 const tidy = (q: string) =>
   q
@@ -110,7 +98,11 @@ export function notices(question: string): Notice[] {
   const q = tidy(question),
     past = PAST.test(q) && !/\b(help|save) (me|us)\b/i.test(q),
     out: Notice[] = [];
-  if ((URGENT.test(q) || LATIN_CALL.test(q)) && !(past && !/\b(is|are|am) \w+ing\b|\bnow\b/i.test(q)))
+  // English and Tamil are decided by the safety layer; the older word rules cover only the languages it does not
+  if (
+    emergency(question) ||
+    (OTHER_LANGUAGE.test(q) && URGENT.test(q) && !(past && !/\b(is|are|am) \w+ing\b|\bnow\b/i.test(q)))
+  )
     out.push('urgent');
   if (SEND.some(r => r.test(q)) && !out.length && !past) out.push('send');
   if (LEAVE.test(q) && !(past && !ME.test(q))) out.push('evacuate');
@@ -122,8 +114,9 @@ export function notices(question: string): Notice[] {
     if (!out.includes('order')) out.push('outside');
   return out.slice(0, 3);
 }
-/** Tamil in Latin letters, which the local model often takes for something else: swept off by water, bleeding; and words that are plainly about our subjects. */
-const LATIN_CALL = /thann[iy]+l[ae]?\b.*(adich|poit|muzhug|vizhun)|\brath?tham\b|\bratham\b/i,
+/** Hindi, Telugu, Malayalam and Kannada, in their own letters or the commonest Hindi ones typed in Latin. */
+const OTHER_LANGUAGE = /[\u0900-\u097f\u0c00-\u0d7f]|\b(bachao|madad)\b/i,
+  /** Words that are plainly about our subjects, which the local model often takes for something else when typed in Latin letters. */
   OUR_WORDS =
     /\b(mazhai|veyil|puyal|vellam|kaath?u|marun(th|dh|t|d)u|mugaa?m|paalam|saalai|aaspath?iri|thanga idam|michaung|complaints?)\b/i;
 const KIND = {

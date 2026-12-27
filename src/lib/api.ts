@@ -87,12 +87,20 @@ async function ask<T>(path: string, opts: Opts): Promise<T> {
       tr('Could not reach the ResQNet server. Check your connection.'),
     );
   }
-  let json: any = null;
+  let json: any = null,
+    cut = false;
   try {
     json = await res.json();
   } catch {
-    /* non-JSON body */
+    // a non-JSON body is fine for errors; a JSON answer that broke off must not be read as empty data
+    cut = res.ok && Boolean(res.headers.get('content-type')?.includes('json'));
   }
+  if (cut)
+    throw new ApiError(
+      0,
+      'network_unreachable',
+      tr('Could not reach the ResQNet server. Check your connection.'),
+    );
   if (!res.ok) {
     if (res.status === 401 && headers.Authorization) onAuthExpired();
     const e = json?.error ?? (json?.reason && { message: json.reason });

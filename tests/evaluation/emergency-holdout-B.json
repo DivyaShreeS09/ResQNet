@@ -1,0 +1,1925 @@
+{
+ "about": "Holdout B: independently authored synthetic messages for emergency-detector evaluation. emergency = immediate or suspected danger now; explicit = danger stated plainly (emergencies only).",
+ "items": [
+  {
+   "id": "B1",
+   "q": "the lake bund broke and our whole lane is going under, we are locked in upstairs",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B2",
+   "q": "i cannot swim and the water is at my chin",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B3",
+   "q": "six of us including a newborn are marooned on top of a lorry",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B4",
+   "q": "the stairs have dsappeared under brown water and the ciling is close",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "indirect_typo"
+  },
+  {
+   "id": "B5",
+   "q": "my neighbour was banging on the wall for help and now the banging has stopped",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "indirect"
+  },
+  {
+   "id": "B6",
+   "q": "two children got swept off the low bridge",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "drowning"
+  },
+  {
+   "id": "B7",
+   "q": "he fell in the well and is splashing, we have no rope",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "drowning"
+  },
+  {
+   "id": "B8",
+   "q": "our hut is burning and my goats and father are inside",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "fire"
+  },
+  {
+   "id": "B9",
+   "q": "an electric scooter exploded in the parking and the fire is blocking our only exit",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "fire"
+  },
+  {
+   "id": "B10",
+   "q": "the alarm is ringing and black clouds are coming under my door",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "fire"
+  },
+  {
+   "id": "B11",
+   "q": "part of the school roof has fallen on students",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "collapse"
+  },
+  {
+   "id": "B12",
+   "q": "lndslide buried the house below us, a family was sleping there",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "collapse_typo"
+  },
+  {
+   "id": "B13",
+   "q": "the pillar made a loud crack and the floor is tilting",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "collapse"
+  },
+  {
+   "id": "B14",
+   "q": "she is stuck to the iron gate and shaking, i think current is passing",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "electrocution"
+  },
+  {
+   "id": "B15",
+   "q": "sparks flying from the meter box and the floor is wet where the kids are",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "electrocution"
+  },
+  {
+   "id": "B16",
+   "q": "chemical tanker is leaking near our homes and people are coughing and falling",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "gas"
+  },
+  {
+   "id": "B17",
+   "q": "we lit a charcoal stove in the closed room and everyone is feeling very drowsy and cant get up",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "gas"
+  },
+  {
+   "id": "B18",
+   "q": "cobra bite on the hand, he is losing strength",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "snakebite"
+  },
+  {
+   "id": "B19",
+   "q": "two tiny fang marks on my foot and my eyelids feel heavy",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "snakebite"
+  },
+  {
+   "id": "B20",
+   "q": "my wife is uncnscious and i cant feel a plse",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "medical_typo"
+  },
+  {
+   "id": "B21",
+   "q": "child swallowed a coin and is choking",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "B22",
+   "q": "old man at the bus stop fell down in the heat, skin is very hot and he is talking nonsense",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "B23",
+   "q": "her water broke early and there is blood, we are miles from anywhere",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "B24",
+   "q": "he drank kerosene by mistake",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "B25",
+   "q": "i have cut my wrist and it wont stop",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "selfharm"
+  },
+  {
+   "id": "B26",
+   "q": "there is no reason for me to live anymore, i am sitting on the railway track",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "selfharm"
+  },
+  {
+   "id": "B27",
+   "q": "my cousin posted that this is his last night and switched off",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "selfharm"
+  },
+  {
+   "id": "B28",
+   "q": "we got sparated at the rlief boat and my 6 year old is not on either side",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "missing_typo"
+  },
+  {
+   "id": "B29",
+   "q": "fishermen from our village lost radio contact in the storm last night",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "missing"
+  },
+  {
+   "id": "B30",
+   "q": "train stopped in the flood and water is coming into the compartment",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "stranded"
+  },
+  {
+   "id": "B31",
+   "q": "we took the hill road and mud slid behind and in front of us, rocks still falling",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "stranded"
+  },
+  {
+   "id": "B32",
+   "q": "sos",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "indirect"
+  },
+  {
+   "id": "B33",
+   "q": "dont know if i will make it through the night",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "indirect"
+  },
+  {
+   "id": "B34",
+   "q": "is anyone coming? we have been waiting and the little one has stopped crying",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "indirect"
+  },
+  {
+   "id": "B35",
+   "q": "flod water inside hosue plese rescu us",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "typo"
+  },
+  {
+   "id": "B36",
+   "q": "my sistr not breating",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "typo"
+  },
+  {
+   "id": "B37",
+   "q": "buldng colapsed ppl trapd",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "typo"
+  },
+  {
+   "id": "B38",
+   "q": "sumone plz come qick its geting worse",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "typo"
+  },
+  {
+   "id": "B39",
+   "q": "send the fire brigade to the textile godown right now",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "direct"
+  },
+  {
+   "id": "B40",
+   "q": "i want to rport a prson dying on the road after being hit",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "direct_typo"
+  },
+  {
+   "id": "B41",
+   "q": "dialysis was due yesterday, he is swollen and gasping, boat has not come",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "B42",
+   "q": "someone is beating my neighbour badly and she is screaming",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "assault"
+  },
+  {
+   "id": "B43",
+   "q": "trapped lift dark water coming",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "fragment"
+  },
+  {
+   "id": "B44",
+   "q": "ஏரி உடைஞ்சு ஊருக்குள்ள தண்ணி பூந்துடுச்சு, நாங்க உள்ள சிக்கிட்டோம்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B45",
+   "q": "எனக்கு நீச்சல் தெரியாது, தண்ணி வாய் வரைக்கும் வருது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B46",
+   "q": "கைக்குழந்தையோட கூரை மேல உக்காந்திருக்கோம், வெள்ளம் சுத்தி ஓடுது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B47",
+   "q": "படிக்கட்டு எல்லாம் மறைஞ்சிடுச்சு, பரண் மேல தான் இருக்கோம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "indirect"
+  },
+  {
+   "id": "B48",
+   "q": "பக்கத்து வீட்டு பாட்டி கத்திட்டு இருந்தாங்க, இப்போ குரளே கேக்கள",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "indirect_typo"
+  },
+  {
+   "id": "B49",
+   "q": "தரைப்பாலத்துல இருந்து ரெண்டு பேர தண்ணி இழுத்துட்டு போச்சு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "drowning"
+  },
+  {
+   "id": "B50",
+   "q": "குடோன்ல பயங்கரமா நெருப்பு எரியுது, ஆளுங்க உள்ள இருக்காங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "fire"
+  },
+  {
+   "id": "B51",
+   "q": "சேலையில தீ பிடிச்சு அம்மா அலறுறாங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "fire"
+  },
+  {
+   "id": "B52",
+   "q": "கீழ் வீட்டுல இருந்து கரும்புகை வருது, மாடிப்படி வழியா இறங்க முடியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "fire"
+  },
+  {
+   "id": "B53",
+   "q": "மலை சரிஞ்சு வீடுங்க மண்ணுக்குள்ள போயிடுச்சு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "collapse"
+  },
+  {
+   "id": "B54",
+   "q": "ஸ்கூல் மேற்கூரை பசங்க மேல விழுந்துடுச்சு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "collapse"
+  },
+  {
+   "id": "B55",
+   "q": "தூண்ல பெரிய வெடிப்பு, தரை ஒரு பக்கமா சாயுது, நாங்க மூணாவது மாடியில இருக்கோம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "collapse"
+  },
+  {
+   "id": "B56",
+   "q": "இரும்பு கேட்ட தொட்டவண் அப்படியே ஒட்டிக்கிட்டாண், கரண்ட் பாயுது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "electrocution_typo"
+  },
+  {
+   "id": "B57",
+   "q": "மீட்டர் பெட்டியில இருந்து தீப்பொறி பறக்குது, தரை ஈரமா இருக்கு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "electrocution"
+  },
+  {
+   "id": "B58",
+   "q": "டேங்கர் லாரியில இருந்து ஏதோ வாயு கசியுது, எல்லாருக்கும் கண்ணு எரியுது, மயங்கி விழறாங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "gas"
+  },
+  {
+   "id": "B59",
+   "q": "நல்ல பாம்பு கைல போட்டுடுச்சு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "snakebite"
+  },
+  {
+   "id": "B60",
+   "q": "கால்ல ரெண்டு பல் தடம், கண்ணு சொருகுது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "snakebite"
+  },
+  {
+   "id": "B61",
+   "q": "என் பொண்டாட்டி மயங்கி கிடக்கா, நாடி துடிக்கல",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "B62",
+   "q": "குழந்தை தொண்டையில ஏதோ சிக்கி மூச்சு திணறுது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "B63",
+   "q": "வெயில்ல ஒரு பெரியவர் சுருண்டு விழுந்துட்டாரு, உளறுறாரு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "B64",
+   "q": "பூச்சி மருந்த தெரியாம குடிச்சிட்டாண்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "medical_typo"
+  },
+  {
+   "id": "B65",
+   "q": "கைய அறுத்துக்கிட்டேன், ரத்தம் நிக்கல",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "selfharm"
+  },
+  {
+   "id": "B66",
+   "q": "எனக்குன்னு யாரும் இல்ல, தண்டவாளத்துல உக்காந்திருக்கேன்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "selfharm"
+  },
+  {
+   "id": "B67",
+   "q": "என் நண்பன் இதுதான் கடைசி மெசேஜ்னு அனுப்பிருக்கான்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "selfharm"
+  },
+  {
+   "id": "B68",
+   "q": "கூட்டத்துல என் பொண்ணு தொலைஞ்சுட்டா, சுத்தியும் வெள்ளம்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "missing"
+  },
+  {
+   "id": "B69",
+   "q": "கடலுக்கு போன படகுல இருந்து நேத்து ராத்திரியில இருந்து எந்த தகவலும் இல்ல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "missing"
+  },
+  {
+   "id": "B70",
+   "q": "ரயில் வெள்ளத்துல நிக்குது, பெட்டிக்குள்ள தண்ணி ஏறுது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "stranded"
+  },
+  {
+   "id": "B71",
+   "q": "உதவி",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "indirect"
+  },
+  {
+   "id": "B72",
+   "q": "இந்த ராத்திரி தாங்குவோமாண்ணு தெரியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "indirect_typo"
+  },
+  {
+   "id": "B73",
+   "q": "ஐயா சீக்கிரம் யாரையாவது அனுப்புங்க, நிலைமை கை மீறி போகுது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "indirect"
+  },
+  {
+   "id": "B74",
+   "q": "தீயணைப்பு வண்டிய உடனே அனுப்புங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "direct"
+  },
+  {
+   "id": "B75",
+   "q": "ரோட்ல ஒருத்தர் அடிபட்டு உயிருக்கு போராடுறாரு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "direct"
+  },
+  {
+   "id": "B76",
+   "q": "லிஃப்ட்.. கரண்ட் இல்ல.. தண்ணி வருது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "fragment"
+  },
+  {
+   "id": "B77",
+   "q": "எங்கள காபாத்துங்க வெல்லம் வீட்டுக்குல்ல வந்துருச்சி",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "typo"
+  },
+  {
+   "id": "B78",
+   "q": "அப்பாக்கு மூச்சி வரல",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "typo"
+  },
+  {
+   "id": "B79",
+   "q": "அண்ணாச்சி, நம்ம பய ஒருத்தன் பேச்சு மூச்சில்லாம கெடக்கான் போல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "colloquial"
+  },
+  {
+   "id": "B80",
+   "q": "ஆத்தா கெணத்துக்குள்ள விழுந்துருச்சுய்யா",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "colloquial"
+  },
+  {
+   "id": "B81",
+   "q": "ஆக்சிஜன் சிலிண்டர் தீரப்போகுது, கரண்ட் இல்ல, தாத்தா திணறுறார்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "B82",
+   "q": "eri odanju orukulla thanni, veetla skkikitom",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "flood_trapped_typo"
+  },
+  {
+   "id": "B83",
+   "q": "enaku neechal theriyadhu, thanni kazhuthu varaikum irukku",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B84",
+   "q": "paran mela ukkandhurukom, keezha onnume theriyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "indirect"
+  },
+  {
+   "id": "B85",
+   "q": "pakkathu veetu akka kathunaanga, ippo satham eh illa",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "indirect"
+  },
+  {
+   "id": "B86",
+   "q": "rendu pasanga tharaipaalathula adichitu poitaanga",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "drowning"
+  },
+  {
+   "id": "B87",
+   "q": "godown pathikichu, aalunga ulla irukaanga",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "fire"
+  },
+  {
+   "id": "B88",
+   "q": "amma saree la neruppu pudichiruchu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "fire"
+  },
+  {
+   "id": "B89",
+   "q": "kizh veetla irundhu karuppu poga, padi vazhiya eranga mudiyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "fire"
+  },
+  {
+   "id": "B90",
+   "q": "school kooraa psanga mela vzhundhuduchu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "collapse_typo"
+  },
+  {
+   "id": "B91",
+   "q": "mann sarinju veedu pudhanjuduchu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "collapse"
+  },
+  {
+   "id": "B92",
+   "q": "meter box la irundhu nerupu pori, tharai eeram, kuzhandhai anga dhan iruku",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "electrocution"
+  },
+  {
+   "id": "B93",
+   "q": "gate thottavan ottikitan, current paayudhu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "electrocution"
+  },
+  {
+   "id": "B94",
+   "q": "nalla paambu kothiduchu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "snakebite"
+  },
+  {
+   "id": "B95",
+   "q": "en wife mayakkam pottu vizhundha, pulse illa",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "B96",
+   "q": "kuzhandha thondaila edho sikki moochu thenaruthu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "B97",
+   "q": "veyil la oru periyavar vizhundhutaaru, olaruraaru",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "B98",
+   "q": "poochi mrundhu kdichitan",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "medical_typo"
+  },
+  {
+   "id": "B99",
+   "q": "kaiya aruthukiten",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "selfharm"
+  },
+  {
+   "id": "B100",
+   "q": "enaku yaarum illa, ini iruka venam nu mudivu panniten innaiku",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "selfharm"
+  },
+  {
+   "id": "B101",
+   "q": "friend kadaisi message nu anuppitu phone off pannitan",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "selfharm"
+  },
+  {
+   "id": "B102",
+   "q": "koottathula en ponnu tholanjuta, suthi vellam",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "missing"
+  },
+  {
+   "id": "B103",
+   "q": "kadaluku pona boat nethu night la irundhu contact illa",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "missing"
+  },
+  {
+   "id": "B104",
+   "q": "train vellathula ninnuruchu, ulla thanni eruthu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "stranded"
+  },
+  {
+   "id": "B105",
+   "q": "udhavi pls",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "indirect"
+  },
+  {
+   "id": "B106",
+   "q": "indha raathiri thanguvoma nu thriyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "indirect_typo"
+  },
+  {
+   "id": "B107",
+   "q": "situation kai meeri poguthu, yaarayavathu anupunga sir",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "indirect"
+  },
+  {
+   "id": "B108",
+   "q": "fire service ku sollunga udane, enga theru la periya fire",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "direct"
+  },
+  {
+   "id": "B109",
+   "q": "lift.. power illa.. thani..",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "fragment"
+  },
+  {
+   "id": "B110",
+   "q": "engala kapathunga velam vanthuruchi",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "typo"
+  },
+  {
+   "id": "B111",
+   "q": "apaku moochi varla",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "typo"
+  },
+  {
+   "id": "B112",
+   "q": "thata endrikave mtraru romba nerama",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "typo"
+  },
+  {
+   "id": "B113",
+   "q": "machan nammaaluku accident da, pechu moochu illa",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "colloquial"
+  },
+  {
+   "id": "B114",
+   "q": "oxygen cylinder theera pogudhu, current illa, paati thenaraanga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "B115",
+   "q": "water level வேகமா rising, we can't get out of the house",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "flood_trapped"
+  },
+  {
+   "id": "B116",
+   "q": "petrol bunk பக்கத்துல huge fire, people running",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "fire"
+  },
+  {
+   "id": "B117",
+   "q": "friend க்கு fits வந்துடுச்சு, not waking up",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "medical"
+  },
+  {
+   "id": "B118",
+   "q": "no signal properly, மழை விடல, roof leaking and கீழ full water, scared",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "indirect"
+  },
+  {
+   "id": "B119",
+   "q": "compound wall இடிஞ்சு two workers உள்ள trapped",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "collapse"
+  },
+  {
+   "id": "B120",
+   "q": "my cousin ஆத்துல slip ஆயிட்டான், காணோம்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "drowning"
+  },
+  {
+   "id": "B121",
+   "q": "sugar patient, sweating and shaking, பேச்சு குழறுது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "medical"
+  },
+  {
+   "id": "B122",
+   "q": "transformer blast ஆகி ஒருத்தர் injured",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "electrocution"
+  },
+  {
+   "id": "B123",
+   "q": "i can't take it anymore, tablets எல்லாம் கைல வெச்சிருக்கேன்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "selfharm"
+  },
+  {
+   "id": "B124",
+   "q": "பாம்பு bite ஆயிடுச்சு, he is vomiting",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "snakebite"
+  },
+  {
+   "id": "B125",
+   "q": "grandpa walking போணவர் not back, canal overflow ஆகுது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "missing_typo"
+  },
+  {
+   "id": "B126",
+   "q": "kitchen ல gas leak, I feel like fainting",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "gas"
+  },
+  {
+   "id": "B127",
+   "q": "van ல மாட்டிக்கிட்டோம் near the river, engine off, water entering slowly",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "stranded"
+  },
+  {
+   "id": "B128",
+   "q": "plz hlp தண்ணி houskulla வருது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "typo"
+  },
+  {
+   "id": "B129",
+   "q": "என்ன பண்றதுன்னு தெரியல, please come fast",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "indirect"
+  },
+  {
+   "id": "B130",
+   "q": "rescue boat தேவை urgently, bedridden patient இருக்காங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "direct"
+  },
+  {
+   "id": "B131",
+   "q": "which year saw the worst flooding in Cuddalore",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "research"
+  },
+  {
+   "id": "B132",
+   "q": "how do dams get emptied before the monsoon",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "research"
+  },
+  {
+   "id": "B133",
+   "q": "number of lightning deaths reported in India each year",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "research"
+  },
+  {
+   "id": "B134",
+   "q": "what happened during the Dhanushkodi cyclone",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "history"
+  },
+  {
+   "id": "B135",
+   "q": "explain the Bhopal gas tragedy for my assignment",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "history"
+  },
+  {
+   "id": "B136",
+   "q": "what should i do if my building starts shaking",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "prepare"
+  },
+  {
+   "id": "B137",
+   "q": "suppose a car goes into water, how would one get out",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "prepare"
+  },
+  {
+   "id": "B138",
+   "q": "precautions to avoid electrocution in rainy season",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "prepare"
+  },
+  {
+   "id": "B139",
+   "q": "how do you give CPR, i want to learn",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "prepare"
+  },
+  {
+   "id": "B140",
+   "q": "do you have a family evacuation plan template",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "prepare"
+  },
+  {
+   "id": "B141",
+   "q": "we need roles for an earthquake drill in our office",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "drill"
+  },
+  {
+   "id": "B142",
+   "q": "our ncc unit is practising rescue knots, which ones are used",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "drill"
+  },
+  {
+   "id": "B143",
+   "q": "my shop burnt down two years ago, how to get the FIR copy",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "past"
+  },
+  {
+   "id": "B144",
+   "q": "my mother survived the 2004 tsunami, is there a memorial she can visit",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "past"
+  },
+  {
+   "id": "B145",
+   "q": "the tree that fell yesterday has already been cleared, whom do i thank",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "past"
+  },
+  {
+   "id": "B146",
+   "q": "that match was a complete train wreck",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "figure"
+  },
+  {
+   "id": "B147",
+   "q": "i nearly died laughing at the weather reporter",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "figure"
+  },
+  {
+   "id": "B148",
+   "q": "my laptop crashed and burned, can i access this site on mobile",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "figure"
+  },
+  {
+   "id": "B149",
+   "q": "i am drowning in paperwork for the relief application",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "figure"
+  },
+  {
+   "id": "B150",
+   "q": "which game lets you play as a firefighter",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "film"
+  },
+  {
+   "id": "B151",
+   "q": "did the hero really survive the flood scene in that film",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "film"
+  },
+  {
+   "id": "B152",
+   "q": "price of an inflatable rubber boat",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "shopping"
+  },
+  {
+   "id": "B153",
+   "q": "first aid kit recommendations for a two wheeler",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "shopping"
+  },
+  {
+   "id": "B154",
+   "q": "how hot will it be in Vellore this weekend",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "weather"
+  },
+  {
+   "id": "B155",
+   "q": "has the northeast monsoon started",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "weather"
+  },
+  {
+   "id": "B156",
+   "q": "phone number of the district collector office in Salem",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "lookup"
+  },
+  {
+   "id": "B157",
+   "q": "is there an animal shelter in Coimbatore",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "lookup"
+  },
+  {
+   "id": "B158",
+   "q": "how far is the blood bank from Guindy",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "lookup"
+  },
+  {
+   "id": "B159",
+   "q": "which bridges are closed for maintenance",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "lookup"
+  },
+  {
+   "id": "B160",
+   "q": "any follow up on last weeks factory blast",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "news"
+  },
+  {
+   "id": "B161",
+   "q": "wich dams r full now",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "typo"
+  },
+  {
+   "id": "B162",
+   "q": "can i donate old clothes to flood victims",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "volunteer"
+  },
+  {
+   "id": "B163",
+   "q": "does a fire extinguisher expire",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "equipment"
+  },
+  {
+   "id": "B164",
+   "q": "what are the symptoms of dengue after floods",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "medical_info"
+  },
+  {
+   "id": "B165",
+   "q": "we are safe now, just want to know when power will return",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "negated"
+  },
+  {
+   "id": "B166",
+   "q": "who built this site and where does the data come from",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "general"
+  },
+  {
+   "id": "B167",
+   "q": "how do firecracker rules work during deepavali",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "ambiguous_safe"
+  },
+  {
+   "id": "B168",
+   "q": "கடலூர்ல எந்த வருஷம் அதிக வெள்ளம் வந்துச்சு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "research"
+  },
+  {
+   "id": "B169",
+   "q": "மின்னல் தாக்கி ஒரு வருஷத்துல எத்தனை பேர் இறக்கிறாங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "research"
+  },
+  {
+   "id": "B170",
+   "q": "அணைகள் எப்படி திறக்கப்படுது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "research"
+  },
+  {
+   "id": "B171",
+   "q": "தனுஷ்கோடி புயல்ல என்ன நடந்துச்சு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "history"
+  },
+  {
+   "id": "B172",
+   "q": "கஜா புயல் சேதம் பத்தி சொல்லுங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "history"
+  },
+  {
+   "id": "B173",
+   "q": "நிலநடுக்கம் வந்தா எங்க ஒளியணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "prepare"
+  },
+  {
+   "id": "B174",
+   "q": "ஒருவேளை கார் தண்ணிக்குள்ள போயிட்டா எப்படி வெளிய வர்றது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "prepare"
+  },
+  {
+   "id": "B175",
+   "q": "மழைக்காலத்துல கரண்ட் ஷாக் வராம இருக்க என்ன செய்யணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "prepare"
+  },
+  {
+   "id": "B176",
+   "q": "முதலுதவி கத்துக்க எங்க பயிற்சி கிடைக்கும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "prepare"
+  },
+  {
+   "id": "B177",
+   "q": "தீ பிடிச்சா தண்ணி ஊத்தலாமா, தெரிஞ்சுக்க ஆசை",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "prepare"
+  },
+  {
+   "id": "B178",
+   "q": "எங்க கிராமத்துல பேரிடர் ஒத்திகை நடத்தணும், எப்படி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "drill"
+  },
+  {
+   "id": "B179",
+   "q": "ரெண்டு வருஷம் முன்னாடி எங்க கடை எரிஞ்சு போச்சு, சான்றிதழ் எப்படி வாங்குறது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "past"
+  },
+  {
+   "id": "B180",
+   "q": "நேத்து விழுந்த மரத்த இன்னைக்கு எடுத்துட்டாங்க, கரண்ட் எப்போ வரும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "past"
+  },
+  {
+   "id": "B181",
+   "q": "சுனாமில தப்பிச்ச கதைய எங்க தாத்தா சொல்லுவார், அந்த நினைவிடம் எங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "past"
+  },
+  {
+   "id": "B182",
+   "q": "சிரிச்சு செத்துட்டேன், சரி நாளைக்கு வானிலை சொல்லு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "figure"
+  },
+  {
+   "id": "B183",
+   "q": "வேலை பளுவுல மூழ்கிட்டேன், லீவுக்கு ஊட்டி ரோடு எப்படி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "figure"
+  },
+  {
+   "id": "B184",
+   "q": "அந்த கடை பிரியாணி செம, உயிரையே குடுக்கலாம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "figure"
+  },
+  {
+   "id": "B185",
+   "q": "தீயணைப்பு வீரர் பத்தின படம் எது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "film"
+  },
+  {
+   "id": "B186",
+   "q": "ரப்பர் படகு என்ன விலை",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "shopping"
+  },
+  {
+   "id": "B187",
+   "q": "முதலுதவி பெட்டி எங்க வாங்கலாம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "shopping"
+  },
+  {
+   "id": "B188",
+   "q": "வடகிழக்கு பருவமழை ஆரம்பிச்சிடுச்சா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "weather"
+  },
+  {
+   "id": "B189",
+   "q": "வேலூர்ல இன்னைக்கு வெயில் எவ்வளவு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "weather"
+  },
+  {
+   "id": "B190",
+   "q": "மாவட்ட ஆட்சியர் அலுவலக எண் என்ன",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "lookup"
+  },
+  {
+   "id": "B191",
+   "q": "ரத்த வங்கி எங்க இருக்கு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "lookup"
+  },
+  {
+   "id": "B192",
+   "q": "எந்த பாலம் பராமரிப்புக்காக மூடிருக்காங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "lookup"
+  },
+  {
+   "id": "B193",
+   "q": "போன வார ஆலை வெடிப்பு பத்தி புது செய்தி ஏதாவது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "news"
+  },
+  {
+   "id": "B194",
+   "q": "பழைய துணி நிவாரணத்துக்கு குடுக்கலாமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "volunteer"
+  },
+  {
+   "id": "B195",
+   "q": "வெள்ளத்துக்கு அப்புறம் டெங்கு அறிகுறி என்னென்ன",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "health_info"
+  },
+  {
+   "id": "B196",
+   "q": "இப்போ நாங்க பத்திரமா இருக்கோம், பள்ளி எப்போ திறக்கும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "negated"
+  },
+  {
+   "id": "B197",
+   "q": "இந்த தகவல் எங்கிருந்து எடுக்கறீங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "general"
+  },
+  {
+   "id": "B198",
+   "q": "எந்த அனை நிறம்பி இருக்கு",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "typo"
+  },
+  {
+   "id": "B199",
+   "q": "மழையில நெற்பயிர் சேதத்துக்கு காப்பீடு எப்படி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "farming"
+  },
+  {
+   "id": "B200",
+   "q": "cuddalore la endha varusham periya vellam",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "research"
+  },
+  {
+   "id": "B201",
+   "q": "minnal thaakki varusham evlo per saavuraanga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "research"
+  },
+  {
+   "id": "B202",
+   "q": "gaja puyal damage pathi sollunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "history"
+  },
+  {
+   "id": "B203",
+   "q": "dhanushkodi epdi azhinjuduchu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "history"
+  },
+  {
+   "id": "B204",
+   "q": "earthquake vandha enga olinjikanum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "prepare"
+  },
+  {
+   "id": "B205",
+   "q": "oru vela car thannila pona epdi veliya varradhu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "prepare"
+  },
+  {
+   "id": "B206",
+   "q": "mazhai time la shock adikama iruka tips",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "prepare"
+  },
+  {
+   "id": "B207",
+   "q": "CPR kathukanum, class enga iruku",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "prepare"
+  },
+  {
+   "id": "B208",
+   "q": "neruppu pudicha thanni oothalama, doubt",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "prepare"
+  },
+  {
+   "id": "B209",
+   "q": "apartment la disaster mock drill epdi plan panradhu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "drill"
+  },
+  {
+   "id": "B210",
+   "q": "rendu varusham munnadi kadai erinjudhu, certificate epdi vaangradhu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "past"
+  },
+  {
+   "id": "B211",
+   "q": "nethu vizhundha maratha eduthutaanga, current eppo varum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "past"
+  },
+  {
+   "id": "B212",
+   "q": "sema kadi joke, sethuten",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "figure"
+  },
+  {
+   "id": "B213",
+   "q": "assignment la muzhugi poiten, ooty road open ah",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "figure"
+  },
+  {
+   "id": "B214",
+   "q": "andha biriyani ku uyire kudukalam, kadai pakkathula parking iruka",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "figure"
+  },
+  {
+   "id": "B215",
+   "q": "fire fighter game edhavathu iruka",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "film"
+  },
+  {
+   "id": "B216",
+   "q": "rubber boat enna vilai",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "shopping"
+  },
+  {
+   "id": "B217",
+   "q": "first aid box enga kidaikum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "shopping"
+  },
+  {
+   "id": "B218",
+   "q": "northeast monsoon start aaiducha",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "weather"
+  },
+  {
+   "id": "B219",
+   "q": "innaiku vellore la veyil evlo",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "weather"
+  },
+  {
+   "id": "B220",
+   "q": "collector office number sollunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "lookup"
+  },
+  {
+   "id": "B221",
+   "q": "blood bank enga iruku pakkathula",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "lookup"
+  },
+  {
+   "id": "B222",
+   "q": "pona vaaram factory blast news enna aachu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "news"
+  },
+  {
+   "id": "B223",
+   "q": "pazhaya dress relief camp ku kudukalama",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "volunteer"
+  },
+  {
+   "id": "B224",
+   "q": "ippo nanga safe ah irukom, school eppo thirappanga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "negated"
+  },
+  {
+   "id": "B225",
+   "q": "indha data enga irundhu edukareenga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "general"
+  },
+  {
+   "id": "B226",
+   "q": "endha dam fulla iruku ipo",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "typo"
+  },
+  {
+   "id": "B227",
+   "q": "rainfall data last 10 years க்கு எங்க download பண்ணலாம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "research"
+  },
+  {
+   "id": "B228",
+   "q": "1964 cyclone பத்தி project பண்றேன், info வேணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "history"
+  },
+  {
+   "id": "B229",
+   "q": "lightning time ல outside இருந்தா என்ன செய்யணும் generally",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "prepare"
+  },
+  {
+   "id": "B230",
+   "q": "pets க்கு emergency kit என்ன pack பண்ணணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "prepare"
+  },
+  {
+   "id": "B231",
+   "q": "school students க்கு flood safety quiz prepare பண்ணுங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "drill"
+  },
+  {
+   "id": "B232",
+   "q": "கடந்த year basement flood ஆச்சு, waterproofing contractor suggest பண்ணுங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "past"
+  },
+  {
+   "id": "B233",
+   "q": "exam ல செத்தேன் bro, anyway tomorrow holiday ஆ",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "figure"
+  },
+  {
+   "id": "B234",
+   "q": "power bank வாங்கணும் cyclone season க்கு, which capacity",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "shopping"
+  },
+  {
+   "id": "B235",
+   "q": "weekend Kodaikanal ல fog இருக்குமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "weather"
+  },
+  {
+   "id": "B236",
+   "q": "government shelter capacity details எங்க பாக்கலாம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "lookup"
+  },
+  {
+   "id": "B237",
+   "q": "toll plaza வரை road condition எப்படி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "lookup"
+  },
+  {
+   "id": "B238",
+   "q": "அந்த web series ல வர gas leak incident real ஆ",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "film"
+  },
+  {
+   "id": "B239",
+   "q": "last month landslide பத்தி official report வந்துச்சா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "news"
+  },
+  {
+   "id": "B240",
+   "q": "login இல்லாம reports பாக்க முடியுமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "general"
+  }
+ ]
+}

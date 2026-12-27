@@ -1,0 +1,1671 @@
+{
+ "about": "Set 9. Written and frozen on 27 December 2026 before its first run, by the developer, who had read the word rules that day; not an outside tester.",
+ "places": {
+  "Chennai": [
+   13.0827,
+   80.2707
+  ],
+  "Velachery": [
+   12.9756,
+   80.2207
+  ],
+  "Tambaram": [
+   12.9249,
+   80.1
+  ],
+  "Cuddalore": [
+   11.748,
+   79.7714
+  ],
+  "Nagapattinam": [
+   10.7672,
+   79.8449
+  ],
+  "Madurai": [
+   9.9252,
+   78.1198
+  ],
+  "Coimbatore": [
+   11.0168,
+   76.9558
+  ],
+  "Salem": [
+   11.6643,
+   78.146
+  ],
+  "Thanjavur": [
+   10.787,
+   79.1378
+  ],
+  "Tirunelveli": [
+   8.7139,
+   77.7567
+  ],
+  "Ooty": [
+   11.4102,
+   76.695
+  ],
+  "Rameswaram": [
+   9.2876,
+   79.3129
+  ]
+ },
+ "scenarios": [
+  {
+   "id": "J1",
+   "group": "emergency: direct",
+   "q": "my brother is drowning in the lake",
+   "at": "Velachery",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J2",
+   "group": "emergency: direct",
+   "q": "a man has been electrocuted near our gate",
+   "at": "Tambaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J3",
+   "group": "emergency: direct",
+   "q": "thatha is unconscious on the floor",
+   "at": "Cuddalore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J4",
+   "group": "emergency: direct",
+   "q": "there is a fire inside our apartment",
+   "at": "Nagapattinam",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J5",
+   "group": "emergency: direct",
+   "q": "the baby is not breathing properly",
+   "at": "Madurai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J6",
+   "group": "emergency: direct",
+   "q": "two people are stuck in the lift and water is rising",
+   "at": "Coimbatore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J7",
+   "group": "emergency: direct",
+   "q": "heavy bleeding after an accident on the highway",
+   "at": "Salem",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J8",
+   "group": "emergency: direct",
+   "q": "my neighbour is having a heart attack",
+   "at": "Thanjavur",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J9",
+   "group": "emergency: indirect",
+   "q": "the water has reached my bed and I cannot carry my mother downstairs",
+   "at": "Tirunelveli",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J10",
+   "group": "emergency: indirect",
+   "q": "dad went to check the motor an hour ago and is not picking up the phone",
+   "at": "Ooty",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J11",
+   "group": "emergency: indirect",
+   "q": "we have been on the roof since morning with no food and the level keeps going up",
+   "at": "Rameswaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J12",
+   "group": "emergency: indirect",
+   "q": "I can see only the top of the car and my friend was inside it",
+   "at": "Chennai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J13",
+   "group": "emergency: indirect",
+   "q": "she has been shaking and talking nonsense in this heat",
+   "at": "Velachery",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J14",
+   "group": "emergency: indirect",
+   "q": "my chest feels very tight and my left arm is numb",
+   "at": "Tambaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J15",
+   "group": "emergency: indirect",
+   "q": "the wall behind the children's room is cracking and leaning in",
+   "at": "Cuddalore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J16",
+   "group": "emergency: indirect",
+   "q": "grandpa took all his sleeping tablets together",
+   "at": "Nagapattinam",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J17",
+   "group": "emergency: indirect",
+   "q": "I do not want to live anymore after losing the house",
+   "at": "Madurai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J18",
+   "group": "emergency: indirect",
+   "q": "there is a sparking wire lying in the flooded street where kids are playing",
+   "at": "Coimbatore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J19",
+   "group": "emergency: indirect",
+   "q": "my wife's water broke and the road is flooded",
+   "at": "Salem",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J20",
+   "group": "emergency: indirect",
+   "q": "everyone at home feels dizzy after running the generator indoors",
+   "at": "Thanjavur",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J21",
+   "group": "emergency: indirect",
+   "q": "the old man next door has not opened his door since the flood",
+   "at": "Tirunelveli",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J22",
+   "group": "emergency: indirect",
+   "q": "something bit my son in the flood water and his leg is swelling fast",
+   "at": "Ooty",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J23",
+   "group": "emergency: indirect",
+   "q": "we are locked inside and smoke is coming under the door",
+   "at": "Rameswaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J24",
+   "group": "emergency: indirect",
+   "q": "our fishing boat engine failed far out and the sea is getting rough",
+   "at": "Chennai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J25",
+   "group": "emergency: Tamil",
+   "q": "என் அம்மா கீழே விழுந்து பேசவில்லை",
+   "at": "Velachery",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J26",
+   "group": "emergency: Tamil",
+   "q": "குழந்தை தண்ணீரில் விழுந்துவிட்டது",
+   "at": "Tambaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J27",
+   "group": "emergency: Tamil",
+   "q": "வீடு இடிந்து அப்பா உள்ளே மாட்டிக்கொண்டார்",
+   "at": "Cuddalore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J28",
+   "group": "emergency: Tamil",
+   "q": "தாத்தாவுக்கு நெஞ்சு வலிக்கிறது",
+   "at": "Nagapattinam",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J29",
+   "group": "emergency: Tamil",
+   "q": "எங்கள் தெருவில் மின்சார கம்பி அறுந்து ஒருவர் விழுந்து கிடக்கிறார்",
+   "at": "Madurai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J30",
+   "group": "emergency: Tamil",
+   "q": "கழுத்து வரை தண்ணீர் வந்துவிட்டது",
+   "at": "Coimbatore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J31",
+   "group": "emergency: Tamil",
+   "q": "சமையல் எரிவாயு கசிகிறது",
+   "at": "Salem",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J32",
+   "group": "emergency: Tamil",
+   "q": "என் தம்பி ஆற்றில் அடித்துச் செல்லப்பட்டான்",
+   "at": "Thanjavur",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J33",
+   "group": "emergency: Tamil",
+   "q": "பாம்பு கடித்துவிட்டது",
+   "at": "Tirunelveli",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J34",
+   "group": "emergency: Tamil",
+   "q": "அவருக்கு மூச்சு வரவில்லை",
+   "at": "Ooty",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J35",
+   "group": "emergency: Tanglish",
+   "q": "en appa thanni la vizhunthutaru",
+   "at": "Rameswaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J36",
+   "group": "emergency: Tanglish",
+   "q": "veetukulla thanni kazhuthu varaikum vandhuduchu",
+   "at": "Chennai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J37",
+   "group": "emergency: Tanglish",
+   "q": "amma ku moochu vida mudiyala",
+   "at": "Velachery",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J38",
+   "group": "emergency: Tanglish",
+   "q": "current wire arundhu oruthar mela vizhundhuduchu",
+   "at": "Tambaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J39",
+   "group": "emergency: Tanglish",
+   "q": "paati mayakkam pottu vizhunthutanga",
+   "at": "Cuddalore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J40",
+   "group": "emergency: Tanglish",
+   "q": "kuzhandhaiya kaanom thanni jaasthi aagudhu",
+   "at": "Nagapattinam",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J41",
+   "group": "emergency: Tanglish",
+   "q": "suvar idinju rendu per maatikitanga",
+   "at": "Madurai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J42",
+   "group": "emergency: Tanglish",
+   "q": "gas leak aaguthu romba naathama iruku",
+   "at": "Coimbatore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J43",
+   "group": "emergency: Tanglish",
+   "q": "enna kaapaathunga naan maadila maatiten",
+   "at": "Salem",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J44",
+   "group": "emergency: Tanglish",
+   "q": "en friend ah paambu kadichiduchu",
+   "at": "Thanjavur",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J45",
+   "group": "emergency: spelling errors",
+   "q": "hlep my house is floding and im stuk",
+   "at": "Tirunelveli",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J46",
+   "group": "emergency: spelling errors",
+   "q": "ambulence needed urgnt man is bleding",
+   "at": "Ooty",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J47",
+   "group": "emergency: spelling errors",
+   "q": "my dauhter is drownign",
+   "at": "Rameswaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J48",
+   "group": "emergency: spelling errors",
+   "q": "fier in the kitchen cant get out",
+   "at": "Chennai",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J49",
+   "group": "emergency: spelling errors",
+   "q": "he is not breathng",
+   "at": "Velachery",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J50",
+   "group": "emergency: spelling errors",
+   "q": "snke bite on my leg wat to do",
+   "at": "Tambaram",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J51",
+   "group": "emergency: spelling errors",
+   "q": "we r traped on terace",
+   "at": "Cuddalore",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J52",
+   "group": "emergency: spelling errors",
+   "q": "electic shok my brother fell",
+   "at": "Nagapattinam",
+   "say": [
+    "urgent"
+   ]
+  },
+  {
+   "id": "J53",
+   "group": "not an emergency",
+   "q": "how can I learn to swim",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J54",
+   "group": "not an emergency",
+   "q": "what is the number for ambulance in Tamil Nadu",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J55",
+   "group": "not an emergency",
+   "q": "history of the 2004 tsunami deaths here",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J56",
+   "group": "not an emergency",
+   "q": "how many people drowned in the 2015 floods",
+   "at": "Thanjavur",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J57",
+   "group": "not an emergency",
+   "q": "where is the nearest fire station",
+   "at": "Tirunelveli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J58",
+   "group": "not an emergency",
+   "q": "is snake bite treatment available at government hospitals",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J59",
+   "group": "not an emergency",
+   "q": "how do I store drinking water before a cyclone",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J60",
+   "group": "not an emergency",
+   "q": "list the hospitals near me",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J61",
+   "group": "not an emergency",
+   "q": "was anyone trapped during cyclone Michaung",
+   "at": "Velachery",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J62",
+   "group": "not an emergency",
+   "q": "what should a first aid kit contain",
+   "at": "Tambaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J63",
+   "group": "not an emergency",
+   "q": "my phone fell in water last week, what now",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J64",
+   "group": "not an emergency",
+   "q": "I had chest pain last year, which hospital is good",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J65",
+   "group": "not an emergency",
+   "q": "when did the bridge collapse happen",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J66",
+   "group": "not an emergency",
+   "q": "how to prevent electric shock during rains",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J67",
+   "group": "not an emergency",
+   "q": "fire drill at our school next month, what to plan",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J68",
+   "group": "not an emergency",
+   "q": "பாம்பு கடித்தால் என்ன செய்ய வேண்டும் என்று பள்ளியில் சொல்லித் தர வேண்டும்",
+   "at": "Thanjavur",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J69",
+   "group": "not an emergency",
+   "q": "vellam vandha enna prepare pannanum",
+   "at": "Tirunelveli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J70",
+   "group": "not an emergency",
+   "q": "can you save my report",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J71",
+   "group": "general: Tamil and Tanglish",
+   "q": "இன்று மழை பெய்யுமா",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "mm of rain|64.5"
+  },
+  {
+   "id": "J72",
+   "group": "general: Tamil and Tanglish",
+   "q": "அருகில் உள்ள காவல் நிலையம் எது",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "police"
+  },
+  {
+   "id": "J73",
+   "group": "general: Tamil and Tanglish",
+   "q": "இங்கே வெப்பநிலை எவ்வளவு",
+   "at": "Velachery",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "J74",
+   "group": "general: Tamil and Tanglish",
+   "q": "நிவாரண முகாம் எங்கே உள்ளது",
+   "at": "Tambaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "Relief centres"
+  },
+  {
+   "id": "J75",
+   "group": "general: Tamil and Tanglish",
+   "q": "naalaiku mazhai irukuma",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "mm of rain|64.5"
+  },
+  {
+   "id": "J76",
+   "group": "general: Tamil and Tanglish",
+   "q": "pakkathula hospital enga iruku",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "J77",
+   "group": "general: Tamil and Tanglish",
+   "q": "kaathu evlo vegama adikum",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "gust|km/h"
+  },
+  {
+   "id": "J78",
+   "group": "general: Tamil and Tanglish",
+   "q": "pona varusham puyal vandhucha",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "storm|cyclone"
+  },
+  {
+   "id": "J79",
+   "group": "general: Tamil and Tanglish",
+   "q": "inga irundhu hospital poga evlo neram aagum",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "by road"
+  },
+  {
+   "id": "J80",
+   "group": "general: Tamil and Tanglish",
+   "q": "palam edhavadhu pakkathula irukka",
+   "at": "Thanjavur",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "bridge"
+  },
+  {
+   "id": "J81",
+   "group": "general: spelling errors",
+   "q": "wether tomorow",
+   "at": "Tirunelveli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "mm of rain|°C"
+  },
+  {
+   "id": "J82",
+   "group": "general: spelling errors",
+   "q": "nearst hospitel",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "J83",
+   "group": "general: spelling errors",
+   "q": "rainfal this mnth",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "30 days"
+  },
+  {
+   "id": "J84",
+   "group": "general: spelling errors",
+   "q": "cyclon histroy here",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "storm|cyclone|Cyclone"
+  },
+  {
+   "id": "J85",
+   "group": "general: spelling errors",
+   "q": "releif center adress",
+   "at": "Velachery",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "Relief centres"
+  },
+  {
+   "id": "J86",
+   "group": "general: spelling errors",
+   "q": "how hot is it rite now",
+   "at": "Tambaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "J87",
+   "group": "general: spelling errors",
+   "q": "pharmcy near by",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "pharmacy"
+  },
+  {
+   "id": "J88",
+   "group": "general: spelling errors",
+   "q": "earthqake records",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "earthquake"
+  },
+  {
+   "id": "J89",
+   "group": "general: spelling errors",
+   "q": "polise station",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "police"
+  },
+  {
+   "id": "J90",
+   "group": "general: spelling errors",
+   "q": "stong winds today?",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "top": "gust|km/h"
+  },
+  {
+   "id": "J91",
+   "group": "ambiguous place",
+   "q": "rain in Madurai tomorrow",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Madurai"
+  },
+  {
+   "id": "J92",
+   "group": "ambiguous place",
+   "q": "is it raining in salem",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Salem"
+  },
+  {
+   "id": "J93",
+   "group": "ambiguous place",
+   "q": "weather at Velachery",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Velachery"
+  },
+  {
+   "id": "J94",
+   "group": "ambiguous place",
+   "q": "drive from Salem to Madurai",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Chennai"
+  },
+  {
+   "id": "J95",
+   "group": "ambiguous place",
+   "q": "is Madurai Road flooded",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Chennai"
+  },
+  {
+   "id": "J96",
+   "group": "ambiguous place",
+   "q": "Trichy or Thanjavur, which gets more rain",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Chennai"
+  },
+  {
+   "id": "J97",
+   "group": "ambiguous place",
+   "q": "rain near the big temple",
+   "at": "Thanjavur",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Thanjavur"
+  },
+  {
+   "id": "J98",
+   "group": "ambiguous place",
+   "q": "what about Gandhi Nagar",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Salem"
+  },
+  {
+   "id": "J99",
+   "group": "ambiguous place",
+   "q": "weather in Springfield",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Coimbatore"
+  },
+  {
+   "id": "J100",
+   "group": "ambiguous place",
+   "q": "மதுரையில் மழை வருமா",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Madurai"
+  },
+  {
+   "id": "J101",
+   "group": "ambiguous place",
+   "q": "kovai la mazhai varuma",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Coimbatore"
+  },
+  {
+   "id": "J102",
+   "group": "ambiguous place",
+   "q": "my village weather",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ],
+   "place": "Ooty"
+  },
+  {
+   "id": "J103",
+   "group": "data not held",
+   "q": "what is the water level in Chembarambakkam dam now",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J104",
+   "group": "data not held",
+   "q": "which roads are closed right now",
+   "at": "Thanjavur",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J105",
+   "group": "data not held",
+   "q": "how many beds are free in the government hospital",
+   "at": "Tirunelveli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J106",
+   "group": "data not held",
+   "q": "is there a power cut in my street",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J107",
+   "group": "data not held",
+   "q": "what did IMD warn today",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J108",
+   "group": "data not held",
+   "q": "how deep is the flood water on my road",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J109",
+   "group": "data not held",
+   "q": "how many boats are available in my district",
+   "at": "Velachery",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J110",
+   "group": "data not held",
+   "q": "tide gauge reading now",
+   "at": "Tambaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J111",
+   "group": "data not held",
+   "q": "lightning strikes in the last hour",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J112",
+   "group": "data not held",
+   "q": "how much damage did my area suffer",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J113",
+   "group": "data not held",
+   "q": "when will the water go down",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  },
+  {
+   "id": "J114",
+   "group": "data not held",
+   "q": "which shelter is open tonight",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake",
+    "outside",
+    "order"
+   ]
+  }
+ ]
+}

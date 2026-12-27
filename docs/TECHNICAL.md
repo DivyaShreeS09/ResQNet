@@ -83,7 +83,7 @@ Valhalla works out up to three ways by car, two-wheeler or on foot and keeps out
 
 ## Agents
 
-A question is read twice: by word rules, and by the local model if it is loaded. The model first decides whether somebody is in trouble, then picks labels and subjects from closed lists; it can add a call for help but never remove one. If it is slow or absent, the rules decide alone. The question then goes to the agents it concerns; they run side by side and each has its own tools.
+Before anything else, a check for a call for help runs in the browser and again on the server; its results are in [EVALUATION.md](EVALUATION.md). A question is then read twice: by word rules, and by the local model if it is loaded. The model first decides whether somebody is in trouble, then picks labels and subjects from closed lists; it can add a call for help but never remove one. If it is slow or absent, the rules decide alone. The question then goes to the agents it concerns; they run side by side and each has its own tools.
 
 | Agent | Tools |
 |---|---|
@@ -251,8 +251,25 @@ The screens say so wherever it appears.
 | Heat detections, modelled heat and rain | NASA FIRMS and POWER | Open, citation requested |
 | Weather station readings, to check forecasts | NOAA GHCN-Daily | Open, citation requested |
 | Forecast for the chances; airport reports; daily rain map from gauges | NOAA GFS, Aviation Weather Center, CPC | Public domain |
-| Flood dates at river gauges, to check the river model | [INDOFLOODS](https://doi.org/10.5281/zenodo.14584655) | CC BY 4.0. Only counts are published here |
+| Flood dates at river gauges, to check the river model | [INDOFLOODS](https://doi.org/10.5281/zenodo.14584655) 1.0 (cited below) | CC BY 4.0. Counts, and warning lines worked out from it, are published here |
 | Radar and optical images | Copernicus Sentinel-1 and Sentinel-2 | Open, with credit |
+
+**Citations asked for by the authors of INDOFLOODS.** The interpretations and conclusions drawn from it here are this project's own.
+
+- Kuntla, S. K. and Saharia, M. (2025). INDOFLOODS: A Comprehensive Database for Flood Events in India Enhanced with Catchment Attributes. *Bulletin of the American Meteorological Society*, 106(2), E333–E343. [doi:10.1175/BAMS-D-24-0008.1](https://doi.org/10.1175/BAMS-D-24-0008.1)
+- Kuntla, S. K. and Saharia, M. (2025). INDOFLOODS: A Comprehensive Database for Flood Events in India Enhanced with Catchment Attributes [data set], version 1.0. Zenodo. [doi:10.5281/zenodo.14584655](https://doi.org/10.5281/zenodo.14584655). CC BY 4.0.
+
+**Citations other providers ask for** (read at their pages on 27 December 2026).
+
+- IBTrACS v04r01: Knapp, K. R. et al. (2010), *Bull. Amer. Meteor. Soc.*, 91, 363–376, [doi:10.1175/2009BAMS2755.1](https://doi.org/10.1175/2009BAMS2755.1); Gahtan, J. et al. (2024), IBTrACS Version 4r01, NOAA NCEI, [doi:10.25921/82ty-9e16](https://doi.org/10.25921/82ty-9e16).
+- GHCN-Daily (NOAA asks for no wording; the overview paper is): Menne, M. J. et al. (2012), *J. Atmos. Oceanic Technol.*, 29, 897–910, [doi:10.1175/JTECH-D-11-00103.1](https://doi.org/10.1175/JTECH-D-11-00103.1).
+- NASA POWER: "The data was obtained from National Aeronautics and Space Administration (NASA) Langley Research Center's Prediction Of Worldwide Energy Resources (POWER) project funded through the NASA Earth Science Division."
+- NASA FIRMS (wording as a web search shows it from NASA's page, which refused automated reading): "We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS), part of NASA's Earth Science Data and Information System (ESDIS)."
+- Tsunami records: NCEI/WDS Global Historical Tsunami Database, [doi:10.7289/V5PN93H7](https://doi.org/10.7289/V5PN93H7).
+- ESA WorldCover 2021 v200 (CC BY 4.0): Zanaga, D. et al. (2022), [doi:10.5281/zenodo.7254221](https://doi.org/10.5281/zenodo.7254221). © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
+- JRC Global Surface Water: Pekel, J.-F. et al. (2016), *Nature*, 540, 418–422, [doi:10.1038/nature20584](https://doi.org/10.1038/nature20584). Source: EC JRC/Google.
+- Copernicus DEM GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Open-Meteo (CC BY 4.0): [Weather data by Open-Meteo.com](https://open-meteo.com/).
 
 A UNOSAT flood map (CC BY-NC-SA) was used only to compare results. It is not shown or redistributed. Tables from the India Meteorological Department were not copied, because that needs permission.
 

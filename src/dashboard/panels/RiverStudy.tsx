@@ -46,6 +46,17 @@ export default function RiverStudy() {
             ))}
           </div>
           <SourceNote r={s.value} />
+          <p className="text-xs text-text-muted">
+            {t('Flood dates used to test this model: INDOFLOODS 1.0, CC BY 4.0.')}{' '}
+            <a
+              className="underline"
+              href="https://doi.org/10.1175/BAMS-D-24-0008.1"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Kuntla &amp; Saharia (2025), BAMS 106(2) E333–E343
+            </a>
+          </p>
         </>
       )}
     </section>

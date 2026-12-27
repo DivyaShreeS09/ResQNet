@@ -5,6 +5,8 @@ import { nice, t, useLang } from '../lib/i18n';
 import type { PlaceHit } from '../shared/places';
 import { placeState, setPlace, type Spot } from './Place';
 import { go } from '../lib/router';
+import { EmergencyHelp } from './EmergencyHelp';
+import { emergencyInSearch } from '../shared/emergency';
 
 type Hit = { label: string; kind: string; to: string; place?: Spot };
 /** Finds pages, incidents the person may read, and any mapped place in Tamil Nadu, in English or Tamil. */
@@ -95,6 +97,7 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
       />
       {open && w.length > 1 && (
         <div className="absolute inset-x-0 top-11 z-[1200] border border-op-border bg-surface p-1.5 shadow-xl">
+          {emergencyInSearch(q) && <EmergencyHelp message={q} />}
           {hits.length ? (
             <ul>
               {hits.map((h, i) => (

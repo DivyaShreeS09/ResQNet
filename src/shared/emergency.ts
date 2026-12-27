@@ -1,0 +1,259 @@
+/** Says whether a typed message may be a call for help. Pure and offline: it runs in the browser before any request and again on the server, with no model and no data.
+ * Word rules catch the plain cases and a small fragment scorer the rest. It can still miss a call and can flag a message that is not one.
+ * shortcut: rules and a scorer fitted to messages the developer wrote (docs/EVALUATION.md); refit if labelled real messages ever exist. */
+import model from './emergency-model.json';
+import { features, SIZE, sound } from './emergency-features.js';
+
+/** Words people mistype when frightened. A word one slip away from these is read as it. */
+const DANGER_WORDS = [
+  'help',
+  'drowning',
+  'drowned',
+  'flood',
+  'flooding',
+  'flooded',
+  'trapped',
+  'stuck',
+  'stranded',
+  'bleeding',
+  'breathing',
+  'breathe',
+  'unconscious',
+  'ambulance',
+  'electric',
+  'shock',
+  'electrocuted',
+  'snake',
+  'bitten',
+  'collapsed',
+  'collapse',
+  'fire',
+  'burning',
+  'smoke',
+  'injured',
+  'fainted',
+  'daughter',
+  'terrace',
+  'emergency',
+  'attack',
+  'poison',
+  'swept',
+  'missing',
+  'rescue',
+  'urgent',
+  'water',
+  'rising',
+  'please',
+  'children',
+  'mother',
+  'father',
+  'brother',
+  'sister',
+  'drown',
+];
+/** Real words one slip from the list, left as they are. */
+const REAL = new Set(
+  (
+    'held hell heap kelp yelp helm suck tuck stock stick struck wrapped tripped dropped trained trailed tapped ' +
+    'crowning drawing browning flooring floor blood breeding bleaching blending burying turning buying burring ' +
+    'site kite bike bit bite hire five fine tire sire fir far fare for snack shake stake shack sock shoe show shot ' +
+    'smoky smoked later waiter wafer pleas pleased rescued risen raising arising rinsing mouth bother other further ' +
+    'gather rather fatter faster electron elect attach attic stack mussing massing kissing hissing dawn down drawn ' +
+    'crown frown brown grown blown flown own fired fires firm fore fibre first dire wire tired'
+  ).split(' '),
+);
+/** One insertion, deletion or swap; longer words may also have one wrong letter, very long ones two edits. */
+function near(a: string, b: string) {
+  const max = b.length >= 9 ? 2 : 1;
+  if (Math.abs(a.length - b.length) > max) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) d[0]![j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const sub = a[i - 1] === b[j - 1] ? 0 : b.length > 5 ? 1 : 2;
+      let v = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + sub);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, d[i - 2]![j - 2]! + 1);
+      d[i]![j] = v;
+    }
+  return d[a.length]![b.length]! <= max;
+}
+const SHORT: Record<string, string> = {
+  plz: 'please',
+  pls: 'please',
+  r: 'are',
+  u: 'you',
+  ur: 'your',
+  hlp: 'help',
+  sos: 'sos',
+};
+const spell = (word: string) => {
+  const w = word.replace(/(.)\1{2,}/g, '$1$1');
+  if (SHORT[w]) return SHORT[w];
+  if (w.length < 3 || DANGER_WORDS.includes(w) || REAL.has(w)) return w;
+  return DANGER_WORDS.find(t => (w.length > 3 || t.length === 4) && w[0] === t[0] && near(w, t)) ?? w;
+};
+/** The scorer's weights, fitted by scripts/science/emergency/train.mts. */
+const WEIGHTS: Record<string, number> = model;
+/** Above this a message counts as a call; chosen for recall in cross-validation. Talk about danger in general needs more. */
+const CALL = -1,
+  CALL_IN_TALK = 1;
+export function score(message: string) {
+  const x = features(message);
+  return (
+    ((WEIGHTS[SIZE] ?? 0) + x.reduce((z, k) => z + (WEIGHTS[k] ?? 0), 0) / Math.sqrt(x.length || 1)) / 100
+  );
+}
+const any = (list: string[]) => new RegExp(list.join('|'), 'iu');
+/** English that is enough alone. */
+const EN = any([
+  String.raw`\bsos\b|\bmayday\b|emergency!|\bhelp (me|us)\b(?! (to )?(find|with|know|understand|choose|plan|prepare))|\b(somebody|someone|anybody|anyone) (please )?help\b|\bplease help\b(?! (me )?(find|with|know|understand|choose|plan|prepare))|\bneed (urgent |immediate )?help\b(?! (finding|with|to (find|know|choose|plan)))|\bsave (me|us|him|her|them|my)\b(?! (report|file|draft|answer|place|location))`,
+  String.raw`\b(is|am|are|been|someone|child|man|woman|boy|girl|he|she) (\w+ )?drowning\b|\bdrown(ing|ed)? (in|right|now)\b|\b(my|our) [\w ]{0,20}\bdrown`,
+  String.raw`\b(trapped|stranded|marooned)\b|\bstuck (in|on|under|at|inside|upstairs)\b(?![^.]{0,20}(traffic|jam|homework|level|code|app|page|screen))|\b(i'?m|i am|we are|we're) (stuck|stuk)\b(?! (on|with) (a |the |this )?(question|homework|code|level|problem))`,
+  String.raw`\bnot (breathing|waking|responding|moving)\b|\b(can ?not|cannot|can'?t|unable to) (breathe|breath|get out|come out|get down|escape|swim|move|wake (him|her|them|up)|open the (door|window))|\b(isn'?t|won'?t|doesn'?t|is not|will not|does not) (breathe|breathing|wake|waking|respond|responding|move|moving)`,
+  String.raw`\bunconscious\b|\bpassed out\b|\bfaint(ed|ing)\b|\bblacked out\b|\blost consciousness\b|\bno pulse\b|\bheart attack\b(?! (symptom|risk|sign))|\bchest (pain|feels? (\w+ )?(tight|heavy))|\bpain in (my|his|her|the|their) chest|\barm is numb|\bface (is )?droop|\bslurr`,
+  String.raw`\bbleeding\b|\bblood (is )?(everywhere|coming|pouring|gushing|not stopping)|\b(is|are|am|got|badly|seriously) (\w+ )?(injured|hurt|wounded|burnt|burned|dying)\b|\bbroken (leg|arm|bone|hip|neck|back)\b|\bhead injury\b|\bin labou?r\b|labou?r pain|giving birth|water (just )?broke|\bseizure\b|\bfits\b(?! (in|into|the|my|me|well))|\bconvuls|\bchok(ing|ed)\b`,
+  String.raw`\b(snake|scorpion) ?-?(bit|bite|bitten)\b|\bbitten\b|\b(bit|stung) (my|me|him|her|our)\b|\bswelling (fast|badly|quickly)\b`,
+  String.raw`\belectrocut|\b(got|getting|had an?) (an? )?(electric )?shock\b|\belectric shock\b|\b(live|sparking|broken|fallen) (\w+ )?(wire|cable)\b|\b(wire|cable) (is )?(sparking|fell|has fallen|down|snapped)`,
+  String.raw`\b(on fire|caught fire|catching fire)\b|\bfire (in|inside|at|near|broke out in) (the |my |our |a )?(\w+ )?(flat|house|home|building|school|shop|hostel|factory|room|kitchen|ward|market|bus|boat|street|apartment|office|hut)\b|\bfire here\b|\bsmoke (is )?(everywhere|filling|coming|under|inside|in (the|my|our))|\bgas (is )?leak|\bleaking gas\b|\bsmell(s|ing)? (of |like )?gas\b|\b(cylinder|gas) (burst|blast|explo)|\b(explosion|blast) (in|at|near)`,
+  String.raw`\b(wall|roof|ceiling|building|house|bridge|hill|mud|tree|pole) (\w+ )?(\w+ )?(is |has )?(\w+ )?(\w+'?s? ){0,3}(collaps|cav(ed|ing)|falling|fell|fallen|crack|leaning|sliding|slid|crashed|came down|coming down)|\bcollapsed\b|\bburied\b|\bunder (the )?(rubble|debris|mud)\b|\blandslide (hit|on|buried)`,
+  String.raw`\b(kill|hurt|harm|end) (myself|my ?life)\b|\bsuicid(e|al)\b(?! (prevention|rate|statistic))|\b(do not|don'?t) want to (live|be alive)\b|\bwant to die\b|\bno reason to live\b`,
+  String.raw`\b(took|taken|swallowed|drank|drunk|ate|consumed) (all |a lot of |too many |some |the )?(\w+ )?(\w+ )?(tablets|pills|poison|pesticide|insecticide|kerosene|petrol|diesel|acid|bleach|phenyl|medicines?\b(?! (today|daily|as)))|\boverdose|\bpoisoned\b`,
+  String.raw`\b(swept|washed|carried) (away|off)\b|\bfell (in|into) (the |a )?(\w+ )?(water|river|lake|canal|well|drain|sea|pond|flood|manhole|pit)|\bcaps(iz|is)|\bboat (is )?(sinking|overturn)|\bengine (has )?(failed|stopped|dead)\b.{0,40}\b(sea|out|waves|rough)`,
+  String.raw`\b(water|flood) (level )?(has |is |was )?(now |already |still )?(reached|entered|entering|came|coming|gone|come) (in|into|inside|up to|to|till|upto)? ?(my|our|the) (\w+ )?(house|home|hut|room|flat|bed|chest|neck|waist|knee|roof|terrace|first floor|window)\b|\bwater (is )?(now )?(up to|till|upto) (my|our|the) (neck|chest|waist)|\bwater (is )?rising (fast|quickly|inside|in (my|our|the) (house|home|room))`,
+]);
+/** Asking for a service, people lost or out of contact in a storm, and doubt that someone will live. */
+const MORE = any([
+  String.raw`\b(send|call|need|want|get|dispatch) (\w+ ){0,3}(fire ?(brigade|engine|service|force|men)|ambulance|police|coast ?guard|rescue( team| boat)?|helicopter)\b(?! (station|number|clearance|verification|complaint|exam|job|recruit))`,
+  String.raw`\b(fire ?(brigade|engine|service)|ambulance|police|rescue( team)?|coast ?guard) (\w+ )?(needed|required|wanted|urgently|immediately|right now)\b`,
+  String.raw`\bplease (come|hurry)( (fast|quick|quickly|soon|now))?\b|\bcome (fast|quick|quickly|soon)\b|\bplease hurry\b`,
+  String.raw`\b(fisher ?m[ae]n|fishing boat|boat|trawler|catamaran)\b.{0,60}\b(lost (\w+ )?contact|no (\w+ )?(contact|signal)|not (reachable|responding|answering|returned|back)|unreachable|missing)\b|\b(lost (\w+ )?contact|no contact)\b.{0,60}\b(fisher ?m[ae]n|boat|sea)\b`,
+  String.raw`\b(lost|missing|can'?t find|cannot find)\b.{0,40}\b(flood|storm|cyclone|water|rain|landslide|crowd|evacuat)|\b(flood|storm|cyclone|water|rain|landslide|evacuat)\w*\b.{0,60}\b(lost|missing|can'?t find|cannot find) (my|our|a|the)? ?(son|daughter|child|kid|baby|mother|father|mom|dad|amma|appa|brother|sister|wife|husband|grand\w+|friend)`,
+  String.raw`\b(don'?t|do not) (know|think) .{0,30}\b(make it|survive|last)\b|\b(won'?t|will not|not going to) (make it|survive)\b|\b(make it|survive) (through|till|until) (the )?(night|morning)\b`,
+  '(தீயணைப்பு|ஆம்புலன்ஸ்|போலீஸ்|காவல்துறை|மீட்புக் ?குழு|மீட்புப் ?படை|ஹெலிகாப்டர்).{0,30}(அனுப்பு|அனுப்புங்க|அனுப்பவும்|வாங்க|வர ?வேண்டும்|வேண்டும்|வேணும்|கூப்பிடு)',
+  '(மீனவர்|படகு).{0,50}(தொடர்பு.{0,12}(இல்ல|துண்டி|கிடைக்க)|திரும்பவில்லை|திரும்பல|காணவில்லை|காணோம்)',
+  '(வெள்ள|புயல|தண்ணி|தண்ணீர்|கூட்டத்த|நிலச்சரிவ|மழை).{0,60}(தொலைந்|தொலஞ்|காணாம|காணவில்லை|காணோம்)',
+  '(தாங்குவோமா|தாங்குவோமான்|பிழைப்போமா|பிழைக்க ?மாட்|உயிரோட இருப்போமா|உயிர் பிழைப்)',
+]);
+const MORE_TL = any(
+  [
+    '(fire|ambulance|police|rescue|coast ?guard).{0,25}(anupp|anupunga|venum|venu|vaanga|vara ?sollunga|koopid)',
+    '(meenavar|meenava|boat|padagu|vallam).{0,50}(contact (illa|ilai|kidaikala)|thodarbu illa|signal illa|thirumbi varala|thirumbala|kaanom|kanom)',
+    '(vella|puyal|thann|koott|koot|mazhai).{0,60}(tholanj|tholainj|kaanom|kanom|kaanala)|(tholanj|tholainj).{0,40}(vellam|puyal|thanni)',
+    'thaanguvoma|polaipoma|polaikka maat|uyiroda irupoma',
+  ].map(sound),
+);
+
+/** Pairs: neither half alone says much. */
+const WHO =
+  /\b(i|me|my|we|us|our|he|him|his|she|her|they|them|someone|somebody|people|person|child|children|kids?|baby|man|woman|boy|girl|son|daughter|mother|father|mom|mum|dad|amma|appa|brother|sister|wife|husband|neighbou?rs?|friend|grand\w+|thatha|paati|uncle|aunt\w*)\b/i;
+const EN_PAIRS: [RegExp, RegExp][] = [
+  [
+    WHO,
+    /\b(on|onto) (the |our )?(roof|terrace|rooftop)\b.{0,60}\b(water|flood|level|rising|since|no food|help)|\b(water|flood|level)\b.{0,60}\b(roof|terrace|rooftop)\b/i,
+  ],
+  [
+    WHO,
+    /\b(water|flood)\b.{0,50}\b(rising|keeps? (going up|rising|increasing)|going up|increasing)\b.{0,50}|\b(level|water) keeps? (going )?(up|rising)/i,
+  ],
+  [
+    WHO,
+    /\b(cannot|can not|can'?t|unable to) (carry|climb|walk|stand|swim|reach|leave|move)\b|\bno way (out|to get out)\b|\b(we are |i am )?locked (in|inside)\b/i,
+  ],
+  [
+    WHO,
+    /\b(not|hasn'?t|has not|haven'?t|didn'?t|did not) (yet )?(come (back|home)|came (back|home)|return(ed)?|picking( up)?|pick(ed)? up|answer(ed|ing)?|open(ed|ing)? (his|her|the|their) door|reachable)\b|\bis missing\b|\b(went|gone) missing\b/i,
+  ],
+  [
+    WHO,
+    /\b(fell|fallen|slipped) (down|off|from)\b.{0,60}\b(not|bleed|hurt|pain|head|stairs|roof|unable|can'?t)|\bon the (floor|ground) (and )?(not|shaking|bleeding)/i,
+  ],
+  [
+    WHO,
+    /\b(dizzy|shaking|vomiting|talking nonsense|confused|turning blue|foaming)\b.{0,60}\b(generator|smoke|gas|fumes|heat|water|after|everyone)|\b(generator|fumes|heat)\b.{0,40}\b(dizzy|shaking|vomiting|nonsense|faint)|\beveryone\b.{0,30}\b(dizzy|vomiting|sick|fainting)/i,
+  ],
+  [/\beveryone\b/i, /\b(feels? )?(dizzy|vomiting|fainting)\b/i],
+  [WHO, /\b(only|just) (see )?the top of the (car|bus|van|auto|house|hut)\b/i],
+];
+/** Tamil stems; endings vary, so parts are enough. */
+const TA = any([
+  'காப்பாற்ற|காப்பாத்து|உதவி ?(வேண்டும்|செய்|பண்ண|தேவை)|உதவுங்க|அவசரம்',
+  'சிக்கி|சிக்கிக்|சிக்கியுள்|சிக்குண்|மாட்டிக்|மாட்டிட்|மாட்டியுள்',
+  'மூழ்கு|மூழ்கி|நீரில் விழு|தண்ணீரில் விழு|ஆற்றில் (விழு|அடித்து)|அடித்துச் ?செல்|இழுத்துச் ?செல்|அடிச்சிட்டு',
+  'மூச்சு.{0,12}(விட|வர|இல்ல|திண|முடிய)|பேசவில்லை|பேசல|அசைவில்லை|எழுந்திருக்கவில்லை|கண் ?திறக்க(வில்லை|ல)|மயக்க|மயங்கி|நினைவு.{0,6}(இல்ல|இழந்)',
+  '(நெஞ்சு|மார்பு).{0,10}(வலி|அடைப்ப|இறுக்க)|மாரடைப்பு|வலிப்பு (வந்த|வருகிற)|பிரசவ',
+  'இரத்தம்|ரத்தம்|இரத்தப்போக்கு|ரத்தப்போக்கு|காயம் (ஏற்பட்ட|அடைந்த|பட்ட)|அடிபட்ட|(கால்|கை).{0,6}(உடைந்த|முறிந்த)',
+  '(பாம்பு|தேள்).{0,14}(கடித்த|கடிச்ச|கொட்டி)',
+  'மின்சாரம் (தாக்|பாய்ந்)|(ஷாக்|கரண்ட்).{0,8}(அடித்த|அடிச்ச|பட்ட)|(மின்|கரண்ட்).{0,8}(கம்பி|ஒயர்|வயர்).{0,20}(அறுந்|விழுந்)',
+  'தீப்பிடி|தீ ?ப(ற்றி|ிடி)|எரிகிறது|எரியுது|பற்றி எரி|புகை.{0,14}(வருகிற|வருது|நிரம்ப|சூழ்)|(வாயு|கேஸ்|எரிவாயு|சிலிண்டர்).{0,10}(கசி|லீக்|வெடி)',
+  '(சுவர்|கூரை|வீடு|கட்டிடம்|மரம்|மண்).{0,16}(இடிந்து|சரிந்து|விழுந்து|விரிசல்|சாய்ந்து)|இடிபாடு',
+  '(தண்ணீர்|தண்ணி|நீர்|வெள்ளம்).{0,30}(கழுத்து|மார்பு|இடுப்பு|கட்டில்|வீட்டுக்குள்|வீட்டிற்குள்|உள்ளே|புகுந்|நுழைந்)|(கழுத்து|மார்பு|இடுப்பு).{0,16}(தண்ணீர்|தண்ணி|நீர்|வெள்ளம்)|(வீட்டுக்குள்|வீட்டில்|வீட்டிற்குள்).{0,16}(தண்ணீர்|தண்ணி|வெள்ளம்)',
+  '(மாடி|கூரை).{0,30}(தண்ணீர்|வெள்ளம்|உயர்|ஏறு|சாப்பாடு)|(தண்ணீர்|வெள்ளம்).{0,30}(ஏறிக்|ஏறுது|ஏறுகிறது|உயர்ந்து கொண்டே)',
+  'காணவில்லை|காணோம்|காணல|(திரும்பி|வீட்டுக்கு).{0,8}வரவில்லை|(போன்|ஃபோன்).{0,10}எடுக்கவில்லை',
+  'தற்கொலை|சாக (வேண்டும்|போகிற|நினைக்)|வாழ (விருப்பம்|பிடிக்க).{0,6}(இல்லை|வில்லை)|(விஷம்|மாத்திரை).{0,16}(குடித்|சாப்பிட்|விழுங்)',
+]);
+/** Tamil in Latin letters, written as it is said; compared by sound. */
+const TL = any(
+  [
+    'kaapaat|kapaat|kaapat|kaappaat|uthavi (venum|pannunga|seiyunga)|udhavi|help pannunga|help panunga',
+    'maatik|maati ?kit|maattik|sikik|sikki|matikit',
+    'muzhug|muzhgi|thann?i ?(la|le|yil) (vizhu|vilu|adich|poit|muzhg)|aathu ?(la|le) (vizhu|adich)|adichitu|adichutu|izhuthu(tu)? po',
+    'moochu.{0,14}(vida|vara|illa|mudiya|thinar)|pesala|pesa maat|asaiyala|ezhundhirikala|ezhunthirikkala|mayakk?am|mayangi',
+    '(nenju|nenjil|maar).{0,10}vali|valippu|prasava|delivery vali',
+    'ratham|rattham|adi ?pattu|adi ?patt?uduch|(kaal|kai).{0,8}(udainj|odanj|murinj)',
+    '(paambu|pambu|snake|thel).{0,16}(kadich|kadich|kotti)',
+    '(current|karant).{0,12}(shock|adich|pattu)|(current|karant)? ?(wire|kambi).{0,20}(arund|arunth|vizhu|vilu)|shock adich',
+    'thee ?pidi|theepid|pathikit|erinj|eriyud|eriyuth|eriyithu|poga(i)? (varuth|varud|soozh)|gas.{0,10}(leak|kasi)|cylinder.{0,10}(vedi|burst|leak)',
+    '(suvar|sevuru|koorai|veedu|veed|maram|mann|building).{0,16}(idinj|idinth|sarinj|vizhunth|vizhundh|virisal|saanj)',
+    'thann?i.{0,30}(kazhuth|kaluth|iduppu|nenju|kattil|veetu ?kulla|veettukulla|ulla va|pugunth|pukunth)|(veetu|veettu) ?(kulla|la|le).{0,16}(thann?i|vellam)|thann?i.{0,16}(yeri|eri|jaasthi aag)',
+    'kaanom|kanom|kaanala|kanala|thirumbi varala|veetuku varala|phone edukala',
+    'sethudalam|saaganum|sagalam|tharkolai|vaazha pudikala|(visham|maathirai|tablet).{0,16}(kudich|saapt|saapit|muzhung|potu)',
+    'vizhunth|vizhundh|vilunth|vizhuntu',
+  ].map(sound),
+);
+/** A message that asks about danger in general, plans for it or tells of it afterwards. */
+const INFO = any([
+  String.raw`^\s*(how (to|do|can|should|many|much|often|did)\b|what (should|to|is|are|was|were|causes|do)\b|why\b|when (did|was)\b|which\b|is there (a |an )?(school|training|book|app|course)|history|tell me about|is [\w ]{0,40}(treatment|available)\b|explain|list\b|where (can i (buy|learn)|is the nearest (fire station|police|shop)))`,
+  String.raw`\b(what (should|to|would|do) (i|we|you)? ?do (if|when|in case)|in case of|precautions?|prevent|prepare(dness)?|awareness|training|drill|course|essay|project|research|study|statistics|history|movie|film|story|song|game|dream(t|ed)?|poem|quiz|exam|lesson|buy|price|shop(ping)?)\b`,
+  String.raw`\b(last (week|month|year|time)|years? ago|months? ago|back in (19|20)\d\d|in (19|20)\d\d|during (the )?(19|20)\d\d|cyclone (gaja|ockhi|nivar|vardah|michaung|fengal|thane)|yesterday's news)\b`,
+  String.raw`\bdrowning in (paperwork|work|debt|e?mails|homework|assignments)\b|\b(laptop|phone|computer|app|game)\b.{0,15}\bcrash|\bdying (of|for) (boredom|laughter|hunger|to)\b|\b(phone|battery|laptop) (is |has )?(dead|died|drowned|fell)\b|\b(killing|killed) (me )?(at|in) (work|the game)\b`,
+  'தெரிஞ்சுக்க|தெரிந்துகொள்|என்ன முதலுதவி|நலமாக|எல்லோரும் நலம்|என்ன பண்ண|என்ன செய்ய (வேண்டும்|லாம்)|என்ன செய்வது|எப்படி|வரலாறு|எத்தனை|பயிற்சி|கட்டுரை|ஆராய்ச்சி|திரைப்பட|படத்தில்|கதை|பாடல்|கனவு|கடந்த (ஆண்டு|வருடம்|மாதம்|வாரம்)|(19|20)\\d\\d|தடுப்பது|முன்னெச்சரிக்கை|சொல்லித் ?தர|வாங்க',
+  '\\b(therinjuka\\w*|nalla irukom|enna first aid|enna (pannanum|seiyanum|panradhu|panrathu)|eppadi|epdi|varalaru|ethana|ethanai|training|padam|kadhai|kathai|paatu|kanavu|pona (varusham|varsham|maasam|vaaram)|munnecharikkai|vaanganum|vanganum|sollit? ?thara)\\b',
+]);
+/** Words that say it is happening, which outweigh the above. */
+const NOW = any([
+  String.raw`\b(help (me|us)|please (help|come|hurry)|come (fast|quick|soon)|right now|just now|urgent|hurry)\b|\bi('m| am) (\w+ )?(trapped|stuck|drowning|bleeding|injured|burning)|\bwe('re| are) (\w+ )?(trapped|stuck|drowning|stranded)|\b(is|are) (drowning|bleeding|trapped|stuck|burning|not breathing)\b`,
+  'உடனே|உடனடியாக|இப்போது.{0,30}(சிக்கி|விழுந்|எரி)|காப்பாற்ற|காப்பாத்து|உதவுங்க|அவசரம்',
+  '\\b(udane|udanadiya|seekiram|sikiram|kaapaathunga|kapathunga|avasaram)\\b',
+]);
+
+export function emergency(message: string, rulesOnly = false): boolean {
+  if (!message.trim()) return false;
+  const q = message
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
+    .replace(/[’‘`]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+  const en = q.replace(/[a-z]+/g, spell),
+    // the spelling repair is for English; Tamil said in Latin letters is matched as typed
+    hit =
+      EN.test(en) ||
+      EN.test(q) ||
+      TA.test(q) ||
+      MORE.test(en) ||
+      MORE.test(q) ||
+      MORE_TL.test(sound(q)) ||
+      TL.test(sound(q)) ||
+      EN_PAIRS.some(([a, b]) => a.test(en) && b.test(en)) ||
+      /^(help|sos|save me|emergency|காப்பாற்றுங்கள்|உதவி)\b[ !.?]*$/u.test(en);
+  const talk = INFO.test(q) && !NOW.test(q);
+  return (hit && !talk) || (!rulesOnly && score(q) > (talk ? CALL_IN_TALK : CALL));
+}
+
+/** For a search box, where most entries are names of places: only a sentence or a plain cry for help counts, by the word rules alone. */
+export const emergencyInSearch = (q: string) =>
+  (q.trim().split(/\s+/).length >= 3 ||
+    /^(help|sos|save me|காப்பாற்ற\S*|உதவி|kaapaathunga)\b/iu.test(q.trim())) &&
+  emergency(q, true);

@@ -628,6 +628,12 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 xl:ml-0">
+            <a
+              href="tel:112"
+              className="inline-flex h-10 items-center rounded bg-critical px-3 text-[13px] font-bold whitespace-nowrap text-ink"
+            >
+              SOS 112
+            </a>
             <LangButton />
             <span className="hidden sm:block">
               <ThemeSelect />

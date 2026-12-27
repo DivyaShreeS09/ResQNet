@@ -1079,7 +1079,10 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
             </span>
           </p>
           <p className="max-sm:order-last max-sm:basis-full">
-            {t('Research build. Not an official emergency service.')} <b>{t('Emergency: call 112')}</b>
+            {t('Research build. Not an official emergency service.')}{' '}
+            <a className="font-bold underline" href="tel:112">
+              {t('Emergency: call 112')}
+            </a>
           </p>
           {isStaff ? (
             <button

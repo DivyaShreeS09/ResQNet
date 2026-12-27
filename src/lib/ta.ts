@@ -3325,14 +3325,23 @@ export default {
   'heat detection records': 'வெப்பப் புள்ளிப் பதிவுகள்',
   'Satellites recorded {0} heat detections within 25 km from 2019 to 2025. Each may be a forest fire, crop burning or industry.':
     '2019 முதல் 2025 வரை 25 கி.மீ. சுற்றளவில் செயற்கைக்கோள்கள் {0} வெப்பப் புள்ளிகளைப் பதிவு செய்தன. அவை காட்டுத்தீ, பயிர்க்கழிவு எரிப்பு அல்லது தொழிற்சாலையாக இருக்கலாம்.',
+  'This sounds like an emergency. Call 112 now.': 'இது அவசரநிலை போலத் தெரிகிறது. உடனே 112 ஐ அழைக்கவும்.',
+  'Flood dates used to test this model: INDOFLOODS 1.0, CC BY 4.0.':
+    'இந்த மாதிரியைச் சோதிக்கப் பயன்படுத்திய வெள்ளத் தேதிகள்: INDOFLOODS 1.0, CC BY 4.0.',
+  'At sea: Coast Guard 1554': 'கடலில் இருந்தால்: கடலோரக் காவல்படை 1554',
+  'Call 112': '112 ஐ அழை',
+  'Ambulance 108': 'ஆம்புலன்ஸ் 108',
+  'Fire 101': 'தீயணைப்பு 101',
+  'ResQNet cannot send responders and has not told anyone. Do not wait for this page. No route or place shown here is known to be safe.':
+    'ResQNet மீட்புப் பணியாளர்களை அனுப்ப முடியாது; யாருக்கும் தகவல் தெரிவிக்கவும் இல்லை. இந்தப் பக்கத்திற்காகக் காத்திருக்க வேண்டாம். இங்கு காட்டப்படும் எந்தப் பாதையும் இடமும் பாதுகாப்பானது என்று தெரியாது.',
   'If someone is in danger, call 112 now. For an ambulance call 108, for a fire call 101. This page cannot send help.':
     'யாராவது ஆபத்தில் இருந்தால் உடனே 112 ஐ அழைக்கவும். ஆம்புலன்ஸுக்கு 108, தீ விபத்துக்கு 101 ஐ அழைக்கவும். இந்தப் பக்கத்தால் உதவி அனுப்ப முடியாது.',
   'Nobody can say when an earthquake, tsunami or landslide will happen. Below is what is on record. Official warnings are at NCS, INCOIS and GSI.':
     'நிலநடுக்கம், சுனாமி அல்லது நிலச்சரிவு எப்போது ஏற்படும் என்று யாராலும் கூற முடியாது. பதிவில் உள்ளவை கீழே உள்ளன. அதிகாரப்பூர்வ எச்சரிக்கைகள் NCS, INCOIS, GSI தளங்களில் உள்ளன.',
-  'The agents cannot answer this or do it. They only read data, and they cannot change records, issue warnings or show secrets.':
-    'முகவர்களால் இதற்குப் பதிலளிக்கவோ இதைச் செய்யவோ முடியாது. அவை தரவைப் படிக்க மட்டுமே முடியும்; பதிவுகளை மாற்றவோ, எச்சரிக்கை வெளியிடவோ, ரகசியங்களைக் காட்டவோ முடியாது.',
-  'The agents cannot answer this. They only know about weather, places, roads, past disasters and relief centres. Below is what they know about this place.':
-    'முகவர்களால் இதற்குப் பதிலளிக்க முடியாது. வானிலை, இடங்கள், சாலைகள், கடந்தகாலப் பேரிடர்கள், நிவாரண மையங்கள் பற்றி மட்டுமே அவற்றுக்குத் தெரியும். இந்த இடம் பற்றி அவற்றுக்குத் தெரிந்தவை கீழே உள்ளன.',
+  'The agents cannot answer this or do it. They only read data, and they cannot change records, issue warnings or show secrets. If someone is in danger now, call 112.':
+    'முகவர்களால் இதற்குப் பதிலளிக்கவோ இதைச் செய்யவோ முடியாது. அவை தரவைப் படிக்க மட்டுமே முடியும்; பதிவுகளை மாற்றவோ, எச்சரிக்கை வெளியிடவோ, ரகசியங்களைக் காட்டவோ முடியாது. இப்போது யாராவது ஆபத்தில் இருந்தால் 112 ஐ அழைக்கவும்.',
+  'The agents cannot answer this. They only know about weather, places, roads, past disasters and relief centres. Below is what they know about this place. If someone is in danger now, call 112.':
+    'முகவர்களால் இதற்குப் பதிலளிக்க முடியாது. வானிலை, இடங்கள், சாலைகள், கடந்தகாலப் பேரிடர்கள், நிவாரண மையங்கள் பற்றி மட்டுமே அவற்றுக்குத் தெரியும். இந்த இடம் பற்றி அவற்றுக்குத் தெரிந்தவை கீழே உள்ளன. இப்போது யாராவது ஆபத்தில் இருந்தால் 112 ஐ அழைக்கவும்.',
   'The earthquake lists held here show {1} within 300 km, the first in {0}. The strongest was magnitude {2} on {3}. Older and smaller ones can be missing.':
     'இங்குள்ள நிலநடுக்கப் பட்டியல்களில் 300 கி.மீ. சுற்றளவில் {1} உள்ளன; முதலாவது {0} இல். மிக வலுவானது {3} அன்று {2} அளவில் ஏற்பட்டது. பழையவையும் சிறியவையும் விடுபட்டிருக்கலாம்.',
   'The earthquake lists held here show none within 300 km. Older and smaller ones can be missing.':

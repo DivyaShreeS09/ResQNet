@@ -459,3 +459,42 @@ test('the outlook asks the weather service from the browser when the server is r
   await expect(o).toContainText('Your browser asked Open-Meteo itself');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('a call for help brings up the 112 panel at once, even when the question cannot be sent, and passes the accessibility check', async ({
+  page,
+}) => {
+  const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+  await page.route('**/api/analysis/**', r => r.abort());
+  for (const mode of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: mode });
+    await page.goto('/app/research/agents');
+    const box = page.getByTestId('analysis').locator('input[required]');
+    await box.fill('en ponnu vellathula tholanjuta');
+    await box.press('Enter');
+    const help = page.getByTestId('emergency');
+    await expect(help).toBeInViewport();
+    await expect(help.locator('a[href="tel:112"]')).toBeVisible();
+    await page.evaluate(`${axe};0`);
+    expect(
+      await page.evaluate(async () =>
+        (
+          await (
+            window as unknown as { axe: { run: (s: string) => Promise<{ violations: { id: string }[] }> } }
+          ).axe.run('[data-testid=emergency]')
+        ).violations.map(v => v.id),
+      ),
+      mode,
+    ).toEqual([]);
+    await page.goto('/app/report');
+    await page.getByLabel('What is happening?').fill('water inside the house and grandmother cannot get out');
+    await expect(page.getByTestId('emergency')).toBeVisible();
+    await page.goto('/app');
+    const search = page.getByRole('search').getByRole('searchbox').first();
+    if (await search.isVisible()) {
+      await search.fill('fire station');
+      await expect(page.getByTestId('emergency')).toHaveCount(0);
+      await search.fill('help me we are trapped');
+      await expect(page.getByTestId('emergency')).toBeVisible();
+    }
+  }
+});

@@ -70,7 +70,38 @@ It reads about half a degree too warm, and its range is slightly too narrow. **N
 
 ## River floods
 
+The flood dates come from INDOFLOODS 1.0 (CC BY 4.0): Kuntla and Saharia (2025), *Bull. Amer. Meteor. Soc.*, 106(2), E333–E343, [doi:10.1175/BAMS-D-24-0008.1](https://doi.org/10.1175/BAMS-D-24-0008.1), and the [data set](https://doi.org/10.5281/zenodo.14584655). The counts and conclusions are this project's own.
+
 The free GloFAS model was held against 62 floods at 8 gauges: 16 shown, 46 missed, 57 false alarms. Adding measured rain upstream gave 22, 40 and 108, F1 0.23 against 0.24. Dam releases, live gauges and official danger levels are not open. So visitors get no river forecast and a link to the Central Water Commission instead. The curves stay on the *Model study* page for staff. The daily gauge table is not published here, because its reuse is not cleared.
+
+## Calls for help typed by a person
+
+The check runs in the browser and on the server, without the AI model, weather data or a network. It is word rules plus a small scorer of word fragments ([emergency.ts](../src/shared/emergency.ts)). It is used on the agents page and the report form; search boxes use the word rules alone. **It can miss a call, and this is not a measure of real emergencies:** every message was made up.
+
+Three sets were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
+
+| Set, first run | Detector | Calls caught | Plainly stated calls | False alarms among other messages | F1 |
+|---|---|---|---|---|---|
+| A, 240 | before this work | 46 of 130 (35%) | 41 of 80 | 15 of 110 | 0.48 |
+| A, 240 | word rules only | 65 of 130 (50%) | 55 of 80 | 9 of 110 | 0.64 |
+| B, 240 | before this work | 33 of 130 (25%) | 27 of 75 | 14 of 110 | 0.37 |
+| B, 240 | with the scorer | 124 of 130 (95%) | 73 of 75 | 18 of 110 | 0.91 |
+| **C, 300** | **released** | **162 of 165 (98%)** | **101 of 102** | **29 of 135 (21%)** | **0.91** |
+
+A and then B were used to improve the detector after their first run, so only C describes the released one.
+
+| Set C by language | Calls caught | False alarms |
+|---|---|---|
+| English | 52 of 55 | 6 of 45 |
+| Tamil | 47 of 47 | 7 of 38 |
+| Tamil in Latin letters | 41 of 41 | 12 of 34 |
+| Mixed | 22 of 22 | 4 of 18 |
+
+Missed on C: "roof gone rain pouring baby", "I don't know how much longer we can stay up here", and "people are getting crushed at the relief distribution gate". False alarms include film and cricket talk and calm complaints about potholes and drains. The sets share a style: 44 of C's 300 messages are fairly close in wording to one in A or B.
+
+A check takes under 0.1 ms in the middle case and under 50 ms at worst on a laptop. Repeat with `npx tsx scripts/evaluation/emergency-eval.mts tests/evaluation/emergency-holdout-C.json out.json`; first results are kept in [evaluation](evaluation). The scorer is fitted by [train.mts](../scripts/science/emergency/train.mts), given sets A and B.
+
+The numbers shown with a warning are 112 ([Press Information Bureau](https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=188727&reg=3&lang=2), [112.gov.in](https://112.gov.in/features)), 108 and 1077 and 1070 ([Government of Tamil Nadu](https://www.tn.gov.in/help_desk.php)), 101 ([Chennai district](https://chennai.nic.in/helpline/)) and, for trouble at sea, 1554 ([Press Information Bureau](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2118702&reg=48&lang=2)). They were not test-called.
 
 ## Every number, and how to repeat it
 
