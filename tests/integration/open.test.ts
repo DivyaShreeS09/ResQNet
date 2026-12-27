@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { API_URL, AREA, ID, admin, bearer, buildApp, resetFixtures } from '../helpers/env';
@@ -10,8 +10,10 @@ const closers: (() => Promise<void>)[] = [],
   H: Record<string, Record<string, string>> = {};
 let up = true,
   asked: string[] = [];
+/** A time or date in India, so that the stand-in forecast covers the present. */
+const india = (hours = 0) => new Date(Date.now() + (5.5 + hours) * 3_600_000).toISOString();
 const cur = {
-  time: '2026-01-01T10:00',
+  time: india().slice(0, 16),
   temperature_2m: 30,
   relative_humidity_2m: 70,
   apparent_temperature: 33,
@@ -41,9 +43,7 @@ const get = (async (u: string | URL) => {
       })),
     );
   if (url.includes('/v1/forecast')) {
-    const time = Array.from({ length: 96 }, (_, i) =>
-        new Date(Date.UTC(2026, 0, 1, i)).toISOString().slice(0, 16),
-      ),
+    const time = Array.from({ length: 96 }, (_, i) => india(i - 24).slice(0, 16)),
       flat = (v: number) => time.map(() => v);
     return j({
       latitude: 13,
@@ -60,7 +60,7 @@ const get = (async (u: string | URL) => {
         wind_gusts_10m: flat(22),
         pressure_msl: flat(1010),
       },
-      daily: { time: ['2026-01-01'] },
+      daily: { time: [india().slice(0, 10), india(72).slice(0, 10)] },
     });
   }
   return new Response('no', { status: 500 });
@@ -318,6 +318,67 @@ describe('agents', () => {
     expect(w.tools.some((t: any) => !t.ok)).toBe(true);
     expect(of(lines, 'check')[0].checks.find((c: any) => c.k === 'Every tool answered').ok).toBe(false);
     expect(lines.at(-1).type).toBe('end');
+  });
+  const said = (lines: any[]) =>
+    of(lines, 'agent')
+      .flatMap((a: any) => a.findings)
+      .map((f: any) => f.k as string);
+  it('dates an older forecast in the sentence itself, and drops it once it no longer covers the present', async () => {
+    const here = { lat: 10.5, lng: 78.5 },
+      start = Date.now();
+    expect(said((await ask(null, 'Will it rain here?', here)).lines).join()).toContain('Now, by the model');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      up = false;
+      vi.setSystemTime(start + 4 * 3_600_000);
+      const older = said((await ask(null, 'Will it rain here?', here)).lines).join();
+      expect(older).toContain('An older saved forecast');
+      expect(older).not.toContain('Now, by the model');
+      // The source answers, but with the same hours as before: freshly fetched and still out of date.
+      up = true;
+      vi.setSystemTime(start + 8 * 3_600_000);
+      const late = of((await ask(null, 'Will it rain here?', here)).lines, 'agent').find(
+        (a: any) => a.agent === 'weather',
+      );
+      expect(late.gaps).toContain('No current weather could be read.');
+      expect(late.findings.map((f: any) => f.k).join()).not.toMatch(/by the model|saved forecast/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('says shelter places are not known when no list is held, and never offers deployed stock', async () => {
+    await admin(c =>
+      c.query(
+        `INSERT INTO resources (area_id, kind, label, quantity, unit, status, status_as_of) VALUES ($1,'pump','TEST pumps out',9,'pumps','deployed',now()), ($1,'pump','TEST pumps in',2,'pumps','available',now())`,
+        [AREA.distA],
+      ),
+    );
+    const { lines } = await ask('distAuthA', 'How many relief centre places and pumps are there?', {
+        lat: 9.2,
+        lng: 77.4,
+      }),
+      text = JSON.stringify(lines);
+    expect(said(lines).join()).toContain('Relief centres near here: not known');
+    expect(said(lines).join()).not.toContain('places in all');
+    expect(text).toContain('TEST pumps in (2 pumps)');
+    expect(text).not.toContain('TEST pumps out');
+  });
+  it('leaves an office that the map tags as a hospital out of hospital results', async () => {
+    await admin(c =>
+      c.query(
+        `INSERT INTO osm_places (id, kind, name, search, weight, location) VALUES ('t9','hospital','TEST Commissioner of Police office','test commissioner of police office',40,ST_SetSRID(ST_MakePoint(80.2,13.1),4326))`,
+      ),
+    );
+    try {
+      const near = await request(app)
+        .get('/api/places/nearby')
+        .query({ lat: 13.1, lng: 80.2, kind: 'hospital', km: 2 });
+      expect(near.body.data.map((x: any) => x.name)).toEqual(['TEST Clinic One']);
+      const found = await request(app).get('/api/places/search').query({ q: 'test commissioner' });
+      expect(found.body.data.filter((x: any) => x.kind === 'hospital')).toEqual([]);
+    } finally {
+      await admin(c => c.query("DELETE FROM osm_places WHERE id='t9'"));
+    }
   });
   it('refuses a bad request', async () => {
     expect((await ask(null, 'x')).status).toBe(422);

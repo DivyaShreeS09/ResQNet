@@ -411,8 +411,9 @@ test('the outlook asks the weather service from the browser when the server is r
   );
   let up = false,
     asked = '';
+  // Two days gone, today in India, then six to come.
   const days = Array.from({ length: 9 }, (_, i) =>
-    new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+    new Date(Date.now() + 5.5 * 3_600_000 + (i - 2) * 86_400_000).toISOString().slice(0, 10),
   );
   await page.route('https://api.open-meteo.com/**', x => {
     asked = x.request().url();
@@ -424,9 +425,13 @@ test('the outlook asks the weather service from the browser when the server is r
             latitude: 13.1,
             longitude: 80.25,
             elevation: 6,
-            current: { time: `${days[2]}T09:00`, temperature_2m: 30, relative_humidity_2m: 70 },
+            current: {
+              time: new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 16),
+              temperature_2m: 30,
+              relative_humidity_2m: 70,
+            },
             hourly: {
-              time: [`${days[2]}T09:00`],
+              time: [`${days[8]}T23:00`],
               temperature_2m: [30],
               relative_humidity_2m: [70],
               wind_speed_10m: [10],

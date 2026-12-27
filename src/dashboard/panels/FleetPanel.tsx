@@ -6,7 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { useListing } from '../../lib/useApi';
 import { DataGate } from '../../components/Provenance';
 import { btn, field, primary, useAction } from '../../components/ui';
-import { classOf, RESOURCE_CLASSES, type ResourceClass } from '../../shared/resources';
+import { classOf, RESOURCE_CLASSES, type ResourceClass, availableUnits } from '../../shared/resources';
 import type { Incident } from './IncidentsPanel';
 
 interface Unit {
@@ -198,7 +198,7 @@ function Card({
     [more, setMore] = useState<Record<string, string>>(r.details),
     [to, setTo] = useState(''),
     [n, setN] = useState(1);
-  const free = r.quantity - r.allocated,
+  const free = availableUnits(r),
     p = r.supplyPct;
   const step = (d: number, label: string) => (
     <button
@@ -218,7 +218,11 @@ function Card({
           <p className="mt-0.5 text-xs text-text-muted">
             <span>{r.kind}</span> ·{' '}
             <span>
-              {t('{0} of {1} {2} free', [free.toLocaleString(), r.quantity.toLocaleString(), r.unit])}
+              {t('{0} of {1} {2} available to send', [
+                free.toLocaleString(),
+                r.quantity.toLocaleString(),
+                r.unit,
+              ])}
             </span>
           </p>
         </div>

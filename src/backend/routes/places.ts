@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { wrap } from '../errors.js';
-import { NEARBY, NOT_EMERGENCY, type NearbyKind } from '../../shared/places.js';
+import { NEARBY, NOT_A_HOSPITAL, NOT_EMERGENCY, type NearbyKind } from '../../shared/places.js';
 import type { Deps } from './shared.js';
 
 const lat = z.coerce.number().min(6).max(37.5),
@@ -43,7 +43,7 @@ export function placeRoutes(d: Deps): Router {
       const run = async (loose: boolean) =>
         (
           await q(
-            `WITH x AS (SELECT p.*, similarity(p.search, $1) AS s, ($1 IN (lower(p.name), p.name_ta)) AS same, (lower(p.name) LIKE $1 || '%' OR p.name_ta LIKE $1 || '%') AS begins, ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)) AS far FROM osm_places p WHERE ${loose ? 'p.search % $1' : words.map((_, i) => `p.search LIKE '%' || $${i + 5} || '%'`).join(' AND ')} AND ($4::text IS NULL OR p.kind = $4) ORDER BY ($1 IN (lower(p.name), p.name_ta)) IS TRUE DESC, similarity(p.search, $1) + p.weight / 200.0 - least(ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)), 3) / 4 DESC LIMIT 60)
+            `WITH x AS (SELECT p.*, similarity(p.search, $1) AS s, ($1 IN (lower(p.name), p.name_ta)) AS same, (lower(p.name) LIKE $1 || '%' OR p.name_ta LIKE $1 || '%') AS begins, ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)) AS far FROM osm_places p WHERE ${loose ? 'p.search % $1' : words.map((_, i) => `p.search LIKE '%' || $${i + 5} || '%'`).join(' AND ')} AND ($4::text IS NULL OR p.kind = $4) AND NOT (p.kind='hospital' AND coalesce(p.name,'') ~* '${NOT_A_HOSPITAL}') ORDER BY ($1 IN (lower(p.name), p.name_ta)) IS TRUE DESC, similarity(p.search, $1) + p.weight / 200.0 - least(ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)), 3) / 4 DESC LIMIT 60)
       SELECT ${COL.replaceAll('p.', 'x.')}, round(ST_Distance(x.location::geography, ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography))::int AS metres, CASE WHEN x.kind = 'locality' THEN NULL ELSE ${area} END AS area FROM x ORDER BY (coalesce(x.same, false)::int * 0.5 + coalesce(x.begins, false)::int * 0.35 + x.s + x.weight / 160.0 - least(x.far, 3) / 4) DESC LIMIT 12`,
             [text, b.lat, b.lng, b.kind ?? null, ...(loose ? [] : words)],
           )
@@ -86,7 +86,7 @@ export function placeRoutes(d: Deps): Router {
         .parse(req.query);
       const rows = (
         await q(
-          `SELECT ${COL}, round(ST_Distance(p.location::geography, h.g::geography))::int AS metres FROM osm_places p, (SELECT ST_SetSRID(ST_MakePoint($2, $1), 4326) AS g) h WHERE p.kind <> 'street' AND p.kind = ANY($3) AND ST_DWithin(p.location, h.g, $4 / 108.0) AND ST_DWithin(p.location::geography, h.g::geography, $4 * 1000) ORDER BY (p.kind = 'hospital' AND (coalesce(p.care, '') = 'special' OR p.name ~* '${NOT_EMERGENCY}')), p.location <-> h.g LIMIT $5`,
+          `SELECT ${COL}, round(ST_Distance(p.location::geography, h.g::geography))::int AS metres FROM osm_places p, (SELECT ST_SetSRID(ST_MakePoint($2, $1), 4326) AS g) h WHERE p.kind <> 'street' AND p.kind = ANY($3) AND NOT (p.kind='hospital' AND coalesce(p.name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(p.location, h.g, $4 / 108.0) AND ST_DWithin(p.location::geography, h.g::geography, $4 * 1000) ORDER BY (p.kind = 'hospital' AND (coalesce(p.care, '') = 'special' OR p.name ~* '${NOT_EMERGENCY}')), p.location <-> h.g LIMIT $5`,
           [b.lat, b.lng, b.kind, b.km, b.limit],
         )
       ).rows;

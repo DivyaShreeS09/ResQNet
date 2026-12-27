@@ -107,6 +107,9 @@ export const NEARBY = {
  * Read by PostgreSQL and by the browser. shortcut: goes by the name only; replace it when an official list of emergency hospitals can be used. */
 export const NOT_EMERGENCY =
   'physio|dental|dentist|skin|cosmet|derma|hair|eye|netral|nethra|optic|siddha|sidha|vaidya|ayur|homeo|homoeo|unani|veterin|animal|fertil|ivf|women|children|child h|cancer|oncolog|urolog|kidney|diabet|acupunct|naturopath|addict|rehab|psychi|slimming|blood bank|^(?!.*hospital).*(diagnos|scan |laborat)';
+/** The volunteer map sometimes tags an office or a police station as a hospital. These are left out of hospital results. */
+export const NOT_A_HOSPITAL =
+  '^(?!.*(hospital|clinic|health|மருத்துவ)).*(office|commissioner|police station|fire station)';
 const special = new RegExp(NOT_EMERGENCY, 'i');
 export const emergencyLikely = (name: string | null | undefined) => !name || !special.test(name);
 /** Sorts a mapped hospital by its map tags first and its name second. Null when neither says anything. Used when the map is loaded (scripts/data/import-places.mjs). */

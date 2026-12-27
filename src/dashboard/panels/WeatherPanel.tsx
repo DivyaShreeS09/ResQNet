@@ -22,6 +22,7 @@ import { usePlace, type Spot } from '../../components/Place';
 import { OfficialLinks, SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 import { btn, field, Head } from '../../components/ui';
 import type { HeatBand } from '../../shared/weather';
+import { indiaHour } from '../../shared/outlook';
 
 interface Now {
   time: string;
@@ -134,10 +135,11 @@ function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
   const c = v.data.current,
     d = v.data.daily,
     h = v.data.hourly,
-    i = h.time.findIndex(x => x >= c.time.slice(0, 13)),
+    hour = indiaHour(),
+    i = h.time.findIndex(x => x >= hour),
     next = (k: number) =>
       Math.round(h.precipitation.slice(i, i + k).reduce((a: number, b) => a + (b ?? 0), 0) * 10) / 10,
-    today = d.time.indexOf(c.time.slice(0, 10));
+    today = d.time.findIndex(x => x >= hour.slice(0, 10));
   const cell = (Icon: typeof Wind, k: string, val: string, sub?: string) => (
     <div className="relative border-t border-op-border py-2.5 pl-7">
       <dt className="text-xs text-text-muted">
@@ -192,11 +194,11 @@ function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
         </dl>
       </div>
       <ol className="grid grid-cols-3 gap-2 sm:grid-cols-7" aria-label={t('Next seven days')}>
-        {d.time.slice(Math.max(0, today), today + 7).map((x, k) => {
-          const j = Math.max(0, today) + k;
+        {d.time.slice(today < 0 ? d.time.length : today, today + 7).map((x, k) => {
+          const j = today + k;
           return (
             <li key={x} className="border border-op-border p-2 text-center text-sm">
-              <b className="block text-xs">{k === 0 ? t('Today') : dayName(x, lang)}</b>
+              <b className="block text-xs">{x === hour.slice(0, 10) ? t('Today') : dayName(x, lang)}</b>
               <span className="font-mono">
                 {Math.round(d.temperature_2m_max[j] ?? 0)}°{' '}
                 <span className="text-text-muted">{Math.round(d.temperature_2m_min[j] ?? 0)}°</span>
@@ -283,16 +285,18 @@ function HourCharts({ f, at }: { f: Forecast; at: number }) {
 function StateWeather({ onPick }: { onPick?: (s: Spot) => void }) {
   const s = useGet<OpenReply<Town[]>>('/open/weather/state'),
     [show, setShow] = useState<Show>('rain3');
+  const date = indiaHour().slice(0, 10),
+    ahead = (x: Town) => x.days.filter(d => d.day >= date);
   const val = (x: Town) =>
     show === 'rain0'
-      ? (x.days[0]?.rainMm ?? 0)
+      ? (ahead(x)[0]?.rainMm ?? 0)
       : show === 'rain3'
-        ? Math.round(x.days.reduce((a, d) => a + (d.rainMm ?? 0), 0) * 10) / 10
+        ? Math.round(ahead(x).reduce((a, d) => a + (d.rainMm ?? 0), 0) * 10) / 10
         : show === 'temp'
           ? Math.round(x.temperatureC)
           : show === 'heat'
             ? Math.round(x.heatIndexC ?? x.temperatureC)
-            : Math.round(Math.max(...x.days.map(d => d.gustKmh ?? 0)));
+            : Math.round(Math.max(0, ...ahead(x).map(d => d.gustKmh ?? 0)));
   const rain = show === 'rain0' || show === 'rain3',
     cuts = rain
       ? [1, 10, 35, 65, 115]

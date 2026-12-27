@@ -137,14 +137,33 @@ export const STATIONS: { id: string; name: string; lat: number; lng: number; air
 export const METHOD = 'open-meteo-best';
 const HEAVY_MM = 64.5; // India Meteorological Department: heavy rain is 64.5 mm or more in a day
 
+/** The date and hour in India now, written like Open-Meteo writes them: 2026-12-27T14. */
+export const indiaHour = (at = new Date()) =>
+  new Date(at.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 13);
+/**
+ * Whether a forecast still covers the present, whenever it was fetched: its "now" values are at most six hours old and its hours and days reach today.
+ */
+export function covers(
+  f: { current: { time: string }; hourly: { time: string[] }; daily: { time: string[] } },
+  at = new Date(),
+) {
+  const hour = indiaHour(at);
+  return (
+    at.getTime() - Date.parse(`${f.current.time}+05:30`) <= 6 * 3_600_000 &&
+    (f.hourly.time.at(-1) ?? '') >= hour &&
+    (f.daily.time.at(-1) ?? '') >= hour.slice(0, 10)
+  );
+}
 export type Level = 0 | 1 | 2 | 3;
 /** From 35 mm on the page says watch, because the model usually shows too little; high and very high follow the IMD classes for heavy and very heavy rain. */
 export const rainLevel = (mm: number): Level => (mm >= 115.6 ? 3 : mm >= HEAVY_MM ? 2 : mm >= 35 ? 1 : 0);
 /** What the next days hold at a place. Null means that the source gave no value; it never means "no danger". */
-export function outlook(f: PlaceForecast) {
+export function outlook(f: PlaceForecast, at = new Date()) {
   const D = f.daily,
-    now = f.current.time.slice(0, 10),
-    from = Math.max(0, D.time.indexOf(now));
+    hour = indiaHour(at),
+    now = hour.slice(0, 10),
+    first = D.time.findIndex(d => d >= now),
+    from = first < 0 ? D.time.length : first; // a forecast that has run out says nothing
   const top = (v: Vals | undefined) => {
     let i = -1;
     for (let k = from; k < D.time.length; k++) if (v?.[k] != null && (i < 0 || v[k]! > v[i]!)) i = k;
@@ -160,7 +179,7 @@ export function outlook(f: PlaceForecast) {
     const T = f.hourly.temperature_2m[i],
       rh = f.hourly.relative_humidity_2m[i],
       w = f.hourly.wind_speed_10m[i];
-    if (t < f.current.time.slice(0, 13) || T == null || rh == null) return;
+    if (t < hour || T == null || rh == null) return;
     const h = heatIndexC(T, rh);
     if (!feels || h > feels.value) feels = { at: t, value: h };
     if (w != null && (!dry || rh < dry.rh)) dry = { at: t, rh, wind: w, temp: T };

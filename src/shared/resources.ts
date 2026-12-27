@@ -58,6 +58,9 @@ export const classOf = (kind: string): ResourceClass =>
             : /truck|vehicle|ambulance|bus|van|jeep|tanker|tractor|excavator|crane|engine/i.test(kind)
               ? 'vehicle'
               : 'other';
+/** Stock can be sent only when nobody has marked it deployed, on the way or under repair. */
+export const availableUnits = (r: { status?: string | null; quantity: number; allocated: number }) =>
+  (r.status ?? 'available') === 'available' ? Math.max(0, r.quantity - r.allocated) : 0;
 export const DETAIL_KEYS = [
   ...new Set(Object.values(RESOURCE_CLASSES).flatMap(c => Object.keys(c.fields))),
 ] as [string, ...string[]];

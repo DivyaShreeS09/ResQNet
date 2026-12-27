@@ -570,7 +570,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       sub: t('A draft summary of open incidents for a person to check'),
       icon: FileText,
       art: 'sheet',
-      show: may('ai.use'),
+      show: may('ai.use') && config?.features.ai !== 'none', // without a model there is no summary to offer
       staff: true,
       page: () => <BriefPanel />,
     },

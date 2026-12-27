@@ -12,6 +12,8 @@ export interface SourceInfo {
   attribution: string;
   url: string;
   everyMin: number;
+  /** The oldest saved copy that may still stand in when the source fails. None: the answer does not age. */
+  maxAgeH?: number;
   limits: string;
 }
 /** Openly accessible sources used without an account or key. Each says what it is, so a model is never read as a measurement. */
@@ -25,6 +27,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'Weather data by Open-Meteo.com',
     url: 'https://open-meteo.com/',
     everyMin: 30,
+    maxAgeH: 6,
     limits: 'Weather models on squares of 9 to 25 km. Free for non-commercial use, up to 10,000 calls a day.',
   },
   gfs: {
@@ -95,6 +98,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'Open-Meteo; Copernicus Atmosphere Monitoring Service',
     url: 'https://open-meteo.com/en/docs/air-quality-api',
     everyMin: 60,
+    maxAgeH: 6,
     limits: 'A global model on squares of about 40 km. It does not see single streets or factories.',
   },
   river: {
@@ -106,6 +110,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'Open-Meteo; Copernicus Emergency Management Service GloFAS',
     url: 'https://open-meteo.com/en/docs/flood-api',
     everyMin: 360,
+    maxAgeH: 48,
     limits:
       'Modelled river flow on squares of about 5 km. It does not know about reservoirs being opened or closed.',
   },
@@ -118,6 +123,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'Open-Meteo',
     url: 'https://open-meteo.com/en/docs/marine-weather-api',
     everyMin: 180,
+    maxAgeH: 12,
     limits: 'Modelled waves offshore. Not a sea-state warning.',
   },
   gibs: {
@@ -153,6 +159,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'NASA LANCE FIRMS',
     url: 'https://firms.modaps.eosdis.nasa.gov/',
     everyMin: 60,
+    maxAgeH: 24,
     limits:
       'Heat seen in a 375 m pixel. It may be crop burning, industry or a wildfire, and clouds hide fires.',
   },
@@ -165,6 +172,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'U.S. Geological Survey',
     url: 'https://earthquake.usgs.gov/fdsnws/event/1/',
     everyMin: 15,
+    maxAgeH: 24,
     limits: 'Small earthquakes in India are often missing. First magnitudes are revised later.',
   },
   gdacs: {
@@ -176,6 +184,7 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     attribution: 'Global Disaster Alert and Coordination System, EC and UN',
     url: 'https://www.gdacs.org/',
     everyMin: 30,
+    maxAgeH: 12,
     limits: 'Automatic international estimates for aid planning. Not a warning by an Indian authority.',
   },
 };
@@ -275,15 +284,17 @@ export function createOpenCache(
       u = new URL(url);
     if (u.protocol !== 'https:' || !s.hosts.includes(u.hostname)) throw new OpenDataError('host_not_allowed');
     const k = id(source, url, o.body),
-      old = await held(k),
+      kept = await held(k),
+      // Too old to stand in: an old forecast must never look like the present one.
+      old = kept && now() - kept.at < (s.maxAgeH ?? Infinity) * 3_600_000 ? kept : null,
       out = (v: { at: number; body: Buffer }, stale: boolean) => ({
         body: v.body,
         fetchedAt: new Date(v.at).toISOString(),
         stale,
       });
     const x = h(source);
-    if (old && !(Date.parse(x.lastSuccessAt ?? '') >= old.at))
-      x.lastSuccessAt = new Date(old.at).toISOString(); // a copy kept from before a restart still counts as the last answer
+    if (kept && !(Date.parse(x.lastSuccessAt ?? '') >= kept.at))
+      x.lastSuccessAt = new Date(kept.at).toISOString(); // a copy kept from before a restart still counts as the last answer
     if (old && now() - old.at < ttlMin * 60_000) return out(old, false);
     if ((wait.get(source) ?? 0) > now()) {
       if (old) return out(old, true);

@@ -9,11 +9,11 @@ import {
   selectFacts,
   type Fact,
 } from './evidence.js';
-import { SKILL } from '../../shared/outlook.js';
+import { indiaHour, SKILL } from '../../shared/outlook.js';
 import type { RainDay } from '../../shared/chances.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
-import { NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
+import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
 import { choose, NOTICE, notices, placeNamed, read, relevance, together, WANT } from './question.js';
 import type { TwinData, PastEvent } from '../../shared/simulation.js';
 import {
@@ -177,7 +177,9 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
     if (w) {
       const c = w.data.current,
         h = w.data.hourly,
-        i = h.time.findIndex(t => t >= c.time.slice(0, 13)),
+        i = h.time.findIndex(t => t >= indiaHour()),
+        // An older copy is dated in the sentence itself, so no reader can take it for the present.
+        older = w.stale || Date.now() - Date.parse(w.fetchedAt) > 3 * 3_600_000,
         sum = (k: number) =>
           r1(
             (h.precipitation as (number | null)[]).slice(i, i + k).reduce<number>((x, y) => x + (y ?? 0), 0),
@@ -186,8 +188,12 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       m.weatherAt = w.fetchedAt;
       m.stale = w.stale;
       b.say(
-        'Now, by the model: {0}°C, humidity {1}%, wind {2} km/h, rain {3} mm in the last 15 minutes.',
-        [c.temperatureC, c.humidityPct, Math.round(c.windKmh), c.rainMm],
+        older
+          ? 'An older saved forecast, for {0}: {1}°C, humidity {2}%, wind {3} km/h. This is not the present weather.'
+          : 'Now, by the model: {0}°C, humidity {1}%, wind {2} km/h, rain {3} mm in the last 15 minutes.',
+        older
+          ? [c.time.replace('T', ' '), c.temperatureC, c.humidityPct, Math.round(c.windKmh)]
+          : [c.temperatureC, c.humidityPct, Math.round(c.windKmh), c.rainMm],
         S,
         'model',
         { at: c.time },
@@ -206,7 +212,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         weight: g > 60 ? 3 : 1,
       });
       m.gust = { kmh: g, id: b.findings.at(-1)!.id };
-      if (c.heatIndexC !== null && c.heatIndexC >= 32) {
+      if (!older && c.heatIndexC !== null && c.heatIndexC >= 32) {
         b.say(
           'The heat index is {0}°C now. Long work outside can cause heat exhaustion.',
           [c.heatIndexC],
@@ -279,7 +285,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           async q =>
             (
               await q.query(
-                `SELECT DISTINCT ON (kind) kind, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM (SELECT kind, name, location FROM osm_places WHERE kind = ANY('{hospital,pharmacy,police,fire_station}') AND NOT (kind='hospital' AND (coalesce(care,'') = 'special' OR name ~* '${NOT_EMERGENCY}')) AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x ORDER BY kind, m`,
+                `SELECT DISTINCT ON (kind) kind, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM (SELECT kind, name, location FROM osm_places WHERE kind = ANY('{hospital,pharmacy,police,fire_station}') AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND NOT (kind='hospital' AND (coalesce(care,'') = 'special' OR name ~* '${NOT_EMERGENCY}')) AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x ORDER BY kind, m`,
                 p,
               )
             ).rows as { kind: string; name: string; m: number }[],
@@ -327,7 +333,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         async q =>
           (
             await q.query(
-              `SELECT DISTINCT ON (care) care, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM osm_places WHERE kind='hospital' AND care IN ('emergency','public') AND name !~* '${NOT_EMERGENCY}' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.45) ORDER BY care, m`,
+              `SELECT DISTINCT ON (care) care, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM osm_places WHERE kind='hospital' AND care IN ('emergency','public') AND name !~* '${NOT_EMERGENCY}' AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.45) ORDER BY care, m`,
               p,
             )
           ).rows as { care: 'emergency' | 'public'; name: string; m: number }[],
@@ -355,7 +361,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         async q =>
           (
             await q.query(
-              `SELECT count(*) FILTER (WHERE kind='hospital')::int h, count(*) FILTER (WHERE kind='school')::int s FROM osm_places WHERE kind IN ('hospital','school') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.045)`,
+              `SELECT count(*) FILTER (WHERE kind='hospital')::int h, count(*) FILTER (WHERE kind='school')::int s FROM osm_places WHERE kind IN ('hospital','school') AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.045)`,
               p,
             )
           ).rows[0],
@@ -440,7 +446,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         async q =>
           (
             await q.query(
-              `SELECT name, lat, lng FROM (SELECT name, care, ST_Y(location) lat, ST_X(location) lng, row_number() OVER (ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) n, row_number() OVER (PARTITION BY care ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) k FROM osm_places WHERE kind='hospital' AND coalesce(care,'') <> 'special' AND name !~* '${NOT_EMERGENCY}' AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x WHERE (care IN ('emergency','public') AND k <= 2) OR n = 1 ORDER BY n LIMIT 5`,
+              `SELECT name, lat, lng FROM (SELECT name, care, ST_Y(location) lat, ST_X(location) lng, row_number() OVER (ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) n, row_number() OVER (PARTITION BY care ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) k FROM osm_places WHERE kind='hospital' AND coalesce(care,'') <> 'special' AND name !~* '${NOT_EMERGENCY}' AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x WHERE (care IN ('emergency','public') AND k <= 2) OR n = 1 ORDER BY n LIMIT 5`,
               [a.lng, a.lat],
             )
           ).rows as { name: string; lat: number; lng: number }[],
@@ -686,12 +692,22 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           ).rows[0],
       ),
     );
-    if (c) {
+    if (c && !c.n) {
       b.say(
-        c.told || !c.n
+        'Relief centres near here: not known. ResQNet holds no checked list for this area, so this is not a count of zero.',
+        [],
+        'ResQNet facility list',
+        'staff',
+        { weight: 3 },
+      );
+      b.gaps.push('No relief centre near here has reported free places.');
+      m.listHosp = { n: c.hosp, id: b.findings.at(-1)!.id };
+    } else if (c) {
+      b.say(
+        c.told
           ? 'Relief centres on the checked list within about 10 km: {0}. {1} of them have reported free places, {2} places in all.'
           : 'Relief centres on the checked list within about 10 km: {0}. None of them has reported how many places are free.',
-        c.told || !c.n ? [c.n, c.told, c.free] : [c.n],
+        c.told ? [c.n, c.told, c.free] : [c.n],
         'ResQNet facility list',
         'staff',
         { at: c.at, weight: 3 },
@@ -723,14 +739,14 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           async q =>
             (
               await q.query(
-                `SELECT label, unit, (quantity - app.allocated(id))::int free FROM resources WHERE quantity - app.allocated(id) > 0 ORDER BY free DESC LIMIT 4`,
+                `SELECT label, unit, (quantity - app.allocated(id))::int free FROM resources WHERE quantity - app.allocated(id) > 0 AND coalesce(status, 'available') = 'available' ORDER BY free DESC LIMIT 4`,
               )
             ).rows as { label: string; unit: string; free: number }[],
         ),
       );
       if (s?.length)
         b.say(
-          'Largest free stock in your areas: {0}.',
+          'Largest stock marked available in your areas: {0}.',
           [s.map(x => `${x.label} (${x.free} ${x.unit})`).join(', ')],
           'ResQNet inventory',
           'staff',

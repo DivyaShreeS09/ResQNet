@@ -1,3 +1,4 @@
+import { indiaHour } from '../../shared/outlook';
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
@@ -26,7 +27,7 @@ import {
   Waves,
 } from 'lucide-react';
 import L from 'leaflet';
-import { nice, t } from '../../lib/i18n';
+import { nice, t, when } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { go } from '../../lib/router';
 import { useGet, useListing } from '../../lib/useApi';
@@ -647,7 +648,9 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
             !careList.value
               ? ''
               : s?.shelters.records
-                ? t('{0} with free places', [s.shelters.withSpace])
+                ? s.shelters.capacityUnknown === s.shelters.records
+                  ? t('Free places not reported')
+                  : t('{0} with free places', [s.shelters.withSpace])
                 : relief.length
                   ? t('Verified centres')
                   : t('Ask 1077 for an open centre')
@@ -899,7 +902,11 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
                   )}
                   {may('facilities.read_detail') && (
                     <Figure
-                      value={s.shelters.withSpace}
+                      value={
+                        s.shelters.records > (s.shelters.capacityUnknown ?? 0)
+                          ? s.shelters.withSpace
+                          : t('Not known')
+                      }
                       label={
                         s.shelters.capacityUnknown
                           ? t('of {0} relief centres report free places; {1} have not reported', [
@@ -990,6 +997,8 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
 function RainStat({ newest }: { newest: string | null | undefined }) {
   const p = usePlaceState().spot,
     got = useGet<{
+      stale: boolean;
+      fetchedAt: string;
       data: {
         current: { time: string; temperatureC: number };
         hourly: { time: string[]; precipitation: (number | null)[] };
@@ -1008,14 +1017,18 @@ function RainStat({ newest }: { newest: string | null | undefined }) {
         to="/app/hazards/weather"
       />
     );
-  const i = w.hourly.time.findIndex(x => x >= w.current.time.slice(0, 13)),
+  const i = w.hourly.time.findIndex(x => x >= indiaHour()),
     mm =
       Math.round(10 * w.hourly.precipitation.slice(i, i + 24).reduce((a: number, b) => a + (b ?? 0), 0)) / 10;
   return (
     <Stat
       label={t('Rain, next 24 hours')}
       value={`${mm} mm`}
-      sub={t('{0}, {1}°C now', [placeName(p) || t('Chosen point'), Math.round(w.current.temperatureC)])}
+      sub={
+        got.value!.stale
+          ? t('{0}, saved forecast of {1}', [placeName(p) || t('Chosen point'), when(got.value!.fetchedAt)])
+          : t('{0}, {1}°C now', [placeName(p) || t('Chosen point'), Math.round(w.current.temperatureC)])
+      }
       tag={t('Weather model, not a gauge')}
       tone={mm >= 65 ? 'bad' : 'info'}
       icon={CloudRain}

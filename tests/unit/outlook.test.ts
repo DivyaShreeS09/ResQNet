@@ -7,7 +7,7 @@ import {
   STORM_LEADS,
   stormChance,
 } from '../../src/shared/chances';
-import { outlook, placeUrl, rainLevel, SKILL, type PlaceForecast } from '../../src/shared/outlook';
+import { covers, outlook, placeUrl, rainLevel, SKILL, type PlaceForecast } from '../../src/shared/outlook';
 
 const time = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'];
 const make = (rain: (number | null)[], more: object = {}) =>
@@ -31,9 +31,30 @@ const make = (rain: (number | null)[], more: object = {}) =>
       ...more,
     },
   }) as unknown as PlaceForecast;
+const NINE = new Date('2026-12-26T03:30:00Z'); // 09:00 in India
+describe('whether a forecast still covers the present', () => {
+  const f = {
+    current: { time: '2026-12-26T09:00' },
+    hourly: { time: ['2026-12-26T00:00', '2026-12-28T23:00'] },
+    daily: { time: ['2026-12-26', '2026-12-28'] },
+  };
+  it('goes by the times inside the forecast, not by when it was fetched', () => {
+    expect(covers(f, NINE)).toBe(true);
+    expect(covers(f, new Date('2026-12-26T09:30:00Z'))).toBe(true); // 15:00, six hours on
+    expect(covers(f, new Date('2026-12-26T09:31:00Z'))).toBe(false);
+    expect(covers({ ...f, daily: { time: ['2026-12-25'] } }, NINE)).toBe(false);
+    expect(covers({ ...f, hourly: { time: ['2026-12-26T08:00'] } }, NINE)).toBe(false);
+  });
+});
 describe('what may happen at a place', () => {
+  it('counts days from the clock in India, and says nothing once a forecast has run out', () => {
+    const f = make([80, 10, 5, 40, 2]);
+    expect(outlook(f, new Date('2026-12-26T19:00:00Z')).today).toBe('2026-12-27');
+    const gone = outlook(f, new Date('2027-01-02T00:00:00Z'));
+    expect([gone.rain, gone.heat, gone.wind]).toEqual([null, null, null]);
+  });
   it('looks only at today and later; days gone by count as rain already fallen', () => {
-    const o = outlook(make([80, 10, 5, 40, 2]));
+    const o = outlook(make([80, 10, 5, 40, 2]), NINE);
     expect(o.rain).toMatchObject({ day: '2026-12-27', value: 40, lead: 1, level: 1, before: 90, next3: 47 });
     expect(o.heat).toMatchObject({ day: '2026-12-27', value: 36, level: 0 });
     expect(o.heat!.feels!.at).toBe('2026-12-26T14:00');
@@ -47,9 +68,10 @@ describe('what may happen at a place', () => {
         wind_gusts_10m_max: [],
         weather_code: undefined,
       }),
+      NINE,
     );
     expect([o.rain, o.heat, o.wind, o.storm]).toEqual([null, null, null, null]);
-    expect(outlook(make([0, 0, 1, null, 3])).rain!.next3).toBeNull();
+    expect(outlook(make([0, 0, 1, null, 3]), NINE).rain!.next3).toBeNull();
   });
   it('uses the rain classes of the India Meteorological Department and rounds the place before it is sent away', () => {
     expect([34.9, 35, 64.5, 115.6].map(rainLevel)).toEqual([0, 1, 2, 3]);

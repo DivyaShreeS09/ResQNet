@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from './i18n';
 import { api, ApiError, type Listing } from './api';
-import { placeUrl, rainUrl, readPlace, readState, stateUrl } from '../shared/outlook';
+import {
+  covers,
+  placeUrl,
+  rainUrl,
+  readPlace,
+  readState,
+  stateUrl,
+  type PlaceForecast,
+} from '../shared/outlook';
 import { threeModelRain } from '../shared/chances';
 import { useAuth } from './auth';
 
@@ -71,12 +79,9 @@ async function direct<T>(path: string, e: Error): Promise<T> {
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
   if (!r?.ok) throw e;
-  const x = await r.json();
-  return {
-    ...WORLD,
-    fetchedAt: new Date().toISOString(),
-    data: q[1](x),
-  } as T;
+  const data = q[1](await r.json());
+  if (u.pathname === '/open/weather' && !covers(data as PlaceForecast)) throw e; // out of date is not an answer
+  return { ...WORLD, fetchedAt: new Date().toISOString(), data } as T;
 }
 export function useGet<T>(path: string | null) {
   const { config } = useAuth(),

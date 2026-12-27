@@ -34,7 +34,7 @@ export async function collectEvidence(q: Queryable, now: Date): Promise<Evidence
     ).rows,
     stock = (
       await q.query(
-        `SELECT id, kind, label, unit, area_id, quantity - app.allocated(id) AS free FROM resources ORDER BY label LIMIT 25`,
+        `SELECT id, kind, label, unit, area_id, CASE WHEN coalesce(status, 'available') = 'available' THEN quantity - app.allocated(id) ELSE 0 END AS free FROM resources ORDER BY label LIMIT 25`,
       )
     ).rows;
   return [

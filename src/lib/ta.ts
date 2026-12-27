@@ -4547,4 +4547,17 @@ export default {
   'Records of past events are incomplete, above all before 1990.':
     'கடந்த நிகழ்வுகளின் பதிவுகள் முழுமையானவை அல்ல, குறிப்பாக 1990-க்கு முன்.',
   'research analyst': 'ஆய்வாளர்',
+  'An older saved forecast, for {0}: {1}°C, humidity {2}%, wind {3} km/h. This is not the present weather.':
+    'பழைய சேமித்த முன்னறிவிப்பு, {0}: {1}°C, ஈரப்பதம் {2}%, காற்று {3} கி.மீ/மணி. இது தற்போதைய வானிலை அல்ல.',
+  '{0}, saved forecast of {1}': '{0}, {1} அன்று சேமித்த முன்னறிவிப்பு',
+  'Relief centres near here: not known. ResQNet holds no checked list for this area, so this is not a count of zero.':
+    'அருகிலுள்ள நிவாரண மையங்கள்: தெரியவில்லை. இப்பகுதிக்குச் சரிபார்க்கப்பட்ட பட்டியல் ResQNet-இல் இல்லை; எனவே இது பூஜ்ஜியம் என்று பொருள் அல்ல.',
+  'Largest stock marked available in your areas: {0}.':
+    'உங்கள் பகுதிகளில் கிடைக்கும் எனக் குறிக்கப்பட்ட அதிக இருப்பு: {0}.',
+  '{0} of {1} {2} available to send': '{1} {2}-இல் {0} அனுப்பக் கிடைக்கிறது',
+  '{0}: {1} of {2} {3} available to send': '{0}: {2} {3}-இல் {1} அனுப்பக் கிடைக்கிறது',
+  Available: 'கிடைக்கிறது',
+  'Free places not reported': 'காலி இடங்கள் தெரிவிக்கப்படவில்லை',
+  'Place: {0}. The source is not answering; this is the saved forecast of {1}.':
+    'இடம்: {0}. தரவு மூலம் பதிலளிக்கவில்லை; இது {1} அன்று சேமித்த முன்னறிவிப்பு.',
 } as Record<string, string>;

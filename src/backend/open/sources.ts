@@ -1,10 +1,11 @@
-import type { Held, OpenCache } from './cache.js';
+import { OpenDataError, type Held, type OpenCache } from './cache.js';
 import { RIVERS } from '../../shared/places.js';
 import { percentileOf } from '../../shared/weather.js';
 import { gfsDays } from './gfs.js';
 import { FOREST_HALF_DEG, FORESTS, fireChance, plusDays, threeModelRain } from '../../shared/chances.js';
 import {
   FORECAST,
+  covers,
   placeUrl,
   rainUrl,
   readPlace,
@@ -26,7 +27,11 @@ interface Series {
 
 export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
   const s = {
-    weather: (lat: number, lng: number) => c.json('weather', placeUrl(lat, lng), 30, readPlace),
+    async weather(lat: number, lng: number) {
+      const h = await c.json('weather', placeUrl(lat, lng), 30, readPlace);
+      if (!covers(h.data, now())) throw new OpenDataError('forecast_expired');
+      return h;
+    },
     air: (lat: number, lng: number) =>
       c.json(
         'air',

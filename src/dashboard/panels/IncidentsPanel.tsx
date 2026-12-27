@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { availableUnits } from '../../shared/resources';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -584,8 +585,13 @@ function Allocations({
             <select required className={field} value={r} onChange={e => setR(e.target.value)}>
               <option value="">{t('Choose…')}</option>
               {stock.value?.data.map(x => (
-                <option key={x.id} value={x.id} disabled={x.quantity <= x.allocated}>
-                  {t('{0}: {1} of {2} {3} free', [x.label, x.quantity - x.allocated, x.quantity, x.unit])}
+                <option key={x.id} value={x.id} disabled={!availableUnits(x)}>
+                  {t('{0}: {1} of {2} {3} available to send', [
+                    x.label,
+                    availableUnits(x),
+                    x.quantity,
+                    x.unit,
+                  ])}
                 </option>
               ))}
             </select>

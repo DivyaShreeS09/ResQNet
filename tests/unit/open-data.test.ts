@@ -1,3 +1,5 @@
+import { availableUnits } from '../../src/shared/resources';
+import { NOT_A_HOSPITAL } from '../../src/shared/places';
 import { readGrib } from '../../src/backend/open/gfs';
 import { readCpc } from '../../src/backend/open/sources';
 import fs from 'node:fs';
@@ -96,6 +98,19 @@ describe('open source cache', () => {
     t += 31 * 60_000;
     expect(await ask()).toMatchObject({ stale: false });
     expect(c.health().find(h => h.key === 'weather')).toMatchObject({ failures: 0, lastError: null });
+  });
+  it('never lets a copy older than the source limit stand in', async () => {
+    let t = 1_000_000_000_000,
+      up = true;
+    const get = (async () => new Response('{"v":1}', { status: up ? 200 : 429 })) as unknown as typeof fetch;
+    const c = createOpenCache(null, get, () => t),
+      ask = () => c.json('weather', U, 30, x => x.v as number);
+    await ask();
+    up = false;
+    t += 5 * 3_600_000;
+    expect(await ask()).toMatchObject({ stale: true });
+    t += 2 * 3_600_000;
+    await expect(ask()).rejects.toThrow('http_429');
   });
   it('gives no value when nothing was ever fetched, and never calls another host', async () => {
     const c = createOpenCache(null, (async () => {
@@ -566,5 +581,24 @@ describe('files read directly from NOAA', () => {
       { station: 'A', areaMm: 64.5 },
       { station: 'B', areaMm: null },
     ]);
+  });
+});
+
+describe('hospital results', () => {
+  it('leave out offices and stations that the map tags as hospitals', () => {
+    const out = (n: string) => new RegExp(NOT_A_HOSPITAL, 'i').test(n);
+    expect(['Commissioner of Police office, Greater chennai Police', 'Fire Station'].every(out)).toBe(true);
+    expect(['Police Hospital', 'Primary Health Office', 'Apollo Clinic'].some(out)).toBe(false);
+  });
+});
+
+describe('stock that can be sent', () => {
+  it('counts nothing that is deployed, on the way or under repair', () => {
+    const r = { quantity: 5, allocated: 2 };
+    expect([undefined, null, 'available'].map(status => availableUnits({ ...r, status }))).toEqual([3, 3, 3]);
+    expect(['deployed', 'en_route', 'maintenance'].map(status => availableUnits({ ...r, status }))).toEqual([
+      0, 0, 0,
+    ]);
+    expect(availableUnits({ quantity: 1, allocated: 4 })).toBe(0);
   });
 });

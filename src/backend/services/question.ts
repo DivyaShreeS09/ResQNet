@@ -320,7 +320,7 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
   [/stock|boat|pump|படகு/i, /free stock/],
   [
     /\bfood\b|\brice\b|drinking water|blanket|ration|\bmilk\b|groceries|hungry|pump|boat|உணவு|खाना/i,
-    /Relief centres|free stock/,
+    /Relief centres|stock marked available/,
   ],
   [/quake|tremor|நிலநடுக்க|भूकंप|భూకంప/i, /earthquake/],
   [/landslide|land ?slip|mudslide|slope|நிலச்சரிவு|भूस्खलन/i, /landslide/],

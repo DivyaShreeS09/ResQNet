@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { availableUnits } from '../../shared/resources';
 import { nice, t, when } from '../../lib/i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -336,7 +337,7 @@ export function ResourcesPanel() {
                   <th>{t('Kind')}</th>
                   <th className="text-right">{t('Total')}</th>
                   <th className="text-right">{t('Set aside')}</th>
-                  <th className="pr-2 text-right">{t('Free')}</th>
+                  <th className="pr-2 text-right">{t('Available')}</th>
                   {write && <th>{t('Change total')}</th>}
                 </tr>
               </thead>
@@ -353,9 +354,9 @@ export function ResourcesPanel() {
                     </td>
                     <td className="text-right tabular-nums">{r.allocated.toLocaleString()}</td>
                     <td
-                      className={`pr-2 text-right font-semibold tabular-nums ${r.quantity - r.allocated === 0 ? 'text-warning' : ''}`}
+                      className={`pr-2 text-right font-semibold tabular-nums ${availableUnits(r) === 0 ? 'text-warning' : ''}`}
                     >
-                      {(r.quantity - r.allocated).toLocaleString()}
+                      {availableUnits(r).toLocaleString()}
                     </td>
                     {write && (
                       <td>

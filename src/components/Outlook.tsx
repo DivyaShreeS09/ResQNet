@@ -497,10 +497,12 @@ export default function Outlook({ full = true }: { full?: boolean }) {
                 ],
                 [
                   t('Place and time'),
-                  t('Place: {0}. Forecast loaded {1}. Reliability is written on every card.', [
-                    placeName(place) || t('Chosen point'),
-                    when(w.value.fetchedAt),
-                  ]),
+                  t(
+                    w.value.stale
+                      ? 'Place: {0}. The source is not answering; this is the saved forecast of {1}.'
+                      : 'Place: {0}. Forecast loaded {1}. Reliability is written on every card.',
+                    [placeName(place) || t('Chosen point'), when(w.value.fetchedAt)],
+                  ),
                 ],
               ] as const
             ).map(([k, v]) => (
