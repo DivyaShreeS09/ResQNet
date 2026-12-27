@@ -4537,4 +4537,5 @@ export default {
     'அறிக்கைகள் மக்கள் எழுதியவை. பெரும்பாலானவை சரிபார்க்கப்படவில்லை; பல நிகழ்வுகள் தெரிவிக்கப்படுவதே இல்லை.',
   'Records of past events are incomplete, above all before 1990.':
     'கடந்த நிகழ்வுகளின் பதிவுகள் முழுமையானவை அல்ல, குறிப்பாக 1990-க்கு முன்.',
+  'research analyst': 'ஆய்வாளர்',
 } as Record<string, string>;
