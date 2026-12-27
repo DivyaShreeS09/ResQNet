@@ -289,7 +289,7 @@ One row counts one place on one day. A chance is shown in the app only where the
 
 ## 13. Acceptance matrix, 28 December 2026
 
-"Complete" means checked in this cycle. "Partly" means something in the requirement was not done or not checked again.
+Release e500cab, live. "Complete" means checked in this cycle. "Partly" means something in the requirement was not done or not checked again.
 
 | # | Requirement | State | What is missing or blocking |
 |---|---|---|---|
@@ -308,12 +308,12 @@ One row counts one place on one day. A chance is shown in the app only where the
 | 13 | Emergency recognition | Partly, needs human review | On a new set: 107 of 110 caught, 24 of 90 false alarms |
 | 14 | Simulations | Partly | Not re-examined; existing tests pass |
 | 15 | Interface and accessibility | Partly | Automated checks only; no person with a disability has tested it |
-| 16 | Roles and permissions | Partly | Browser and database tests pass; session expiry not tried by hand |
+| 16 | Roles and permissions | Partly | Six roles walked on the live site; session expiry and geographic scope not checked there |
 | 17 | Security and history | Externally blocked | The GitGuardian alert is unresolved: its details are needed. History is not rewritten |
 | 18 | Repository cleanup | Partly | No tracked file was found clearly redundant, so none was removed |
-| 19 | Documentation | Partly | Screenshots predate these changes |
-| 20 | Acceptance testing | Partly | The project has no linter |
-| 21 | Release | Partly | The first correction is live; the rest waits for approval |
+| 19 | Documentation | Complete | |
+| 20 | Acceptance testing | Partly | Two browser tests with the local AI model fail; Firefox, WebKit and river study not rerun on the release; no linter |
+| 21 | Release | Complete | |
 | 22 | Completion criteria | Not met | See the rows above |
 | 23 | Final report | Complete | |
 

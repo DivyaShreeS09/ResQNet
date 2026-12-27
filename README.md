@@ -19,54 +19,42 @@
 
 > **For research, teaching and preparedness. Not an emergency service.** No government body runs or endorses ResQNet. It issues no official alerts and cannot send help. **In an emergency in India, call 112.**
 
-![Command Centre with the 7-day outlook](docs/screenshots/01-dashboard.jpg)
+![ResQNet overview: what may happen at a chosen place in the next 7 days, and what cannot be known](docs/screenshots/overview.jpg)
 
 ## The problem
 
 When Chennai floods, the facts exist but they are scattered. Rain is in one place, shelters in another, and calls for help in a third. Officers piece them together by phone while roads, power and hospitals fail one after another.
 
-## What ResQNet does
+ResQNet is a research platform that puts reports, places, stock, weather and satellite pictures together, shows where each fact came from and how old it is, and says what is not known. **A person makes every decision.**
 
-It puts reports, places, stock, weather and satellite pictures on one map, and shows where every fact came from and how old it is. Seven agents gather the evidence and draft a plan. **A person makes every decision.**
+## Before, during and after
 
-Choose any town, village, street or PIN code in Tamil Nadu once, and every page speaks about that place. The pages are grouped by what you want to do:
-
-| Workspace | What you find there |
-|---|---|
-| Overview | What is expected, what is known and what to do for your place |
-| Hazard intelligence | Weather and 7-day outlook, what can be forecast, past disasters |
-| Maps and Earth observation | Map and routes, satellite pictures, terrain in 3D |
-| Preparedness | Who to call, relief centres, hospitals |
-| Response | Reports, incidents, teams and supplies, Authority HQ |
-| Recovery | Going home safely, needs and repairs, forecast against outcome |
-| Research and AI | Agents, past records, simulations |
-| Data and system health | Which sources work, and which are missing |
-
-| For citizens | For response teams |
-|---|---|
-| Report a problem without an account, even with no connection | Review reports, open incidents, set stock aside without promising it twice |
-| Find the nearest hospital or centre, and routes on every mapped street | See live changes from colleagues, each limited to their own area |
-| See how far ten minutes of travel could reach | Follow a failure from power to hospitals to roads over 24 hours |
-| Ask a question in English or Tamil and see the source of each answer | Try rain, tides and dam releases, or replay past cyclones |
+| Stage | For citizens | For response teams |
+|---|---|---|
+| **Before** | 7-day outlook for any town, street or PIN code, household checklist, hospitals, routes | What can and cannot be forecast, past disasters, failure and flood simulations |
+| **During** | Report a problem without an account, even offline; a 112 warning on messages that sound urgent | Check reports, run incidents, set stock aside without promising it twice |
+| **After** | Advice on going home safely and keeping records for relief | Record needs, deliveries and repairs; compare forecasts with what was measured |
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/03-cascading.jpg" alt="Cascading failures over 24 hours"><br><sub><b>Cascading failures.</b> What stops working next, and which response saves the most hours</sub></td>
-    <td width="50%"><img src="docs/screenshots/05-simulation.jpg" alt="Simulation Studio"><br><sub><b>Simulation Studio.</b> Rain, tide, drains and dam release over real terrain</sub></td>
+    <td width="50%"><img src="docs/screenshots/map-tamil.jpg" alt="Map and route planner in Tamil"><br><sub><b>Maps and routes, in Tamil.</b> The whole site works in English and Tamil</sub></td>
+    <td width="50%"><img src="docs/screenshots/emergency.jpg" alt="Emergency warning with call buttons for 112, 108 and 101"><br><sub><b>Calls for help.</b> Recognised on the device, without a server or AI model</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/02-map-tamil.jpg" alt="The map in Tamil"><br><sub><b>The map, in Tamil.</b> Every page works in both languages</sub></td>
-    <td><img src="docs/screenshots/06-digital-twin.jpg" alt="Chennai in 3D"><br><sub><b>Chennai in 3D.</b> Ground height, roads, water and hospitals</sub></td>
+    <td><img src="docs/screenshots/incidents.png" alt="Incident list for a state officer"><br><sub><b>Incidents.</b> Every decision kept with its history</sub></td>
+    <td><img src="docs/screenshots/recovery.png" alt="Advice and tools for after a disaster"><br><sub><b>Recovery.</b> Going home, needs and repairs, forecast against outcome</sub></td>
   </tr>
 </table>
 
-<sub>The people, incidents and stock in these pictures are made up.</sub>
+<sub>Screenshots of the live demonstration, release e500cab, 28 December 2026. The people, incidents and stock are made up.</sub>
 
 ## Try it
 
-Open **[resqnet-tn.vercel.app](https://resqnet-tn.vercel.app)**. The map, reports and questions need no account. To see the staff side, choose **Sign in** and pick a role: state officer, district officer, responder, researcher or administrator. You get a temporary identity for four hours. There is nothing to type, and no password.
+Open **[resqnet-tn.vercel.app](https://resqnet-tn.vercel.app)**. The map, reports and questions need no account. To see the staff side, choose **Sign in** and pick a role: state officer, district officer, responder, researcher or administrator. You get a temporary identity for four hours, with nothing to type.
 
-It runs on free hosting, so **the first visit after a quiet time takes about a minute**. Everything people write there is erased regularly. Please do not enter real names, addresses or calls for help.
+It runs on free hosting, so **the first visit after a quiet time takes about a minute**. What people write there is erased regularly. Please do not enter real names, addresses or calls for help.
+
+The eight workspaces are Overview, Hazard intelligence, Maps and Earth observation, Preparedness, Response, Recovery, Research and AI, and Data and system health.
 
 ## Seven agents, one rule
 
@@ -101,6 +89,68 @@ flowchart LR
 
 Every request is checked for identity, role and area by the server, and once more by the database.
 
+## Data sources
+
+| Used for | Sources |
+|---|---|
+| Weather, sea and past weather | Open-Meteo (CC BY 4.0), NOAA forecasts, Copernicus ERA5 |
+| Maps, places and routes | OpenStreetMap contributors (ODbL), OpenMapTiles |
+| Satellite, terrain and fires | Copernicus, NASA |
+| Earthquakes, cyclones, boundaries | USGS, GDACS, NOAA IBTrACS, Natural Earth |
+| Flood history | INDOFLOODS 1.0 (CC BY 4.0), [cited in full](docs/EVALUATION.md#river-floods) |
+
+The source register lists 61 candidates and says which work, which refuse automated access and which need permission. Full terms are in [TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions). Data keeps its own terms.
+
+## Scientific evaluation
+
+**No forecast is validated.** Results below are on past data kept out of the fitting.
+
+| Hazard | Result | Standing |
+|---|---|---|
+| Highest temperature | Usual error 1.25 °C one day ahead, 1.41 °C seven days ahead; better than repeating the last reading or using the season average | Tested on past days |
+| Heavy rain, one day ahead, 27 cases | Higher warning line: 8 caught, 19 missed, 7 false alarms. Lower line: 18, 9, 40 | Experimental |
+| Thunderstorms, one day ahead, four airports | 197 caught, 101 missed, 280 false alarms | Experimental |
+| Forest fires, same day | 183 caught, 114 missed, 169 false alarms | Experimental |
+| River floods | 16 of 62 shown, 57 false alarms | No public forecast |
+| Landslides, earthquakes | Rain amount or past events only | Not predicted |
+
+**Forecast record.** By 28 December the live site had stored 528 forecasts and compared 48 of them, all for one day. 12 were saved after their rain day began and are left out of the rain score. This is too few to judge any model.
+
+**Calls for help.** On 200 new made-up messages: 107 of 110 emergencies caught, including all 32 that state the danger plainly, and 24 of 90 ordinary messages also warned. Recall 97.3%, precision 81.7%, F1 88.8%. The labels were not reviewed by another person, and this does not show how it performs in a real emergency.
+
+Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
+
+## Software tests
+
+| Check, 28 December 2026 | Result |
+|---|---|
+| Unit | 232 passed |
+| Integration and database security, real PostgreSQL | 281 passed, 1 needs local government files |
+| Browser, on GitHub | Chromium and phone profiles passed; tests needing a local AI model are skipped |
+| Browser, on the developer's computer | 79 passed, 2 skipped, **2 failed** |
+| Firefox, WebKit, river study | Passed earlier in development; not rerun on the final release |
+
+The two failures use the local AI model: the server stopped waiting for it after 2 minutes. The previous release fails them too. Slow inference on the test computer is the likely reason, not proven.
+
+```bash
+npm run typecheck && npm run test:unit && npm run test:integration
+npm run build && npm run test:e2e
+```
+
+[READINESS.md](docs/READINESS.md) records what was tested and [DEFECTS.md](docs/DEFECTS.md) every known defect.
+
+## What it cannot do
+
+- **It is not an emergency service** and is not connected to official warnings, river gauges or dam levels. An empty map does not mean that there is no danger.
+- **It can miss a call for help**, and it also warns on some ordinary messages. Call 112 whether or not the warning appears.
+- **It runs no language model online.** The public agents follow fixed rules.
+- **Weather can be missing.** The free weather service sometimes refuses the shared server. The page then asks it from the browser, and the agents say they have no weather. This is not resolved.
+- **It does not predict which street will flood**, never calls a route safe, and no simulation is validated for real use.
+- **It holds no verified list of relief centres or emergency hospitals**, no approved government dataset and no physical sensors.
+- **The Tamil text has not been reviewed** by an independent native speaker, and accessibility has only been checked automatically.
+
+Real use would need official data, an authority that adopts it, and independent security, accessibility and scientific reviews.
+
 ## Run it on your computer
 
 You need Node.js 22 or newer and Docker.
@@ -132,40 +182,6 @@ npm run admin:bootstrap -- --email you@example.org --note "how you verified this
 
 Without them the app still runs, and each page says what is missing.
 
-## Tests
-
-| Check | Result on 28 December 2026 |
-|---|---|
-| Unit | 232 passed |
-| Integration, on real PostgreSQL | 281 passed, 1 needs local government files |
-| Browser: Chromium, Firefox, WebKit and phone profiles | GitHub runs Chromium and a phone profile on every push; Firefox, WebKit and hydrology were run on the developer's computer |
-| Calls for help, on 200 new made-up messages | 107 of 110 caught, 24 of 90 false alarms |
-| Two browser tests that use the local AI model, 28 December | Failed on the developer's computer: the server stopped waiting for the model after 2 minutes. The release before fails them too. GitHub does not run them |
-| Flood-night exercise with citizens and staff | 30 of 30 steps |
-| Agents on 60 new questions | 56 correct on the first run |
-
-```bash
-npm run typecheck && npm run test:unit && npm run test:integration
-npm run build && npm run test:e2e
-```
-
-The scenarios for the agents were written by the developer, not by an outside tester. [The readiness report](docs/READINESS.md) also lists what failed. [Audit findings](docs/DEFECTS.md) shows every known defect, what was changed and what is still open.
-
-## What it cannot do
-
-- **It can miss a call for help.** A check on the device shows the 112 warning, but it was measured only on made-up messages and also warns on ordinary ones. Call 112 whether or not the warning appears.
-- **The public site runs no language model.** Its agents follow fixed rules. AI drafts work only where a local model is set up.
-- **Weather can be missing.** The free weather service sometimes refuses the shared server, mostly just after it restarts. The page then asks the service from the browser, and the agents say they have no weather.
-- **No forecast is validated.** Every place gets a 7-day outlook. On past days kept out of the fitting, the corrected highest temperature did better than simple guesses. Heavy rain, thunder and forest fires are experimental: one day ahead, 18 of 27 heavy-rain cases reached a chance of 5% or more, with 40 false alarms. There is no public river forecast, because the free model showed only 16 of 62 real floods. None of this is an official warning. [EVALUATION.md](docs/EVALUATION.md) has every result, with the misses, the daily tables and the code.
-- **It follows a disaster to the end.** Staff record what people still need, what was delivered and what must be repaired. It estimates no damage and no percentage of recovery.
-- **It does not predict which street will flood.** No simulation is validated for real use, and the sea-level drill showed no skill when tested against the 2004 tsunami.
-- **It is not connected to official warnings or river gauges.** Weather comes from open models and are labelled so. An empty map does not mean that there is no danger.
-- **It never calls a route safe.** It does not know today's closures or flooding.
-- **It holds no approved government dataset, and has no physical sensors.** The [sensor design](docs/TECHNICAL.md#sensor-design-not-built) is only a design.
-- **The Tamil text has not been reviewed** by an independent native speaker.
-
-Real use would need official data, an authority that adopts it, and independent security, accessibility and scientific reviews.
-
 ## Folders
 
 | Folder | Contents |
@@ -177,8 +193,7 @@ Real use would need official data, an authority that adopts it, and independent 
 | `infra`, `render.yaml`, `vercel.json` | [Hosting](docs/DEPLOYMENT.md) |
 | `scripts`, `tests` | Setup and data tools; unit, integration and browser tests |
 
-## Licence and data
+## Licence
 
 Copyright (c) 2026 Divya Shree.S. All rights reserved. The code is proprietary: using, copying, changing or sharing it needs written permission. See [LICENSE](LICENSE), and [NOTICE](NOTICE) for third-party software.
 
-Data keeps its own terms: © OpenStreetMap contributors (ODbL), © OpenMapTiles, Open-Meteo (CC BY 4.0), Copernicus, NASA, NOAA, USGS, GDACS and Natural Earth. [docs/TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions) has the full list.
