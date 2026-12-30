@@ -41,6 +41,10 @@ const OPEN: Record<string, string> = {
   'public.hazard_records': `SELECT count(*)::int n FROM hazard_records h JOIN data_sources s ON s.id = h.source_id WHERE s.organisation !~ '^(NASA|NOAA|United States Geological Survey)'`,
   'public.data_sources':
     'SELECT count(*)::int n FROM data_sources WHERE contact_channel IS NOT NULL OR enabled',
+  // ResQNet's own forecasts (Open-Meteo CC BY 4.0, NOAA) for NOAA weather stations, with NOAA readings beside them.
+  'public.forecast_records': `SELECT count(*)::int n FROM forecast_records WHERE station !~ '^IN[0-9]{9}$' OR method NOT IN ('open-meteo-best','resqnet-three-1','resqnet-gfs-1')`,
+  // Copies of answers from Open-Meteo, NOAA and NASA FIRMS. Their text is read below.
+  'public.kept_answers': `SELECT count(*)::int n FROM kept_answers WHERE key !~ '^(weather|river|station|fire|archive)-[0-9a-f]{32}$'`,
 };
 const BAD: [string, RegExp][] = [
   ['an e-mail address', /[\w.+-]+@(?!training\.invalid)[\w-]+\.[a-z]{2,}/i],
@@ -48,6 +52,12 @@ const BAD: [string, RegExp][] = [
   ['a key or token', /eyJ[\w-]{10,}\.|sk-[\w-]{20,}|AIza[\w-]{30,}|service_role_key|-----BEGIN/],
   ['a password', /password\s*[:=]/i],
 ];
+
+/** What a stored record (as JSON) holds that may not be published. Whole values that are a SHA-256 or an identifier are left out: their digits can look like a telephone number. */
+export const personal = (json: string) => {
+  const j = json.replace(/"(\\\\x[0-9a-f]{64}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})"/g, '""');
+  return BAD.filter(([, re]) => re.test(j)).map(([what]) => what);
+};
 
 export async function checkDemo(c: pg.Client | pg.PoolClient, accounts = false): Promise<string> {
   const wrong: string[] = [],
@@ -69,6 +79,9 @@ export async function checkDemo(c: pg.Client | pg.PoolClient, accounts = false):
       const x = (await c.query(OPEN[name])).rows[0].n;
       if (x)
         wrong.push(`${name}: ${x} rows with contact details or from a source that is not openly licensed`);
+      if (name === 'public.kept_answers')
+        for (const r of (await c.query(`SELECT convert_from(body, 'UTF8') AS b FROM ${at}`)).rows)
+          for (const what of personal(r.b)) wrong.push(`${name} holds ${what}`);
       continue;
     }
     if (![...Object.keys(MADE_UP), ...PRACTICE, ...CITED, ...(accounts ? PEOPLE : [])].includes(name)) {
@@ -87,8 +100,7 @@ export async function checkDemo(c: pg.Client | pg.PoolClient, accounts = false):
     for (const r of (await c.query(`SELECT to_jsonb(x) - 'location' - 'geom' - 'id' AS j FROM ${at} x`))
       .rows) {
       texts++;
-      const j = JSON.stringify(r.j);
-      for (const [what, re] of BAD) if (re.test(j)) wrong.push(`${name} holds ${what}`);
+      for (const what of personal(JSON.stringify(r.j))) wrong.push(`${name} holds ${what}`);
     }
   }
   const p = (
