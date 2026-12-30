@@ -37,7 +37,8 @@ export default function TwinPanel() {
   const el = useRef<HTMLDivElement>(null);
   const twin = useRef<Twin | null>(null);
   const [terrain, setTerrain] = useState<Terrain | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null),
+    [round, setRound] = useState(0);
   const [ready, setReady] = useState(false),
     [photo, setPhoto] = useState<string | null>(null);
   const [scale, setScale] = useState(12),
@@ -71,6 +72,7 @@ export default function TwinPanel() {
     ]);
   useEffect(() => {
     let live = true;
+    setErr(null);
     loadTerrain().then(
       async x => {
         if (!live || !el.current) return;
@@ -105,7 +107,7 @@ export default function TwinPanel() {
       twin.current?.dispose();
       twin.current = null;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     twin.current?.setScale(scale);
   }, [ready, scale]);
@@ -166,7 +168,10 @@ export default function TwinPanel() {
       </header>
       {err && (
         <p role="alert" className="mx-4 border border-warning/40 p-3 text-sm lg:mx-6">
-          {err}
+          {err}{' '}
+          <button className={btn} onClick={() => setRound(round + 1)}>
+            {t('Try again')}
+          </button>
         </p>
       )}
       {err && terrain && (

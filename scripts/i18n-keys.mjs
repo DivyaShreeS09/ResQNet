@@ -27,7 +27,7 @@ const TABLES = {
   'src/dashboard/panels/DataCoverage.tsx': ['CLASS_LABEL', 'ACCESS', 'LICENCE', 'TEMPORAL', 'STAGE_KEYS'],
   'src/dashboard/panels/TwinPanel.tsx': ['DRAPE'],
   'src/shared/demo.ts': ['DEMO_ROLES'],
-  'src/shared/notices.ts': ['NOTICE'],
+  'src/shared/notices.ts': ['NOTICE', 'MISSED'],
   'src/shared/recovery.ts': ['RECOVERY_STATUS', 'NEEDS', 'REPAIRS', 'RECOVERY_NOTICE'],
   'src/shared/hazards.ts': ['HAZARDS', 'RELAY', 'NOW:all', 'HAZARD_NOW:all'],
   'src/shared/places.ts': ['PLACE_KINDS', 'MAPPED', 'NEARBY', 'CARE', 'TOWNS:all', 'RIVERS:all', 'DISTRICT'],

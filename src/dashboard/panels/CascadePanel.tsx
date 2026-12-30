@@ -19,6 +19,8 @@ import { api, download } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
+import { EmergencyHelp } from '../../components/EmergencyHelp';
+import { emergency } from '../../shared/emergency';
 import { StudyPlace } from '../../components/Place';
 import { RESEARCH_ONLY } from '../../shared/simulation';
 import {
@@ -1073,6 +1075,7 @@ function Lab({
                 {act.busy ? t('Reading the records…') : t('Ask')}
               </button>
             </form>
+            {emergency(q) && <EmergencyHelp message={q} />}
             {act.note}
             {a && (
               <div className="mt-3 space-y-2 text-sm">

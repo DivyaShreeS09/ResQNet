@@ -318,3 +318,34 @@ Release e500cab, live. "Complete" means checked in this cycle. "Partly" means so
 | 23 | Final report | Complete | |
 
 Tamil wording and the emergency labels need an independent reader.
+
+## 14. Second acceptance review, 31 December 2026
+
+States: **Done** means changed or reviewed and checked. **Partly** means that something in the requirement was not done or not checked again.
+
+| Requirement | State | What is missing or blocking |
+|---|---|---|
+| Start page wording | Done | Claims of operational intelligence, flood-aware routing and AI decisions are gone; the design is unchanged |
+| Overview for a citizen | Done | Looked at on a desktop and a phone; no test with real citizens |
+| Weather refusals (429, 503) | Partly | Fewer and shorter requests, waits as told, a stored forecast for the agents. The refusal of the free host's address continues to be possible |
+| Source register | Partly | Every source says whether this website holds it. Newest observation time is not shown for each source |
+| 18 hazards | Partly | Each has a stated standing; no new evidence, so none was raised |
+| Better forecasts | Not done, on purpose | The held-out days were already used once. Tuning on them again would not be a test. New heavy-rain days are needed |
+| Forecast and outcome page | Done | Waits for heavy-rain days |
+| Calls for help | Partly | Set E missed the targets: 44 of 45 plain calls, 137 of 140 in all, 31 of 120 false alarms. Set F, for the final detector: 50 of 50, 130 of 130, 21 of 110. Made-up messages only |
+| Agents | Partly | New set of 40 questions: 31 passed at first, 33 after two faults were fixed. The set was written by the developer. None of the seven failures left is dangerous: four are false emergency warnings, two are questions about river flow and height that are not held, one is a fault of the test. A further 30 questions by a separate writer: 21 passed at first, 25 after place names were fixed; the five left are false emergency warnings. 12 fresh questions on those fixes passed |
+| Local AI model | Done | A slow model is asked once and fixed rules answer. Both tests that failed on 28 December now pass, one of them through the rules |
+| Routes | Done | Starts around one hospital compared by car, on foot and back. Not every region was sampled |
+| Satellite comparison | Partly | Made sturdier. The first failure did not happen again, so its cause is not proven |
+| 3D terrain | Partly | A way to try again was added. The cause in the auditor's browser is not known |
+| Simulations | Done | 37 checks by a second calculation pass. They remain exercises, not forecasts |
+| Contacts and preparedness | Partly | Numbers were checked earlier against government pages; not called |
+| Stock matching and recovery | Done | Code reviewed; existing tests pass |
+| Browsers, languages, roles | Partly | Automated checks only. No Tamil reader and no person with a disability has tested it |
+| GitGuardian alert | Externally blocked | Its details are needed |
+| Official warnings, gauges, dams, relief centres | Externally blocked | Permission is needed |
+| Predicting earthquakes, single lightning strikes, flooded streets | Scientifically unsupported | Not offered |
+
+Tests on this version: 237 unit; 282 integration, 1 skipped; browsers 110 passed, 6 skipped, 1 failed. The failure was the incident summary, because the local AI program was not running; it passed in 36 seconds once started.
+
+The first run of the 40 agent questions used a database without places by mistake and was set aside; the figures above are from the right one.

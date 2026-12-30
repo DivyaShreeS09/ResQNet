@@ -210,7 +210,15 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
     async normal(lat: number, lng: number) {
       const end = new Date(now().getTime() - 6 * 86_400_000),
         to = day(end),
-        h: Held<{ daily: Series }> = await s.past(lat, lng, '1991-01-01', to);
+        // Rain only: 35 years of all four quantities took up to 33 s, longer than the 20 s a request may take.
+        h: Held<{ daily: Series }> = await c.json(
+          'archive',
+          `https://archive-api.open-meteo.com/v1/archive?latitude=${near(lat)}&longitude=${near(lng)}&start_date=1991-01-01&end_date=${to}&daily=precipitation_sum&${T}`,
+          1440,
+          x => ({ daily: x.daily as Series }),
+          undefined,
+          60_000,
+        );
       const d = h.data.daily,
         rain = d.precipitation_sum as (number | null)[],
         at = new Map(d.time.map((t, i) => [t, i]));

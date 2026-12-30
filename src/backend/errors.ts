@@ -32,7 +32,10 @@ export const notFoundHandler: RequestHandler = (_req, res) => {
 };
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
-  if (res.headersSent) return;
+  if (res.headersSent) {
+    log.error('reply_cut_off', { requestId: req.requestId, error: (err as Error)?.message?.slice(0, 200) });
+    return void res.end(); // a reply that broke half way must not keep the visitor waiting
+  }
   if (err instanceof HttpError) {
     if (typeof err.extra.retryAfterSeconds === 'number')
       res.setHeader('Retry-After', String(err.extra.retryAfterSeconds));

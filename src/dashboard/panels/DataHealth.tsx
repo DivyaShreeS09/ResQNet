@@ -8,6 +8,7 @@ import { Waiting } from '../../components/OpenSource';
 import { KIND, type H } from '../../components/SourceHealth';
 import { LICENCE, type Src } from './DataCoverage';
 import {
+  IN_MAPS,
   LIVE_COVER,
   LIVE_FALLBACK,
   LIVE_HAZARD,
@@ -49,6 +50,8 @@ interface Row {
   complete: string;
   hazards: readonly string[];
   fallback: string;
+  /** Whether this server holds the files of a registered source. */
+  here?: string;
   /** Result of the newest request. Empty for files that are never asked. */
   request: string;
   more: string[];
@@ -70,6 +73,7 @@ export default function DataHealth() {
     [show, setShow] = useState<State | 'all'>('all'),
     [hazard, setHazard] = useState(''),
     live = useGet<{ data: H[] }>(`/open/sources?v=${n}`),
+    held = useListing<{ title: string; authority: string; imported: boolean }>('/evidence'),
     reg = useListing<Src & { geographic_coverage?: string; temporal_coverage?: string | null }>('/sources');
   const rows: Row[] = [
     ...(live.value?.data ?? []).map(h => ({
@@ -112,6 +116,14 @@ export default function DataHealth() {
         request: '',
         hazards: [],
         fallback: '',
+        here:
+          stateOfRegistered(r.access_status, r.licence) !== 'past'
+            ? 'No. Nothing from it is held or shown.'
+            : IN_MAPS.test(r.name)
+              ? 'Yes, as part of the maps and the terrain.'
+              : held.value?.data.some(x => x.imported)
+                ? 'Loaded on this server for study.'
+                : 'No. The files are kept on the computer of the developer only.',
         official: true,
         more: [
           ...(r.access_verified_on ? [t('checked {0}', [String(r.access_verified_on).slice(0, 10)])] : []),
@@ -233,6 +245,7 @@ export default function DataHealth() {
                             [t('Connection'), t(STATES[s][0])],
                             [t('Newest request'), r.request],
                             [t('Last answer'), r.last ? when(r.last) : r.official ? '' : t('None yet')],
+                            [t('On this website'), r.here ? t(r.here) : ''],
                             [t('Kind'), t(r.kind)],
                             [t('Area and time covered'), r.covers],
                             [t('How complete'), r.complete],

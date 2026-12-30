@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import type { Queryable } from '../db.js';
 import { TOWNS, metres } from '../../shared/places.js';
-import { emergency } from '../../shared/emergency.js';
+import { emergency, near } from '../../shared/emergency.js';
 import { NOTICE } from '../../shared/notices.js';
 import type { Analyst } from '../../shared/agents.js';
 
@@ -85,11 +85,19 @@ const OTHER =
 
 export { NOTICE };
 export type Notice = keyof typeof NOTICE;
-const tidy = (q: string) =>
+/** Words of ordinary questions that are often misspelt. Words that are one letter from another real word are left out. */
+const KNOWN =
+  'hospital nearest cyclone weather forecast pharmacy shelter earthquake temperature tsunami landslide history tomorrow'.split(
+    ' ',
+  );
+export const tidy = (q: string) =>
   q
     .normalize('NFC')
     .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
     .replace(/[’‘`]/g, "'")
+    .replace(/[a-z]{6,}/g, w =>
+      w === 'whether' ? w : (KNOWN.find(k => w !== k && w[0] === k[0] && near(w, k)) ?? w),
+    )
     .replace(/\s+/g, ' ');
 const wants = (q: string) => (Object.keys(WANT) as Working[]).filter(a => WANT[a].test(q));
 
@@ -301,7 +309,7 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
     /normal|wetter|drier|\bhow dry|(this|last|past) thirty days|usual|average|(this|last|past) (month|30 days)|season/i,
     /Last 30 days/,
   ],
-  [/river|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|ponnaiyar|\bdam\b|ஆறு|ஆற்று/i, /river/],
+  [/river|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|ponnaiyar|\bdam\b|ஆறு|ஆற்ற|அணை|நீர்மட்ட/i, /river/],
   [/\bair\b|pollut|smog|breath|dust/i, /Fine dust/],
   [/storm|cyclone|புயல்|puyal/i, /storms? passed|storm centre|Cyclone/],
   [/\bhot\b|heat|temperature|cold|வெப்ப|வெயில்|veyil|गर्मी/i, /heat index|°C/],
@@ -333,6 +341,16 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
 ];
 export const relevance = (question: string, text: string) =>
   TOPIC.some(([a, x]) => a.test(question) && x.test(text)) ? 10 : 0;
+/** Never known here: traffic, free hospital beds, the sea level now. */
+const NOT_HELD = /\btraf+ic\b|போக்குவரத்து நெரிசல்|\bbeds\b|படுக்கை|\b(sea|tide) level\b(?! ?rise)/i;
+/** The question names a subject, and nothing that was found speaks of it. */
+export const unanswered = (question: string, texts: string[]) =>
+  (NOT_HELD.test(question) && !/above/i.test(question)) ||
+  (TOPIC.some(([a]) => a.test(question)) && !texts.some(x => relevance(question, x)));
+/** The way or distance to another town. The agents only measure ways to hospitals near one place. */
+export const betweenTowns = (question: string) =>
+  /\b(how far|distance|route|reach|drive|travel|go to)\b|\bkm\b|தூர|வழி|போக/i.test(question) &&
+  !/hospital|clinic|மருத்துவ|aaspath?iri/i.test(question);
 
 /** Other names in daily use, and Tamil names of the head towns (the map writes some of them differently). */
 const ALIAS: Record<string, string> = {
@@ -349,7 +367,7 @@ const ALIAS: Record<string, string> = {
   pondy: 'Puducherry',
   கன்னியாகுமரி: 'Kanyakumari',
   ராமேஸ்வர: 'Rameswaram',
-  கொடைக்கானல்: 'Kodaikanal',
+  கொடைக்கான: 'Kodaikanal',
   புதுச்சேரி: 'Puducherry',
   nellai: 'Tirunelveli',
   madras: 'Chennai',
@@ -411,6 +429,35 @@ const EXTRA: readonly (readonly [string, number, number])[] = [
   ['Rameswaram', 9.2876, 79.3129],
   ['Puducherry', 11.9416, 79.8083],
 ]; // well-known towns that are not district head towns
+/** Other towns and suburbs, with their Tamil name up to the letter that changes with the ending. Looked for only when no town above is named. Positions from the volunteer map. */
+const SMALLER: readonly (readonly [string, number, number, string])[] = [
+  ['Ambur', 12.7874, 78.7188, 'ஆம்பூ'],
+  ['Arakkonam', 13.098, 79.66, 'அரக்கோண'],
+  ['Avadi', 13.119, 80.0936, 'ஆவடி'],
+  ['Chidambaram', 11.3995, 79.6909, 'சிதம்பர'],
+  ['Coonoor', 11.3459, 76.7965, 'குன்னூ'],
+  ['Gudalur', 11.4992, 76.4924, 'கூடலூ'],
+  ['Hosur', 12.7329, 77.8309, 'ஓசூ'],
+  ['Karaikudi', 10.0728, 78.7795, 'காரைக்குடி'],
+  ['Kotagiri', 11.423, 76.8658, 'கோத்தகிரி'],
+  ['Kovilpatti', 9.1949, 77.8518, 'கோவில்பட்டி'],
+  ['Kumbakonam', 10.9604, 79.3821, 'கும்பகோண'],
+  ['Mettur', 11.7902, 77.7981, 'மேட்டூ'],
+  ['Neyveli', 11.536, 79.4824, 'நெய்வேலி'],
+  ['Palani', 10.4511, 77.5154, 'பழனி'],
+  ['Pollachi', 10.6588, 77.0087, 'பொள்ளாச்சி'],
+  ['Rajapalayam', 9.4456, 77.5543, 'ராஜபாளைய'],
+  ['Sirkazhi', 11.2378, 79.7396, 'சீர்காழி'],
+  ['Sivakasi', 9.4508, 77.7977, 'சிவகாசி'],
+  ['Tambaram', 12.9245, 80.1151, 'தாம்பர'],
+  ['Tindivanam', 12.2262, 79.6515, 'திண்டிவன'],
+  ['Tiruchendur', 8.4956, 78.1233, 'திருச்செந்தூ'],
+  ['Valparai', 10.328, 76.9557, 'வால்பாறை'],
+  ['Vedaranyam', 10.375, 79.8489, 'வேதாரண்ய'],
+  ['Velachery', 12.9773, 80.2209, 'வேளச்சேரி'],
+  ['Velankanni', 10.6819, 79.8497, 'வேளாங்கண்ணி'],
+  ['Yercaud', 11.7852, 78.2075, 'ஏற்கா'],
+];
 const NOT_PLACE =
   /^\s*(-|road|rd\b|street|salai|high ?road|highway|express|temple|station|hospital|airport|port\b)/i;
 /** The one town, suburb or village a question names, when it is not where the person is looking already. Two different names, or none, leave the chosen place alone. */
@@ -432,6 +479,11 @@ export async function placeNamed(
     const t = [...TOWNS, ...EXTRA].find(x => x[0] === town)!;
     found.set(town, { name: town, lat: t[1], lng: t[2] });
   }
+  if (!found.size)
+    for (const [name, lat, lng, ta] of SMALLER) {
+      const i = low.search(new RegExp(`\\b${name}\\b|${ta}`, 'iu'));
+      if (i >= 0 && !NOT_PLACE.test(low.slice(i + name.length))) found.set(name, { name, lat, lng });
+    }
   if (!found.size) {
     // smaller places: a capitalised name after "in", "at", "near"..., looked up on the stored map close to the chosen place first
     const grams = [

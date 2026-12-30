@@ -114,23 +114,22 @@ The source register lists 61 candidates and says which work, which refuse automa
 | River floods | 16 of 62 shown, 57 false alarms | No public forecast |
 | Landslides, earthquakes | Rain amount or past events only | Not predicted |
 
-**Forecast record.** By 28 December the live site had stored 528 forecasts and compared 48 of them, all for one day. 12 were saved after their rain day began and are left out of the rain score. This is too few to judge any model.
+**Forecast record.** Each day the live site stores its forecasts before the day and compares them when measurements are published. By 31 December 2026 four days had been compared. None had a heavy-rain case, so the page says that heavy rain cannot be judged yet. It gives a score only after ten measured heavy-rain cases.
 
-**Calls for help.** On 200 new made-up messages: 107 of 110 emergencies caught, including all 32 that state the danger plainly, and 24 of 90 ordinary messages also warned. Recall 97.3%, precision 81.7%, F1 88.8%. The labels were not reviewed by another person, and this does not show how it performs in a real emergency.
+**Calls for help.** On 260 new made-up messages in English, Tamil, Tamil in Latin letters and mixed: 137 of 140 emergencies caught, 44 of the 45 that state the danger plainly, and 31 of 120 ordinary messages also warned. Recall 97.9%, precision 81.5%, F1 89.0%. This is slightly below the targets of 98% and of every plain call. One rule was added after this run. A sixth set of 240 then tested the final detector: all 130 emergencies caught, 21 of 110 ordinary messages also warned. It may be an easier set, and the detector can still miss a call. The labels were not reviewed by another person, and this does not show how it performs in a real emergency.
 
 Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
 ## Software tests
 
-| Check, 28 December 2026 | Result |
+| Check, 31 December 2026 | Result |
 |---|---|
-| Unit | 232 passed |
-| Integration and database security, real PostgreSQL | 281 passed, 1 needs local government files |
+| Unit | 237 passed |
+| Integration and database security, real PostgreSQL | 282 passed, 1 needs local government files |
 | Browser, on GitHub | Chromium and phone profiles passed; tests needing a local AI model are skipped |
-| Browser, on the developer's computer | 79 passed, 2 skipped, **2 failed** |
-| Firefox, WebKit, river study | Passed earlier in development; not rerun on the final release |
+| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 110 passed, 6 skipped, **1 failed**, then passed when run again; the parts touched by later corrections were run once more and passed |
 
-The two failures use the local AI model: the server stopped waiting for it after 2 minutes. The previous release fails them too. Slow inference on the test computer is the likely reason, not proven.
+The failed test needs the local AI model, whose program was not running. It passed once that was started. In another test the model took longer than 2 minutes and the fixed rules answered instead, as intended.
 
 ```bash
 npm run typecheck && npm run test:unit && npm run test:integration
@@ -144,7 +143,7 @@ npm run build && npm run test:e2e
 - **It is not an emergency service** and is not connected to official warnings, river gauges or dam levels. An empty map does not mean that there is no danger.
 - **It can miss a call for help**, and it also warns on some ordinary messages. Call 112 whether or not the warning appears.
 - **It runs no language model online.** The public agents follow fixed rules.
-- **Weather can be missing.** The free weather service sometimes refuses the shared server. The page then asks it from the browser, and the agents say they have no weather. This is not resolved.
+- **Weather can be missing.** The free weather service sometimes refuses the shared server. The page then asks it from the browser, and the agents use a stored daily forecast of the US weather service, with its date. The refusals themselves are not resolved.
 - **It does not predict which street will flood**, never calls a route safe, and no simulation is validated for real use.
 - **It holds no verified list of relief centres or emergency hospitals**, no approved government dataset and no physical sensors.
 - **The Tamil text has not been reviewed** by an independent native speaker, and accessibility has only been checked automatically.

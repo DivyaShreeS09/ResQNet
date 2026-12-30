@@ -2,6 +2,7 @@
  *  npx tsx scripts/science/emergency/train.mts   (reads examples.txt, the earlier agent sets and, if present, extra labelled sets given as arguments) */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { features, SIZE } from '../../../src/shared/emergency-features.js';
+import { rules } from '../../../src/shared/emergency.js';
 
 type Row = [string, 0 | 1];
 const rows: Row[] = [];
@@ -59,21 +60,28 @@ for (let fold = 0; fold < 5; fold++) {
   data.forEach(([q], i) => i % 5 === fold && (out[i] = score(w, q)));
 }
 console.log('rows', data.length, 'emergencies', data.filter(r => r[1]).length);
-for (const t of [-1.5, -1, -0.5, 0, 0.5]) {
-  const n = (e: number, s: boolean) => data.filter((r, i) => r[1] === e && out[i]! > t === s).length;
-  const tp = n(1, true),
-    fn = n(1, false),
-    fp = n(0, true),
-    tn = n(0, false);
-  console.log(
-    'cross-validation, scorer alone, threshold',
-    t,
-    'recall',
-    (tp / (tp + fn)).toFixed(3),
-    'false-positive rate',
-    (fp / (fp + tn)).toFixed(3),
-  );
-}
+// The same decision as emergency(): a rule that is not talk, or a score above the line; talk has its own, higher line.
+const ruled = data.map(([q]) => rules(q));
+for (const call of [-1.5, -1.25, -1, -0.75, -0.5, 0])
+  for (const inTalk of [0, 0.5, 1, 1.5]) {
+    const says = data.map((_, i) => {
+      const { hit, talk } = ruled[i]!;
+      return (hit && !talk) || out[i]! > (talk ? inTalk : call);
+    });
+    const n = (e: number, s: boolean) => data.filter((r, i) => r[1] === e && says[i] === s).length;
+    const tp = n(1, true),
+      fp = n(0, true);
+    console.log(
+      'cross-validation, line',
+      call,
+      'in talk',
+      inTalk,
+      'recall',
+      (tp / (tp + n(1, false))).toFixed(3),
+      'false-positive rate',
+      (fp / (fp + n(0, false))).toFixed(3),
+    );
+  }
 const w = fit(data);
 const kept: Record<number, number> = {};
 w.forEach((v, i) => Math.abs(v) >= 0.05 && (kept[i] = Math.round(v * 100)));

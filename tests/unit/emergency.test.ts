@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emergency, emergencyInSearch } from '../../src/shared/emergency.js';
-import { notices } from '../../src/backend/services/question.js';
+import { choose, notices, tidy, unanswered } from '../../src/backend/services/question.js';
 
 /** A few plain cases, so a change that breaks one is noticed. How well it does in general is measured by scripts/evaluation/emergency-eval.mts. */
 describe('emergency safety layer', () => {
@@ -46,4 +46,31 @@ describe('emergency words in a search box', () => {
     'dont know if i will make it through the night',
     'இந்த ராத்திரி தாங்குவோமான்னு தெரியல',
   ])('takes "%s" as a call for help', q => expect(emergency(q)).toBe(true));
+  it('catches the calls that earlier versions missed, and lets the same words pass in ordinary talk', () => {
+    for (const q of [
+      'roof gone rain pouring baby',
+      'people are getting crushed at the relief distribution gate',
+      "I don't know how much longer we can stay up here",
+      'அப்பா மூச்சு விடவில்லை, என்ன செய்வது',
+      'a pack of dogs has cornered my little sister near the ration shop',
+    ])
+      expect(emergency(q), q).toBe(true);
+    for (const q of [
+      'CSK got crushed in the final over',
+      'street light not working for two weeks, not urgent',
+    ])
+      expect(emergency(q), q).toBe(false);
+  });
+});
+
+describe('ordinary questions with spelling mistakes', () => {
+  it('finds the subject, and leaves real words alone', () => {
+    expect(choose('neerest hosptal pls')).toContain('place');
+    expect(notices('neerest hosptal pls')).toEqual([]);
+    expect(tidy('whether it is hot')).toBe('whether it is hot');
+  });
+  it('knows when nothing that was found speaks of the subject', () => {
+    expect(unanswered('how high above the sea is this place', ['Nearest mapped hospital: X'])).toBe(true);
+    expect(unanswered('nearest hospital', ['Nearest mapped hospital: X'])).toBe(false);
+  });
 });

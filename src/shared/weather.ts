@@ -76,7 +76,8 @@ export const CYCLONE_ASSUMPTIONS = [
   'The recorded wind is an average over three or ten minutes, depending on the agency. Gusts are stronger.',
   'Rain, waves and storm surge are not worked out here.',
 ] as const;
-const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
+/** Straight-line distance. */
+export const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
   Math.hypot(
     (a.lat - b.lat) * 111.2,
     (a.lng - b.lng) * 111.2 * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180),

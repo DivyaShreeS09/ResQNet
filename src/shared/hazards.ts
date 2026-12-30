@@ -24,7 +24,7 @@ const RELAY = 'Official warnings only; relay is switched off until reuse is perm
 export const NOW = {
   tested: [
     'Forecast, tested on past days',
-    'Did better than simple guesses on 15 past months kept out of the fitting. Not validated: live forecasts have not been compared yet.',
+    'Did better than simple guesses on 15 past months kept out of the fitting. Not validated: live forecasts have been compared with measurements for a few days only.',
   ],
   early: ['Forecast, experimental', 'Tested on few events. It misses many of them.'],
   untested: ['Forecast, not tested here', 'Taken from a world weather model as it is.'],

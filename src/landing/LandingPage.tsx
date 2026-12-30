@@ -95,19 +95,25 @@ const TONE: Record<Pin['type'], { dot: string; text: string; label: string }> = 
   info: { dot: 'bg-brand', text: 'text-brand', label: 'Info' },
 };
 const WORKFLOW: [string, string][] = [
-  ['Sense', 'Take in citizen reports, staff entries and published gauge, radar and hazard records.'],
+  [
+    'Sense',
+    'Take in citizen reports, staff entries, weather models, satellite pictures and past hazard records.',
+  ],
   ['Fuse', 'Put records from different sources on one map, each with its source and date.'],
   ['Assess', 'Rank what needs attention with points anyone can check, and trace what depends on what.'],
   ['Simulate', 'Run what-if scenarios on real terrain, roads and mapped places.'],
   ['Decide', 'Compare options by what they save, with the evidence beside them.'],
   ['Respond', 'A person assigns people and sets stock aside. Nothing is sent to an emergency service.'],
-  ['Verify', 'Every change is kept with its time and author, and a separate check tests each AI plan.'],
+  [
+    'Verify',
+    'Every change is kept with its time and author, and a separate check tests each suggested plan.',
+  ],
 ];
 const CAPS: [typeof MapPin, string, string][] = [
   [
     MapPin,
-    'Geospatial risk intelligence',
-    'Offline maps of Chennai with terrain, water from 2015 radar images, gauges and mapped services.',
+    'Maps of places and hazards',
+    'Streets and places for all of Tamil Nadu. Around Chennai also terrain, water seen by radar in 2015 and mapped services.',
   ],
   [
     GitBranch,
@@ -116,13 +122,13 @@ const CAPS: [typeof MapPin, string, string][] = [
   ],
   [
     Brain,
-    'Explainable AI decision support',
-    'Three separate agents gather evidence, plan and check. Each suggestion shows the records behind it.',
+    'Suggestions you can check',
+    'Three agents gather records, draft a plan and check it by fixed rules. Each suggestion shows the records behind it.',
   ],
   [
     Radio,
-    'Flood-aware evacuation routing',
-    'Routes on real roads, with other ways round, low ground marked, and places you choose to avoid.',
+    'Road routes, with their limits',
+    'Ways by car, two-wheeler or on foot around places you choose to avoid. Water, closures and traffic of the moment are not known.',
   ],
   [
     Users,
@@ -155,7 +161,7 @@ const BRIEF: [string, string][] = [
   ],
   [
     'Tested on past days',
-    'Highest temperature up to 7 days ahead. It did better than simple guesses, but is not yet confirmed by live forecasts.',
+    'Highest temperature up to 7 days ahead. It did better than simple guesses. Live forecasts are now compared with measurements, but the days are still too few to judge.',
   ],
   [
     'Experimental',
@@ -172,11 +178,11 @@ const PROBLEM: [string, string][] = [
     'Weather, river levels, satellite images and citizen reports each live in a separate system, updated on a separate schedule.',
   ],
   [
-    'Unified situational picture',
+    'One picture for an area',
     'ResQNet puts them side by side by area, so staff see one picture instead of five separate dashboards.',
   ],
   [
-    'Explainable response decisions',
+    'Reasons beside every suggestion',
     'Every suggestion comes with its evidence, confidence and assumptions. A person decides.',
   ],
 ];
@@ -792,10 +798,10 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
           <div className={`${wrap} grid gap-12 py-20 lg:grid-cols-[1fr_1.25fr] lg:py-28`}>
             <div className="rise">
               <p className={kicker}>{t('The problem')}</p>
-              <h2 className={h2}>{t('Operational intelligence for urban disaster response.')}</h2>
+              <h2 className={h2}>{t('In a disaster, the facts are scattered.')}</h2>
               <p className="mt-5 max-w-lg leading-relaxed text-text-muted">
                 {t(
-                  'Weather records, river levels, satellite images and citizen reports arrive in pieces, from different systems, at different times. ResQNet AI brings them into one picture and turns it into an explainable response plan, with evidence, confidence and assumptions included and a person’s approval required.',
+                  'Weather, satellite pictures, past events and citizen reports come from different systems at different times. ResQNet puts those it may use in one place, says how old and how sure each one is, and lets people practise a response in which a person approves every step.',
                 )}
               </p>
             </div>
@@ -838,7 +844,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               </div>
               <p className="text-text-muted">
                 {t(
-                  'Three separate agents, a cascade engine and a memory of past events. They help a person think. They never raise an alarm, call a route safe or send anyone.',
+                  'Trained models give the chances of rain, heat, thunder and fire. The agents follow fixed rules, and simulations are exercises, not forecasts. None of them raises an alarm, calls a route safe or sends anyone.',
                 )}
               </p>
             </div>
@@ -1006,7 +1012,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               </div>
               <p className="text-text-muted">
                 {t(
-                  'Chennai is the first pilot for research and training. Tamil Nadu, with its 38 districts, is the intended scope. Street detail, terrain and most records cover Chennai only today.',
+                  'Chennai is the first pilot for research and training. Tamil Nadu, with its 38 districts, is the intended scope. Streets, places and weather cover the whole state; terrain in detail and most study records cover the Chennai area only.',
                 )}
               </p>
             </div>
@@ -1170,7 +1176,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
               <ul className="grid gap-x-6 gap-y-2 text-xs text-text-muted sm:col-span-2 sm:grid-cols-2">
                 {[
                   t('No account required for public access'),
-                  t('Explainable AI suggestions, not black-box scores'),
+                  t('Suggestions with their reasons, not hidden scores'),
                   t('A person approves every action'),
                   t('Says plainly when a source is missing'),
                 ].map(x => (

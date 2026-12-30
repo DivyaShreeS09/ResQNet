@@ -212,7 +212,14 @@ export interface AnswerStore {
   get(key: string): Promise<{ at: number; body: Buffer } | null>;
   put(key: string, v: { at: number; body: Buffer }): Promise<void>;
 }
-const LASTING = ['weather', 'river', 'station', 'fire'];
+const LASTING = ['weather', 'river', 'station', 'fire', 'archive'];
+
+/** When a source that refused for "too many requests" may be asked again. Open-Meteo names the limit that was reached; a daily one ends at midnight UTC. */
+export function restUntil(now: number, retryAfterS: number, said: string): number {
+  if (/daily/i.test(said)) return Math.ceil((now + 1) / 86_400_000) * 86_400_000 + 60_000;
+  if (/hourly/i.test(said)) return Math.ceil((now + 1) / 3_600_000) * 3_600_000 + 30_000;
+  return now + (retryAfterS > 0 ? Math.min(retryAfterS, 3600) : 60) * 1000;
+}
 
 /**
  * Fetches from the fixed hosts above only, keeps every answer on disk, and serves the kept copy (marked stale, with its time) when a source fails.
@@ -316,8 +323,12 @@ export function createOpenCache(
         });
         if (r.status === 404 || r.status === 400) throw new OpenDataError(`not_found_${r.status}`); // no picture for this square or day: not a fault of the source
         if (!r.ok) {
-          const after = Number(r.headers.get('retry-after'));
-          if (after) wait.set(source, now() + Math.min(after, 3600) * 1000);
+          const after = Number(r.headers.get('retry-after')),
+            said = r.status === 429 ? (await r.text().catch(() => '')).slice(0, 200) : '';
+          if (r.status === 429) {
+            wait.set(source, restUntil(now(), after, said));
+            log.warn('source_limit_reached', { source, said, retryAfter: after || null });
+          } else if (after) wait.set(source, now() + Math.min(after, 3600) * 1000);
           throw new OpenDataError(`http_${r.status}`);
         }
         const body = Buffer.from(await r.arrayBuffer());
@@ -370,8 +381,12 @@ export function createOpenCache(
       ttlMin: number,
       parse: (x: any) => T,
       body?: unknown,
+      timeoutMs?: number,
     ): Promise<Held<T>> {
-      const r = await raw(source, url, ttlMin, body ? { body: JSON.stringify(body) } : {});
+      const r = await raw(source, url, ttlMin, {
+        timeoutMs,
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
       return { data: parse(JSON.parse(r.body.toString('utf8'))), fetchedAt: r.fetchedAt, stale: r.stale };
     },
     async text<T>(source: string, url: string, ttlMin: number, parse: (x: string) => T): Promise<Held<T>> {

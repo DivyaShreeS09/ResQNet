@@ -190,9 +190,19 @@ describe('open sources', () => {
     try {
       expect(await recordForecasts(db, src, now)).toBe(4); // today itself is not a forecast
       expect(await recordForecasts(db, src, now)).toBe(0);
-      const newest = (await latestChances(db, now)).days.filter(x => x.station === 'TEST1');
+      const newest = (await latestChances(f => db.withContext({ kind: 'service' }, f), now)).days.filter(
+        x => x.station === 'TEST1',
+      );
       expect(newest).toMatchObject([{ day: '2026-01-03', lead: 2, rainMm: 90, maxC: null }]);
       expect(newest[0].rainChance).toBeGreaterThan(0);
+      // on the day itself its rain counts until 08:30 in India (03:00 UTC), then the period is over
+      const at = async (t: string) =>
+        (await latestChances(f => db.withContext({ kind: 'service' }, f), new Date(t))).days.find(
+          x => x.station === 'TEST1' && x.day === '2026-01-03',
+        );
+      expect(await at('2026-01-03T02:59:00Z')).toMatchObject({ rainMm: 90 });
+      expect(await at('2026-01-03T03:00:00Z')).toMatchObject({ rainMm: null, rainChance: null });
+      expect(await at('2026-01-03T19:00:00Z')).toBeUndefined();
       await admin(async c => {
         const r = await c.query(
           "SELECT valid_on::text d, rain_mm, seen_rain_mm, seen_max_c FROM forecast_records WHERE station = 'TEST1' AND method = 'open-meteo-best' ORDER BY 1",
@@ -344,6 +354,34 @@ describe('agents', () => {
       expect(late.findings.map((f: any) => f.k).join()).not.toMatch(/by the model|saved forecast/);
     } finally {
       vi.useRealTimers();
+    }
+  });
+  it('falls back on the stored NOAA forecast, dated and called a forecast', async () => {
+    const { STATIONS } = await import('../../src/shared/outlook'),
+      at = STATIONS.find(x => x.name.includes('Madurai')) ?? STATIONS[0],
+      here = { lat: at.lat + 0.21, lng: at.lng + 0.21 };
+    up = false;
+    expect(said((await ask(null, 'Will it rain here?', here)).lines).join()).not.toContain('stored NOAA');
+    await admin(c =>
+      c.query(
+        `INSERT INTO forecast_records (method, station, issued_on, issued_at, valid_on, rain_mm, max_c)
+         SELECT 'resqnet-gfs-1', $1, (now() AT TIME ZONE 'Asia/Kolkata')::date - 1, now(), (now() AT TIME ZONE 'Asia/Kolkata')::date + n, 7 * n, NULL FROM generate_series(1, 2) n`,
+        [at.id],
+      ),
+    );
+    try {
+      const w = of((await ask(null, 'Will it rain here?', here)).lines, 'agent').find(
+        (x: any) => x.agent === 'weather',
+      );
+      expect(w.gaps).toContain('No current weather could be read.');
+      const f = w.findings.find((x: any) => x.k.includes('stored NOAA'));
+      expect(f.v).toContain(14);
+      expect(w.findings.some((x: any) => x.k.includes('highest temperature there'))).toBe(false); // it was not stored
+    } finally {
+      await admin(c =>
+        c.query("DELETE FROM forecast_records WHERE station = $1 AND method = 'resqnet-gfs-1'", [at.id]),
+      );
+      up = true;
     }
   });
   it('says shelter places are not known when no list is held, and never offers deployed stock', async () => {

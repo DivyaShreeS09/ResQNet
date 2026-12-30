@@ -14,7 +14,7 @@ import {
   windAt,
 } from '../../src/shared/weather';
 import { careOf, emergencyLikely, metres } from '../../src/shared/places';
-import { createOpenCache } from '../../src/backend/open/cache';
+import { createOpenCache, restUntil } from '../../src/backend/open/cache';
 import { parseFires } from '../../src/backend/open/sources';
 import { index, toUtm } from '../../src/backend/open/sentinel';
 import { RESPONSE_START, runResponse } from '../../src/shared/response';
@@ -22,7 +22,14 @@ import { allocate, driveTimes, interpret, judge } from '../../src/backend/servic
 import type { Drive } from '../../src/backend/services/allocate';
 import { threeModelRain } from '../../src/shared/chances';
 import { score } from '../../src/shared/outlook';
-import { choose, notices, placeNamed, relevance } from '../../src/backend/services/question';
+import {
+  betweenTowns,
+  choose,
+  notices,
+  placeNamed,
+  relevance,
+  unanswered,
+} from '../../src/backend/services/question';
 import type { AgentRun } from '../../src/shared/agents';
 
 describe('nearest hospital', () => {
@@ -111,6 +118,33 @@ describe('open source cache', () => {
     expect(await ask()).toMatchObject({ stale: true });
     t += 2 * 3_600_000;
     await expect(ask()).rejects.toThrow('http_429');
+  });
+  it('rests as long as the limit that was reached, and says which one it was', async () => {
+    const noon = Date.parse('2026-12-28T12:10:00Z'),
+      at = (s: string, after = 0) => new Date(restUntil(noon, after, s)).toISOString();
+    expect(at('Daily API request limit exceeded. Please try again tomorrow.')).toBe(
+      '2026-12-29T00:01:00.000Z',
+    );
+    expect(at('Hourly API request limit exceeded.', 5)).toBe('2026-12-28T13:00:30.000Z');
+    expect(at('Minutely API request limit exceeded.')).toBe('2026-12-28T12:11:00.000Z');
+    let t = noon,
+      calls = 0;
+    const c = createOpenCache(
+        null,
+        (async () => (
+          calls++,
+          new Response('{"reason":"Daily API request limit exceeded."}', { status: 429 })
+        )) as unknown as typeof fetch,
+        () => t,
+      ),
+      ask = () => c.json('weather', U, 30, x => x);
+    await expect(ask()).rejects.toThrow('http_429');
+    t += 6 * 3_600_000;
+    await expect(ask()).rejects.toThrow('source_resting_after_errors');
+    expect(calls).toBe(1);
+    t += 6 * 3_600_000;
+    await expect(ask()).rejects.toThrow('http_429');
+    expect(calls).toBe(2);
   });
   it('gives no value when nothing was ever fetched, and never calls another host', async () => {
     const c = createOpenCache(null, (async () => {
@@ -472,6 +506,25 @@ describe('scoring stored forecasts', () => {
     expect(s.chance.brier).toBeCloseTo((0.25 + 1 + 1) / 3);
     expect(score([]).chance.brier).toBeNull();
   });
+  it('does not let dry days pass for skill, and sets the thermometer record beside the last reading', () => {
+    const dry = score(Array.from({ length: 40 }, () => row(0, 0.001, 0))).chance;
+    expect(dry).toMatchObject({ n: 40, heavy: 0, enough: false });
+    expect(dry.brier).toBeLessThan(0.001);
+    expect(score(Array.from({ length: 10 }, () => row(70, 0.5, 70))).chance.enough).toBe(true);
+    const day = (issuedOn: string, validOn: string, maxC: number | null, seenMaxC: number) => ({
+      ...row(0, 0, null),
+      station: 'A',
+      issuedOn,
+      validOn,
+      maxC,
+      seenMaxC,
+    });
+    const h = score([
+      day('2026-12-01', '2026-12-02', null, 30),
+      day('2026-12-03', '2026-12-04', 32, 33),
+    ]).heat;
+    expect(h).toMatchObject({ n: 1, mae: 1, base: { n: 1, mae: 1, same: 3 } });
+  });
 });
 describe('what the agents make of their findings', () => {
   it('names the finding behind every meaning, and never says safe', () => {
@@ -547,6 +600,20 @@ describe('understanding a question', () => {
       chennai = { lat: 13.08, lng: 80.27 };
     expect((await placeNamed(none, 'How much rain is expected in Madurai?', chennai))?.name).toBe('Madurai');
     expect((await placeNamed(none, 'மதுரையில் மழை வருமா', chennai))?.name).toBe('Madurai');
+    for (const [q, town] of [
+      ['கொடைக்கானலில் நாளை மழை பெய்யுமா?', 'Kodaikanal'],
+      ['மேட்டூர் அணையின் நீர்மட்டம்', 'Mettur'],
+      ['is there traffic near tambaram now', 'Tambaram'],
+      ['Coonoor ghat road open ah', 'Coonoor'],
+      ['ஏற்காட்டில் குளிர் எப்படி', 'Yercaud'],
+    ])
+      expect((await placeNamed(none, q, chennai))?.name, q).toBe(town);
+    expect(betweenTowns('Thoothukudi போக road route எவ்வளவு km?')).toBe(true);
+    expect(betweenTowns('how do i reach trichy govt hospital by road')).toBe(false);
+    expect(unanswered('is there trafic jam', ['about 1 min without traffic'])).toBe(true);
+    expect(unanswered('how many beds are free in the nearest hospital', ['Nearest mapped hospital: X'])).toBe(
+      true,
+    );
     for (const q of [
       'Drive from Salem to Trichy',
       'Is Madurai Road open?',

@@ -1919,15 +1919,11 @@ export default {
   Capabilities: 'திறன்கள்',
   'Trust and evidence': 'நம்பிக்கையும் ஆதாரமும்',
   'Authority console': 'அதிகாரி கட்டளை மையம்',
-  'Operational intelligence for urban disaster response.': 'நகர்ப்புறப் பேரிடர் மீட்புக்கான செயல்பாட்டு அறிவு.',
-  'Weather records, river levels, satellite images and citizen reports arrive in pieces, from different systems, at different times. ResQNet AI brings them into one picture and turns it into an explainable response plan, with evidence, confidence and assumptions included and a person’s approval required.':
-    'வானிலைப் பதிவுகள், ஆற்று மட்டங்கள், செயற்கைக்கோள் படங்கள், குடிமக்கள் அறிக்கைகள் ஆகியவை வெவ்வேறு அமைப்புகளிலிருந்து வெவ்வேறு நேரங்களில் துண்டு துண்டாக வருகின்றன. ResQNet AI அவற்றை ஒரே காட்சியாக்கி, ஆதாரம், நம்பகத்தன்மை, அனுமானங்கள் ஆகியவற்றுடன் விளக்கக்கூடிய மீட்புத் திட்டமாக மாற்றுகிறது; மனிதரின் ஒப்புதல் கட்டாயம்.',
   'Digital twin map, coordination, simulation, decision support':
     'டிஜிட்டல் மாதிரி வரைபடம், ஒருங்கிணைப்பு, பாவனை, முடிவு உதவி',
   'Report an incident, plan a route, find a relief centre':
     'சம்பவத்தைத் தெரிவிக்க, வழித்தடம் திட்டமிட, நிவாரண மையம் தேட',
   'No account required for public access': 'பொதுப் பயன்பாட்டிற்குக் கணக்கு தேவையில்லை',
-  'Explainable AI suggestions, not black-box scores': 'விளக்கக்கூடிய AI பரிந்துரைகள்; புரியாத மதிப்பெண்கள் அல்ல',
   'A person approves every action': 'ஒவ்வொரு செயலையும் ஒரு மனிதர் ஏற்கிறார்',
   'Says plainly when a source is missing': 'ஒரு மூலம் இல்லாதபோது அதைத் தெளிவாகச் சொல்கிறது',
   'Example, not real': 'எடுத்துக்காட்டு, உண்மை அல்ல',
@@ -2142,8 +2138,6 @@ export default {
   'Staff typed in 120 free places an hour ago.': 'ஒரு மணி நேரத்திற்கு முன் பணியாளர்கள் 120 காலி இடங்களைப் பதிந்தனர்.',
   Advisory: 'அறிவுரை',
   Info: 'தகவல்',
-  'Take in citizen reports, staff entries and published gauge, radar and hazard records.':
-    'குடிமக்கள் அறிக்கைகள், பணியாளர் பதிவுகள், வெளியிடப்பட்ட அளவி, ரேடார், ஆபத்துப் பதிவுகள் ஆகியவற்றைப் பெறுதல்.',
   'Put records from different sources on one map, each with its source and date.':
     'வெவ்வேறு மூலங்களின் பதிவுகளை மூலம், தேதியுடன் ஒரே வரைபடத்தில் வைத்தல்.',
   'Rank what needs attention with points anyone can check, and trace what depends on what.':
@@ -2154,8 +2148,6 @@ export default {
     'தேர்வுகள் எதைக் காக்கும் என்பதை ஆதாரத்துடன் ஒப்பிடுதல்.',
   'A person assigns people and sets stock aside. Nothing is sent to an emergency service.':
     'ஒரு மனிதர் ஆட்களை நியமித்து இருப்பை ஒதுக்குகிறார். எந்த அவசரச் சேவைக்கும் எதுவும் அனுப்பப்படாது.',
-  'Every change is kept with its time and author, and a separate check tests each AI plan.':
-    'ஒவ்வொரு மாற்றமும் நேரம், செய்தவர் விவரத்துடன் சேமிக்கப்படுகிறது; தனிச் சோதனை ஒவ்வொரு AI திட்டத்தையும் சோதிக்கிறது.',
   'The evidence it was derived from': 'அது எந்த ஆதாரத்திலிருந்து வந்தது',
   'A confidence level, not a false-precision percentage': 'நம்பகத்தன்மையின் நிலை; பொய்த் துல்லியச் சதவீதம் அல்ல',
   'The affected area': 'பாதிக்கப்படும் பகுதி',
@@ -2207,8 +2199,6 @@ export default {
   'Free beds need a total and cannot be more than it':
     'காலிப் படுக்கைகளுக்கு மொத்த எண்ணிக்கை தேவை; அதைவிட அதிகமாக இருக்க முடியாது',
   'Fragmented signals': 'சிதறிய தகவல்கள்',
-  'Unified situational picture': 'ஒருங்கிணைந்த நிலைமைக் காட்சி',
-  'Explainable response decisions': 'விளக்கக்கூடிய மீட்பு முடிவுகள்',
   Sense: 'உணர்தல்',
   Fuse: 'இணைத்தல்',
   Assess: 'மதிப்பிடுதல்',
@@ -2216,18 +2206,9 @@ export default {
   Decide: 'முடிவெடுத்தல்',
   Respond: 'செயல்படுதல்',
   Verify: 'சரிபார்த்தல்',
-  'Geospatial risk intelligence': 'புவியிட ஆபத்து அறிவு',
-  'Offline maps of Chennai with terrain, water from 2015 radar images, gauges and mapped services.':
-    'நிலப்பரப்பு, 2015 ரேடார் படங்கள் கண்ட நீர், அளவிகள், வரைபடச் சேவைகள் கொண்ட சென்னையின் இணையமில்லா வரைபடங்கள்.',
   'Digital twin and what-if simulation': 'டிஜிட்டல் மாதிரியும் "என்ன ஆகும்" பாவனையும்',
   'See how a flood, cyclone, earthquake, fire, landslide or tsunami could spread through power, roads and hospitals.':
     'வெள்ளம், புயல், நிலநடுக்கம், தீ, நிலச்சரிவு, சுனாமி ஆகியவை மின்சாரம், சாலை, மருத்துவமனைகள் வழியாக எவ்வாறு பரவக்கூடும் எனப் பாருங்கள்.',
-  'Explainable AI decision support': 'விளக்கக்கூடிய AI முடிவு உதவி',
-  'Three separate agents gather evidence, plan and check. Each suggestion shows the records behind it.':
-    'மூன்று தனி முகவர்கள் ஆதாரம் சேகரித்து, திட்டமிட்டு, சோதிக்கின்றனர். ஒவ்வொரு பரிந்துரையும் அதன் பின்னுள்ள பதிவுகளைக் காட்டும்.',
-  'Flood-aware evacuation routing': 'வெள்ளத்தைக் கருதும் வெளியேற்ற வழித்தடம்',
-  'Routes on real roads, with other ways round, low ground marked, and places you choose to avoid.':
-    'உண்மையான சாலைகளில் வழிகள்; மாற்று வழிகள், குறிக்கப்பட்ட தாழ்நிலங்கள், நீங்கள் தவிர்க்க விரும்பும் இடங்களுடன்.',
   'Citizen incident reporting': 'குடிமக்கள் சம்பவ அறிக்கை',
   'Anyone can report with a place and photos, even without a connection, and follow the report.':
     'யாரும் இடம், படங்களுடன், இணைப்பு இல்லாமலும் தெரிவிக்கலாம்; அறிக்கையைப் பின்தொடரலாம்.',
@@ -2407,8 +2388,6 @@ export default {
     'மலை முதல் கடல் வரை ஒரு நிகழ்வு மற்றொன்றைத் தூண்டுகிறது. ஒரு இடரைத் தேர்ந்தெடுத்து, ResQNet இன்று என்ன செய்யும், என்ன செய்யாது, யார் பொறுப்பு என்று பாருங்கள்.',
   'The intelligence behind ResQNet': 'ResQNet-இன் பின்னுள்ள அறிவுத்திறன்',
   'Connected Intelligence. Explainable Decisions.': 'இணைந்த அறிவுத்திறன். விளக்கக்கூடிய முடிவுகள்.',
-  'Three separate agents, a cascade engine and a memory of past events. They help a person think. They never raise an alarm, call a route safe or send anyone.':
-    'மூன்று தனி முகவர்கள், ஒரு தொடர் விளைவு இயந்திரம், கடந்த நிகழ்வுகளின் நினைவு. இவை மனிதர் சிந்திக்க உதவுகின்றன. இவை எச்சரிக்கை எழுப்பாது, எந்த வழியையும் பாதுகாப்பானது என்று சொல்லாது, யாரையும் அனுப்பாது.',
   'Explore the platform': 'தளத்தைப் பாருங்கள்',
   'One Platform. Multiple Perspectives.': 'ஒரே தளம். பல பார்வைகள்.',
   'Pictures of the working application, taken from its training copy. The people and incidents in them are made up.':
@@ -2425,8 +2404,6 @@ export default {
     'ஆற்று அளவீடுகளின் இடைவெளிகளை நிரப்ப இயந்திரக் கற்றல் சோதிக்கப்பட்டது. இது ஓர் ஆய்வு; முன்னறிவிப்பு அல்ல.',
   'Rooted in Tamil Nadu': 'தமிழ்நாட்டில் வேரூன்றியது',
   'Rooted in Chennai. Designed for Resilience.': 'சென்னையில் வேரூன்றியது. மீள்திறனுக்காக வடிவமைக்கப்பட்டது.',
-  'Chennai is the first pilot for research and training. Tamil Nadu, with its 38 districts, is the intended scope. Street detail, terrain and most records cover Chennai only today.':
-    'ஆராய்ச்சிக்கும் பயிற்சிக்கும் சென்னை முதல் முன்னோட்டப் பகுதி. 38 மாவட்டங்களைக் கொண்ட தமிழ்நாடு இலக்கு எல்லை. தெரு விவரம், நிலப்பரப்பு, பெரும்பாலான பதிவுகள் இன்று சென்னைக்கு மட்டுமே உள்ளன.',
   'South Chennai: what the map shows in a drill': 'தென் சென்னை: பயிற்சியில் வரைபடம் காட்டுவது',
   'Tamil Nadu: the intended scope': 'தமிழ்நாடு: இலக்கு எல்லை',
   'Map of Tamil Nadu with Chennai marked': 'சென்னை குறிக்கப்பட்ட தமிழ்நாடு வரைபடம்',
@@ -3974,8 +3951,6 @@ export default {
   'The last request failed. Pages say so, or show the last copy with its time.':
     'கடைசிக் கோரிக்கை தோல்வியடைந்தது. பக்கங்கள் அதைச் சொல்லும், அல்லது கடைசி நகலை நேரத்துடன் காட்டும்.',
   'Past files only': 'கடந்த கோப்புகள் மட்டும்',
-  'Files that were downloaded once for research. They never show the present.':
-    'ஆய்வுக்காக ஒருமுறை பதிவிறக்கிய கோப்புகள். அவை ஒருபோதும் தற்போதைய நிலையைக் காட்டா.',
   'Needs permission or a key': 'அனுமதி அல்லது சாவி தேவை',
   'The data exist, but may not be used here until the owner agrees.':
     'தரவு உள்ளது; ஆனால் உரிமையாளர் ஒப்புக்கொள்ளும் வரை இங்கு பயன்படுத்தக் கூடாது.',
@@ -4518,8 +4493,6 @@ export default {
     'கடந்த நாட்களில் எளிய ஊகங்களைவிடச் சிறந்தது, நேரடியாக இன்னும் உறுதியாகவில்லை',
   'No forecast: too weak in our test': 'கணிப்பு இல்லை: எங்கள் சோதனையில் மிகப் பலவீனம்',
   'Forecast, tested on past days': 'கணிப்பு, கடந்த நாட்களில் சோதிக்கப்பட்டது',
-  'Did better than simple guesses on 15 past months kept out of the fitting. Not validated: live forecasts have not been compared yet.':
-    'பயிற்சியில் சேர்க்காத 15 கடந்த மாதங்களில் எளிய ஊகங்களைவிடச் சிறப்பாக இருந்தது. சரிபார்க்கப்பட்டது அல்ல: நேரடிக் கணிப்புகள் இன்னும் ஒப்பிடப்படவில்லை.',
   'Research only': 'ஆய்வுக்கு மட்டும்',
   'No forecast is given to the public. It failed too often in our test.':
     'பொதுமக்களுக்குக் கணிப்பு வழங்கப்படுவதில்லை. எங்கள் சோதனையில் பலமுறை தவறியது.',
@@ -4532,8 +4505,6 @@ export default {
   'No river forecast. A free model showed 16 of 62 real floods in our test, and adding measured rain did not help. Ask the Central Water Commission.':
     'ஆற்று வெள்ளக் கணிப்பு இல்லை. இலவச மாதிரி எங்கள் சோதனையில் 62 உண்மையான வெள்ளங்களில் 16-ஐக் காட்டியது; அளந்த மழையைச் சேர்த்தும் பயனில்லை. மத்திய நீர் ஆணையத்திடம் கேளுங்கள்.',
   'Tested on past days': 'கடந்த நாட்களில் சோதிக்கப்பட்டது',
-  'Highest temperature up to 7 days ahead. It did better than simple guesses, but is not yet confirmed by live forecasts.':
-    '7 நாட்கள் வரை அதிகபட்ச வெப்பநிலை. எளிய ஊகங்களைவிடச் சிறந்தது, ஆனால் நேரடிக் கணிப்புகளால் இன்னும் உறுதியாகவில்லை.',
   'Heavy rain up to 5 days ahead, thunder near four airports and forest fires. They miss events and give false alarms.':
     '5 நாட்கள் வரை கனமழை, நான்கு விமான நிலையங்களுக்கு அருகில் இடி, மற்றும் காட்டுத் தீ. இவை நிகழ்வுகளைத் தவறவிடுகின்றன, தவறான எச்சரிக்கைகளும் தருகின்றன.',
   'Heavy rain on {0} has a chance of 20% or more. In the test about half of such calls came true, so prepare, but do not take it as certain.':
@@ -4594,4 +4565,69 @@ export default {
   rule: 'விதி',
   'Each day the forecasts for the next days are stored and compared by themselves when measurements are published. Nothing is removed, misses included. A rain forecast saved after its rain day had begun is not counted in the rain score.':
     'ஒவ்வொரு நாளும் அடுத்த நாட்களுக்கான முன்னறிவிப்புகள் சேமிக்கப்பட்டு, அளவீடுகள் வெளியானதும் தானாக ஒப்பிடப்படுகின்றன. தவறியவை உட்பட எதுவும் நீக்கப்படுவதில்லை. மழை நாள் தொடங்கிய பிறகு சேமிக்கப்பட்ட மழை முன்னறிவிப்பு மழை மதிப்பெண்ணில் சேர்க்கப்படாது.',
+  'Maps of places and hazards': 'இடங்கள், ஆபத்துகளின் வரைபடங்கள்',
+  'Streets and places for all of Tamil Nadu. Around Chennai also terrain, water seen by radar in 2015 and mapped services.':
+    'தமிழ்நாடு முழுவதற்கும் தெருக்கள், இடங்கள். சென்னையைச் சுற்றி நில உயரம், 2015 ரேடாரில் தெரிந்த நீர், வரைபடச் சேவைகளும் உண்டு.',
+  'Suggestions you can check': 'நீங்கள் சரிபார்க்கக்கூடிய பரிந்துரைகள்',
+  'Three agents gather records, draft a plan and check it by fixed rules. Each suggestion shows the records behind it.':
+    'மூன்று முகவர்கள் நிலையான விதிகளால் பதிவுகளைத் திரட்டி, திட்டம் வரைந்து, சரிபார்க்கின்றன. ஒவ்வொரு பரிந்துரையும் அதற்கான பதிவுகளைக் காட்டுகிறது.',
+  'Road routes, with their limits': 'சாலை வழிகள், அவற்றின் வரம்புகளுடன்',
+  'Ways by car, two-wheeler or on foot around places you choose to avoid. Water, closures and traffic of the moment are not known.':
+    'நீங்கள் தவிர்க்க விரும்பும் இடங்களைச் சுற்றி கார், இரு சக்கர வாகனம் அல்லது நடை வழிகள். இப்போதைய நீர், சாலை மூடல், நெரிசல் தெரியாது.',
+  'Take in citizen reports, staff entries, weather models, satellite pictures and past hazard records.':
+    'குடிமக்கள் புகார்கள், பணியாளர் பதிவுகள், வானிலை மாதிரிகள், செயற்கைக்கோள் படங்கள், கடந்த ஆபத்துப் பதிவுகளைப் பெறுதல்.',
+  'Every change is kept with its time and author, and a separate check tests each suggested plan.':
+    'ஒவ்வொரு மாற்றமும் நேரம், செய்தவர் விவரத்துடன் சேமிக்கப்படுகிறது; பரிந்துரைக்கப்படும் ஒவ்வொரு திட்டமும் தனியாகச் சோதிக்கப்படுகிறது.',
+  'In a disaster, the facts are scattered.': 'பேரிடரின் போது தகவல்கள் சிதறிக் கிடக்கின்றன.',
+  'Weather, satellite pictures, past events and citizen reports come from different systems at different times. ResQNet puts those it may use in one place, says how old and how sure each one is, and lets people practise a response in which a person approves every step.':
+    'வானிலை, செயற்கைக்கோள் படங்கள், கடந்த நிகழ்வுகள், குடிமக்கள் புகார்கள் வெவ்வேறு அமைப்புகளிலிருந்து வெவ்வேறு நேரங்களில் வருகின்றன. பயன்படுத்த அனுமதி உள்ளவற்றை ResQNet ஓரிடத்தில் வைத்து, ஒவ்வொன்றும் எவ்வளவு பழையது, எவ்வளவு உறுதி என்று சொல்கிறது. ஒவ்வொரு படியையும் ஒருவர் ஒப்புதல் அளிக்கும் மீட்புப் பயிற்சிக்கும் உதவுகிறது.',
+  'One picture for an area': 'ஒரு பகுதிக்கு ஒரே காட்சி',
+  'Reasons beside every suggestion': 'ஒவ்வொரு பரிந்துரையுடன் காரணங்கள்',
+  'Highest temperature up to 7 days ahead. It did better than simple guesses. Live forecasts are now compared with measurements, but the days are still too few to judge.':
+    '7 நாட்கள் முன்கூட்டியே அதிகபட்ச வெப்பநிலை. எளிய ஊகங்களை விடச் சிறப்பாக இருந்தது. நேரடி முன்கணிப்புகள் இப்போது அளவீடுகளுடன் ஒப்பிடப்படுகின்றன; மதிப்பிட நாட்கள் இன்னும் போதாது.',
+  'Did better than simple guesses on 15 past months kept out of the fitting. Not validated: live forecasts have been compared with measurements for a few days only.':
+    'பொருத்தத்தில் சேர்க்கப்படாத 15 கடந்த மாதங்களில் எளிய ஊகங்களை விடச் சிறப்பாக இருந்தது. உறுதிசெய்யப்படவில்லை: நேரடி முன்கணிப்புகள் சில நாட்களுக்கு மட்டுமே அளவீடுகளுடன் ஒப்பிடப்பட்டுள்ளன.',
+  'Trained models give the chances of rain, heat, thunder and fire. The agents follow fixed rules, and simulations are exercises, not forecasts. None of them raises an alarm, calls a route safe or sends anyone.':
+    'மழை, வெப்பம், இடி, தீ வாய்ப்புகளைப் பயிற்றுவிக்கப்பட்ட மாதிரிகள் தருகின்றன. முகவர்கள் நிலையான விதிகளைப் பின்பற்றுகின்றன; உருவகப்படுத்தல்கள் பயிற்சிகளே, முன்கணிப்புகள் அல்ல. எதுவும் எச்சரிக்கை விடாது, வழியைப் பாதுகாப்பானது என்று சொல்லாது, யாரையும் அனுப்பாது.',
+  'Suggestions with their reasons, not hidden scores': 'காரணங்களுடன் பரிந்துரைகள்; மறைவான மதிப்பெண்கள் அல்ல',
+  'Files that were downloaded once for research. They never show the present, and most are not on this website.':
+    'ஆய்வுக்காக ஒருமுறை பதிவிறக்கப்பட்ட கோப்புகள். இவை நிகழ்காலத்தைக் காட்டுவதில்லை; பெரும்பாலானவை இந்த இணையதளத்தில் இல்லை.',
+  'Chennai is the first pilot for research and training. Tamil Nadu, with its 38 districts, is the intended scope. Streets, places and weather cover the whole state; terrain in detail and most study records cover the Chennai area only.':
+    'ஆய்வு, பயிற்சிக்கு சென்னை முதல் சோதனை இடம். 38 மாவட்டங்கள் கொண்ட தமிழ்நாடு முழுவதும் இலக்குப் பரப்பு. தெருக்கள், இடங்கள், வானிலை மாநிலம் முழுவதற்கும் உண்டு; விரிவான நில உயரமும் பெரும்பாலான ஆய்வுப் பதிவுகளும் சென்னைப் பகுதிக்கு மட்டுமே.',
+  'Before, during and after': 'முன்பும், போதும், பின்பும்',
+  'In a straight line it is {0} km.': 'நேர்கோட்டில் {0} கி.மீ.',
+  'The road is much longer, usually because of one-way roads, dividers, railways or water in between. Walking may be far shorter, and the way back may differ.':
+    'சாலை வழி மிக நீளம்; பெரும்பாலும் ஒருவழிச் சாலைகள், நடுத்தடுப்புகள், ரயில் பாதை அல்லது இடையிலுள்ள நீர்நிலை காரணம். நடந்து செல்வது மிகக் குறைவாக இருக்கலாம்; திரும்பும் வழி வேறாக இருக்கலாம்.',
+  'The street map is not available on this server right now.':
+    'தெரு வரைபடம் இந்தச் சேவையகத்தில் இப்போது கிடைக்கவில்லை.',
+  'On this website': 'இந்த இணையதளத்தில்',
+  'No. Nothing from it is held or shown.': 'இல்லை. இதிலிருந்து எதுவும் வைக்கப்படவோ காட்டப்படவோ இல்லை.',
+  'Yes, as part of the maps and the terrain.': 'ஆம், வரைபடங்கள், நில உயரத்தின் பகுதியாக.',
+  'Loaded on this server for study.': 'ஆய்வுக்காக இந்தச் சேவையகத்தில் ஏற்றப்பட்டுள்ளது.',
+  'No. The files are kept on the computer of the developer only.':
+    'இல்லை. கோப்புகள் உருவாக்கியவரின் கணினியில் மட்டும் உள்ளன.',
+  'Different days measured': 'அளவிடப்பட்ட வெவ்வேறு நாட்கள்',
+  '{0} °C on {1} forecasts': '{1} முன்கணிப்புகளில் {0} °C',
+  'The same if the last reading were repeated': 'கடைசி அளவீட்டையே திரும்பச் சொன்னால் அதே பிழை',
+  '{0} °C, against {1} °C, on {2} forecasts': '{2} முன்கணிப்புகளில் {0} °C; முன்கணிப்பின் பிழை {1} °C',
+  'Rain forecasts that can be counted': 'கணக்கில் கொள்ளக்கூடிய மழை முன்கணிப்புகள்',
+  'Of these, with 64.5 mm or more measured': 'இவற்றில் 64.5 மி.மீ. அல்லது அதற்கு மேல் அளவிடப்பட்டவை',
+  'Heavy rain: caught, missed, false': 'கனமழை: பிடித்தவை, தவறியவை, பொய்',
+  'Cannot be judged yet': 'இன்னும் மதிப்பிட முடியாது',
+  'Error of the heavy rain chance (Brier score)': 'கனமழை வாய்ப்பின் பிழை (Brier மதிப்பு)',
+  'Heavy rain was measured in {0} of {1} compared forecasts; at least {2} are needed. Until then a small error only shows that it stayed dry. It does not show skill.':
+    'ஒப்பிடப்பட்ட {1} முன்கணிப்புகளில் {0} இல் கனமழை அளவிடப்பட்டது; குறைந்தது {2} தேவை. அதுவரை சிறிய பிழை மழை பெய்யவில்லை என்பதை மட்டுமே காட்டுகிறது; திறனைக் காட்டாது.',
+  'By days ahead': 'எத்தனை நாட்கள் முன்பு என்பதன்படி',
+  'In brackets: how many forecasts the figure rests on. All forecast methods together.':
+    'அடைப்புக்குறிக்குள்: எத்தனை முன்கணிப்புகளின் அடிப்படை. எல்லா முறைகளும் சேர்த்து.',
+  'stored NOAA forecast': 'சேமித்த NOAA முன்கணிப்பு',
+  'By the stored NOAA model run of {0}, for {1}, {2} km away: up to {3} mm of rain in the 24 hours to 08:30 on {4}, the wettest of the {5} days still ahead. This is a forecast, not the present weather.':
+    '{0} தேதியின் சேமித்த NOAA மாதிரிப்படி, {2} கி.மீ. தொலைவிலுள்ள {1}: {4} காலை 8:30 வரையிலான 24 மணி நேரத்தில் {3} மி.மீ. வரை மழை; இனி வரும் {5} நாட்களில் அதுவே அதிகம். இது முன்கணிப்பு; இப்போதைய வானிலை அல்ல.',
+  'By the same stored run the highest temperature there is {0}°C in these days.':
+    'அதே சேமித்த மாதிரிப்படி இந்த நாட்களில் அங்கு அதிகபட்ச வெப்பநிலை {0}°C.',
+  'Forecasts compared': 'ஒப்பிடப்பட்ட முன்கணிப்புகள்',
+  'Rain, average error': 'மழை, சராசரிப் பிழை',
+  'With 64.5 mm or more measured': '64.5 மி.மீ. அல்லது அதற்கு மேல் அளவிடப்பட்டவை',
+  'The agents found nothing on what you asked. Below is only what else is known about this place.':
+    'நீங்கள் கேட்டதைப் பற்றி முகவர்கள் எதுவும் கண்டறியவில்லை. இந்த இடத்தைப் பற்றி வேறு தெரிந்தவை மட்டுமே கீழே உள்ளன.',
 } as Record<string, string>;

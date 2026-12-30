@@ -116,4 +116,27 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Rain forecasts scored although saved after their rain day began | The score ignored the time of saving | Kept in the record, left out of the rain score | `outlook.test.ts` | Local | Fixed, live in e500cab |
 | The map asked OpenStreetMap for tiles after a lost connection | Any failure to load local layers used online tiles | Only when the server answers that it has none | Firefox offline test | Local | Fixed, live in e500cab |
 | Agents have no weather when Open-Meteo refuses the server | The free host's address is refused (429), mostly just after a restart | None found that is free and needs no account or contact details; the browser asks itself, the agents say it is missing | Server logs | Live | **Open** |
-| Two browser tests with the local AI model fail | The server stops waiting after 2 minutes; slow inference is likely, not proven. The release before fails them too | None | Playwright, two releases | Local | **Open** |
+| Two browser tests with the local AI model fail | The server stops waiting after 2 minutes; slow inference is likely, not proven. The release before fails them too | The model is asked once, then fixed rules answer | Both pass on 31 December, one of them through the rules | Local | Fixed |
+
+## Audit of 30 December 2026
+
+| Finding | Cause | Change | Proof | Checked | State |
+|---|---|---|---|---|---|
+| Two calls for help not recognised (roof gone, crowd crush) | No rule or example for them | Word rules and refitted scorer | `emergency.test.ts`; set E in [EVALUATION.md](EVALUATION.md) | Local | Fixed for these; others can still be missed |
+| No emergency panel on the two question boxes for staff | Added to public pages only | Same panel on both | Type check, browser suite | Local | Fixed |
+| A heavy-rain error of 0.000 looked like a perfect forecast | A small error on dry days was shown with no count of heavy days | "Cannot be judged yet" until 10 heavy days are measured; counts, baseline and days ahead are shown | `open-data.test.ts` | Local | Fixed |
+| Agents had no weather when Open-Meteo refused the server | They had one source | They use the stored daily NOAA forecast, dated and named as a forecast | `open.test.ts` | Local | Reduced; the refusal itself is not in our control |
+| Requests continued into a refusal | The wait did not follow the stated limit | The server waits until the stated hour or day has passed and logs the reason | `open-data.test.ts` | Local | Fixed |
+| 35 years of past weather timed out | Four variables were asked for in one call with a 20 s limit | One variable, 60 s, kept for a day | Live timing | Local | Fixed |
+| A satellite comparison failed as a whole | Three large reads ran at once and one failure dropped all | One after another, three bands at a time, one retry; pictures already read stay | Same dates and place read again | Local | Cause of the first failure not proven: it did not happen again |
+| Hospital 0.2 km away but 3.6 km by road | Not a fault: one-way and divided roads. The same trip is 0.8 km on foot and on the way back | The page shows the straight line and says why the road is longer | Eight starts around the hospital | Local | Explained |
+| The 3D view fell back to the flat map | It starts only if the browser offers WebGL; the browser of the audit was not available to test | A button to try again; a missing map file is no longer blamed on the browser | Browser suite | Local | Reduced |
+| A slow local AI model was asked twice | A timeout was retried like any error | No second try after a timeout; fixed rules answer | `ai-notifications-config.test.ts` | Local | Fixed |
+| Files kept on one computer looked like data of the site | The list did not say where a file is | Each source says whether this website holds it | Data page | Local | Fixed |
+| Agents led with hospitals when they had nothing on the subject | No check that an answer speaks of the question | The answer first says that nothing was found | `emergency.test.ts` | Local | Fixed |
+| A reply that broke half way left the visitor waiting for ever | The error handler did nothing once a reply had begun | The reply is ended and the fault is logged | `open.test.ts` found it during this work | Local | Fixed |
+| A long value squeezed the labels of a forecast card to one letter a line | The value column could take all the width | Fixed share for each column | Looked at with live data | Local | Fixed |
+| A stored rain forecast could be used after its period had ended | A rain day ends at 08:30, but it counted until midnight | It stops at 08:30, and the sentence names the 24 hours it covers | `open.test.ts` | Local | Fixed |
+| A question about Kodaikanal, Mettur, Coonoor or Tambaram was answered for the visitor's own town | Tamil endings change the last letter; towns that are not district capitals were not listed | 26 more towns, in English and Tamil | `open-data.test.ts`, fresh questions | Local | Fixed for these towns |
+| A clinic or nursing home was offered as the nearest hospital | The agents did not use the map's class for small centres | Such places are left out of the hospital answers | `open.test.ts` | Local | Fixed where the map says so |
+| Questions about traffic, free beds, dam levels or the road to another town got other facts without a word | Not known as subjects that are not held | The answer first says that nothing was found | `open-data.test.ts` | Local | Fixed |

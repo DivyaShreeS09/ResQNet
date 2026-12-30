@@ -63,7 +63,7 @@ const REAL = new Set(
   ).split(' '),
 );
 /** One insertion, deletion or swap; longer words may also have one wrong letter, very long ones two edits. */
-function near(a: string, b: string) {
+export function near(a: string, b: string) {
   const max = b.length >= 9 ? 2 : 1;
   if (Math.abs(a.length - b.length) > max) return false;
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
@@ -96,8 +96,8 @@ const spell = (word: string) => {
 /** The scorer's weights, fitted by scripts/science/emergency/train.mts. */
 const WEIGHTS: Record<string, number> = model;
 /** Above this a message counts as a call; chosen for recall in cross-validation. Talk about danger in general needs more. */
-const CALL = -1,
-  CALL_IN_TALK = 1;
+const CALL = -1.25,
+  CALL_IN_TALK = 0.5;
 export function score(message: string) {
   const x = features(message);
   return (
@@ -130,6 +130,19 @@ const MORE = any([
   String.raw`\b(fisher ?m[ae]n|fishing boat|boat|trawler|catamaran)\b.{0,60}\b(lost (\w+ )?contact|no (\w+ )?(contact|signal)|not (reachable|responding|answering|returned|back)|unreachable|missing)\b|\b(lost (\w+ )?contact|no contact)\b.{0,60}\b(fisher ?m[ae]n|boat|sea)\b`,
   String.raw`\b(lost|missing|can'?t find|cannot find)\b.{0,40}\b(flood|storm|cyclone|water|rain|landslide|crowd|evacuat)|\b(flood|storm|cyclone|water|rain|landslide|evacuat)\w*\b.{0,60}\b(lost|missing|can'?t find|cannot find) (my|our|a|the)? ?(son|daughter|child|kid|baby|mother|father|mom|dad|amma|appa|brother|sister|wife|husband|grand\w+|friend)`,
   String.raw`\b(don'?t|do not) (know|think) .{0,30}\b(make it|survive|last)\b|\b(won'?t|will not|not going to) (make it|survive)\b|\b(make it|survive) (through|till|until) (the )?(night|morning)\b`,
+  // crowds, attacks, animals, shelter gone, hanging on, and being cut off without what keeps someone alive
+  String.raw`\b(people|children|kids|women|we|they|crowd|someone|everyone)\b.{0,30}\b(crush(ed|ing)?|trampled|suffocating|stampede)\b|\bstampede (at|in|near|now|has)\b|\b(crushed|trampled) (at|in|by|near|under)\b`,
+  String.raw`\b(dogs?|bull|elephant|boar|leopard|bear|crocodile|bees|hornets|cow)\b.{0,40}\b(corner(ed|ing)|attack(ed|ing)?|chas(ed|ing)|surround(ed|ing)?|charg(ed|ing)|bit(ing|ten)?) (us|me|my|him|her|them|our|a|the)\b|\b(has|have|is|are) (cornered|surrounded|surrounding|chasing|attacking) (my|our|me|us|him|her|them)\b`,
+  String.raw`\b(knife|sword|gun|sickle|aruval|weapon|acid)\b.{0,40}\b(outside|door|threat|chas|coming|attack|at (me|us|my|her|him))|\b(beating|stabbing|stabbed|strangling|raping|molest(ing|ed)|kidnapp(ed|ing)|threatening) (me|my|us|her|him|them|a|our)\b`,
+  String.raw`\b(roof|wall|house|hut|shed|bridge|floor)( is| has| was)? (all )?(gone|blown (off|away)|flew (off|away)|flown|torn off|giving way|shaking|sinking|tilting)\b`,
+  String.raw`\b(how (much )?long(er)?) (can )?(we|i|they|he|she) (can |will )?(stay|last|hold|hang|wait|survive|manage)\b|\b(can'?t|cannot|can not) (hold|hang) (on )?(any ?more|much longer|on|longer)\b|\b(holding|hanging|clinging) on(to)? (to )?(a|the|this) (tree|pole|branch|rope|rail|wire|rock|roof|log|gate)`,
+  String.raw`\b(better( off)? without me|end it (all|tonight|now)|nobody will miss me|last (message|goodbye|time you)|goodbye (everyone|forever))\b`,
+  String.raw`\b(pregnant|carrying)\b.{0,60}\b(pains?|bleeding|contractions?|water|flood|started)\b|\bcontractions?\b.{0,40}\b(minutes|started|close)\b|\bbaby is coming\b`,
+  String.raw`\b(insulin|oxygen|dialysis|inhaler|heart medicine|medicines?)\b.{0,40}\b(finished|over|ran out|running out|run out|empty|no more|stopped|failing)\b|\b(no|without) (food|drinking water|milk|medicine|insulin|oxygen)\b.{0,40}\b(since|for|days?|hours?|left|baby|cut off|water all)\b`,
+  '(கர்ப்பிணி|நிறைமாத|மாசமா).{0,40}(வலி|ரத்த|இரத்த|வெள்ள)|குழந்தை பிறக்க',
+  '(நசுங்க|நசுக்க|மிதிப|மிதிபட்|நெரிசல்).{0,30}(விழு|மாட்டி|சிக்கி|கூட்ட|குழந்தை|மூச்ச)|கூட்ட நெரிசல்',
+  '(நாய்|யானை|பன்றி|சிறுத்தை|முதலை|தேனீ).{0,30}(துரத்த|சூழ்ந்|கடிக்க|கடித்த|கடிச்ச|தாக்க|மடக்க)|(கத்தி|அரிவாள்|ஆயுத).{0,30}(மிரட்ட|குத்த|வெட்ட|வந்த|நிக்கி|நிற்கி)',
+  '(உயிரோட|உயிருடன்) இருக்க (விரும்ப|வேண்டா|பிடிக்க)|(நான்|என்ன) (போய்|செத்து).{0,8}(விடு|டுறேன்|போறேன்)|நான் இல்லாம.{0,20}(நல்ல|சந்தோஷ)',
   '(தீயணைப்பு|ஆம்புலன்ஸ்|போலீஸ்|காவல்துறை|மீட்புக் ?குழு|மீட்புப் ?படை|ஹெலிகாப்டர்).{0,30}(அனுப்பு|அனுப்புங்க|அனுப்பவும்|வாங்க|வர ?வேண்டும்|வேண்டும்|வேணும்|கூப்பிடு)',
   '(மீனவர்|படகு).{0,50}(தொடர்பு.{0,12}(இல்ல|துண்டி|கிடைக்க)|திரும்பவில்லை|திரும்பல|காணவில்லை|காணோம்)',
   '(வெள்ள|புயல|தண்ணி|தண்ணீர்|கூட்டத்த|நிலச்சரிவ|மழை).{0,60}(தொலைந்|தொலஞ்|காணாம|காணவில்லை|காணோம்)',
@@ -141,6 +154,10 @@ const MORE_TL = any(
     '(meenavar|meenava|boat|padagu|vallam).{0,50}(contact (illa|ilai|kidaikala)|thodarbu illa|signal illa|thirumbi varala|thirumbala|kaanom|kanom)',
     '(vella|puyal|thann|koott|koot|mazhai).{0,60}(tholanj|tholainj|kaanom|kanom|kaanala)|(tholanj|tholainj).{0,40}(vellam|puyal|thanni)',
     'thaanguvoma|polaipoma|polaikka maat|uyiroda irupoma',
+    '(karpini|maasama|pregnant).{0,40}(vali|ratham|vellam)|kozhandhai porak|kulanthai pirak',
+    '(koottam|kootam|nerisal|crowd).{0,30}(nasung|midhi|mithi|moochu)|nasungi|midhipat',
+    '(naai|naay|yaanai|yanai|panni|siruthai|theni).{0,30}(thorath|thurath|soozhnth|sulnth|kadich|kadikk|thaakk)|(kathi|aruva|aruval).{0,30}(mirat|kuth|vett|vachi|vechi|ninu|nikk)',
+    'nan illama.{0,20}(nalla|sandhosh)|uyiroda irukka (pudik|venam|vendam)|(sethu|poi) ?(d|t)uren',
   ].map(sound),
 );
 
@@ -217,18 +234,25 @@ const INFO = any([
   String.raw`\b(what (should|to|would|do) (i|we|you)? ?do (if|when|in case)|in case of|precautions?|prevent|prepare(dness)?|awareness|training|drill|course|essay|project|research|study|statistics|history|movie|film|story|song|game|dream(t|ed)?|poem|quiz|exam|lesson|buy|price|shop(ping)?)\b`,
   String.raw`\b(last (week|month|year|time)|years? ago|months? ago|back in (19|20)\d\d|in (19|20)\d\d|during (the )?(19|20)\d\d|cyclone (gaja|ockhi|nivar|vardah|michaung|fengal|thane)|yesterday's news)\b`,
   String.raw`\bdrowning in (paperwork|work|debt|e?mails|homework|assignments)\b|\b(laptop|phone|computer|app|game)\b.{0,15}\bcrash|\bdying (of|for) (boredom|laughter|hunger|to)\b|\b(phone|battery|laptop) (is |has )?(dead|died|drowned|fell)\b|\b(killing|killed) (me )?(at|in) (work|the game)\b`,
+  // sport, jokes, chores and complaints that borrow the words of danger, and trouble that is already over
+  String.raw`\b(cricket|match|csk|ipl|over|wicket|bowl(ing|ers?)|batting|goal|kabaddi|innings|trailer|scene|episode|villain|hero|serial|comedy|joke|meme|lol|haha|sale|discount|syllabus|assignment|boss|salary|emi|recharge)\b`,
+  String.raw`\b(not urgent|no urgency|just informing|for information|already (cleared|removed|fixed|over|put out|rescued|safe|recovered)|was put out|nobody (was )?hurt|(is|are) (fine|stable|safe|ok(ay)?|all right) now|thank(s| you)|insurance|claim|volunteer|donate|complaint number)\b`,
+  String.raw`\b(street ?lights?|garbage|dustbin|pothole|potholes|drainage|mosquito(es)?|power cut|water supply|ration (card|shop)|tax|certificate|voter)\b`,
+  'தெருவிளக்கு|குப்பை|ரேஷன் (கடை|கார்டு)|புகார்|அவசரம் இல்ல|தகவலுக்கு|அகற்றிட்ட|சரி செய்ய|மேட்ச்|கிரிக்கெட்|சீரியல்|ஜோக்|சிரிச்|சிரித்து|காப்பீடு|நன்றி|சின்ன வயசுல|வருடங்களுக்கு முன்|வருஷத்துக்கு முன்',
+  '\\b(match|csk|cricket|batting|bowling|joke|sirich\\w*|street ?light|kuppai|complaint|insurance|nandri|thanks|already|clear pann\\w*|sari pann\\w*|chinna vayas\\w*|varusham munnadi|nethu nadandha|meeting|exam|serial)\\b',
   'தெரிஞ்சுக்க|தெரிந்துகொள்|என்ன முதலுதவி|நலமாக|எல்லோரும் நலம்|என்ன பண்ண|என்ன செய்ய (வேண்டும்|லாம்)|என்ன செய்வது|எப்படி|வரலாறு|எத்தனை|பயிற்சி|கட்டுரை|ஆராய்ச்சி|திரைப்பட|படத்தில்|கதை|பாடல்|கனவு|கடந்த (ஆண்டு|வருடம்|மாதம்|வாரம்)|(19|20)\\d\\d|தடுப்பது|முன்னெச்சரிக்கை|சொல்லித் ?தர|வாங்க',
   '\\b(therinjuka\\w*|nalla irukom|enna first aid|enna (pannanum|seiyanum|panradhu|panrathu)|eppadi|epdi|varalaru|ethana|ethanai|training|padam|kadhai|kathai|paatu|kanavu|pona (varusham|varsham|maasam|vaaram)|munnecharikkai|vaanganum|vanganum|sollit? ?thara)\\b',
 ]);
 /** Words that say it is happening, which outweigh the above. */
 const NOW = any([
-  String.raw`\b(help (me|us)|please (help|come|hurry)|come (fast|quick|soon)|right now|just now|urgent|hurry)\b|\bi('m| am) (\w+ )?(trapped|stuck|drowning|bleeding|injured|burning)|\bwe('re| are) (\w+ )?(trapped|stuck|drowning|stranded)|\b(is|are) (drowning|bleeding|trapped|stuck|burning|not breathing)\b`,
-  'உடனே|உடனடியாக|இப்போது.{0,30}(சிக்கி|விழுந்|எரி)|காப்பாற்ற|காப்பாத்து|உதவுங்க|அவசரம்',
+  String.raw`\b(help (me|us)|please (help|come|hurry)|come (fast|quick|soon)|right now|just now|urgent|hurry)\b|\bi('m| am) (\w+ )?(trapped|stuck|drowning|bleeding|injured|burning)|\bwe('re| are) (\w+ )?(trapped|stuck|drowning|stranded)|\b(is|are) (\w+ )?(drowning|bleeding|trapped|stuck|burning|unconscious|crushed|trampled|not breathing)\b|\b(can ?not|cannot|can'?t) (breathe|get out|escape|swim)\b|\bnot breathing\b`,
+  'மூச்சு.{0,12}(விட(வில்லை|ல| ?முடிய)|இல்ல|திண)|சிக்கி(யிருக்|க்கிட்|க்கொண்)|மயங்கி|' +
+    'உடனே|உடனடியாக|இப்போது.{0,30}(சிக்கி|விழுந்|எரி)|காப்பாற்ற|காப்பாத்து|உதவுங்க|அவசரம்',
   '\\b(udane|udanadiya|seekiram|sikiram|kaapaathunga|kapathunga|avasaram)\\b',
 ]);
 
-export function emergency(message: string, rulesOnly = false): boolean {
-  if (!message.trim()) return false;
+/** What the word rules see: words of danger, and talk that is not about danger now. */
+export function rules(message: string) {
   const q = message
     .normalize('NFKC')
     .toLowerCase()
@@ -248,7 +272,11 @@ export function emergency(message: string, rulesOnly = false): boolean {
       TL.test(sound(q)) ||
       EN_PAIRS.some(([a, b]) => a.test(en) && b.test(en)) ||
       /^(help|sos|save me|emergency|காப்பாற்றுங்கள்|உதவி)\b[ !.?]*$/u.test(en);
-  const talk = INFO.test(q) && !NOW.test(q);
+  return { q, hit, talk: INFO.test(q) && !NOW.test(q) };
+}
+export function emergency(message: string, rulesOnly = false): boolean {
+  if (!message.trim()) return false;
+  const { q, hit, talk } = rules(message);
   return (hit && !talk) || (!rulesOnly && score(q) > (talk ? CALL_IN_TALK : CALL));
 }
 

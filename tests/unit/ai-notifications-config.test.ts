@@ -57,17 +57,18 @@ describe('AI structured execution', () => {
     ).toBe('invalid_output');
   });
   it('times out hung providers', async () => {
+    let asked = 0;
     const r = await runStructured(
-      fake(
-        (_r, signal) =>
-          new Promise((_res, rej) => signal.addEventListener('abort', () => rej(new Error('aborted')))),
-      ),
+      fake((_r, signal) => {
+        asked++;
+        return new Promise((_res, rej) => signal.addEventListener('abort', () => rej(new Error('aborted'))));
+      }),
       30,
       req,
       schema,
-      0,
     );
     expect(r.status).toBe('timeout');
+    expect(asked).toBe(1); // asking a slow model again only doubles the wait
   });
   it('surfaces provider errors as unavailable', async () => {
     expect(

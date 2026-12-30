@@ -76,9 +76,9 @@ The free GloFAS model was held against 62 floods at 8 gauges: 16 shown, 46 misse
 
 ## Calls for help typed by a person
 
-The check runs in the browser and on the server, without the AI model, weather data or a network. It is word rules plus a small scorer of word fragments ([emergency.ts](../src/shared/emergency.ts)). It is used on the agents page and the report form; search boxes use the word rules alone. **It can miss a call, and this is not a measure of real emergencies:** every message was made up.
+The check runs in the browser and on the server, without the AI model, weather data or a network. It is word rules plus a small scorer of word fragments ([emergency.ts](../src/shared/emergency.ts)). It is used on the agents page, the report form and the question boxes for staff; search boxes use the word rules alone. **It can miss a call, and this is not a measure of real emergencies:** every message was made up.
 
-Four sets were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
+Six sets were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
 
 | Set, first run | Detector | Calls caught | Plainly stated calls | False alarms among other messages | F1 |
 |---|---|---|---|---|---|
@@ -87,9 +87,26 @@ Four sets were written and sealed by separate AI assistants that saw no code. No
 | B, 240 | before this work | 33 of 130 (25%) | 27 of 75 | 14 of 110 | 0.37 |
 | B, 240 | with the scorer | 124 of 130 (95%) | 73 of 75 | 18 of 110 | 0.91 |
 | C, 300 | released | 162 of 165 (98%) | 101 of 102 | 29 of 135 (21%) | 0.91 |
-| **D, 200** | **released, unchanged** | **107 of 110 (97%)** | **32 of 32** | **24 of 90 (27%)** | **0.89** |
+| D, 200 | the same, unchanged | 107 of 110 (97%) | 32 of 32 | 24 of 90 (27%) | 0.89 |
+| **E, 260** | **refitted on A to D, with new word rules** | **137 of 140 (98%)** | **44 of 45** | **31 of 120 (26%)** | **0.89** |
+| E, 260 | the detector of C and D, for comparison | 137 of 140 (98%) | 45 of 45 | 35 of 120 (29%) | 0.88 |
+| **F, 240** | **the present detector** | **130 of 130** | **50 of 50** | **21 of 110 (19%)** | **0.93** |
+| F, 240 | the detector of C and D, for comparison | 130 of 130 | 50 of 50 | 30 of 110 (27%) | 0.90 |
 
-A and then B were used to improve the detector after their first run, so only C and D describe the released one. D was written and first run on 28 December 2026 with no change to the detector. It missed a woman starting labour during a river flood, a message about suicide in mixed Tamil and English, and a pack of dogs cornering a child. More than one in four ordinary messages raised the warning.
+A to D were each used to improve the detector after their first run, so only E and F describe a detector that had not seen them. E was written on 30 December 2026. **It shows no gain in calls caught over the detector before it:** both missed three, not the same ones. The new one raised four false alarms fewer and missed one plain call the old one caught, "grandfather is not breathing" in Tamil. A rule for that was added after the run, so set F was written to test the detector with that rule.
+
+F was written on 31 December 2026, after the detector was final and the rule for choosing between the two was written down: most plain calls, then most calls, then fewest false alarms, and both messages reported by the auditor must be caught. The present detector was chosen. It was not changed afterwards. **Catching all 130 does not make it perfect:** E shows that it can miss, F may simply be easier, and the writer of F knew the aims and earlier scores, though not the messages or rules. Its precision on F is 86.1%, against 81.3% before. By language, false alarms on F were 2 of 27 in English, 8 of 28 in Tamil, 7 of 27 in Tamil in Latin letters and 4 of 28 in mixed text. Set F is kept outside this repository.
+
+The targets set for E were every plain call and 98% of all calls. It reached 97.8% and 97.9%, so both were missed narrowly.
+
+| Set E by language | Calls caught | False alarms |
+|---|---|---|
+| English | 34 of 35 | 6 of 30 |
+| Tamil | 34 of 35 | 8 of 30 |
+| Tamil in Latin letters | 35 of 35 | 12 of 30 |
+| Mixed | 34 of 35 | 5 of 30 |
+
+The false alarms are mostly figures of speech, jokes, sport and complaints. D was written and first run on 28 December 2026 with no change to the detector. It missed a woman starting labour during a river flood, a message about suicide in mixed Tamil and English, and a pack of dogs cornering a child. More than one in four ordinary messages raised the warning.
 
 | Set C by language | Calls caught | False alarms |
 |---|---|---|
@@ -98,9 +115,9 @@ A and then B were used to improve the detector after their first run, so only C 
 | Tamil in Latin letters | 41 of 41 | 12 of 34 |
 | Mixed | 22 of 22 | 4 of 18 |
 
-Missed on C: "roof gone rain pouring baby", "I don't know how much longer we can stay up here", and "people are getting crushed at the relief distribution gate". False alarms include film and cricket talk and calm complaints about potholes and drains. The sets share a style: 44 of C's 300 messages are fairly close in wording to one in A or B.
+Missed on C, and caught now: "roof gone rain pouring baby", "I don't know how much longer we can stay up here", and "people are getting crushed at the relief distribution gate". False alarms include film and cricket talk and calm complaints about potholes and drains. The sets share a style: 44 of C's 300 messages are fairly close in wording to one in A or B.
 
-A check takes under 0.1 ms in the middle case and under 50 ms at worst on a laptop. Repeat with `npx tsx scripts/evaluation/emergency-eval.mts tests/evaluation/emergency-holdout-C.json out.json`; first results are kept in [evaluation](evaluation). The scorer is fitted by [train.mts](../scripts/science/emergency/train.mts), given sets A and B.
+A check takes under 0.1 ms in the middle case and under 50 ms at worst on a laptop. Repeat with `npx tsx scripts/evaluation/emergency-eval.mts tests/evaluation/emergency-holdout-C.json out.json`; first results are kept in [evaluation](evaluation). The scorer is fitted by [train.mts](../scripts/science/emergency/train.mts), given sets A to D.
 
 The numbers shown with a warning are 112 ([Press Information Bureau](https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=188727&reg=3&lang=2), [112.gov.in](https://112.gov.in/features)), 108 and 1077 and 1070 ([Government of Tamil Nadu](https://www.tn.gov.in/help_desk.php)), 101 ([Chennai district](https://chennai.nic.in/helpline/)) and, for trouble at sea, 1554 ([Press Information Bureau](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2118702&reg=48&lang=2)). They were not test-called.
 

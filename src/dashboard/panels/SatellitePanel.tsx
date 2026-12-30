@@ -403,17 +403,15 @@ function DetailSatellite() {
     setCh(null);
     try {
       if (change) {
-        const [p, q, r] = await Promise.all([
-          api<Img<SceneView>>(url(a), { auth: false }),
-          api<Img<SceneView>>(url(b), { auth: false }),
-          api<Img<SceneChange>>(
+        // One after another, and each kept when it comes: a failed comparison must not take the two pictures with it.
+        setOne(await api<Img<SceneView>>(url(b), { auth: false }));
+        setTwo(await api<Img<SceneView>>(url(a), { auth: false }));
+        setCh(
+          await api<Img<SceneChange>>(
             `/open/satellite/change?before=${a}&after=${b}&lat=${place.lat}&lng=${place.lng}&km=${km}`,
             { auth: false },
           ),
-        ]);
-        setTwo(p);
-        setOne(q);
-        setCh(r);
+        );
       } else setOne(await api<Img<SceneView>>(url(b), { auth: false }));
     } catch (e) {
       setErr((e as Error).message);

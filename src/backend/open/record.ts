@@ -1,4 +1,4 @@
-import type { Db } from '../db.js';
+import type { Db, Queryable } from '../db.js';
 import { log } from '../logger.js';
 import { METHOD, type ForecastRow } from '../../shared/outlook.js';
 import {
@@ -177,23 +177,27 @@ export async function forecastRecord(db: Db): Promise<ForecastRow[]> {
     );
   return r.rows;
 }
-/** The newest stored chances. Older than two days counts as none. */
+/** The newest stored chances. Older than two days counts as none, and so does the rain of a day that ended at 08:30 this morning. */
 export async function latestChances(
-  db: Db,
+  run: <T>(f: (q: Queryable) => Promise<T>) => Promise<T>,
   now: Date,
-): Promise<{ issuedOn: string | null; issuedAt: string | null; days: StationChances[] }> {
+): Promise<{
+  issuedOn: string | null;
+  issuedAt: string | null;
+  days: (Omit<StationChances, 'rainMm'> & { rainMm: number | null })[];
+}> {
   const to = today(now),
-    r = await db.withContext(service, q =>
+    r = await run(q =>
       q.query(
-        `SELECT issued_on::text AS "issuedOn", issued_at AS "issuedAt", station, valid_on::text AS day, (valid_on - issued_on)::int AS lead, round(rain_mm::numeric, 1)::float AS "rainMm",
-                round(max_c::numeric, 1)::float AS "maxC", round(rain_chance::numeric, 3)::float AS "rainChance", round(storm_chance::numeric, 3)::float AS "stormChance"
+        `SELECT issued_on::text AS "issuedOn", issued_at AS "issuedAt", station, valid_on::text AS day, (valid_on - issued_on)::int AS lead, CASE WHEN valid_on + time '03:00' > $3::timestamptz AT TIME ZONE 'UTC' THEN round(rain_mm::numeric, 1)::float END AS "rainMm",
+                round(max_c::numeric, 1)::float AS "maxC", CASE WHEN valid_on + time '03:00' > $3::timestamptz AT TIME ZONE 'UTC' THEN round(rain_chance::numeric, 3)::float END AS "rainChance", round(storm_chance::numeric, 3)::float AS "stormChance"
          FROM forecast_records WHERE method = $1 AND issued_on = (SELECT max(issued_on) FROM forecast_records WHERE method = $1) AND issued_on >= $2::date - 2 AND valid_on >= $2::date ORDER BY station, valid_on`,
-        [CHANCE_METHOD, to],
+        [CHANCE_METHOD, to, now],
       ),
     );
   return {
     issuedOn: r.rows[0]?.issuedOn ?? null,
-    issuedAt: r.rows[0]?.issuedAt ?? null,
+    issuedAt: r.rows[0] ? new Date(r.rows[0].issuedAt).toISOString() : null,
     days: r.rows.map(({ issuedOn: _a, issuedAt: _b, ...x }) => x),
   };
 }

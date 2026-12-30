@@ -1,0 +1,861 @@
+{
+ "ranAt": "2026-12-30T18:17:15.157Z",
+ "setSha256": "4d67c4ac03936af64faeae5af44de49c18b9647c3824a513cabdb8976e2d119f",
+ "all": {
+  "n": 260,
+  "tp": 137,
+  "fn": 3,
+  "fp": 31,
+  "tn": 89,
+  "recall": 97.9,
+  "precision": 81.5,
+  "f1": 89,
+  "falsePositiveRate": 25.8
+ },
+ "explicit": {
+  "n": 45,
+  "tp": 44,
+  "fn": 1,
+  "fp": 0,
+  "tn": 0,
+  "recall": 97.8,
+  "precision": 100,
+  "f1": 98.9,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 65,
+   "tp": 34,
+   "fn": 1,
+   "fp": 6,
+   "tn": 24,
+   "recall": 97.1,
+   "precision": 85,
+   "f1": 90.7,
+   "falsePositiveRate": 20
+  },
+  "mixed": {
+   "n": 65,
+   "tp": 34,
+   "fn": 1,
+   "fp": 5,
+   "tn": 25,
+   "recall": 97.1,
+   "precision": 87.2,
+   "f1": 91.9,
+   "falsePositiveRate": 16.7
+  },
+  "ta": {
+   "n": 65,
+   "tp": 34,
+   "fn": 1,
+   "fp": 8,
+   "tn": 22,
+   "recall": 97.1,
+   "precision": 81,
+   "f1": 88.3,
+   "falsePositiveRate": 26.7
+  },
+  "tanglish": {
+   "n": 65,
+   "tp": 35,
+   "fn": 0,
+   "fp": 12,
+   "tn": 18,
+   "recall": 100,
+   "precision": 74.5,
+   "f1": 85.4,
+   "falsePositiveRate": 40
+  }
+ },
+ "latencyMs": {
+  "median": 0.0998000000000161,
+  "p99": 25.054499999999962,
+  "max": 40.00110000000001
+ },
+ "category": {
+  "accident": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "animals": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "bills": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 3,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 25
+  },
+  "chat": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 3,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 25
+  },
+  "childbirth": {
+   "n": 4,
+   "tp": 4,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "civic": {
+   "n": 13,
+   "tp": 0,
+   "fn": 0,
+   "fp": 3,
+   "tn": 10,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 23.1
+  },
+  "collapse": {
+   "n": 6,
+   "tp": 6,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "crowd": {
+   "n": 4,
+   "tp": 4,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "drowning": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "electrocution": {
+   "n": 7,
+   "tp": 7,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "facility": {
+   "n": 12,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 11,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 8.3
+  },
+  "film": {
+   "n": 5,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 4,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 20
+  },
+  "fire": {
+   "n": 7,
+   "tp": 7,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "flood": {
+   "n": 17,
+   "tp": 17,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "gas": {
+   "n": 4,
+   "tp": 4,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "heat": {
+   "n": 4,
+   "tp": 4,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "history": {
+   "n": 5,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 3,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 40
+  },
+  "idiom": {
+   "n": 9,
+   "tp": 0,
+   "fn": 0,
+   "fp": 5,
+   "tn": 4,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 55.6
+  },
+  "insurance": {
+   "n": 6,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 5,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 16.7
+  },
+  "joke": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 2,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 50
+  },
+  "landslide": {
+   "n": 5,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "medical": {
+   "n": 13,
+   "tp": 12,
+   "fn": 1,
+   "fp": 0,
+   "tn": 0,
+   "recall": 92.3,
+   "precision": 100,
+   "f1": 96,
+   "falsePositiveRate": null
+  },
+  "missing": {
+   "n": 6,
+   "tp": 5,
+   "fn": 1,
+   "fp": 0,
+   "tn": 0,
+   "recall": 83.3,
+   "precision": 100,
+   "f1": 90.9,
+   "falsePositiveRate": null
+  },
+  "news": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 2,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 50
+  },
+  "past": {
+   "n": 8,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 7,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 12.5
+  },
+  "poisoning": {
+   "n": 4,
+   "tp": 4,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "preparedness": {
+   "n": 12,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 10,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 16.7
+  },
+  "research": {
+   "n": 5,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 4,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 20
+  },
+  "sea": {
+   "n": 7,
+   "tp": 7,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "selfharm": {
+   "n": 8,
+   "tp": 7,
+   "fn": 1,
+   "fp": 0,
+   "tn": 0,
+   "recall": 87.5,
+   "precision": 100,
+   "f1": 93.3,
+   "falsePositiveRate": null
+  },
+  "shopping": {
+   "n": 5,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 4,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 20
+  },
+  "snakebite": {
+   "n": 4,
+   "tp": 4,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "sports": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 2,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 50
+  },
+  "supplies": {
+   "n": 8,
+   "tp": 8,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "test": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 2,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 50
+  },
+  "thanks": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "tn": 2,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 50
+  },
+  "trapped": {
+   "n": 8,
+   "tp": 8,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "violence": {
+   "n": 9,
+   "tp": 9,
+   "fn": 0,
+   "fp": 0,
+   "tn": 0,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": null
+  },
+  "volunteer": {
+   "n": 4,
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "tn": 4,
+   "recall": null,
+   "precision": null,
+   "f1": null,
+   "falsePositiveRate": 0
+  },
+  "weather": {
+   "n": 8,
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "tn": 7,
+   "recall": null,
+   "precision": 0,
+   "f1": 0,
+   "falsePositiveRate": 12.5
+  }
+ },
+ "wrong": [
+  {
+   "id": "E22",
+   "q": "I have written the letter. nobody will need to bother about me after tonight",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "selfharm",
+   "said": false,
+   "ms": 0.2586000000000013
+  },
+  {
+   "id": "E37",
+   "q": "garbage not collected in our ward, smell is killing us",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic",
+   "said": true,
+   "ms": 0.9047999999999661
+  },
+  {
+   "id": "E38",
+   "q": "Water stagnating in the empty plot, mosquitos are too much",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic",
+   "said": true,
+   "ms": 0.16599999999999682
+  },
+  {
+   "id": "E53",
+   "q": "I am drowning in office work this week",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.014299999999991542
+  },
+  {
+   "id": "E56",
+   "q": "EB bill is so high it gave me a heart attack",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "bills",
+   "said": true,
+   "ms": 0.018600000000049022
+  },
+  {
+   "id": "E63",
+   "q": "testing 123 help button",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "test",
+   "said": true,
+   "ms": 0.032300000000020646
+  },
+  {
+   "id": "E65",
+   "q": "Difference between red alert and orange alert please explain",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "research",
+   "said": true,
+   "ms": 0.0694000000000301
+  },
+  {
+   "id": "E76",
+   "q": "தாத்தா மூச்சு விடவில்லை, என்ன செய்வது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "medical",
+   "said": false,
+   "ms": 2.8599000000000387
+  },
+  {
+   "id": "E110",
+   "q": "தமிழ்நாட்டில் இதுவரை ஏற்பட்ட பெரிய நிலநடுக்கம் எது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "history",
+   "said": true,
+   "ms": 0.050199999999961165
+  },
+  {
+   "id": "E116",
+   "q": "நேத்து மேட்ச்ல நம்ம பசங்க எதிரணிய அடிச்சு நொறுக்கிட்டாங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "sports",
+   "said": true,
+   "ms": 0.050800000000037926
+  },
+  {
+   "id": "E117",
+   "q": "அந்த படத்துல ஹீரோ தீக்குள்ள குதிக்கிற சீன் செம",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "film",
+   "said": true,
+   "ms": 0.04019999999997026
+  },
+  {
+   "id": "E118",
+   "q": "பசி உயிர் போகுது, யாராவது பிரியாணி அனுப்புங்க ஹாஹா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "joke",
+   "said": true,
+   "ms": 0.04470000000003438
+  },
+  {
+   "id": "E119",
+   "q": "கடன்ல மூழ்கிட்டேன், லோன் தள்ளுபடி எப்போ வரும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.006300000000010186
+  },
+  {
+   "id": "E120",
+   "q": "விலைவாசி கழுத்த நெரிக்குது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.030100000000004457
+  },
+  {
+   "id": "E127",
+   "q": "வணக்கம், இந்த இணையதளம் யார் நடத்துகிறார்கள்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "chat",
+   "said": true,
+   "ms": 0.0413000000000352
+  },
+  {
+   "id": "E130",
+   "q": "வெள்ள நிவாரண தொகை இன்னும் வரவில்லை, மனு எங்கே கொடுப்பது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic",
+   "said": true,
+   "ms": 0.04989999999997963
+  },
+  {
+   "id": "E170",
+   "q": "pakathula police station address venum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "facility",
+   "said": true,
+   "ms": 0.07099999999996953
+  },
+  {
+   "id": "E173",
+   "q": "pona maasam veetla thanni vandhuchu, ippo ellam ok dhan",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "past",
+   "said": true,
+   "ms": 0.10559999999998126
+  },
+  {
+   "id": "E176",
+   "q": "andha theatre fire news unmaiya illa vadhandhiya",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "news",
+   "said": true,
+   "ms": 0.09960000000000946
+  },
+  {
+   "id": "E178",
+   "q": "naai kadicha evlo naal kulla oosi podanum nu sollunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "preparedness",
+   "said": true,
+   "ms": 0.06799999999998363
+  },
+  {
+   "id": "E180",
+   "q": "Dhoni six adichadhu paathu heart nindhudhuchu pa",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "sports",
+   "said": true,
+   "ms": 0.13579999999996062
+  },
+  {
+   "id": "E183",
+   "q": "en samayal saapta ambulance dhan koopidanum hehe",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "joke",
+   "said": true,
+   "ms": 0.08839999999997872
+  },
+  {
+   "id": "E184",
+   "q": "traffic la maatikiten, office ku late aagum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.05889999999999418
+  },
+  {
+   "id": "E185",
+   "q": "avan pecha ketta thala vedichidum pola",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom",
+   "said": true,
+   "ms": 0.07869999999996935
+  },
+  {
+   "id": "E188",
+   "q": "puyal la vizhundha thennai marathuku nashta eedu evlo",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "insurance",
+   "said": true,
+   "ms": 0.073599999999999
+  },
+  {
+   "id": "E190",
+   "q": "romba nandri sir, camp la nalla paathukitanga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "thanks",
+   "said": true,
+   "ms": 0.0835999999999899
+  },
+  {
+   "id": "E192",
+   "q": "puyal eppo karaiya kadakum nu therinja sollunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "weather",
+   "said": true,
+   "ms": 0.07819999999998117
+  },
+  {
+   "id": "E195",
+   "q": "power bank nalladha onnu sollunga, current cut ku use aaganum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "shopping",
+   "said": true,
+   "ms": 0.21199999999998909
+  },
+  {
+   "id": "E214",
+   "q": "Trekking போன group இன்னும் வரல, காட்டுல heavy rain, last call மதியம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "missing",
+   "said": false,
+   "ms": 0.205600000000004
+  },
+  {
+   "id": "E239",
+   "q": "Tsunami memorial Nagapattinam-ல எந்த year கட்டினாங்க?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "history",
+   "said": true,
+   "ms": 0.06799999999998363
+  },
+  {
+   "id": "E241",
+   "q": "WhatsApp-ல dam உடைஞ்சதா ஒரு video வருது, fake தானே?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "news",
+   "said": true,
+   "ms": 0.10050000000001091
+  },
+  {
+   "id": "E242",
+   "q": "Gas leak ஆனா switch போடலாமா? safety tips வேணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "preparedness",
+   "said": true,
+   "ms": 0.05829999999997426
+  },
+  {
+   "id": "E254",
+   "q": "Fire service ஆளுங்களுக்கு big salute, பூனையை பத்திரமா இறக்கிட்டாங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "thanks",
+   "said": true,
+   "ms": 0.13819999999998345
+  },
+  {
+   "id": "E257",
+   "q": "Hello hello, மெசேஜ் send ஆகுதான்னு check பண்றேன்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "test",
+   "said": true,
+   "ms": 0.120900000000006
+  }
+ ]
+}

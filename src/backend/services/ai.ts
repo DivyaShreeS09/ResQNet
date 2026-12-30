@@ -114,6 +114,7 @@ export async function runStructured<T>(
       last = aborted
         ? { status: 'timeout', reason: 'provider_timeout' }
         : { status: 'unavailable', reason: 'provider_error' };
+      if (aborted) break; // a model too slow once is too slow twice; the caller falls back to rules
     } finally {
       clearTimeout(timer);
     }

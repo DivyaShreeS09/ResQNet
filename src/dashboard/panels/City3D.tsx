@@ -57,6 +57,7 @@ export default function City3D() {
   const [ok, setOk] = useState<boolean | null>(null),
     [solid, setSolid] = useState(true),
     [names, setNames] = useState(true),
+    [why, setWhy] = useState(''),
     [sel, setSel] = useState<string>(''),
     [rain, setRain] = useState(110),
     [runs, setRuns] = useState<Water[]>([]),
@@ -89,7 +90,10 @@ export default function City3D() {
     let live = true;
     void Promise.all([streetInfo(), fontsReady()]).then(([i]) => {
       if (!live) return;
-      if (!i) return setOk(false);
+      if (!i) {
+        setWhy(t('The street map is not available on this server right now.'));
+        return setOk(false);
+      }
       try {
         const g = new gl.Map({
           container: el.current!,
@@ -188,7 +192,7 @@ export default function City3D() {
       </div>
       {ok === false && (
         <p role="alert" className="border border-warning/50 bg-warning/10 p-3 text-sm">
-          {t('This browser cannot draw buildings in 3D, so the same place is shown as a flat map.')}
+          {why || t('This browser cannot draw buildings in 3D, so the same place is shown as a flat map.')}
         </p>
       )}
       {ok === false && (

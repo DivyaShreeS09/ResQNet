@@ -1,4 +1,5 @@
 import type { OpenSources } from '../open/sources.js';
+import { latestChances } from '../open/record.js';
 import type { Queryable } from '../db.js';
 import type { RoutingProvider } from './routing.js';
 import {
@@ -9,12 +10,25 @@ import {
   selectFacts,
   type Fact,
 } from './evidence.js';
-import { indiaHour, SKILL } from '../../shared/outlook.js';
+import { indiaHour, SKILL, STATIONS } from '../../shared/outlook.js';
 import type { RainDay } from '../../shared/chances.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
 import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
-import { choose, NOTICE, notices, placeNamed, read, relevance, together, WANT } from './question.js';
+import {
+  betweenTowns,
+  choose,
+  NOTICE,
+  notices,
+  placeNamed,
+  read,
+  relevance,
+  tidy,
+  together,
+  unanswered,
+  WANT,
+} from './question.js';
+import { MISSED } from '../../shared/notices.js';
 import type { TwinData, PastEvent } from '../../shared/simulation.js';
 import {
   fill,
@@ -222,7 +236,38 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         );
         m.hot = { c: c.heatIndexC, id: b.findings.at(-1)!.id };
       }
-    } else b.gaps.push('No current weather could be read.');
+    } else {
+      b.gaps.push('No current weather could be read.');
+      // NOAA's model is read from its own server once a day and stored, so it still answers when Open-Meteo refuses this one.
+      const near = STATIONS.map(item => ({
+          item,
+          km: Math.round(metres(a.lat, a.lng, item.lat, item.lng) / 1000),
+        })).sort((x, y) => x.km - y.km)[0]!,
+        kept =
+          near.km <= 100
+            ? await b.use('stored NOAA forecast', () => latestChances(d.service, d.now()))
+            : null,
+        days = kept?.days.filter(x => x.station === near.item.id && x.rainMm !== null).slice(0, 3) ?? [];
+      if (kept?.issuedOn && days.length) {
+        const wettest = days.reduce((x, y) => (y.rainMm! > x.rainMm! ? y : x));
+        b.say(
+          'By the stored NOAA model run of {0}, for {1}, {2} km away: up to {3} mm of rain in the 24 hours to 08:30 on {4}, the wettest of the {5} days still ahead. This is a forecast, not the present weather.',
+          [kept.issuedOn, near.item.name, near.km, wettest.rainMm!, wettest.day, days.length],
+          'NOAA GFS model, stored by ResQNet',
+          'model',
+          { at: kept.issuedAt, weight: 3 },
+        );
+        const warm = days.flatMap(x => x.maxC ?? []);
+        if (warm.length)
+          b.say(
+            'By the same stored run the highest temperature there is {0}°C in these days.',
+            [Math.max(...warm)],
+            'NOAA GFS model, stored by ResQNet',
+            'model',
+            { at: kept.issuedAt, weight: 2 },
+          );
+      }
+    }
     if (n?.data.last30Mm != null && n.data.percentile != null) {
       b.say(
         'Last 30 days to {0}: {1} mm of rain. Of {2} earlier years, {3}% were drier in the same days.',
@@ -285,7 +330,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           async q =>
             (
               await q.query(
-                `SELECT DISTINCT ON (kind) kind, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM (SELECT kind, name, location FROM osm_places WHERE kind = ANY('{hospital,pharmacy,police,fire_station}') AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND NOT (kind='hospital' AND (coalesce(care,'') = 'special' OR name ~* '${NOT_EMERGENCY}')) AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x ORDER BY kind, m`,
+                `SELECT DISTINCT ON (kind) kind, name, round(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($1,$2),4326)::geography))::int m FROM (SELECT kind, name, location FROM osm_places WHERE kind = ANY('{hospital,pharmacy,police,fire_station}') AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND NOT (kind='hospital' AND (coalesce(care,'') IN ('special','basic') OR name ~* '${NOT_EMERGENCY}')) AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x ORDER BY kind, m`,
                 p,
               )
             ).rows as { kind: string; name: string; m: number }[],
@@ -446,7 +491,7 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         async q =>
           (
             await q.query(
-              `SELECT name, lat, lng FROM (SELECT name, care, ST_Y(location) lat, ST_X(location) lng, row_number() OVER (ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) n, row_number() OVER (PARTITION BY care ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) k FROM osm_places WHERE kind='hospital' AND coalesce(care,'') <> 'special' AND name !~* '${NOT_EMERGENCY}' AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x WHERE (care IN ('emergency','public') AND k <= 2) OR n = 1 ORDER BY n LIMIT 5`,
+              `SELECT name, lat, lng FROM (SELECT name, care, ST_Y(location) lat, ST_X(location) lng, row_number() OVER (ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) n, row_number() OVER (PARTITION BY care ORDER BY location <-> ST_SetSRID(ST_MakePoint($1,$2),4326)) k FROM osm_places WHERE kind='hospital' AND coalesce(care,'') NOT IN ('special','basic') AND name !~* '${NOT_EMERGENCY}' AND NOT (kind='hospital' AND coalesce(name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(location, ST_SetSRID(ST_MakePoint($1,$2),4326), 0.25)) x WHERE (care IN ('emergency','public') AND k <= 2) OR n = 1 ORDER BY n LIMIT 5`,
               [a.lng, a.lat],
             )
           ).rows as { name: string; lat: number; lng: number }[],
@@ -917,7 +962,7 @@ export async function analyse(
     byRule = notices(a.question),
     meaning = byRule[0] === 'urgent' ? null : await read(reader, a.question),
     kinds = together(byRule, meaning),
-    asked = [a.question, ...(meaning?.about ?? [])].join(' '),
+    asked = [tidy(a.question), ...(meaning?.about ?? [])].join(' '),
     agents = choose(asked, kinds),
     refused = kinds.map(k => NOTICE[k]),
     named = await d.service(q => placeNamed(q, a.question, a)).catch(() => null);
@@ -966,6 +1011,14 @@ export async function analyse(
     }),
   );
   const v = judge(runs, memo, d.now());
+  if (
+    (named && betweenTowns(asked)) ||
+    unanswered(
+      asked,
+      runs.flatMap(r => r.findings.map(f => fill(f.k, f.v))),
+    )
+  )
+    v.limits.unshift(MISSED);
   emit({ type: 'check', ...v });
   emit({ type: 'meaning', ...interpret(memo, byRule[0] === 'urgent') });
   const all = runs

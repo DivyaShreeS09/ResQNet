@@ -20,7 +20,7 @@ import { OfficialLinks } from '../../components/OpenSource';
 import { btn, field, Head, primary } from '../../components/ui';
 import { EmergencyHelp } from '../../components/EmergencyHelp';
 import { emergency } from '../../shared/emergency';
-import { NOTICE } from '../../shared/notices';
+import { MISSED, NOTICE } from '../../shared/notices';
 import {
   ANALYSTS,
   NATURE,
@@ -259,6 +259,14 @@ export default function AnalysisPanel() {
                 </>
               ) : (
                 <>
+                  {check?.limits.includes(MISSED) && (
+                    <p
+                      className="border-l-4 border-warning bg-warning/10 p-3 text-sm font-semibold"
+                      data-testid="missed"
+                    >
+                      {t(MISSED)}
+                    </p>
+                  )}
                   <h3 className="font-semibold">{t('What is known or expected')}</h3>
                   <ol className="space-y-3">
                     {ans.statements.map((s, i) => (
@@ -347,63 +355,68 @@ export default function AnalysisPanel() {
               </section>
             )}
             <section className="panel p-5">
-              <Head icon={Cpu} title={t('What each agent found')} />
-              <div className="space-y-4">
-                {plan.agents.map(({ agent, why }) => {
-                  const r = runs.find(x => x.agent === agent),
-                    I = ICON[agent];
-                  return (
-                    <article
-                      key={agent}
-                      className="border-t border-op-border pt-3"
-                      data-testid={`agent-${agent}`}
-                    >
-                      <h3 className="flex flex-wrap items-center gap-2 font-semibold">
-                        <I size={16} aria-hidden className="text-brand" />
-                        {t(ANALYSTS[agent].name)}
-                        <span
-                          className={`ml-auto text-xs font-normal ${r?.state === 'failed' ? 'text-critical' : r?.state === 'partial' ? 'text-warning' : 'text-text-muted'}`}
-                        >
-                          {r
-                            ? `${t(STATE[r.state])}, ${(r.ms / 1000).toFixed(1)} s`
-                            : busy
-                              ? t('Working…')
-                              : t('No answer')}
-                        </span>
-                      </h3>
-                      <p className="text-xs text-text-muted">
-                        {t(ANALYSTS[agent].job)}. {t(why)}.
-                      </p>
-                      {r && (
-                        <>
-                          <ul className="mt-2 space-y-1.5 text-sm">
-                            {r.findings.map(f => (
-                              <li key={f.id}>
-                                <Fact f={f} id />
-                              </li>
-                            ))}
-                          </ul>
-                          {r.tools.length > 0 && (
-                            <details className="mt-1 text-xs text-text-muted">
-                              <summary className="cursor-pointer">
-                                {t('Tools used ({0})', [r.tools.length])}
-                              </summary>
-                              <ul className="mt-1">
-                                {r.tools.map((x, i) => (
-                                  <li key={i}>
-                                    {x.ok ? '✓' : '✕'} {t(x.name)}, {x.ms} ms
-                                    {x.note && ` (${x.note.replaceAll('_', ' ')})`}
-                                  </li>
-                                ))}
-                              </ul>
-                            </details>
-                          )}
-                        </>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
+              <details open={busy || !ans}>
+                <summary className="cursor-pointer">
+                  <Cpu size={16} aria-hidden className="mr-2 inline text-brand" />
+                  <b>{t('What each agent found')}</b>
+                </summary>
+                <div className="mt-3 space-y-4">
+                  {plan.agents.map(({ agent, why }) => {
+                    const r = runs.find(x => x.agent === agent),
+                      I = ICON[agent];
+                    return (
+                      <article
+                        key={agent}
+                        className="border-t border-op-border pt-3"
+                        data-testid={`agent-${agent}`}
+                      >
+                        <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                          <I size={16} aria-hidden className="text-brand" />
+                          {t(ANALYSTS[agent].name)}
+                          <span
+                            className={`ml-auto text-xs font-normal ${r?.state === 'failed' ? 'text-critical' : r?.state === 'partial' ? 'text-warning' : 'text-text-muted'}`}
+                          >
+                            {r
+                              ? `${t(STATE[r.state])}, ${(r.ms / 1000).toFixed(1)} s`
+                              : busy
+                                ? t('Working…')
+                                : t('No answer')}
+                          </span>
+                        </h3>
+                        <p className="text-xs text-text-muted">
+                          {t(ANALYSTS[agent].job)}. {t(why)}.
+                        </p>
+                        {r && (
+                          <>
+                            <ul className="mt-2 space-y-1.5 text-sm">
+                              {r.findings.map(f => (
+                                <li key={f.id}>
+                                  <Fact f={f} id />
+                                </li>
+                              ))}
+                            </ul>
+                            {r.tools.length > 0 && (
+                              <details className="mt-1 text-xs text-text-muted">
+                                <summary className="cursor-pointer">
+                                  {t('Tools used ({0})', [r.tools.length])}
+                                </summary>
+                                <ul className="mt-1">
+                                  {r.tools.map((x, i) => (
+                                    <li key={i}>
+                                      {x.ok ? '✓' : '✕'} {t(x.name)}, {x.ms} ms
+                                      {x.note && ` (${x.note.replaceAll('_', ' ')})`}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </details>
+                            )}
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </details>
             </section>
           </div>
           <aside className="space-y-5">

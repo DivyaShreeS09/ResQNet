@@ -1,6 +1,7 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { fromUrl } from 'geotiff';
 import { z } from 'zod';
+import { log } from '../logger.js';
 import { OpenDataError, type OpenCache } from './cache.js';
 import { type Scene, type SceneChange, type SceneView, type ViewKey, VIEWS } from '../../shared/satellite.js';
 
@@ -157,7 +158,7 @@ export function sentinel(c: OpenCache) {
     };
   };
   /** One band, read only where it is needed and laid on a north-up grid by nearest pixel. */
-  async function band(i: Item, name: string, g: Grid): Promise<Float32Array> {
+  async function read(i: Item, name: string, g: Grid): Promise<Float32Array> {
     const a = i.assets[name],
       href = new URL(String(a?.href ?? 'x:'));
     if (href.protocol !== 'https:' || href.hostname !== HOST) throw new OpenDataError('host_not_allowed');
@@ -208,6 +209,46 @@ export function sentinel(c: OpenCache) {
         if (v > 0) out[y * g.size + x] = name === 'scl' ? v : Math.max(0, v * cal.k + cal.o);
       }
     return out;
+  }
+  /** Three reads at a time, so that a small server is not swamped; the same band is read once and shared by the pictures and the comparison. */
+  let free = 3;
+  const queue: (() => void)[] = [],
+    bands = new Map<string, Promise<Float32Array>>();
+  const inTurn = async <T>(f: () => Promise<T>): Promise<T> => {
+    if (free > 0) free--;
+    else await new Promise<void>(go => queue.push(go));
+    try {
+      return await f();
+    } finally {
+      const next = queue.shift();
+      if (next) next();
+      else free++;
+    }
+  };
+  function band(i: Item, name: string, g: Grid): Promise<Float32Array> {
+    const k = [i.id, name, ...g.bounds.flat(), g.metres].join(' ');
+    let p = bands.get(k);
+    if (!p) {
+      p = inTurn(() =>
+        read(i, name, g).catch(e => {
+          if (e instanceof OpenDataError) throw e;
+          return read(i, name, g); // a dropped connection is common on files this large; ask once more
+        }),
+      ).catch(e => {
+        bands.delete(k);
+        if (e instanceof OpenDataError) throw e;
+        const slow = /timeout|abort/i.test(`${(e as Error).name} ${(e as Error).message}`);
+        log.warn('satellite_band_failed', {
+          scene: i.id,
+          band: name,
+          why: String((e as Error).message).slice(0, 160),
+        });
+        throw new OpenDataError(slow ? 'image_too_slow' : 'image_read_failed');
+      });
+      bands.set(k, p);
+      if (bands.size > 12) bands.delete(bands.keys().next().value!);
+    }
+    return p;
   }
   const url = (rgba: Uint8Array, g: Grid) =>
     `data:image/png;base64,${png(rgba, g.size, g.size).toString('base64')}`;

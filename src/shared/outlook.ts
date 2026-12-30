@@ -30,7 +30,9 @@ export interface ForecastRow {
   status: 'pending' | 'evaluated' | 'missing';
 }
 type Stored = Pick<ForecastRow, 'rainMm' | 'maxC' | 'seenRainMm' | 'seenAreaRainMm' | 'seenMaxC'> &
-  Partial<Pick<ForecastRow, 'rainChance' | 'issuedAt' | 'validOn'>>;
+  Partial<Pick<ForecastRow, 'rainChance' | 'issuedAt' | 'validOn' | 'issuedOn' | 'station'>>;
+/** Heavy station-days that must have come before the record may be judged on heavy rain. A round number: with fewer, one storm decides the result. */
+export const ENOUGH_HEAVY = 10;
 /** The rain day of a date ends at 08:30 in India on it, so it began 24 hours earlier: 03:00 UTC the day before. */
 export const savedLate = (r: Pick<Stored, 'issuedAt' | 'validOn'>) =>
   Boolean(
@@ -47,6 +49,17 @@ export function score(rows: Stored[]) {
       .map(r => [r.rainMm, seenRain(r)] as const)
       .filter((x): x is readonly [number, number] => x[0] !== null && x[1] !== null),
     odds = rows.filter(r => r.rainChance != null && seenRain(r) !== null && !savedLate(r)),
+    heavy = odds.filter(r => seenRain(r)! >= HEAVY_MM).length,
+    // the same reading said again: what the thermometer showed on the day before the forecast was made
+    last = new Map(rows.map(r => [`${r.station} ${r.validOn}`, r.seenMaxC])),
+    before = (r: Stored) =>
+      r.issuedOn && r.station
+        ? (last.get(
+            `${r.station} ${new Date(Date.parse(r.issuedOn) - 86_400_000).toISOString().slice(0, 10)}`,
+          ) ?? null)
+        : null,
+    both = heat.filter(r => before(r) !== null),
+    mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null),
     n = (a: boolean, b: boolean) => rain.filter(([f, s]) => f >= 64.5 === a && s >= 64.5 === b).length;
   return {
     compared: rows.filter(
@@ -54,12 +67,20 @@ export function score(rows: Stored[]) {
     ).length,
     heat: {
       n: heat.length,
-      mae: heat.length ? heat.reduce((a, r) => a + Math.abs(r.maxC! - r.seenMaxC!), 0) / heat.length : null,
+      mae: mean(heat.map(r => Math.abs(r.maxC! - r.seenMaxC!))),
+      /** Beside "the last reading again", on the same pairs only. */
+      base: {
+        n: both.length,
+        mae: mean(both.map(r => Math.abs(r.maxC! - r.seenMaxC!))),
+        same: mean(both.map(r => Math.abs(before(r)! - r.seenMaxC!))),
+      },
     },
     rain: { n: rain.length, hit: n(true, true), miss: n(false, true), false: n(true, false) },
-    /** Brier score of the heavy rain chance: 0 is perfect. It means little until heavy days have come. */
+    /** Brier score of the heavy rain chance. On dry days alone it is near 0 whatever the skill, so it may be shown only with `enough`. */
     chance: {
       n: odds.length,
+      heavy,
+      enough: heavy >= ENOUGH_HEAVY,
       brier: odds.length
         ? odds.reduce((a, r) => a + (r.rainChance! - +(seenRain(r)! >= 64.5)) ** 2, 0) / odds.length
         : null,

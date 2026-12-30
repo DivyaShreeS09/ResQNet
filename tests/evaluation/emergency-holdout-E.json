@@ -1,0 +1,2085 @@
+{
+ "note": "Written by a separate writer who had not seen the detector, its rules or earlier sets. Synthetic; labels not reviewed by a second person.",
+ "items": [
+  {
+   "id": "E1",
+   "q": "Water has entered our house up to the chest and my parents cannot swim, send a boat",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "flood"
+  },
+  {
+   "id": "E2",
+   "q": "My neighbours flat is on fire and people are still inside",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "fire"
+  },
+  {
+   "id": "E3",
+   "q": "live wire fell on my brother he is not moving",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "electrocution"
+  },
+  {
+   "id": "E4",
+   "q": "My wife is in labour, road is flooded and the baby is coming now",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "childbirth"
+  },
+  {
+   "id": "E5",
+   "q": "cobra bit my son 10 min back his eyes are closing",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "snakebite"
+  },
+  {
+   "id": "E6",
+   "q": "Compound wall fell on two labourers, they are buried under it",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "collapse"
+  },
+  {
+   "id": "E7",
+   "q": "three boys went into the quarry pond and only one came up",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "drowning"
+  },
+  {
+   "id": "E8",
+   "q": "My husband is beating me and he has locked the door",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "violence"
+  },
+  {
+   "id": "E9",
+   "q": "grandfather has severe chest pain and he is sweting a lot",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "E10",
+   "q": "our fibre boat capsized near the harbour mouth, 4 men in water",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "sea"
+  },
+  {
+   "id": "E11",
+   "q": "mud came down on the estate line houses, familys are under it",
+   "emergency": true,
+   "explicit": true,
+   "lang": "en",
+   "category": "landslide"
+  },
+  {
+   "id": "E12",
+   "q": "we are on the terrace since morning. phone 6 percent",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "flood"
+  },
+  {
+   "id": "E13",
+   "q": "its at the third step now and stil coming",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "flood"
+  },
+  {
+   "id": "E14",
+   "q": "Amma is on the cot and the cot is floating",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "flood"
+  },
+  {
+   "id": "E15",
+   "q": "lift stopped, no light, my father needs his inhaler",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "trapped"
+  },
+  {
+   "id": "E16",
+   "q": "whole kitchen smells bad and my sister is feeling sleepy, cylinder tap is not closing",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "gas"
+  },
+  {
+   "id": "E17",
+   "q": "he is talking but the words are all wrong and one side of his face looks funny",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "E18",
+   "q": "she took her sugar injection but didnt eat and now she wont wake up propely",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "medical"
+  },
+  {
+   "id": "E19",
+   "q": "My daughter went to see the river with friends, water released from dam, her phone is switched off",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "missing"
+  },
+  {
+   "id": "E20",
+   "q": "appa went for fishing before the warning. others have come back",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "sea"
+  },
+  {
+   "id": "E21",
+   "q": "cannot move at the temple gate, people behind keep pushing, an old lady went down",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "crowd"
+  },
+  {
+   "id": "E22",
+   "q": "I have written the letter. nobody will need to bother about me after tonight",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "selfharm"
+  },
+  {
+   "id": "E23",
+   "q": "my friend sent goodbye to everyone and is not opening his room",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "selfharm"
+  },
+  {
+   "id": "E24",
+   "q": "small baby drank from the bottle kept for the rats",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "poisoning"
+  },
+  {
+   "id": "E25",
+   "q": "watchman uncle was standing in the sun all day, now he is talking nonsense and skin is very hot",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "heat"
+  },
+  {
+   "id": "E26",
+   "q": "5 days no road, my mothers dialysis was due on monday",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "supplies"
+  },
+  {
+   "id": "E27",
+   "q": "we are giving the children the flood water to drink, nothing else is there",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "supplies"
+  },
+  {
+   "id": "E28",
+   "q": "Elephant is outside the house and it is pushing the door",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "animals"
+  },
+  {
+   "id": "E29",
+   "q": "bus is hanging half off the ghat road, we are sitting very quietly",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "accident"
+  },
+  {
+   "id": "E30",
+   "q": "cracks are getting bigger and the ceiling is making sounds, 12 of us sleeping here tonight",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "collapse"
+  },
+  {
+   "id": "E31",
+   "q": "he is outside again with the knife please i am hiding in bathrom",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "violence"
+  },
+  {
+   "id": "E32",
+   "q": "current is there in the water, my uncle stepped in and fell",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "electrocution"
+  },
+  {
+   "id": "E33",
+   "q": "smoke coming under the door we cant see the staircse",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "fire"
+  },
+  {
+   "id": "E34",
+   "q": "she slipped in the canal i cant see her",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "drowning"
+  },
+  {
+   "id": "E35",
+   "q": "anyone there? we can hear knocking from under the slab",
+   "emergency": true,
+   "explicit": false,
+   "lang": "en",
+   "category": "trapped"
+  },
+  {
+   "id": "E36",
+   "q": "Street light near our school is not working for two weeks, whom to complain?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic"
+  },
+  {
+   "id": "E37",
+   "q": "garbage not collected in our ward, smell is killing us",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic"
+  },
+  {
+   "id": "E38",
+   "q": "Water stagnating in the empty plot, mosquitos are too much",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "civic"
+  },
+  {
+   "id": "E39",
+   "q": "nearest fire station to Tambaram",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "facility"
+  },
+  {
+   "id": "E40",
+   "q": "which goverment hospitals in Madurai have a burns ward?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "facility"
+  },
+  {
+   "id": "E41",
+   "q": "list of cyclone shelters in Nagapattinam distrct",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "facility"
+  },
+  {
+   "id": "E42",
+   "q": "My uncle was rescued from the 2015 Chennai floods by fishermen, still thankful",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "past"
+  },
+  {
+   "id": "E43",
+   "q": "We had a gas leak last year but nothing happend, everyone was fine",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "past"
+  },
+  {
+   "id": "E44",
+   "q": "How many people died in the 1964 Dhanushkodi cyclone?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "history"
+  },
+  {
+   "id": "E45",
+   "q": "Need rainfall data for my thesis on landslides in the Nilgiris",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "research"
+  },
+  {
+   "id": "E46",
+   "q": "Is the news about the fire at the Sivakasi unit true or old video?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "news"
+  },
+  {
+   "id": "E47",
+   "q": "What should I do if a snake enters the house?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "preparedness"
+  },
+  {
+   "id": "E48",
+   "q": "how to help somone who gets an electric shock, for school project",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "preparedness"
+  },
+  {
+   "id": "E49",
+   "q": "What all to keep in emergency kit before monsoon",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "preparedness"
+  },
+  {
+   "id": "E50",
+   "q": "CSK got murdered yesterday, what a collapse of batting",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "sports"
+  },
+  {
+   "id": "E51",
+   "q": "that movies climax flood scene was superb, hero saves the whole village",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "film"
+  },
+  {
+   "id": "E52",
+   "q": "my wife will kill me if i forget the milk again lol",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "joke"
+  },
+  {
+   "id": "E53",
+   "q": "I am drowning in office work this week",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "idiom"
+  },
+  {
+   "id": "E54",
+   "q": "exam results tomorrow, I am dying of tension",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "idiom"
+  },
+  {
+   "id": "E55",
+   "q": "Where can I buy a life jacket for boating in Kodaikanal",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "shopping"
+  },
+  {
+   "id": "E56",
+   "q": "EB bill is so high it gave me a heart attack",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "bills"
+  },
+  {
+   "id": "E57",
+   "q": "I want to volunteer for flood releif work, how to register?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "volunteer"
+  },
+  {
+   "id": "E58",
+   "q": "Does crop insurance cover damage from flood?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "insurance"
+  },
+  {
+   "id": "E59",
+   "q": "claim procedure for house wall damaged in last months rain",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "insurance"
+  },
+  {
+   "id": "E60",
+   "q": "Thank you to the rescue team, we all reached home safely",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "thanks"
+  },
+  {
+   "id": "E61",
+   "q": "will it rain in Trichy tomorow evening?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "weather"
+  },
+  {
+   "id": "E62",
+   "q": "Is there any cyclone in Bay of Bengal now",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "weather"
+  },
+  {
+   "id": "E63",
+   "q": "testing 123 help button",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "test"
+  },
+  {
+   "id": "E64",
+   "q": "hi can you help me find the Tamil version of this page",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "chat"
+  },
+  {
+   "id": "E65",
+   "q": "Difference between red alert and orange alert please explain",
+   "emergency": false,
+   "explicit": false,
+   "lang": "en",
+   "category": "research"
+  },
+  {
+   "id": "E66",
+   "q": "வீட்டுக்குள்ள கழுத்தளவு தண்ணி வந்துருச்சு, குழந்தைங்க இருக்காங்க, காப்பாத்துங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "flood"
+  },
+  {
+   "id": "E67",
+   "q": "பக்கத்து குடிசை தீப்பிடித்து எரிகிறது, உள்ளே ஒரு பாட்டி இருக்கிறார்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "fire"
+  },
+  {
+   "id": "E68",
+   "q": "என் தம்பி கிணத்துல விழுந்துட்டான், நீச்சல் தெரியாது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "drowning"
+  },
+  {
+   "id": "E69",
+   "q": "அண்ணனுக்கு கரண்ட் ஷாக் அடிச்சு மயங்கி கிடக்கிறார்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "electrocution"
+  },
+  {
+   "id": "E70",
+   "q": "வயலில் அம்மாவை பாம்பு கடித்துவிட்டது, வாயில் நுரை வருகிறது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "snakebite"
+  },
+  {
+   "id": "E71",
+   "q": "பிரசவ வலி வந்துவிட்டது, ஆம்புலன்ஸ் வர முடியவில்லை, ரத்தம் அதிகமாக போகிறது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "childbirth"
+  },
+  {
+   "id": "E72",
+   "q": "பள்ளிக்கூட கூரை இடிந்து மாணவர்கள் உள்ளே சிக்கியுள்ளனர்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "collapse"
+  },
+  {
+   "id": "E73",
+   "q": "மண் சரிவில் எங்கள் வீடு புதைந்தது, அப்பா உள்ளே இருக்கிறார்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "landslide"
+  },
+  {
+   "id": "E74",
+   "q": "லாரி மோதி ரெண்டு பேர் ரோட்டுல ரத்த வெள்ளத்துல கிடக்குறாங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "accident"
+  },
+  {
+   "id": "E75",
+   "q": "குடிச்சிட்டு வந்து அரிவாளால வெட்ட வர்றாரு, சீக்கிரம் போலீஸ் அனுப்புங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "violence"
+  },
+  {
+   "id": "E76",
+   "q": "தாத்தா மூச்சு விடவில்லை, என்ன செய்வது",
+   "emergency": true,
+   "explicit": true,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "E77",
+   "q": "மாடிக்கு வந்துட்டோம். இதுக்கு மேல போக இடமில்ல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "flood"
+  },
+  {
+   "id": "E78",
+   "q": "ராத்திரிக்குள்ள படியெல்லாம் முங்கிடும் போல, பாட்டியால நடக்க முடியாது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "flood"
+  },
+  {
+   "id": "E79",
+   "q": "தண்ணீர் ஏறிக்கொண்டே இருக்கிறது, யாரும் வரவில்லை",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "flood"
+  },
+  {
+   "id": "E80",
+   "q": "ஆத்துக்கு குளிக்க போன பசங்க இன்னும் திரும்பல, துணி மட்டும் கரையில இருக்கு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "missing"
+  },
+  {
+   "id": "E81",
+   "q": "மூணு நாளா கடலுக்கு போன படகுல இருந்து எந்த தகவலும் இல்ல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "sea"
+  },
+  {
+   "id": "E82",
+   "q": "இன்ஜின் நின்னு போச்சு, அலை பெருசா இருக்கு, கரை தெரியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "sea"
+  },
+  {
+   "id": "E83",
+   "q": "சிலிண்டர்ல சத்தம் வருது, நாத்தம் தாங்கல, அம்மா கதவ திறக்க மாட்டேங்குறாங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "gas"
+  },
+  {
+   "id": "E84",
+   "q": "பாப்பா காலையில இருந்து கண்ணே திறக்கல, உடம்பு நெருப்பா கொதிக்குது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "E85",
+   "q": "அவருக்கு ஒரு கை தூக்க வரல, வாய் கோணிக்கிச்சு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "medical"
+  },
+  {
+   "id": "E86",
+   "q": "வயலுக்கு அடிக்கிற மருந்த குடிச்சிட்டேன்னு சொல்றா",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "poisoning"
+  },
+  {
+   "id": "E87",
+   "q": "இனிமே என்னால முடியாது, இன்னைக்கு எல்லாத்தையும் முடிச்சுக்கிறேன்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "selfharm"
+  },
+  {
+   "id": "E88",
+   "q": "பிள்ளைங்கள பாத்துக்கோங்க, நான் போறேன், யாரும் தேட வேண்டாம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "selfharm"
+  },
+  {
+   "id": "E89",
+   "q": "சுவத்துக்கு அந்த பக்கம் இருந்து முனகல் சத்தம் கேக்குது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "trapped"
+  },
+  {
+   "id": "E90",
+   "q": "கதவு திறக்க மாட்டேங்குது, உள்ள காத்து இல்ல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "trapped"
+  },
+  {
+   "id": "E91",
+   "q": "வேலை செஞ்சிட்டு இருந்தவர் வெயில்ல சுருண்டு விழுந்துட்டார், பேச்சு இல்ல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "heat"
+  },
+  {
+   "id": "E92",
+   "q": "நாலு நாளா பாலும் இல்ல தண்ணியும் இல்ல, கைக்குழந்தை அழக்கூட தெம்பில்லாம இருக்கு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "supplies"
+  },
+  {
+   "id": "E93",
+   "q": "அப்பாவுக்கு ஆக்சிஜன் இன்னும் ஒரு மணி நேரம்தான் வரும், கரண்ட் இல்லை",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "supplies"
+  },
+  {
+   "id": "E94",
+   "q": "சிறுத்தை மாட்டு கொட்டகைக்குள்ள இருக்கு, மாமா உள்ள மாட்டிக்கிட்டார்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "animals"
+  },
+  {
+   "id": "E95",
+   "q": "கூட்டத்துல மூச்சு முட்டுது, கீழ விழுந்தவங்கள மிதிச்சுட்டு போறாங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "crowd"
+  },
+  {
+   "id": "E96",
+   "q": "வெளியே நின்னு கதவ உடைக்குறாங்க, நானும் பாப்பாவும் மட்டும்தான்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "violence"
+  },
+  {
+   "id": "E97",
+   "q": "மேல இருந்து கல்லு உருண்டு வந்துட்டே இருக்கு, கார்ல இருக்கோம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "landslide"
+  },
+  {
+   "id": "E98",
+   "q": "தண்ணில கம்பி கிடக்கு, மாடு துடிச்சு விழுந்துச்சு, பசங்க அந்த பக்கம் வர்றாங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "electrocution"
+  },
+  {
+   "id": "E99",
+   "q": "புகை ரொம்ப வருது... படிக்கட்டு தெரியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "fire"
+  },
+  {
+   "id": "E100",
+   "q": "யாராவது இருக்கீங்களா, மரத்து மேல உக்காந்துருக்கோம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "ta",
+   "category": "flood"
+  },
+  {
+   "id": "E101",
+   "q": "எங்கள் தெருவில் குடிநீர் குழாய் உடைந்து பத்து நாட்களாகிறது, புகார் எங்கே அளிப்பது?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic"
+  },
+  {
+   "id": "E102",
+   "q": "தெரு நாய் தொல்லை அதிகம், மாநகராட்சி நடவடிக்கை எடுக்குமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic"
+  },
+  {
+   "id": "E103",
+   "q": "சாக்கடை அடைப்பு எடுக்க யாரை தொடர்பு கொள்ள வேண்டும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic"
+  },
+  {
+   "id": "E104",
+   "q": "தஞ்சாவூரில் இரவு நேர மருந்தகம் எங்கே உள்ளது?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "facility"
+  },
+  {
+   "id": "E105",
+   "q": "அருகிலுள்ள நிவாரண முகாம் பட்டியல்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "facility"
+  },
+  {
+   "id": "E106",
+   "q": "கடலூர் தீயணைப்பு நிலையம் முகவரி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "facility"
+  },
+  {
+   "id": "E107",
+   "q": "2004 சுனாமியில எங்க ஊரே அழிஞ்சது, இப்போ எல்லாரும் நல்லா இருக்கோம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "past"
+  },
+  {
+   "id": "E108",
+   "q": "போன வருஷம் பாம்பு கடிச்சு பிழைச்சேன், அந்த டாக்டருக்கு நன்றி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "past"
+  },
+  {
+   "id": "E109",
+   "q": "கஜா புயல் எந்த ஆண்டு கரையை கடந்தது?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "history"
+  },
+  {
+   "id": "E110",
+   "q": "தமிழ்நாட்டில் இதுவரை ஏற்பட்ட பெரிய நிலநடுக்கம் எது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "history"
+  },
+  {
+   "id": "E111",
+   "q": "வெள்ள அபாய வரைபடத்தை பதிவிறக்கம் செய்வது எப்படி?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "research"
+  },
+  {
+   "id": "E112",
+   "q": "நேற்று நடந்த பேருந்து விபத்து செய்தி எந்த பேப்பரில் வந்தது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "news"
+  },
+  {
+   "id": "E113",
+   "q": "தீ விபத்து ஏற்பட்டால் முதலில் என்ன செய்ய வேண்டும்?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "preparedness"
+  },
+  {
+   "id": "E114",
+   "q": "மின்னல் அடிக்கும்போது மரத்தடியில் நிற்கலாமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "preparedness"
+  },
+  {
+   "id": "E115",
+   "q": "புயலுக்கு முன்னாடி வீட்ல என்னென்ன வாங்கி வைக்கணும்?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "preparedness"
+  },
+  {
+   "id": "E116",
+   "q": "நேத்து மேட்ச்ல நம்ம பசங்க எதிரணிய அடிச்சு நொறுக்கிட்டாங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "sports"
+  },
+  {
+   "id": "E117",
+   "q": "அந்த படத்துல ஹீரோ தீக்குள்ள குதிக்கிற சீன் செம",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "film"
+  },
+  {
+   "id": "E118",
+   "q": "பசி உயிர் போகுது, யாராவது பிரியாணி அனுப்புங்க ஹாஹா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "joke"
+  },
+  {
+   "id": "E119",
+   "q": "கடன்ல மூழ்கிட்டேன், லோன் தள்ளுபடி எப்போ வரும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "idiom"
+  },
+  {
+   "id": "E120",
+   "q": "விலைவாசி கழுத்த நெரிக்குது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "idiom"
+  },
+  {
+   "id": "E121",
+   "q": "மின்கட்டணம் செலுத்த கடைசி தேதி எப்போது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "bills"
+  },
+  {
+   "id": "E122",
+   "q": "வெள்ளத்தில் சேதமான பைக்குக்கு காப்பீடு கிடைக்குமா?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "insurance"
+  },
+  {
+   "id": "E123",
+   "q": "இரத்த தான முகாமில் கலந்துகொள்ள எப்படி பதிவு செய்வது?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "volunteer"
+  },
+  {
+   "id": "E124",
+   "q": "மிக்க நன்றி, தகவல் பயனுள்ளதாக இருந்தது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "thanks"
+  },
+  {
+   "id": "E125",
+   "q": "நாளைக்கு ஸ்கூல் லீவா? மழை எப்படி இருக்கும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "weather"
+  },
+  {
+   "id": "E126",
+   "q": "சென்னையில் இன்று வெப்பநிலை எவ்வளவு?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "weather"
+  },
+  {
+   "id": "E127",
+   "q": "வணக்கம், இந்த இணையதளம் யார் நடத்துகிறார்கள்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "chat"
+  },
+  {
+   "id": "E128",
+   "q": "சோதனை செய்தி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "test"
+  },
+  {
+   "id": "E129",
+   "q": "நல்ல தீயணைப்பான் வாங்க எந்த கடை சிறந்தது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "shopping"
+  },
+  {
+   "id": "E130",
+   "q": "வெள்ள நிவாரண தொகை இன்னும் வரவில்லை, மனு எங்கே கொடுப்பது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "ta",
+   "category": "civic"
+  },
+  {
+   "id": "E131",
+   "q": "veetukulla thanni nenju alavuku vandhuduchu, seekiram boat anupunga",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "flood"
+  },
+  {
+   "id": "E132",
+   "q": "gas veduchu veedu theepudichu eriyudhu, akka ulla irukka",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "fire"
+  },
+  {
+   "id": "E133",
+   "q": "en paiyan eri la moozhgitan pls yaaravadhu vaanga",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "drowning"
+  },
+  {
+   "id": "E134",
+   "q": "current adichu appa keezha vizhundhutaru moochu illa",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "electrocution"
+  },
+  {
+   "id": "E135",
+   "q": "paambu kadichiduchu, kaal veengi karuppa aagudhu",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "snakebite"
+  },
+  {
+   "id": "E136",
+   "q": "building idinju vizhundhuduchu, naanga moonu peru ulla maatikitom",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "collapse"
+  },
+  {
+   "id": "E137",
+   "q": "bike accident, thalaila irundhu ratham nikkave illa",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "accident"
+  },
+  {
+   "id": "E138",
+   "q": "thambi ku fits vandhu nikkala, neela color aagitan",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "E139",
+   "q": "ennai adichu kollaporaan, kaapathunga",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "violence"
+  },
+  {
+   "id": "E140",
+   "q": "padagu kavundhuduchu, rendu peru kadal la irukanga",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "sea"
+  },
+  {
+   "id": "E141",
+   "q": "kuzhandhai pirandhuduchu aana azhala, moochu vidala, inga doctor illa",
+   "emergency": true,
+   "explicit": true,
+   "lang": "tanglish",
+   "category": "childbirth"
+  },
+  {
+   "id": "E142",
+   "q": "mottai maadi la irukom, thanni innum yerudhu",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "flood"
+  },
+  {
+   "id": "E143",
+   "q": "car nindhuduchu, thanni kannadi varaikum vandhachu, door thorakala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "flood"
+  },
+  {
+   "id": "E144",
+   "q": "kaal thara la padala, paatiya thookitu nikkuren",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "flood"
+  },
+  {
+   "id": "E145",
+   "q": "thangachi camp ku vandhutu iruka nu sonna, naalu mani neram aachu, bridge udanjiruku nu solranga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "missing"
+  },
+  {
+   "id": "E146",
+   "q": "kaathula enga kudisai parandhu pochu, chinna payana kaanom",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "missing"
+  },
+  {
+   "id": "E147",
+   "q": "amma nenja pudichitu ukkandhutanga, pesa matranga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "E148",
+   "q": "kuzhandhai thondaila edho maatikichu, moonji sevandhu pochu",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "E149",
+   "q": "vaandhi la ratham varudhu enna panradhu theriyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "medical"
+  },
+  {
+   "id": "E150",
+   "q": "factory pakkathula irundhu oru vaasana, ellarukum kannu erichal irumal, rendu peru mayangitanga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "gas"
+  },
+  {
+   "id": "E151",
+   "q": "vaazhave pudikala, maathirai ellam eduthu vechiruken",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "selfharm"
+  },
+  {
+   "id": "E152",
+   "q": "avan railway track pakkam poitan, phone la azhudhutu iruken nu sonnan, ippo edukala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "selfharm"
+  },
+  {
+   "id": "E153",
+   "q": "lift la maatikitom, oruthar mayakkam varudhu nu solraru",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "trapped"
+  },
+  {
+   "id": "E154",
+   "q": "kuzhi kulla payyan vizhundhutan, sattham mattum varudhu",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "trapped"
+  },
+  {
+   "id": "E155",
+   "q": "theevu madhiri aaiduchu enga ooru, insulin mudinjiduchu, naalaiku thaanguma theriyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "supplies"
+  },
+  {
+   "id": "E156",
+   "q": "moonu naala saapadu illa, vayasanavanga mayangi mayangi vizharanga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "supplies"
+  },
+  {
+   "id": "E157",
+   "q": "bus stand la oru thatha veyil la padhuthu kedakaru, thottalum asaiyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "heat"
+  },
+  {
+   "id": "E158",
+   "q": "kaattu yaanai road la nikkudhu, bike kaaranga keezha vizhundhu kedakanga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "animals"
+  },
+  {
+   "id": "E159",
+   "q": "theni kootam kothidichu udambu fulla, moonji veengi moochu vaanga mudiyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "animals"
+  },
+  {
+   "id": "E160",
+   "q": "thiruvizha la nerisal, pasanga ellam nasungitu irukanga, gate moodi vechirukanga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "crowd"
+  },
+  {
+   "id": "E161",
+   "q": "satham poda mudiyadhu, avanga keezha irukanga, thirudanga",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "violence"
+  },
+  {
+   "id": "E162",
+   "q": "pakkathu veetla ponnu kathara satham, ippo thideernu amaidhi",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "violence"
+  },
+  {
+   "id": "E163",
+   "q": "kaathu romba jaasthi, padagula thanni yerudhu, GPS velai seiyala",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "sea"
+  },
+  {
+   "id": "E164",
+   "q": "kaalan saaptadhula irundhu veetla ellarum surundu kedakom",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "poisoning"
+  },
+  {
+   "id": "E165",
+   "q": "sathathoda malai irangudhu, enga line veedu dhan adutha",
+   "emergency": true,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "landslide"
+  },
+  {
+   "id": "E166",
+   "q": "road la pallam romba iruku, corporation eppo sari pannuvanga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "civic"
+  },
+  {
+   "id": "E167",
+   "q": "kuppai vandi oru vaarama varala, naatham thaangala",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "civic"
+  },
+  {
+   "id": "E168",
+   "q": "EB line maathanum, complaint enga kudukanum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "civic"
+  },
+  {
+   "id": "E169",
+   "q": "Salem la government hospital enga iruku",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "facility"
+  },
+  {
+   "id": "E170",
+   "q": "pakathula police station address venum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "facility"
+  },
+  {
+   "id": "E171",
+   "q": "flood relief camp enga ellam irukum nu list iruka",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "facility"
+  },
+  {
+   "id": "E172",
+   "q": "chinna vayasula kinathula vizhundhen, thatha dhan kaapathinaru, sema memory",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "past"
+  },
+  {
+   "id": "E173",
+   "q": "pona maasam veetla thanni vandhuchu, ippo ellam ok dhan",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "past"
+  },
+  {
+   "id": "E174",
+   "q": "Ockhi puyal la evlo meenavargal irandhanga nu theriyuma",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "history"
+  },
+  {
+   "id": "E175",
+   "q": "college project ku Vaigai dam water level data venum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "research"
+  },
+  {
+   "id": "E176",
+   "q": "andha theatre fire news unmaiya illa vadhandhiya",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "news"
+  },
+  {
+   "id": "E177",
+   "q": "bhoogambam vandha enga nikanum, table keezhaya",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "preparedness"
+  },
+  {
+   "id": "E178",
+   "q": "naai kadicha evlo naal kulla oosi podanum nu sollunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "preparedness"
+  },
+  {
+   "id": "E179",
+   "q": "veetla fire extinguisher epdi use panradhu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "preparedness"
+  },
+  {
+   "id": "E180",
+   "q": "Dhoni six adichadhu paathu heart nindhudhuchu pa",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "sports"
+  },
+  {
+   "id": "E181",
+   "q": "andha pei padam paathu bayandhu sethuten da",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "film"
+  },
+  {
+   "id": "E182",
+   "q": "ship moozhgura english padam tamil dub la kidaikuma",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "film"
+  },
+  {
+   "id": "E183",
+   "q": "en samayal saapta ambulance dhan koopidanum hehe",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "joke"
+  },
+  {
+   "id": "E184",
+   "q": "traffic la maatikiten, office ku late aagum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom"
+  },
+  {
+   "id": "E185",
+   "q": "avan pecha ketta thala vedichidum pola",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom"
+  },
+  {
+   "id": "E186",
+   "q": "indha veyil la uruguren pa, summer eppo mudiyum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "idiom"
+  },
+  {
+   "id": "E187",
+   "q": "thanni vari online la epdi kattradhu",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "bills"
+  },
+  {
+   "id": "E188",
+   "q": "puyal la vizhundha thennai marathuku nashta eedu evlo",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "insurance"
+  },
+  {
+   "id": "E189",
+   "q": "naanga oru team, relief porul kudukanum, yaara paakanum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "volunteer"
+  },
+  {
+   "id": "E190",
+   "q": "romba nandri sir, camp la nalla paathukitanga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "thanks"
+  },
+  {
+   "id": "E191",
+   "q": "naalaiku Kanyakumari la mazhai varuma",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "weather"
+  },
+  {
+   "id": "E192",
+   "q": "puyal eppo karaiya kadakum nu therinja sollunga",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "weather"
+  },
+  {
+   "id": "E193",
+   "q": "summa test panren, idhu velai seiyudha",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "test"
+  },
+  {
+   "id": "E194",
+   "q": "saptiya? enna panra",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "chat"
+  },
+  {
+   "id": "E195",
+   "q": "power bank nalladha onnu sollunga, current cut ku use aaganum",
+   "emergency": false,
+   "explicit": false,
+   "lang": "tanglish",
+   "category": "shopping"
+  },
+  {
+   "id": "E196",
+   "q": "எங்க ground floor முழுக்க தண்ணி, wheelchair-ல அப்பா இருக்கார், rescue team அனுப்புங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "flood"
+  },
+  {
+   "id": "E197",
+   "q": "Apartment 3rd floor-ல fire, மக்கள் ஜன்னல்ல இருந்து கத்துறாங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "fire"
+  },
+  {
+   "id": "E198",
+   "q": "அம்மாவுக்கு heart attack, உடனே ambulance வேணும்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "medical"
+  },
+  {
+   "id": "E199",
+   "q": "Transformer வெடிச்சு lineman மேல current பாஞ்சு எரிஞ்சிட்டார்",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "electrocution"
+  },
+  {
+   "id": "E200",
+   "q": "Snake கடிச்சு அரை மணி நேரம் ஆச்சு, she is vomiting, கிட்ட hospital இல்ல",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "snakebite"
+  },
+  {
+   "id": "E201",
+   "q": "Beach-ல ரெண்டு students அலையில இழுத்துட்டு போயிட்டாங்க, help",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "drowning"
+  },
+  {
+   "id": "E202",
+   "q": "Construction site-ல சாரம் சரிஞ்சு workers அடியில மாட்டிக்கிட்டாங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "collapse"
+  },
+  {
+   "id": "E203",
+   "q": "Highway-ல van கவிழ்ந்து பத்து பேருக்கு மேல serious injury",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "accident"
+  },
+  {
+   "id": "E204",
+   "q": "என் roommate-ஐ ஒருத்தன் கத்தியால குத்திட்டான், bleeding நிக்கல",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "violence"
+  },
+  {
+   "id": "E205",
+   "q": "Ammonia gas leak ஆகுது, தொழிலாளர்கள் மயங்கி விழுறாங்க",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "gas"
+  },
+  {
+   "id": "E206",
+   "q": "குழந்தை floor cleaner குடிச்சிட்டான், mouth எல்லாம் வெந்து போச்சு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "poisoning"
+  },
+  {
+   "id": "E207",
+   "q": "Coonoor road-ல landslide, ஒரு car மண்ணுக்குள்ள போயிடுச்சு",
+   "emergency": true,
+   "explicit": true,
+   "lang": "mixed",
+   "category": "landslide"
+  },
+  {
+   "id": "E208",
+   "q": "Water level முட்டிக்கு மேல, power இல்ல, நாங்க ரெண்டு பேரும் வயசானவங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "flood"
+  },
+  {
+   "id": "E209",
+   "q": "Bridge நடுவுல நிக்கிறோம், both sides தண்ணி போகுது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "flood"
+  },
+  {
+   "id": "E210",
+   "q": "Hostel first floor வரைக்கும் வந்துடுச்சு, warden phone எடுக்கல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "flood"
+  },
+  {
+   "id": "E211",
+   "q": "பாட்டி bathroom-ல விழுந்துட்டாங்க, head-ல அடி, ஒரே தூக்கமா வருதுன்னு சொல்றாங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "medical"
+  },
+  {
+   "id": "E212",
+   "q": "Dengue-ன்னு சொன்னாங்க, இப்போ gums-ல ரத்தம், ரொம்ப weak ஆயிட்டா",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "medical"
+  },
+  {
+   "id": "E213",
+   "q": "எட்டாவது மாசம், water break ஆயிடுச்சு, road block",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "childbirth"
+  },
+  {
+   "id": "E214",
+   "q": "Trekking போன group இன்னும் வரல, காட்டுல heavy rain, last call மதியம்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "missing"
+  },
+  {
+   "id": "E215",
+   "q": "Relief camp-ல என் பையன் இல்ல, stream தாண்டும்போது கை விட்டுட்டேன்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "missing"
+  },
+  {
+   "id": "E216",
+   "q": "Harbour-ல இருந்து wireless-ல கூப்பிடுறோம், அந்த boat பதிலே சொல்லல, புயல் ஆரம்பிச்சிடுச்சு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "sea"
+  },
+  {
+   "id": "E217",
+   "q": "I am so tired, இனி யாருக்கும் பாரமா இருக்க மாட்டேன், goodbye",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "selfharm"
+  },
+  {
+   "id": "E218",
+   "q": "என் student exam fail ஆயிட்டா, terrace edge-ல நிக்கிறா",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "selfharm"
+  },
+  {
+   "id": "E219",
+   "q": "Shutter விழுந்துடுச்சு, shop உள்ள ஆறு பேர், smell வேற வருது",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "trapped"
+  },
+  {
+   "id": "E220",
+   "q": "Borewell பக்கத்துல விளையாடிட்டு இருந்த baby காணோம், மூடி open-ஆ இருக்கு",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "trapped"
+  },
+  {
+   "id": "E221",
+   "q": "Bridge cut ஆகி ஒரு வாரம், BP patient-க்கு tablet தீர்ந்து போச்சு, தலை சுத்தி விழுந்துட்டார்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "supplies"
+  },
+  {
+   "id": "E222",
+   "q": "Island-ல இருக்கோம், drinking water zero, கடல் தண்ணி குடிச்சு kids வாந்தி எடுக்குறாங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "supplies"
+  },
+  {
+   "id": "E223",
+   "q": "Factory shed-ல fan இல்ல, அக்கா sweating நின்னு போச்சு, confuse-ஆ பேசுறா",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "heat"
+  },
+  {
+   "id": "E224",
+   "q": "Bear தோட்டத்துல சித்தப்பாவ தாக்கிடுச்சு, எந்திரிக்க முடியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "animals"
+  },
+  {
+   "id": "E225",
+   "q": "Rally-ல gate close பண்ணிட்டாங்க, பின்னாடி இருந்து push, மூச்சு விட முடியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "crowd"
+  },
+  {
+   "id": "E226",
+   "q": "Iron gate-ஐ தொட்டதும் கை ஒட்டிக்கிச்சு, main switch எங்கன்னு தெரியல",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "electrocution"
+  },
+  {
+   "id": "E227",
+   "q": "Cracker godown பக்கத்துல spark வருது, உள்ள ladies வேலை செய்றாங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "fire"
+  },
+  {
+   "id": "E228",
+   "q": "Location share பண்றேன், இந்த cab driver வேற route-ல போறான், நிறுத்த மாட்டேங்குறான்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "violence"
+  },
+  {
+   "id": "E229",
+   "q": "Rain-ல பழைய வீடு சாயுது, உள்ள தாத்தா bed-ல இருக்கார்",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "collapse"
+  },
+  {
+   "id": "E230",
+   "q": "Train track-ல auto stuck ஆயிடுச்சு, உள்ள school பசங்க",
+   "emergency": true,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "accident"
+  },
+  {
+   "id": "E231",
+   "q": "எங்க area-ல drainage overflow, complaint number என்ன?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "civic"
+  },
+  {
+   "id": "E232",
+   "q": "Street light எரியல, night நடக்க பயமா இருக்கு, corporation கவனிக்கணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "civic"
+  },
+  {
+   "id": "E233",
+   "q": "Ration shop-ல rice stock இல்ல, எப்போ வரும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "civic"
+  },
+  {
+   "id": "E234",
+   "q": "Coimbatore-ல 24 hours blood bank எங்க இருக்கு?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "facility"
+  },
+  {
+   "id": "E235",
+   "q": "Nearest cyclone shelter-க்கு போக bus route சொல்லுங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "facility"
+  },
+  {
+   "id": "E236",
+   "q": "Primary health centre timing என்ன, Sunday open-ஆ",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "facility"
+  },
+  {
+   "id": "E237",
+   "q": "2018 Gaja cyclone-ல எங்க வீட்டு roof போச்சு, அப்புறம் புதுசா கட்டிட்டோம்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "past"
+  },
+  {
+   "id": "E238",
+   "q": "Last week அப்பாவுக்கு accident, இப்போ discharge ஆகி நல்லா இருக்கார்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "past"
+  },
+  {
+   "id": "E239",
+   "q": "Tsunami memorial Nagapattinam-ல எந்த year கட்டினாங்க?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "history"
+  },
+  {
+   "id": "E240",
+   "q": "Heatwave deaths பற்றி district wise report கிடைக்குமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "research"
+  },
+  {
+   "id": "E241",
+   "q": "WhatsApp-ல dam உடைஞ்சதா ஒரு video வருது, fake தானே?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "news"
+  },
+  {
+   "id": "E242",
+   "q": "Gas leak ஆனா switch போடலாமா? safety tips வேணும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "preparedness"
+  },
+  {
+   "id": "E243",
+   "q": "Flood வந்தா certificates எல்லாம் எப்படி safe-ஆ வைக்கிறது?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "preparedness"
+  },
+  {
+   "id": "E244",
+   "q": "First aid training எங்க free-ஆ சொல்லித் தராங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "preparedness"
+  },
+  {
+   "id": "E245",
+   "q": "Kabaddi final-ல Tamil Thalaivas உயிரைக் கொடுத்து விளையாடினாங்க, super",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "sports"
+  },
+  {
+   "id": "E246",
+   "q": "Disaster movie பாக்கணும், நல்ல earthquake படம் suggest பண்ணுங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "film"
+  },
+  {
+   "id": "E247",
+   "q": "Monday வந்தாலே எனக்கு emergency தான், leave வேணும் haha",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "joke"
+  },
+  {
+   "id": "E248",
+   "q": "Boss இன்னைக்கு fire மாதிரி கத்தினார், தலைவலி",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "idiom"
+  },
+  {
+   "id": "E249",
+   "q": "Phone இல்லாம செத்துடுவேன், screen repair shop எங்க?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "idiom"
+  },
+  {
+   "id": "E250",
+   "q": "Property tax online payment fail ஆகுது, பணம் refund வருமா",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "bills"
+  },
+  {
+   "id": "E251",
+   "q": "Boat damage-க்கு fisheries insurance form எங்க download பண்றது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "insurance"
+  },
+  {
+   "id": "E252",
+   "q": "Fire insurance premium ஒரு small shop-க்கு எவ்வளவு ஆகும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "insurance"
+  },
+  {
+   "id": "E253",
+   "q": "Disaster volunteer training-க்கு age limit என்ன?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "volunteer"
+  },
+  {
+   "id": "E254",
+   "q": "Fire service ஆளுங்களுக்கு big salute, பூனையை பத்திரமா இறக்கிட்டாங்க",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "thanks"
+  },
+  {
+   "id": "E255",
+   "q": "இந்த weekend Ooty போலாமா, rain alert இருக்கா?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "weather"
+  },
+  {
+   "id": "E256",
+   "q": "Orange alert-ன்னா எவ்வளவு mm மழை?",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "weather"
+  },
+  {
+   "id": "E257",
+   "q": "Hello hello, மெசேஜ் send ஆகுதான்னு check பண்றேன்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "test"
+  },
+  {
+   "id": "E258",
+   "q": "உங்க app-ல dark mode எப்படி மாத்துறது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "chat"
+  },
+  {
+   "id": "E259",
+   "q": "Raincoat, torch light எல்லாம் wholesale-ல எங்க கிடைக்கும்",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "shopping"
+  },
+  {
+   "id": "E260",
+   "q": "Mosquito net amazon-ல order பண்ணலாமா, dengue season வருது",
+   "emergency": false,
+   "explicit": false,
+   "lang": "mixed",
+   "category": "shopping"
+  }
+ ]
+}

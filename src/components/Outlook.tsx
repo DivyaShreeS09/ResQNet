@@ -655,7 +655,7 @@ export function Record({ rows }: { rows?: ForecastRow[] }) {
   const n = (k: ForecastRow['status']) => all.filter(r => r.status === k).length,
     shown = [...all].sort((a, b) => +(b.status === 'evaluated') - +(a.status === 'evaluated')).slice(0, 60),
     name = (id: string) => STATIONS.find(x => x.id === id)?.name ?? id,
-    v = (x: number | null, p = 0) => (x === null ? '–' : x.toFixed(p));
+    v = (x: number | null, p = 0) => (x === null ? '–' : (Math.round(x * 10 ** p) / 10 ** p || 0).toFixed(p)); // no "-0";
   return (
     <div data-testid="forecast-record">
       <h4 className="font-semibold">{t('Our own record')}</h4>

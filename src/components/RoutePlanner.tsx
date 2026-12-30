@@ -10,6 +10,7 @@ import { PlaceSearch } from './PlaceFinder';
 import { placeName, placeState } from './Place';
 import { useGet } from '../lib/useApi';
 import { emergencyLikely, type PlaceHit } from '../shared/places';
+import { km } from '../shared/weather';
 import { btn, field, primary, useAction } from './ui';
 
 export interface Pt {
@@ -507,6 +508,15 @@ export function RouteCard({
               </label>
             ))}
           </div>
+          {p.from && p.to && (
+            <p className="text-xs text-text-muted" data-testid="straight">
+              {t('In a straight line it is {0} km.', [km(p.from, p.to).toFixed(1)])}{' '}
+              {o.distanceKm > 3 * km(p.from, p.to) + 0.5 &&
+                t(
+                  'The road is much longer, usually because of one-way roads, dividers, railways or water in between. Walking may be far shorter, and the way back may differ.',
+                )}
+            </p>
+          )}
           {o.lowestGroundM !== null && (
             <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
               <dt>{t('On low ground (below 3 m)')}</dt>

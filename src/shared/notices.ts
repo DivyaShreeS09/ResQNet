@@ -14,3 +14,6 @@ export const NOTICE = {
   outside:
     'The agents cannot answer this. They only know about weather, places, roads, past disasters and relief centres. Below is what they know about this place. If someone is in danger now, call 112.',
 } as const;
+/** Said first when no agent found anything on the subject of the question. */
+export const MISSED =
+  'The agents found nothing on what you asked. Below is only what else is known about this place.';

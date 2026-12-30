@@ -81,7 +81,9 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
           ? 'This picture does not cover the chosen place. Choose another date.'
           : e.reason.startsWith('not_found')
             ? 'The source holds nothing for this request.'
-            : 'The source did not answer and no earlier copy is held. Try again in a few minutes.',
+            : e.reason.startsWith('image_')
+              ? 'The picture is in the catalogue, but its file could not be read. Try again, or choose a smaller area.'
+              : 'The source did not answer and no earlier copy is held. Try again in a few minutes.',
       );
     throw e;
   };
@@ -133,7 +135,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
     '/chances',
     wrap(async (_q, res) => {
       const [stations, forests] = await Promise.all([
-        latestChances(d.db, d.now()),
+        latestChances(f => d.db.withContext(service, f), d.now()),
         src.forestFires().catch(() => null),
       ]);
       res.set('Cache-Control', 'public, max-age=300, s-maxage=300').json({

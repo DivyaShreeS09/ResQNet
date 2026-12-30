@@ -4,7 +4,10 @@ export const STATES = {
   old: ['Older copy', 'The last answer is older than usual. It is asked again when a page needs it.'],
   idle: ['Asked when needed', 'Not asked since the server last started. This is not a fault.'],
   failed: ['Not answering', 'The last request failed. Pages say so, or show the last copy with its time.'],
-  past: ['Past files only', 'Files that were downloaded once for research. They never show the present.'],
+  past: [
+    'Past files only',
+    'Files that were downloaded once for research. They never show the present, and most are not on this website.',
+  ],
   permission: [
     'Needs permission or a key',
     'The data exist, but may not be used here until the owner agrees.',
@@ -44,6 +47,8 @@ export const twinOf = (name: string): string | undefined =>
       : /Sentinel-1 and Sentinel-2/i.test(name)
         ? 'sentinel'
         : undefined;
+/** Registered files that are built into the maps every visitor sees. */
+export const IN_MAPS = /OpenStreetMap|GLO-30/i;
 /** Where each live source is used. */
 export const LIVE_USE: Record<string, string> = {
   weather: 'Weather now, the 7-day outlook and the state map',

@@ -6,6 +6,8 @@ import { EDGE, mark } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
 import { useAuth } from '../../lib/auth';
 import { btn } from '../../components/ui';
+import { EmergencyHelp } from '../../components/EmergencyHelp';
+import { emergency } from '../../shared/emergency';
 import { Status, useGet } from '../../lib/useApi';
 import type { HazardCapability } from '../../shared/hazards';
 
@@ -1070,6 +1072,7 @@ export function Assistant() {
           {t('Ask')}
         </button>
       </form>
+      {emergency(q) && <EmergencyHelp message={q} />}
       <div className="flex flex-wrap gap-2">
         {ASK.map(x => (
           <button key={x} disabled={busy} onClick={() => void ask(x)} className={btn}>
