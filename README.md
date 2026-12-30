@@ -46,7 +46,7 @@ ResQNet is a research platform that puts reports, places, stock, weather and sat
   </tr>
 </table>
 
-<sub>Screenshots of the live demonstration, release e500cab, 28 December 2026. The people, incidents and stock are made up.</sub>
+<sub>Screenshots of the live demonstration, release 5adeeb4, 28 December 2026. The people, incidents and stock are made up.</sub>
 
 ## Try it
 

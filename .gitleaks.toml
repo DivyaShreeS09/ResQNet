@@ -1,12 +1,3 @@
-# Reviewed false positives only (2026-12-10): SHA-256 file hashes in two agent-kit manifests and one labelled test-fixture string.
-# Each entry is a single file; any NEW file or any other finding is still reported.
+# The default rules, with no exceptions.
 [extend]
 useDefault = true
-
-[allowlist]
-description = "Specific reviewed false positives in third-party agent-kit files"
-paths = [
-  '''(^|/)\.agents/\.ag-kit/manifest\.json$''',
-  '''(^|/)\.agents/manifest\.lock\.json$''',
-  '''(^|/)\.agents/scripts/tests/test_toolkit\.py$''',
-]

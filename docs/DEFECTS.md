@@ -107,14 +107,14 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Finding | Cause | Change | Proof | Checked | State |
 |---|---|---|---|---|---|
 | Day-old weather shown as current, labelled "Today" | A saved copy was served with no age limit; dates came from the forecast's own old time | Each changing source has an oldest usable age; a forecast must also still cover the present; dates follow the Indian clock | `outlook.test.ts`, `open-data.test.ts`, `open.test.ts` | Live | Fixed |
-| The statewide map could still show old "now" values | The new rule covered single places only | Same six-hour rule for the 38 towns | Integration suite | Local | Fixed, live in e500cab |
+| The statewide map could still show old "now" values | The new rule covered single places only | Same six-hour rule for the 38 towns | Integration suite | Local | Fixed, live in 5adeeb4 |
 | Agents reported 0 relief centres and 0 places | A missing list was counted as zero | Says it is not known | `open.test.ts` | Live | Fixed |
 | Deployed pumps shown as free | Stock ignored its status | Deployed, en route and maintenance stock is not available | `open-data.test.ts`, `open.test.ts` | Live | Fixed |
 | A police office listed as a hospital | The volunteer map tags it so | Offices and stations are left out of hospital results | `open.test.ts` | Live | Fixed |
 | A disabled Incident summary page | Shown with no language model | Hidden without one | Live menu check | Live | Fixed |
-| A landslide rating from an untested rain rule | The rule fed the headline like a forecast | No rating; the rain amount is shown as a mark only | Unit tests | Local | Fixed, live in e500cab |
-| Rain forecasts scored although saved after their rain day began | The score ignored the time of saving | Kept in the record, left out of the rain score | `outlook.test.ts` | Local | Fixed, live in e500cab |
-| The map asked OpenStreetMap for tiles after a lost connection | Any failure to load local layers used online tiles | Only when the server answers that it has none | Firefox offline test | Local | Fixed, live in e500cab |
+| A landslide rating from an untested rain rule | The rule fed the headline like a forecast | No rating; the rain amount is shown as a mark only | Unit tests | Local | Fixed, live in 5adeeb4 |
+| Rain forecasts scored although saved after their rain day began | The score ignored the time of saving | Kept in the record, left out of the rain score | `outlook.test.ts` | Local | Fixed, live in 5adeeb4 |
+| The map asked OpenStreetMap for tiles after a lost connection | Any failure to load local layers used online tiles | Only when the server answers that it has none | Firefox offline test | Local | Fixed, live in 5adeeb4 |
 | Agents have no weather when Open-Meteo refuses the server | The free host's address is refused (429), mostly just after a restart | None found that is free and needs no account or contact details; the browser asks itself, the agents say it is missing | Server logs | Live | **Open** |
 | Two browser tests with the local AI model fail | The server stops waiting after 2 minutes; slow inference is likely, not proven. The release before fails them too | The model is asked once, then fixed rules answer | Both pass on 31 December, one of them through the rules | Local | Fixed |
 

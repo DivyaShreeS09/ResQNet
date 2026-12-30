@@ -289,7 +289,7 @@ One row counts one place on one day. A chance is shown in the app only where the
 
 ## 13. Acceptance matrix, 28 December 2026
 
-Release e500cab, live. "Complete" means checked in this cycle. "Partly" means something in the requirement was not done or not checked again.
+Release 5adeeb4, live. "Complete" means checked in this cycle. "Partly" means something in the requirement was not done or not checked again.
 
 | # | Requirement | State | What is missing or blocking |
 |---|---|---|---|
