@@ -304,6 +304,22 @@ describe('agents', () => {
     expect(of(lines, 'answer')[0].by).toBe('rules');
     expect(lines.at(-1).type).toBe('end');
   });
+  it('says that free hospital beds are not known, first, to visitors and to staff', async () => {
+    for (const who of [null, 'distAuthA'])
+      for (const q of ['is a hospital bed available here', 'ICU bed iruka pakkathula']) {
+        const { lines } = await ask(who, q),
+          found = of(lines, 'agent').flatMap((a: any) => a.findings);
+        const beds = found.filter((f: any) => f.k.startsWith('Free hospital beds: not known'));
+        expect(beds, q).toHaveLength(1);
+        expect(of(lines, 'answer')[0].statements[0].ids, q).toEqual([beds[0].id]);
+        expect(
+          found.some((f: any) => /\b\d+ (free )?beds?\b|beds? (are |is )?(free|available)/i.test(f.k)),
+          q,
+        ).toBe(false);
+      }
+    const { lines } = await ask(null, 'nearest hospital');
+    expect(JSON.stringify(lines)).not.toContain('Free hospital beds');
+  });
   it('gives staff counts from their own area only', async () => {
     await admin(c =>
       c.query(

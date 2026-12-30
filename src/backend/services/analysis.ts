@@ -16,6 +16,7 @@ import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
 import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
 import {
+  BEDS,
   betweenTowns,
   choose,
   NOTICE,
@@ -373,6 +374,14 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       for (const [k, asked, say] of MISSING)
         if (asked.test(a.question) && !rows.some(r => r.kind === k))
           b.say(say, [], OSM, 'map', { weight: 8 });
+    if (BEDS.test(a.question))
+      b.say(
+        'Free hospital beds: not known. No live bed count reaches ResQNet, so this is not a count of zero. Phone the hospital, or 108 for an ambulance.',
+        [],
+        'ResQNet facility list',
+        'staff',
+        { weight: 15 },
+      );
     const cared = await b.use('hospitals marked for emergencies', () =>
       d.service(
         async q =>

@@ -23,6 +23,7 @@ import type { Drive } from '../../src/backend/services/allocate';
 import { threeModelRain } from '../../src/shared/chances';
 import { score } from '../../src/shared/outlook';
 import {
+  BEDS,
   betweenTowns,
   choose,
   notices,
@@ -611,9 +612,21 @@ describe('understanding a question', () => {
     expect(betweenTowns('Thoothukudi போக road route எவ்வளவு km?')).toBe(true);
     expect(betweenTowns('how do i reach trichy govt hospital by road')).toBe(false);
     expect(unanswered('is there trafic jam', ['about 1 min without traffic'])).toBe(true);
-    expect(unanswered('how many beds are free in the nearest hospital', ['Nearest mapped hospital: X'])).toBe(
-      true,
-    );
+    for (const q of [
+      'how many beds are free in the nearest hospital',
+      'is a hospital bed available here',
+      'ICU bed iruka pakkathula',
+      'any vacancy in GH for admission',
+      'மருத்துவமனையில் படுக்கை காலியாக உள்ளதா',
+    ])
+      expect(BEDS.test(q), q).toBe(true);
+    for (const q of [
+      'nearest hospital',
+      'how deep is the river bed here',
+      'riverbed level',
+      'is the lake bed dry',
+    ])
+      expect(BEDS.test(q), q).toBe(false);
     for (const q of [
       'Drive from Salem to Trichy',
       'Is Madurai Road open?',

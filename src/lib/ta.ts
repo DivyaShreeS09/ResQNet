@@ -3156,6 +3156,8 @@ export default {
     'சுமார் 25 கிமீக்குள் தன்னார்வ வரைபடத்தில் தீயணைப்பு நிலையம் இல்லை. ஆனாலும் ஒன்று இருக்கலாம். தீ விபத்துக்கு 101 ஐ அழையுங்கள்.',
   'No police station is on the volunteer map within about 25 km. There may still be one. For the police call 100 or 112.':
     'சுமார் 25 கிமீக்குள் தன்னார்வ வரைபடத்தில் காவல் நிலையம் இல்லை. ஆனாலும் ஒன்று இருக்கலாம். காவல்துறைக்கு 100 அல்லது 112 ஐ அழையுங்கள்.',
+  'Free hospital beds: not known. No live bed count reaches ResQNet, so this is not a count of zero. Phone the hospital, or 108 for an ambulance.':
+    'காலியான மருத்துவமனைப் படுக்கைகள்: தெரியவில்லை. ResQNet-க்கு நேரடி படுக்கை எண்ணிக்கை வருவதில்லை; எனவே இது பூஜ்யம் என்று பொருளல்ல. மருத்துவமனையை அழைக்கவும்; ஆம்புலன்சுக்கு 108.',
   'No pharmacy is on the volunteer map within about 25 km. There may still be one.':
     'சுமார் 25 கிமீக்குள் தன்னார்வ வரைபடத்தில் மருந்தகம் இல்லை. ஆனாலும் ஒன்று இருக்கலாம்.',
   'Not every kind of help is on the volunteer map near here.':

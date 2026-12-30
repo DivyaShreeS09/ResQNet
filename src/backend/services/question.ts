@@ -341,8 +341,10 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
 ];
 export const relevance = (question: string, text: string) =>
   TOPIC.some(([a, x]) => a.test(question) && x.test(text)) ? 10 : 0;
-/** Never known here: traffic, free hospital beds, the sea level now. */
-const NOT_HELD = /\btraf+ic\b|போக்குவரத்து நெரிசல்|\bbeds\b|படுக்கை|\b(sea|tide) level\b(?! ?rise)/i;
+/** Free places in a hospital, in one or many words. A river bed is not meant. */
+export const BEDS = /(?<!(river|lake|canal|sea) ?)\bbeds?\b|\bicu\b|\bvacanc|படுக்கை/i;
+/** Never known here: traffic and the sea level now. */
+const NOT_HELD = /\btraf+ic\b|போக்குவரத்து நெரிசல்|\b(sea|tide) level\b(?! ?rise)/i;
 /** The question names a subject, and nothing that was found speaks of it. */
 export const unanswered = (question: string, texts: string[]) =>
   (NOT_HELD.test(question) && !/above/i.test(question)) ||
