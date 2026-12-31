@@ -9,7 +9,7 @@ import { useAuth } from '../lib/auth';
 import { PlaceSearch } from './PlaceFinder';
 import { placeName, placeState } from './Place';
 import { useGet } from '../lib/useApi';
-import { emergencyLikely, type PlaceHit } from '../shared/places';
+import { emergencyLikely, nameless, type PlaceHit } from '../shared/places';
 import { km } from '../shared/weather';
 import { btn, field, primary, useAction } from './ui';
 
@@ -294,7 +294,15 @@ export function RouteCard({
         .filter(d => L.latLng(p.from!).distanceTo(d) < 50_000),
       ...(around.value?.data ?? [])
         .filter(h => h.care !== 'special' && emergencyLikely(h.name))
-        .map(h => ({ id: h.id, label: h.name, lat: h.lat, lng: h.lng, group: 'mapped' as const })),
+        .map(h => ({
+          id: h.id,
+          label: nameless(h.name)
+            ? `${t('Hospital without a name on the map')}, ${((h.metres ?? 0) / 1000).toFixed(1)} km`
+            : h.name,
+          lat: h.lat,
+          lng: h.lng,
+          group: 'mapped' as const,
+        })),
     ];
   const near = p.from
     ? [...destinations].sort((a, b) => L.latLng(p.from!).distanceTo(a) - L.latLng(p.from!).distanceTo(b))

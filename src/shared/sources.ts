@@ -2,7 +2,7 @@
 export const STATES = {
   working: ['Answered recently', 'It answered this server on time. Pages show its data with the time.'],
   copy: [
-    'Stored copy',
+    'Stored copy, in date',
     'Not asked since the server last started. Pages show the stored answer with its time until it is due again.',
   ],
   old: ['Older copy', 'The last answer is older than usual. It is asked again when a page needs it.'],

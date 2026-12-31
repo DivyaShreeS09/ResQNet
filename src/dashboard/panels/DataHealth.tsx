@@ -163,6 +163,7 @@ function Live({ rows }: { rows: H[] }) {
                 [t('Status'), t(STATES[state(h)][1])],
                 [t('Newest request'), requestOf(h)],
                 [t('Age of the data'), t(LIVE_AGE[h.key] ?? '')],
+                ...(h.newestDay ? [[t('Newest day held'), h.newestDay] as [string, string]] : []),
                 [t('Last answer'), h.lastSuccessAt ? when(h.lastSuccessAt) : t('None yet')],
                 [
                   t('Refreshed every'),

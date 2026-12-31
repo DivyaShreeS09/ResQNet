@@ -163,6 +163,24 @@ export async function lastStored(db: Db): Promise<Record<string, string>> {
     r.rows.filter(x => of[x.method]).map(x => [of[x.method], new Date(x.at).toISOString()]),
   );
 }
+/** Newest day measured by the two sources that only fill in the forecast record. Their answers are too large to keep over a restart, but what they said is stored there. */
+export async function newestMeasured(
+  db: Db,
+): Promise<Record<string, { day: string | null; at: string | null }>> {
+  const r = await db.withContext(service, q =>
+      q.query<{ gauge: string | null; at: Date | null; station: string | null; run: string | null }>(
+        `SELECT max(valid_on) FILTER (WHERE seen_area_rain_mm IS NOT NULL)::text AS gauge, max(seen_at) FILTER (WHERE seen_area_rain_mm IS NOT NULL) AS at,
+                max(valid_on) FILTER (WHERE seen_rain_mm IS NOT NULL)::text AS station, max(issued_on) FILTER (WHERE method = $1)::text AS run FROM forecast_records`,
+        [CHANCE_METHOD],
+      ),
+    ),
+    x = r.rows[0];
+  return {
+    gauge: { day: x.gauge, at: x.at && new Date(x.at).toISOString() },
+    station: { day: x.station, at: null },
+    gfs: { day: x.run, at: null },
+  };
+}
 export async function forecastRecord(db: Db): Promise<ForecastRow[]> {
   const n = (c: string) => `round(${c}::numeric, 1)::float`,
     r = await db.withContext(service, q =>

@@ -4,8 +4,9 @@ import { api } from '../lib/api';
 import { nice, t, useLang } from '../lib/i18n';
 import type { PlaceHit } from '../shared/places';
 import { placeState, setPlace, type Spot } from './Place';
+import { farFrom } from './PlaceFinder';
 import { go } from '../lib/router';
-import { EmergencyHelp } from './EmergencyHelp';
+import { HelpFor } from './EmergencyHelp';
 import { emergencyInSearch } from '../shared/emergency';
 
 type Hit = { label: string; kind: string; to: string; place?: Spot };
@@ -42,8 +43,8 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
               r.data.map(h => {
                 const label = (lang === 'ta' && h.nameTa) || h.name;
                 return {
-                  label: h.area ? `${label}, ${h.area}` : label,
-                  kind: h.kind,
+                  label: [label, h.area, farFrom(h)].filter(Boolean).join(', '),
+                  kind: h.kind === 'locality' && h.detail ? h.detail : h.kind,
                   to: `/app/maps/map?at=${h.lat},${h.lng}`,
                   place: { lat: h.lat, lng: h.lng, name: label },
                 };
@@ -67,7 +68,7 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
     <div
       ref={box}
       role="search"
-      className="relative min-w-0 grow sm:w-72 sm:grow-0 xl:w-80"
+      className="relative min-w-0 grow basis-32 sm:w-72 sm:grow-0 sm:basis-auto xl:w-80"
       onBlur={e => {
         if (!box.current?.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -96,8 +97,8 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
         }}
       />
       {open && w.length > 1 && (
-        <div className="absolute inset-x-0 top-11 z-[1200] border border-op-border bg-surface p-1.5 shadow-xl">
-          {emergencyInSearch(q) && <EmergencyHelp message={q} />}
+        <div className="absolute inset-x-0 top-11 z-[1200] max-sm:right-auto max-sm:w-[calc(100vw-2rem)] border border-op-border bg-surface p-1.5 shadow-xl">
+          <HelpFor message={q} danger={emergencyInSearch(q)} />
           {hits.length ? (
             <ul>
               {hits.map((h, i) => (
@@ -106,7 +107,7 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
                     className="flex w-full items-center gap-3 rounded px-2.5 py-2 text-left text-sm hover:bg-surface-2"
                     onClick={() => pick(h)}
                   >
-                    <span className="grow truncate">{h.label}</span>
+                    <span className="grow">{h.label}</span>
                     <span className="shrink-0 text-xs text-text-muted">{nice(h.kind)}</span>
                   </button>
                 </li>

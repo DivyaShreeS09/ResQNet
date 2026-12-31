@@ -162,18 +162,24 @@ export interface PlaceHit {
   lng: number;
   metres: number | null;
   area?: string | null;
+  /** The nearest district head town and the straight distance to it. */
+  town?: { name: string; km: number };
   care?: Care | null;
 }
 const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 /** The volunteer map often draws one hospital twice, as a point and as a building. Same name within 250 m counts as one; the entry that says more is kept. */
-export function oneEach<T extends Pick<PlaceHit, 'name' | 'lat' | 'lng' | 'address' | 'phone' | 'care'>>(
-  rows: T[],
-): T[] {
+export function oneEach<
+  T extends Pick<PlaceHit, 'kind' | 'name' | 'lat' | 'lng' | 'address' | 'phone' | 'care'>,
+>(rows: T[]): T[] {
   const kept: T[] = [],
     says = (h: T) => +Boolean(h.phone) + +Boolean(h.address) + +Boolean(h.care);
   for (const h of rows) {
     const i = kept.findIndex(
-      k => !nameless(h.name) && plain(k.name) === plain(h.name) && metres(k.lat, k.lng, h.lat, h.lng) < 250,
+      k =>
+        k.kind === h.kind &&
+        !nameless(h.name) &&
+        plain(k.name) === plain(h.name) &&
+        metres(k.lat, k.lng, h.lat, h.lng) < 250,
     );
     if (i < 0) kept.push(h);
     else if (says(h) > says(kept[i])) kept[i] = h;
@@ -189,6 +195,58 @@ const ALSO: typeof TOWNS = [
   ['Puducherry', 11.9416, 79.8083],
   ['Villupuram', 11.9401, 79.4861],
 ];
+/** Nearest district head town. It tells places of one name apart; it is not the district, because no official border may be used. */
+export function nearTown(lat: number, lng: number) {
+  const [name, m] = [...TOWNS, ALSO[2]]
+    .map(x => [x[0], metres(lat, lng, x[1], x[2])] as const)
+    .reduce((a, b) => (b[1] < a[1] ? b : a));
+  return { name, km: Math.round(m / 1000) };
+}
+/** Everyday and older names of towns, and spellings people type, with the name the map uses. */
+const CALLED: Record<string, string> = Object.fromEntries(
+  (
+    [
+      ['udhagamandalam', 'ooty|ootty|ooti|udhagai|udagamandalam|ootacamund|ஊட்டி|உதகை|உதகமண்டலம்'],
+      [
+        'tiruchirappalli',
+        'trichy|tiruchi|tiruchy|trichi|thiruchi|thiruchirapalli|tiruchirapalli|tiruchirapally|திருச்சி|திருச்சிராப்பள்ளி',
+      ],
+      ['coimbatore', 'kovai|covai|coimbatur|கோவை|கோயமுத்தூர்|கோயம்பத்தூர்'],
+      ['madurai', 'madhurai|mathurai'],
+      ['chennai', 'madras|மெட்ராஸ்'],
+      ['tirunelveli', 'nellai|thirunelveli|tinnevelly|நெல்லை'],
+      ['thanjavur', 'tanjore|thanjai|தஞ்சை|தஞ்சாவூர்'],
+      ['thoothukudi', 'tuticorin|thuthukudi|tuthukudi|தூத்துக்குடி'],
+      ['ramanathapuram', 'ramnad|ramanadhapuram|ராமநாதபுரம்|இராமநாதபுரம்'],
+      ['kanyakumari', 'kanniyakumari|cape comorin|kanyakumari|குமரி'],
+      ['nagapattinam', 'nagappattinam|nagai|நாகை'],
+      ['kancheepuram', 'kanchipuram|kanchi|காஞ்சி'],
+      ['viluppuram', 'villupuram'],
+      ['kodaikanal', 'kodai|kodaikkanal|kodaikannal|kodikanal|கொடை'],
+      ['puducherry', 'pondicherry|pondy|பாண்டிச்சேரி'],
+      ['coonoor', 'kunoor|cunoor|coonor'],
+      [
+        'thiyagaraya nagar',
+        't nagar|t.nagar|t. nagar|thyagaraya nagar|theagaraya nagar|தி நகர்|தி. நகர்|தி.நகர்',
+      ],
+    ] as const
+  ).flatMap(([name, also]) => also.split('|').map(a => [a, name])),
+);
+export const calledOnMap = (text: string) => CALLED[text] ?? text;
+/** One town is sometimes mapped twice. The same name within 5 km counts as one; the first is kept. */
+export const oneTown = <T extends { kind: string; name: string; lat: number; lng: number }>(rows: T[]) =>
+  rows.filter(
+    (h, i) =>
+      h.kind !== 'locality' ||
+      !rows
+        .slice(0, i)
+        .some(
+          k =>
+            k.kind === 'locality' &&
+            plain(k.name) === plain(h.name) &&
+            metres(k.lat, k.lng, h.lat, h.lng) < 5000,
+        ),
+  );
 /** Kilometres to the nearest area an event record names; null when it names none we can place, such as "12 districts". */
 export function areaKm(areas: string[], lat: number, lng: number) {
   const km = [...TOWNS, ...ALSO]

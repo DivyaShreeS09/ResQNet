@@ -1,7 +1,17 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { wrap } from '../errors.js';
-import { NEARBY, NOT_A_HOSPITAL, NOT_EMERGENCY, type NearbyKind } from '../../shared/places.js';
+import {
+  calledOnMap,
+  NEARBY,
+  nearTown,
+  oneEach,
+  type PlaceHit,
+  NOT_A_HOSPITAL,
+  NOT_EMERGENCY,
+  oneTown,
+  type NearbyKind,
+} from '../../shared/places.js';
 import type { Deps } from './shared.js';
 
 const lat = z.coerce.number().min(6).max(37.5),
@@ -17,6 +27,22 @@ export function placeRoutes(d: Deps): Router {
   const r = Router();
   const q = (sql: string, v: unknown[]) => d.db.withContext({ kind: 'service' }, c => c.query(sql, v));
   const area = `(SELECT l.name FROM osm_places l WHERE l.kind = 'locality' AND l.weight >= 60 AND ST_DWithin(l.location, x.location, 0.06) ORDER BY l.location <-> x.location LIMIT 1)`;
+  /** No list of PIN code areas may be used here. The middle of the mapped addresses that carry the code stands for it. */
+  const byPin = async (pin: string) => {
+    const [middle, some] = await Promise.all([
+      q(
+        `SELECT 'pin-' || $1 AS id, 'PIN_code' AS kind, NULL AS detail, $1 AS name, NULL AS "nameTa", NULL AS address, NULL AS phone, NULL AS hours, NULL AS care, x.lat, x.lng, NULL AS metres, n AS addresses,
+          (SELECT l.name FROM osm_places l WHERE l.kind = 'locality' AND l.weight >= 75 AND ST_DWithin(l.location, ST_SetSRID(ST_MakePoint(x.lng, x.lat), 4326), 0.1) ORDER BY l.location <-> ST_SetSRID(ST_MakePoint(x.lng, x.lat), 4326) LIMIT 1) AS area
+         FROM (SELECT count(*)::int AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY ST_Y(location)) AS lat, percentile_cont(0.5) WITHIN GROUP (ORDER BY ST_X(location)) AS lng FROM osm_places WHERE address LIKE '%' || $1 || '%' OR address LIKE '%' || $2 || '%') x WHERE n > 0`,
+        [pin, `${pin.slice(0, 3)} ${pin.slice(3)}`],
+      ),
+      q(
+        `SELECT ${COL}, NULL AS metres FROM osm_places p WHERE p.address LIKE '%' || $1 || '%' ORDER BY p.weight DESC, p.name LIMIT 8`,
+        [pin],
+      ),
+    ]);
+    return [...middle.rows, ...some.rows] as Record<string, any>[] as any[];
+  };
   r.get(
     '/search',
     wrap(async (req, res) => {
@@ -28,11 +54,13 @@ export function placeRoutes(d: Deps): Router {
             kind: z.string().max(20).optional(),
           })
           .parse(req.query),
-        text = b.q
-          .toLowerCase()
-          .replace(/[%_\\]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim(),
+        text = calledOnMap(
+          b.q
+            .toLowerCase()
+            .replace(/[%_\\]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim(),
+        ),
         words = text
           .split(' ')
           .filter(w => w.length > 1)
@@ -40,20 +68,35 @@ export function placeRoutes(d: Deps): Router {
       if (!words.length)
         return void res.json({ success: true, availability: 'no_data', source: SOURCE, data: [] });
       // Every word has to occur; if nothing fits, the closest spelling is offered instead. Near places come before far ones.
-      const run = async (loose: boolean) =>
+      // A town outweighs a shop of its name, however far away it is.
+      const score = (x: string) =>
+        `coalesce(${x}.same, false)::int * 0.5 + coalesce(${x}.begins, false)::int * 0.35 + ${x}.s + ${x}.weight / 100.0 - least(${x}.far, 3) / CASE WHEN ${x}.weight >= 90 THEN 40 ELSE 4 END`;
+      const run = async (loose: boolean, kind = b.kind) =>
         (
           await q(
-            `WITH x AS (SELECT p.*, similarity(p.search, $1) AS s, ($1 IN (lower(p.name), p.name_ta)) AS same, (lower(p.name) LIKE $1 || '%' OR p.name_ta LIKE $1 || '%') AS begins, ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)) AS far FROM osm_places p WHERE ${loose ? 'p.search % $1' : words.map((_, i) => `p.search LIKE '%' || $${i + 5} || '%'`).join(' AND ')} AND ($4::text IS NULL OR p.kind = $4) AND NOT (p.kind='hospital' AND coalesce(p.name,'') ~* '${NOT_A_HOSPITAL}') ORDER BY ($1 IN (lower(p.name), p.name_ta)) IS TRUE DESC, similarity(p.search, $1) + p.weight / 200.0 - least(ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)), 3) / 4 DESC LIMIT 60)
-      SELECT ${COL.replaceAll('p.', 'x.')}, round(ST_Distance(x.location::geography, ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography))::int AS metres, CASE WHEN x.kind = 'locality' THEN NULL ELSE ${area} END AS area FROM x ORDER BY (coalesce(x.same, false)::int * 0.5 + coalesce(x.begins, false)::int * 0.35 + x.s + x.weight / 160.0 - least(x.far, 3) / 4) DESC LIMIT 12`,
-            [text, b.lat, b.lng, b.kind ?? null, ...(loose ? [] : words)],
+            `WITH x AS (SELECT p.*, CASE WHEN $1 IN (lower(p.name), p.name_ta) THEN 1 ELSE similarity(p.search, $1) END AS s, ($1 IN (lower(p.name), p.name_ta)) AS same, (lower(p.name) LIKE $1 || '%' OR p.name_ta LIKE $1 || '%') AS begins, ST_Distance(p.location, ST_SetSRID(ST_MakePoint($3, $2), 4326)) AS far FROM osm_places p WHERE ${loose ? 'p.search % $1' : words.map((_, i) => `p.search LIKE '%' || $${i + 5} || '%'`).join(' AND ')} AND ($4::text IS NULL OR p.kind = $4) AND NOT (p.kind='hospital' AND coalesce(p.name,'') ~* '${NOT_A_HOSPITAL}')), y AS (SELECT * FROM x ORDER BY ${score('x')} DESC, x.id LIMIT 12)
+      SELECT ${COL.replaceAll('p.', 'x.')}, round(ST_Distance(x.location::geography, ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography))::int AS metres, CASE WHEN x.kind = 'locality' THEN NULL ELSE ${area} END AS area, coalesce(x.same, false) AS same, x.s FROM y x ORDER BY ${score('x')} DESC, x.id`,
+            [text, b.lat, b.lng, kind ?? null, ...(loose ? [] : words)],
           )
         ).rows;
-      let rows = await run(false),
+      const pin = /^\d{3} ?\d{3}$/.test(text) && text.replace(' ', '');
+      let rows = pin ? await byPin(pin) : await run(false),
         close = false;
-      if (!rows.length && text.length >= 4) {
-        rows = await run(true);
-        close = rows.length > 0;
+      if (!pin && text.length >= 4) {
+        if (!rows.length) {
+          rows = await run(true);
+          close = rows.length > 0;
+        } else if (!b.kind && !rows.some(r => r.same || r.kind === 'locality')) {
+          // only a shop or street contains these letters: the town may be spelt another way
+          const towns = (await run(true, 'locality')).filter(r => r.s >= 0.5).slice(0, 3);
+          close = towns.length > 0;
+          rows = [...towns, ...rows].slice(0, 12);
+        }
       }
+      rows = oneEach(oneTown(rows)).map(({ same: _a, s: _b, ...x }) => ({
+        ...x,
+        town: nearTown(x.lat, x.lng),
+      }));
       res.set('Cache-Control', 'no-store').json({
         success: true,
         availability: rows.length ? 'available' : 'no_data',
@@ -84,12 +127,13 @@ export function placeRoutes(d: Deps): Router {
           limit: z.coerce.number().int().min(1).max(200).default(20),
         })
         .parse(req.query);
-      const rows = (
+      const all = (
         await q(
           `SELECT ${COL}, round(ST_Distance(p.location::geography, h.g::geography))::int AS metres FROM osm_places p, (SELECT ST_SetSRID(ST_MakePoint($2, $1), 4326) AS g) h WHERE p.kind <> 'street' AND p.kind = ANY($3) AND NOT (p.kind='hospital' AND coalesce(p.name,'') ~* '${NOT_A_HOSPITAL}') AND ST_DWithin(p.location, h.g, $4 / 108.0) AND ST_DWithin(p.location::geography, h.g::geography, $4 * 1000) ORDER BY (p.kind = 'hospital' AND (coalesce(p.care, '') = 'special' OR p.name ~* '${NOT_EMERGENCY}')), p.location <-> h.g LIMIT $5`,
           [b.lat, b.lng, b.kind, b.km, b.limit],
         )
       ).rows;
+      const rows = oneEach(all as PlaceHit[]);
       res.set('Cache-Control', 'no-store').json({
         success: true,
         availability: rows.length ? 'available' : 'no_data',

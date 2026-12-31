@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { HttpError, wrap } from '../errors.js';
 import { createOpenCache, OPEN_SOURCES, OpenDataError, type Held } from '../open/cache.js';
 import { openSources } from '../open/sources.js';
-import { forecastRecord, lastStored, latestChances } from '../open/record.js';
+import { forecastRecord, lastStored, latestChances, newestMeasured } from '../open/record.js';
 import { SCENE_ID, sentinel } from '../open/sentinel.js';
 import { DAILY, VIEWS, type DailyKey, type ViewKey } from '../../shared/satellite.js';
 import type { LibraryCount } from '../../shared/library.js';
@@ -93,10 +93,15 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
   r.get(
     '/sources',
     wrap(async (_q, res) => {
-      const last = await lastStored(d.db).catch(() => ({}) as Record<string, string>);
+      const last = await lastStored(d.db).catch(() => ({}) as Record<string, string>),
+        newest = await newestMeasured(d.db).catch(() => ({}) as Awaited<ReturnType<typeof newestMeasured>>);
       res.json({
         success: true,
-        data: cache.health().map(h => ({ ...h, lastSuccessAt: h.lastSuccessAt ?? last[h.key] ?? null })),
+        data: cache.health().map(h => ({
+          ...h,
+          lastSuccessAt: h.lastSuccessAt ?? last[h.key] ?? newest[h.key]?.at ?? null,
+          newestDay: newest[h.key]?.day ?? null,
+        })),
       });
     }),
   );

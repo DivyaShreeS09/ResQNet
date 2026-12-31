@@ -19,6 +19,7 @@ export interface H {
   everyMin: number;
   limits: string;
   lastSuccessAt: string | null;
+  newestDay?: string | null;
   lastAttemptAt: string | null;
   lastError: string | null;
   failures: number;

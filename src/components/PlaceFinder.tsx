@@ -23,6 +23,13 @@ interface Found {
   hit?: PlaceHit;
 }
 
+/** Tells places of one name apart. Left out for the head town itself. */
+export const farFrom = ({ name, town }: Pick<PlaceHit, 'name' | 'town'>) =>
+  !town || (town.name === name && town.km < 15)
+    ? null
+    : town.km < 3
+      ? t('in or near {0}', [t(town.name)])
+      : t('{0} km from {1}', [town.km, t(town.name)]);
 /** One box for streets, localities, shops, hospitals, addresses and coordinates. `extra` is searched first and works without a connection. */
 export function PlaceSearch({
   near,
@@ -67,7 +74,7 @@ export function PlaceSearch({
           setHits(
             r.data.map(h => ({
               label: lang === 'ta' && h.nameTa ? h.nameTa : h.name,
-              detail: [kindName(h.kind, h.detail), h.area].filter(Boolean).join(' · '),
+              detail: [kindName(h.kind, h.detail), h.area, farFrom(h)].filter(Boolean).join(' · '),
               lat: h.lat,
               lng: h.lng,
               metres: h.metres,
