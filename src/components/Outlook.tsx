@@ -1,13 +1,15 @@
 import React from 'react';
 import {
   Activity,
+  CalendarDays,
   ChevronDown,
+  ClipboardCheck,
   CloudLightning,
   CloudRain,
   Flame,
   Mountain,
   Phone,
-  ShieldAlert,
+  ShieldQuestion,
   Sprout,
   Sun,
   Thermometer,
@@ -18,7 +20,7 @@ import {
 import { t, useLang, when } from '../lib/i18n';
 import { useGet } from '../lib/useApi';
 import { go } from '../lib/router';
-import { metres } from '../shared/places';
+import { CARE, metres, type PlaceHit } from '../shared/places';
 import {
   indiaHour,
   METHOD,
@@ -30,7 +32,7 @@ import {
   type Level,
   type PlaceForecast,
 } from '../shared/outlook';
-import { THREE_METHOD, type RainDay, type StationChances } from '../shared/chances';
+import { HEAT_METHOD, THREE_METHOD, type RainDay, type StationChances } from '../shared/chances';
 import type { LocalForecast, Observed } from '../shared/local';
 import { SourceNote, Waiting, type OpenReply } from './OpenSource';
 import { PlaceBar, usePlace } from './Place';
@@ -463,7 +465,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           observed.value ? ` ${t('No thermometer near here is connected.')}` : ''
         }`;
   return (
-    <div className="space-y-4" data-testid="outlook">
+    <div className={`space-y-4 ${w.loading ? 'min-h-[58rem]' : ''}`} data-testid="outlook">
       <PlaceBar />
       {!asked ? (
         <Waiting s={w} what={t('Forecast for this place')} retry={() => again(n + 1)}>
@@ -474,131 +476,177 @@ export default function Outlook({ full = true }: { full?: boolean }) {
           aria-label={t('Assessment for this place')}
           className={`panel space-y-3 border-l-4! p-5 ${alarm ? 'border-l-critical! bg-critical/8!' : watch.length ? 'border-l-warning!' : 'border-l-brand!'}`}
         >
-          <p role="status" className="text-xl font-semibold leading-snug" data-testid="outlook-main">
-            {alarm
-              ? t('An official warning is active. Read it first.')
-              : watch.length
-                ? t('Next 7 days, the models point to: {0}.', [watch.map(c => c.name).join(', ')])
-                : maybe
-                  ? t('Heavy rain in the next 5 days: low chance by the models, but it cannot be ruled out.')
-                  : t('Heavy rain, heat and strong wind: low chance here this week by the models.')}
-          </p>
-          <p className="text-sm font-semibold" data-testid="not-assessed">
-            {t(
-              'Not assessed here: street and river floods, dam releases, landslides, storm surge, earthquakes, tsunamis. This is not an all-clear.',
-            )}
-          </p>
-          {!full && (
-            <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[11rem_1fr]" data-testid="at-a-glance">
-              <dt className="flex items-center gap-2 font-semibold">
-                <Thermometer size={18} aria-hidden className="shrink-0 text-brand" />
-                {t('Weather')}
-              </dt>
-              <dd>{now}</dd>
-              <dt className="flex items-center gap-2 font-semibold">
-                <ShieldAlert size={18} aria-hidden className="shrink-0 text-brand" />
-                {t('Official warnings')}
-              </dt>
-              <dd>
+          <dl className="grid gap-x-6 gap-y-4 text-sm md:grid-cols-[13rem_1fr]" data-testid="at-a-glance">
+            <Ask icon={Thermometer} q={t('What is happening now?')}>
+              <p>{now}</p>
+              <p>
                 {alarm
-                  ? t('{0} active. Read them first.', [alarm])
-                  : t('Not connected here. Check the IMD page below.')}
-              </dd>
-              <dt className="flex items-center gap-2 font-semibold">
-                <Phone size={18} aria-hidden className="shrink-0 text-brand" />
-                {t('Get help')}
-              </dt>
-              <dd className="flex flex-wrap gap-2">
-                <a className={`${btn} inline-flex min-h-11 items-center`} href="tel:112">
-                  {t('Call 112')}
-                </a>
-                <button className={`${btn} min-h-11`} onClick={() => open('/app/prepare/hospitals')}>
-                  {t('Hospitals near you')}
-                </button>
-                <button className={`${btn} min-h-11`} onClick={() => open('/app/respond/report')}>
-                  {t('Report an incident')}
-                </button>
-              </dd>
-            </dl>
-          )}
-          <p className="text-sm">
-            {watch.length || alarm
-              ? t('Read the official warning, avoid low ground and moving water, and keep phones charged.')
-              : t('Look at the official forecast once a day and finish your household checklist.')}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button className={primary} onClick={() => open(alarm ? '/app/maps/map' : '/app/prepare/ready')}>
-              {alarm ? t('Read the official warning') : t('Get ready: household checklist')}
-            </button>
-            <a
-              className={`${btn} inline-flex min-h-10 items-center`}
-              href="https://mausam.imd.gov.in/chennai/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('Official forecast (IMD)')}
-            </a>
-          </div>
-          <p className="text-sm text-text-muted">
-            {full && <>{now} </>}
-            <span data-testid="outlook-age">
-              {t(
-                asked.stale
-                  ? 'The source is not answering; this is the saved forecast of {0}.'
-                  : 'Forecast loaded {0}.',
-                [when(asked.fetchedAt)],
-              )}{' '}
-              {t('New forecasts come several times a day.')}
-            </span>
-          </p>
-          <details className="text-sm" data-testid="outlook-facts">
-            <summary className="cursor-pointer font-semibold">{t('How sure is this?')}</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>
+                  ? t('Official warnings: {0} active. Read them first.', [alarm])
+                  : t('Official warnings are not connected here. Check the IMD page.')}
+              </p>
+            </Ask>
+            <Ask icon={CalendarDays} q={t('What could happen next?')}>
+              <p role="status" className="text-xl font-semibold leading-snug" data-testid="outlook-main">
+                {alarm
+                  ? t('An official warning is active. Read it first.')
+                  : watch.length
+                    ? t('Next 7 days, the models point to: {0}.', [watch.map(c => c.name).join(', ')])
+                    : maybe
+                      ? t(
+                          'Heavy rain in the next 5 days: low chance by the models, but it cannot be ruled out.',
+                        )
+                      : t('Heavy rain, heat and strong wind: low chance here this week by the models.')}
+              </p>
+              <p data-testid="not-assessed">
                 {t(
-                  'Heavy rain one day ahead: {0} of {1} cases reached 5% or more, with {2} false alarms, and only {3} reached 20%. Nothing here has been confirmed by live forecasts yet.',
-                  [rain1.possible.tp, rain1.events, rain1.possible.fp, rain1.likely.tp],
+                  'Not assessed here: street and river floods, dam releases, landslides, storm surge, earthquakes, tsunamis. This is not an all-clear.',
                 )}
-              </li>
-              <li>{t('Which streets will flood cannot be forecast.')}</li>
-              <li>{t('Official warnings, rain gauges, river gauges and dam reports are not connected.')}</li>
-            </ul>
-            {!full && <SourceNote r={asked} />}
-          </details>
+              </p>
+            </Ask>
+            <Ask icon={ClipboardCheck} q={t('What should I do?')}>
+              <p>
+                {watch.length || alarm
+                  ? t(
+                      'Read the official warning, avoid low ground and moving water, and keep phones charged.',
+                    )
+                  : t('Look at the official forecast once a day and finish your household checklist.')}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  className={primary}
+                  onClick={() => open(alarm ? '/app/maps/map' : '/app/prepare/ready')}
+                >
+                  {alarm ? t('Read the official warning') : t('Get ready: household checklist')}
+                </button>
+                <a
+                  className={`${btn} inline-flex min-h-10 items-center`}
+                  href="https://mausam.imd.gov.in/chennai/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('Official forecast (IMD)')}
+                </a>
+              </div>
+            </Ask>
+            {!full && (
+              <Ask icon={Phone} q={t('Where can I find help?')}>
+                <Nearest place={place} />
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <a className={`${btn} inline-flex min-h-11 items-center`} href="tel:112">
+                    {t('Call 112')}
+                  </a>
+                  <button className={`${btn} min-h-11`} onClick={() => open('/app/prepare/hospitals')}>
+                    {t('Hospitals near you')}
+                  </button>
+                  <button className={`${btn} min-h-11`} onClick={() => open('/app/respond/report')}>
+                    {t('Report an incident')}
+                  </button>
+                </div>
+              </Ask>
+            )}
+            <Ask icon={ShieldQuestion} q={t('How sure is this?')}>
+              <p>
+                {t('A computer forecast, tested on past days only.')}{' '}
+                <span data-testid="outlook-age">
+                  {t(
+                    asked.stale
+                      ? 'The source is not answering; this is the saved forecast of {0}.'
+                      : 'Forecast loaded {0}.',
+                    [when(asked.fetchedAt)],
+                  )}{' '}
+                  {t('New forecasts come several times a day.')}
+                </span>
+              </p>
+              <details data-testid="outlook-facts">
+                <summary className="cursor-pointer font-semibold">{t('What the tests showed')}</summary>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  <li>
+                    {t(
+                      'Heavy rain one day ahead: {0} of {1} cases reached 5% or more, with {2} false alarms, and only {3} reached 20%. Nothing here has been confirmed by live forecasts yet.',
+                      [rain1.possible.tp, rain1.events, rain1.possible.fp, rain1.likely.tp],
+                    )}
+                  </li>
+                  <li>{t('Which streets will flood cannot be forecast.')}</li>
+                  <li>
+                    {t('Official warnings, rain gauges, river gauges and dam reports are not connected.')}
+                  </li>
+                </ul>
+                {!full && <SourceNote r={asked} />}
+              </details>
+            </Ask>
+          </dl>
         </section>
       )}
-      {!f && local.value && (
-        <p className="text-sm" data-testid="local-forecast">
-          {t('The NOAA model answers for this place. Its run of {0} gives:', [local.value.data.runOn])}
-        </p>
-      )}
-      {strip.length > 0 && <Week days={strip} />}
-      <ul className="panel divide-y divide-op-border px-4" aria-label={t('Hazards in the next 7 days')}>
-        {(full ? rated : rated.slice(0, 3)).map(c => (
-          <Hazard key={c.key} c={c} />
-        ))}
-      </ul>
-      {full ? (
+      {(!w.loading || f) && (
         <>
-          <details className="group panel px-4 text-sm" open={rest.some(c => c.key === 'slide' && hill)}>
-            <summary className="flex cursor-pointer items-center gap-2 py-3 font-semibold">
-              <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
-              {t('No forecast here for: {0}', [rest.map(c => c.name).join(', ')])}
-            </summary>
-            <ul className="divide-y divide-op-border border-t border-op-border">
-              {rest.map(c => (
-                <Hazard key={c.key} c={c} />
-              ))}
-            </ul>
-          </details>
-          <Evidence asked={asked} rain={rain.value} />
+          {!f && local.value && (
+            <p className="text-sm" data-testid="local-forecast">
+              {t('The NOAA model answers for this place. Its run of {0} gives:', [local.value.data.runOn])}
+            </p>
+          )}
+          {strip.length > 0 && <Week days={strip} />}
+          <ul className="panel divide-y divide-op-border px-4" aria-label={t('Hazards in the next 7 days')}>
+            {(full ? rated : rated.slice(0, 3)).map(c => (
+              <Hazard key={c.key} c={c} />
+            ))}
+          </ul>
+          {full ? (
+            <>
+              <details className="group panel px-4 text-sm" open={rest.some(c => c.key === 'slide' && hill)}>
+                <summary className="flex cursor-pointer items-center gap-2 py-3 font-semibold">
+                  <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
+                  {t('No forecast here for: {0}', [rest.map(c => c.name).join(', ')])}
+                </summary>
+                <ul className="divide-y divide-op-border border-t border-op-border">
+                  {rest.map(c => (
+                    <Hazard key={c.key} c={c} />
+                  ))}
+                </ul>
+              </details>
+              <Evidence asked={asked} rain={rain.value} />
+            </>
+          ) : (
+            <button className={`${btn} min-h-10`} onClick={() => open('/app/hazards/weather')}>
+              {t('All ten hazards and the evidence')}
+            </button>
+          )}
         </>
-      ) : (
-        <button className={`${btn} min-h-10`} onClick={() => open('/app/hazards/weather')}>
-          {t('All ten hazards and the evidence')}
-        </button>
       )}
     </div>
+  );
+}
+/** One of the five questions, with its answer beside it. */
+const Ask = ({ icon: Icon, q, children }: { icon: LucideIcon; q: string; children: React.ReactNode }) => (
+  <div className="contents max-md:block max-md:space-y-1.5">
+    <dt className="flex items-start gap-2 font-semibold max-md:border-t max-md:border-op-border max-md:pt-3 max-md:first:border-0">
+      <Icon size={18} aria-hidden className="mt-0.5 shrink-0 text-brand" />
+      {q}
+    </dt>
+    <dd className="space-y-1.5">{children}</dd>
+  </div>
+);
+/** The nearest hospital that may take an emergency. The map is made by volunteers, so it says so. */
+function Nearest({ place }: { place: { lat: number; lng: number } }) {
+  const lang = useLang(),
+    s = useGet<{ data: PlaceHit[] }>(
+      `/places/nearby?lat=${place.lat.toFixed(4)}&lng=${place.lng.toFixed(4)}&kind=hospital&km=25&limit=40`,
+    ),
+    may = (s.value?.data ?? []).filter(h => ['emergency', 'public'].includes(h.care ?? '')),
+    h = may[0] ?? s.value?.data[0];
+  if (!s.value)
+    return <p>{s.loading ? t('Looking for the nearest hospital…') : t('In danger, call 112.')}</p>;
+  if (!h) return <p>{t('No hospital is mapped within 25 km. Call 108 for an ambulance.')}</p>;
+  return (
+    <p data-testid="nearest-hospital">
+      {t('Nearest: {0}, {1} km in a straight line.', [
+        (lang === 'ta' && h.nameTa) || h.name,
+        (h.metres! / 1000).toFixed(1),
+      ])}{' '}
+      <span className="text-text-muted">
+        {t(CARE[h.care as keyof typeof CARE] ?? 'The map does not say whether it takes emergencies')}.{' '}
+        {t('From a volunteer map; call first.')}
+      </span>
+    </p>
   );
 }
 interface Day {
@@ -775,6 +823,7 @@ function Evidence({ asked, rain }: { asked: OpenReply<unknown> | null; rain: Ope
 const METHODS: Record<string, string> = {
   [METHOD]: 'Open-Meteo forecast',
   'resqnet-gfs-1': 'Our chances from NOAA GFS',
+  [HEAT_METHOD]: 'Our temperature, less recent errors',
   [THREE_METHOD]: 'Our rain chances from three models',
 };
 const STATUS: Record<ForecastRow['status'], string> = {

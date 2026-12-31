@@ -23,7 +23,7 @@ export default function CitizenPortal() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-        <section className="panel p-5 xl:order-last">
+        <section className="panel p-5">
           <ReportForm />
         </section>
         <section className="panel space-y-4 p-5">

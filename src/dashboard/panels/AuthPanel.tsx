@@ -103,12 +103,18 @@ function TryRole() {
 }
 
 export default function AuthPanel() {
-  const { signIn, signUp, recover, config, sessionExpired } = useAuth();
+  const { signIn, signUp, recover, config, configError, sessionExpired } = useAuth();
   const [mode, setMode] = useState<'in' | 'up' | 'recover'>('in');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
-  if (config && !config.auth.enabled)
+  if (!config)
+    return (
+      <p role="status" className="max-w-md p-3 text-sm">
+        {configError ? t('The server cannot be reached. Try again in a minute.') : t('Starting…')}
+      </p>
+    );
+  if (!config.auth.enabled)
     return (
       <p role="alert" className="max-w-md border border-op-border p-3 text-sm">
         {t(

@@ -116,6 +116,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
     loading,
     checking,
     configError,
+    waking,
     token,
     asCitizen,
     setAsCitizen,
@@ -905,7 +906,13 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
                     <dt>{t('System status')}</dt>
                     <dd>
                       <Light on={!configError && Boolean(config)}>
-                        {configError ? t('No connection') : config ? t('Server answers') : t('Loading…')}
+                        {configError
+                          ? t('No connection')
+                          : config
+                            ? t('Server answers')
+                            : waking
+                              ? t('Starting…')
+                              : t('Loading…')}
                       </Light>
                     </dd>
                   </div>
@@ -1138,7 +1145,17 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
             </button>
           </section>
         )}
-        <main id="main" ref={main} tabIndex={-1} className="min-w-0 grow outline-none">
+        {waking && !configError && (
+          <p
+            role="status"
+            className="fixed inset-x-3 bottom-3 z-[1100] mx-auto max-w-xl border border-op-border bg-surface p-3 text-sm shadow-lg max-lg:bottom-20"
+          >
+            {t(
+              'The server is starting; this takes about a minute. Weather and emergency numbers are ready now, the rest fills in by itself.',
+            )}
+          </p>
+        )}
+        <main id="main" ref={main} tabIndex={-1} className="min-h-dvh min-w-0 grow outline-none">
           {!loading && !configError && cur && (
             <SpaceHead
               key={cur.key}

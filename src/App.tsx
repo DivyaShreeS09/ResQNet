@@ -21,19 +21,22 @@ const Splash = () => (
 /** On every page, and it cannot be closed: nobody may mistake practice data for the real thing. */
 function PracticeBanner() {
   const { config } = useAuth();
-  const text = config?.demo
-    ? t(
-        'DEMONSTRATION. Areas, people, incidents and stock here are made up. Reports reach nobody. In danger, call 112.',
-      )
-    : config?.training
-      ? t('TRAINING COPY. Areas, accounts, incidents and stock here are made up for practice.')
-      : null;
+  // Until the server says which copy this is, a line of the same height keeps the page from jumping.
+  const text = !config
+    ? t('Research project, not an emergency service. In danger, call 112.')
+    : config.demo
+      ? t(
+          'DEMONSTRATION. Areas, people, incidents and stock here are made up. Reports reach nobody. In danger, call 112.',
+        )
+      : config.training
+        ? t('TRAINING COPY. Areas, accounts, incidents and stock here are made up for practice.')
+        : null;
   return (
     text && (
       <aside
         aria-label={t('Practice notice')}
-        className="relative z-[1300] bg-gold px-4 py-1 text-center text-xs font-semibold text-ink"
-        data-testid={config?.demo ? 'demo-banner' : 'training-banner'}
+        className="relative z-[1300] bg-gold flex min-h-10 items-center justify-center px-4 py-1 text-center sm:min-h-6 text-xs font-semibold text-ink"
+        data-testid={!config ? 'start-banner' : config.demo ? 'demo-banner' : 'training-banner'}
       >
         {text}
       </aside>

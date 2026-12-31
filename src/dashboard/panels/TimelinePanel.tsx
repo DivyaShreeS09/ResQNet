@@ -188,7 +188,7 @@ export default function TimelinePanel() {
           </label>
         </div>
         <p className="my-3 text-sm" role="status">
-          {t('{0} events, {1} storms and {2} earthquakes match.', [
+          {t('Matching: events {0}, storms {1}, earthquakes {2}.', [
             count('event'),
             count('storm'),
             count('quake'),

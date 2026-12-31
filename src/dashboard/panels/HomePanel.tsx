@@ -475,13 +475,7 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
               .bindTooltip(x)
               .addTo(g);
           };
-          const city = document.createElement('span');
-          city.textContent = placeName(place);
-          L.marker([place.lat, place.lng], {
-            interactive: false,
-            keyboard: false,
-            icon: L.divIcon({ className: 'map-city', html: city, iconSize: [0, 0] }),
-          }).addTo(g);
+          dot(place, '#ffffff', placeName(place) || t('Chosen point'), 6);
           if (on.has('stations'))
             gauges.forEach(s =>
               dot(

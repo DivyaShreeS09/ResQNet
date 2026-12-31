@@ -375,7 +375,7 @@ export default function DataHealth() {
               className={`${btn} min-h-11! ${part === k ? 'border-brand! bg-brand/15! font-semibold' : ''}`}
             >
               {t(label)}
-              {count[k] !== undefined && ` (${count[k]})`}
+              {k !== 'library' && ` (${count[k] ?? '…'})`}
             </button>
           ))}
         </div>

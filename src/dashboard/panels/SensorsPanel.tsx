@@ -7,7 +7,7 @@ import { useLiveState } from '../../lib/live';
 import { go } from '../../lib/router';
 import { useListing } from '../../lib/useApi';
 import { ReportFigures } from '../../components/SourceHealth';
-import { btn, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
+import { btn, Fold, Head, Hypothetical, primary, Range, useAction } from '../../components/ui';
 import { STUDIO_START, type SensorSeries } from '../../shared/simulation';
 import { mins, type StudioRun } from './SimulationPanel';
 
@@ -236,8 +236,7 @@ export default function SensorsPanel() {
           <p className="mt-2 text-xs text-text-muted">{t('Not live and not approved for operations.')}</p>
         </section>
       )}
-      <section className="panel p-5">
-        <Head icon={Cpu} title={t('Sensor node design')} />
+      <Fold icon={Cpu} title={t('Sensor node design')}>
         <p className="mb-3 text-sm">
           {t(
             'This is the hardware design of the original project. No device is connected, and none may be until its owner registers it and its readings pass quality checks.',
@@ -251,7 +250,7 @@ export default function SensorsPanel() {
             </div>
           ))}
         </dl>
-      </section>
+      </Fold>
     </div>
   );
 }

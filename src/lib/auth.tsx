@@ -38,6 +38,8 @@ interface Me {
 interface Ctx {
   config: PublicConfig | null;
   configError: string | null;
+  /** The server has not answered yet; a free one that slept needs about a minute. Pages are open meanwhile. */
+  waking: boolean;
   me: Me | null;
   loading: boolean;
   /** A stored sign-in or a role change is not settled yet, so nothing may say who this person is. */
@@ -79,6 +81,7 @@ export const useAuth = () => {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<PublicConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
+  const [waking, setWaking] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(held);
@@ -119,13 +122,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     });
     let gone = false;
-    /** A free server that has been asleep needs about a minute, so this keeps asking. Pages that work without the server open meanwhile. */
+    const slow = setTimeout(() => {
+      setWaking(true);
+      setLoading(false);
+    }, 2500);
+    /** A free server that has been asleep needs about a minute, so this keeps asking. The pages open meanwhile. */
     const askForConfig = async (): Promise<PublicConfig | null> => {
       while (!gone) {
         try {
-          return await api('/config/public', { auth: false, signal: AbortSignal.timeout(8000) });
+          return await api('/config/public', { auth: false });
         } catch (e) {
-          setConfigError((e as Error).message);
+          if ((e as ApiError).code !== 'timeout') setConfigError((e as Error).message);
           setLoading(false);
           await new Promise(r => setTimeout(r, 5000));
         }
@@ -136,6 +143,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const cfg = await askForConfig();
         if (!cfg || gone) return;
+        clearTimeout(slow);
+        setWaking(false);
         setConfigError(null);
         setConfig(cfg);
         if (cfg.auth.enabled && cfg.auth.url) {
@@ -175,6 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
     return () => {
       gone = true;
+      clearTimeout(slow);
     };
   }, [loadMe]);
 
@@ -189,6 +199,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       config,
       configError,
+      waking,
       me,
       loading,
       checking,
@@ -257,7 +268,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       who: me ? [me.id, ...me.assignments.map(a => `${a.roleKey}@${a.areaId}`).sort()].join(' ') : '',
       refresh: loadMe,
     }),
-    [config, configError, me, loading, checking, sessionExpired, asCitizen, loadMe],
+    [config, configError, waking, me, loading, checking, sessionExpired, asCitizen, loadMe],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

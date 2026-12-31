@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { nice, t, when } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
-import { useListing } from '../../lib/useApi';
-import { DataGate, StateBadge } from '../../components/Provenance';
+import { go } from '../../lib/router';
+import { Status, useGet, useListing } from '../../lib/useApi';
+import { StateBadge } from '../../components/Provenance';
+import { LIBRARY } from '../../shared/library';
+import { IN_LIBRARY, STATES, stateOfRegistered, twinOf, type State } from '../../shared/sources';
 
 /** Plain-language labels. Official and supplementary sources are never visually merged. */
 export const CLASS_LABEL: Record<string, string> = {
@@ -140,121 +143,164 @@ function useObject<T>(path: string) {
   return s;
 }
 
-/** Public: what data ResQNet actually has, where it comes from, and what it does not have. */
+/** Reasons a registered source gives nothing here, in the order they are drawn. */
+const WHY: State[] = ['permission', 'blocked', 'none', 'past'];
+/** Public: is official data connected, if not why, and what is held instead. */
 export function PublicCoverage() {
-  const { config } = useAuth();
-  const cov = useObject<Coverage>('/coverage');
-  const evidence = useListing<Evidence>('/evidence');
+  const { config } = useAuth(),
+    cov = useObject<Coverage>('/coverage'),
+    evidence = useListing<Evidence>('/evidence'),
+    reg = useListing<Src>('/sources'),
+    live = useGet<{ data: { key: string }[] }>('/open/sources'),
+    missing = (reg.value?.data ?? []).filter(r => !twinOf(r.name) && !IN_LIBRARY.test(r.name)),
+    counts = WHY.map(k => ({
+      k,
+      n: missing.filter(r => stateOfRegistered(r.access_status, r.licence) === k).length,
+    })).filter(x => x.n),
+    most = Math.max(1, ...counts.map(x => x.n)),
+    held = cov.value?.datasets.filter(d => d.verifiedRecords > 0) ?? [];
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-semibold">{t('Data coverage and sources')}</h2>
-      <p className="max-w-3xl text-sm text-text-muted">
-        {t(
-          'This page states what verified data ResQNet holds. Having a source listed here does not mean its data is loaded, current, or licensed for reuse. A district is not "ready" because its boundary exists.',
-        )}
-      </p>
-      <section aria-labelledby="cv-c">
-        <h3 id="cv-c" className="mb-1 font-semibold">
-          {t('Geographic coverage')}
-        </h3>
-        {cov.loading ? (
-          <p role="status" className="text-sm text-text-muted">
-            {t('Loading coverage…')}
-          </p>
-        ) : cov.error || !cov.value ? (
-          <div role="alert" className="border border-critical/40 p-3 text-sm">
-            <StateBadge state="unavailable" />{' '}
-            <span className="ml-2">{t('Coverage unavailable: {0}.', [cov.error])}</span>
-          </div>
-        ) : (
-          <>
-            <p className="text-sm" data-testid="boundary-coverage">
-              <b>
-                {config?.demo || config?.training
-                  ? t('The districts in this practice copy are made up. No official boundary is loaded.')
-                  : t('Districts with a verified official boundary: {0} of {1} expected.', [
-                      cov.value.districtsWithVerifiedBoundary,
-                      cov.value.expectedDistricts,
-                    ])}
-              </b>{' '}
-              {t('Tamil Nadu has 38 districts; this is the target, not loaded data.')}
-            </p>
-            <p className="text-xs text-text-muted">{t(cov.value.readinessNote)}</p>
-            <h4 className="mt-3 text-sm font-semibold">{t('Datasets with verified records')}</h4>
-            {cov.value.datasets.length === 0 ? (
-              <p className="text-sm text-text-muted">
-                {t(
-                  'No government dataset has been imported and verified, so no verified records exist. The open sources listed under Source health are used live and are not imported. This is a gap, not an all-clear.',
-                )}
-              </p>
-            ) : (
-              <ul className="space-y-1 text-sm">
-                {cov.value.datasets.map(d => (
-                  <li key={d.key}>
-                    {d.name} <span className="text-text-muted">({d.organisation})</span>:{' '}
-                    {t('{0} verified of {1} stored', [d.verifiedRecords, d.totalRecords])},{' '}
-                    {d.latestObservedAt
-                      ? t('latest observation {0}', [when(d.latestObservedAt)])
-                      : t('no observation time')}
-                  </li>
-                ))}
-              </ul>
+      <section className="panel space-y-4 border-l-4! border-l-warning! p-5">
+        <div>
+          <h2 className="text-xl font-semibold">
+            {held.length
+              ? t('{0} official Indian datasets are held here.', [held.length])
+              : t('No official Indian government feed is connected.')}
+          </h2>
+          <p className="mt-1 max-w-prose text-sm">
+            {t(
+              'Warnings, rain and river gauges and dam reports must be read at the offices themselves. A gap here is not an all-clear.',
             )}
-          </>
+          </p>
+        </div>
+        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
+          {(
+            [
+              [live.value?.data.length, 'open sources are read instead', '/app/data/health'],
+              [
+                LIBRARY.length,
+                'datasets in the library, most of them of past events',
+                '/app/data/health?part=library',
+              ],
+              [
+                reg.value ? missing.length : undefined,
+                'registered sources give no data yet',
+                '/app/data/health?part=roadmap',
+              ],
+            ] as const
+          ).map(([n, label, to]) => (
+            <div key={label} className="flex flex-col-reverse justify-end gap-1">
+              <dt>
+                <button className="text-left underline underline-offset-2" onClick={() => go(to)}>
+                  {t(label)}
+                </button>
+              </dt>
+              <dd className="text-3xl font-semibold tabular-nums">{n ?? '…'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className="panel p-5" aria-labelledby="cv-why">
+        <h2 id="cv-why" className="text-lg font-semibold">
+          {t('What stands in the way')}
+        </h2>
+        {!reg.value ? (
+          <Status s={reg} what={t('Source registry')} />
+        ) : (
+          <dl className="mt-3 space-y-4 text-sm" data-testid="why-missing">
+            {counts.map(({ k, n }) => (
+              <div key={k} className="grid gap-x-6 gap-y-1 md:grid-cols-[22rem_1fr]">
+                <dt>
+                  <b>{t(STATES[k][0])}</b>
+                  <span className="block text-xs text-text-muted">{t(STATES[k][1])}</span>
+                </dt>
+                <dd className="flex items-center gap-2 tabular-nums">
+                  <span
+                    aria-hidden
+                    className="h-4 rounded-r bg-brand"
+                    style={{ width: `${(85 * n) / most}%` }}
+                  />
+                  <b>{n}</b>
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
       </section>
-      <section aria-labelledby="cv-e">
-        <h3 id="cv-e" className="mb-1 font-semibold">
-          {t('Dataset evidence')}
-        </h3>
-        <p className="mb-2 max-w-3xl text-xs text-text-muted">
-          {t(
-            'Every dataset found, and exactly how far it got. Each stage is separate: a downloaded file is not a validated one, and a validated one is not approved for use.',
-          )}
-        </p>
-        <DataGate label={t('Dataset evidence')} state={evidence}>
-          {rows => (
-            <ul className="space-y-3" data-testid="dataset-evidence">
-              {rows.map(e => (
-                <li key={e.slug} className="border border-op-border p-2 text-sm">
-                  <b>{e.title}</b> <span className="text-text-muted">- {e.authority}</span>
-                  <div className="text-xs text-text-muted">
-                    {t(TEMPORAL[e.temporal_class] ?? e.temporal_class)} · {t(LICENCE[e.licence] ?? e.licence)}
-                    {e.record_count != null ? t(' · {0} records in the source file', [e.record_count]) : ''}
-                    {e.publication_date
-                      ? t(' · published {0}', [String(e.publication_date).slice(0, 10)])
-                      : ''}
-                  </div>
-                  <Stages e={e} />
-                  {e.approved ? (
-                    <p className="mt-1 text-xs">{t('Approved for: {0}', [e.approved_for.join(', ')])}</p>
-                  ) : (
-                    <p className="mt-1 text-xs">
-                      <StateBadge state="unavailable" />{' '}
-                      <span className="ml-1">
-                        {t('Not approved for any use{0}{1}.', [
-                          e.blocked ? t(' (blocked)') : '',
-                          e.rejected ? t(' (kept as a reference document only)') : '',
-                        ])}
-                      </span>
-                    </p>
-                  )}
-                  {e.limitations ? <p className="mt-1 text-xs text-text-muted">{e.limitations}</p> : null}
-                  <a
-                    className="text-xs underline"
-                    href={e.landing_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Official source')}
-                  </a>
-                  {e.attribution ? <span className="text-xs text-text-muted"> · {e.attribution}</span> : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </DataGate>
+      <section className="panel space-y-2 p-5 text-sm" aria-labelledby="cv-c">
+        <h2 id="cv-c" className="text-lg font-semibold">
+          {t('District boundaries')}
+        </h2>
+        {!cov.value ? (
+          <Status s={cov} what={t('District boundaries')} />
+        ) : (
+          <p data-testid="boundary-coverage">
+            {config?.demo || config?.training
+              ? t('The districts in this practice copy are made up. No official boundary is loaded.')
+              : t('Districts with a verified official boundary: {0} of {1} expected.', [
+                  cov.value.districtsWithVerifiedBoundary,
+                  cov.value.expectedDistricts,
+                ])}
+          </p>
+        )}
+        {held.length > 0 && (
+          <ul className="space-y-1">
+            {held.map(d => (
+              <li key={d.key}>
+                {d.name} <span className="text-text-muted">({d.organisation})</span>:{' '}
+                {t('{0} verified of {1} stored', [d.verifiedRecords, d.totalRecords])},{' '}
+                {d.latestObservedAt
+                  ? t('latest observation {0}', [when(d.latestObservedAt)])
+                  : t('no observation time')}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+      {Boolean(evidence.value?.data.length) && (
+        <section className="panel p-5" aria-labelledby="cv-e">
+          <h2 id="cv-e" className="text-lg font-semibold">
+            {t('Government files examined')}
+          </h2>
+          <p className="mb-3 max-w-prose text-sm text-text-muted">
+            {t(
+              'How far each file got. Downloaded does not mean checked, and checked does not mean approved.',
+            )}
+          </p>
+          <ul className="divide-y divide-op-border" data-testid="dataset-evidence">
+            {evidence.value!.data.map(e => (
+              <li key={e.slug} className="space-y-1 py-3 text-sm">
+                <b>{e.title}</b> <span className="text-text-muted">- {e.authority}</span>
+                <div className="text-xs text-text-muted">
+                  {t(TEMPORAL[e.temporal_class] ?? e.temporal_class)} · {t(LICENCE[e.licence] ?? e.licence)}
+                  {e.record_count != null ? t(' · {0} records in the source file', [e.record_count]) : ''}
+                  {e.publication_date ? t(' · published {0}', [String(e.publication_date).slice(0, 10)]) : ''}
+                </div>
+                <Stages e={e} />
+                <p className="text-xs">
+                  {e.approved
+                    ? t('Approved for: {0}', [e.approved_for.join(', ')])
+                    : t('Not approved for any use{0}{1}.', [
+                        e.blocked ? t(' (blocked)') : '',
+                        e.rejected ? t(' (kept as a reference document only)') : '',
+                      ])}
+                </p>
+                {e.limitations ? <p className="text-xs text-text-muted">{e.limitations}</p> : null}
+                <a
+                  className="text-xs underline"
+                  href={e.landing_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('Official source')}
+                </a>
+                {e.attribution ? <span className="text-xs text-text-muted"> · {e.attribution}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -320,7 +366,10 @@ export function AdminDataQuality() {
         </h3>
         {!v.sources.some(s => s.enabled) && (
           <p className="text-sm">
-            {t('None of the {0} registered sources is switched on.', [v.sources.length])}
+            {t(
+              'The {0} registered government and research sources are not read automatically. The open sources that answer live stand under Data sources.',
+              [v.sources.length],
+            )}
           </p>
         )}
         <details className="text-sm" open={v.sources.some(s => s.enabled)}>
@@ -383,7 +432,9 @@ export function AdminDataQuality() {
           </ul>
         ) : (
           <p className="text-sm text-text-muted">
-            {t('None recorded. (No data has been ingested, so this is not evidence of good quality.)')}
+            {t(
+              'None recorded. No file has been taken in through this check, so this says nothing about quality.',
+            )}
           </p>
         )}
       </section>

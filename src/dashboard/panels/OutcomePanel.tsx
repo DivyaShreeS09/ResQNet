@@ -14,56 +14,102 @@ import {
   type ForecastRow,
 } from '../../shared/outlook';
 
-const three = SKILL.three['1'],
-  heat = SKILL.heat['1'];
-/** What the tests on past days found, one day ahead, in one sentence each. The numbers come from the stored test results. */
-const TESTED: [string, () => string][] = [
-  [
-    'Heavy rain',
-    () =>
-      t('{0} of {1} heavy days got a chance of 5% or more, with {2} false alarms. Only {3} got 20%.', [
-        three.possible.tp,
-        three.events,
-        three.possible.fp,
-        three.likely.tp,
-      ]),
-  ],
-  [
-    'Highest temperature',
-    () =>
-      t('Wrong by {0}°C on average. Repeating the last reading: {1}°C. The season average: {2}°C.', [
-        heat.mae,
-        heat.persistence,
-        heat.climatology,
-      ]),
-  ],
-  [
-    'Thunder at an airport',
-    () =>
-      t('{0} thunder days caught, {1} missed, {2} false alarms.', [
-        SKILL.storm['1'].model.tp,
-        SKILL.storm['1'].model.fn,
-        SKILL.storm['1'].model.fp,
-      ]),
-  ],
-  [
-    'Forest fires, same day',
-    () =>
-      t('{0} fire days caught, {1} missed, {2} false alarms.', [
-        SKILL.fire.model.tp,
-        SKILL.fire.model.fn,
-        SKILL.fire.model.fp,
-      ]),
-  ],
+const heat = SKILL.heat['1'];
+/** What the tests on past days found, one day ahead. The numbers come from the stored test results. */
+const TESTED: [string, string, { tp: number; fn: number; fp: number }][] = [
+  ['Heavy rain', '64.5 mm or more; we said 5% or more', SKILL.three['1'].possible],
+  ['Thunder at an airport', 'Four airports', SKILL.storm['1'].model],
+  ['Forest fires, same day', 'Eight forests', SKILL.fire.model],
   [
     'River floods',
-    () =>
-      t('Only {0} of {1} real floods were shown. No river forecast is given.', [
-        SKILL.river.events.tp,
-        SKILL.river.events.floods,
-      ]),
+    'Failed the test, so no river forecast is given',
+    {
+      tp: SKILL.river.events.tp,
+      fn: SKILL.river.events.floods - SKILL.river.events.tp,
+      fp: SKILL.river.events.fp,
+    },
   ],
 ];
+const PARTS = [
+  ['tp', 'Caught', 'bg-safe'],
+  ['fn', 'Missed', 'bg-critical'],
+  ['fp', 'False alarm', 'bg-warning'],
+] as const;
+/** Caught, missed and false alarms as one bar per hazard. The numbers stand under the bar, so no colour is needed to read them. */
+function Tests() {
+  return (
+    <section className="panel space-y-5 p-5" data-testid="past-tests">
+      <div>
+        <h2 className="text-lg font-semibold">{t('How often were forecasts right on past days?')}</h2>
+        <p className="text-sm text-text-muted">
+          {t('One day ahead, October 2025 to December 2026. Fires: 2024 and 2025. Rivers: past floods.')}
+        </p>
+      </div>
+      <ul className="space-y-4">
+        {TESTED.map(([name, about, c]) => {
+          const all = c.tp + c.fn + c.fp;
+          return (
+            <li key={name} className="grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-[15rem_1fr]">
+              <div>
+                <h3 className="font-semibold">{t(name)}</h3>
+                <p className="text-xs text-text-muted">{t(about)}</p>
+              </div>
+              <div>
+                <div aria-hidden className="flex h-5 gap-0.5">
+                  {PARTS.map(([k, , tone]) => (
+                    <span
+                      key={k}
+                      className={`${tone} min-w-0.5 first:rounded-l last:rounded-r`}
+                      style={{ width: `${(100 * c[k]) / all}%` }}
+                    />
+                  ))}
+                </div>
+                <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
+                  {PARTS.map(([k, label, tone]) => (
+                    <span key={k} className="flex items-center gap-1.5">
+                      <span aria-hidden className={`h-2.5 w-2.5 rounded-sm ${tone}`} />
+                      {t(label)}: <b>{c[k]}</b>
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="grid gap-x-6 gap-y-2 border-t border-op-border pt-4 text-sm md:grid-cols-[15rem_1fr]">
+        <div>
+          <h3 className="font-semibold">{t('Highest temperature')}</h3>
+          <p className="text-xs text-text-muted">{t('Average error, shorter is better')}</p>
+        </div>
+        <dl className="space-y-2">
+          {(
+            [
+              ['Our forecast', heat.mae, 'bg-brand'],
+              ['Repeating the last reading', heat.persistence, 'bg-text-muted'],
+              ['The season average', heat.climatology, 'bg-text-muted'],
+            ] as const
+          ).map(([k, v, tone]) => (
+            <div
+              key={k}
+              className="grid grid-cols-[11rem_1fr] items-center gap-3 max-sm:grid-cols-1 max-sm:gap-1"
+            >
+              <dt>{t(k)}</dt>
+              <dd className="flex items-center gap-2 tabular-nums">
+                <span
+                  aria-hidden
+                  className={`h-3 rounded-r ${tone}`}
+                  style={{ width: `${(v / 2) * 100}%` }}
+                />
+                <b className="shrink-0">{v.toFixed(1)}°C</b>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
 /** Forecasts of this site against what was measured later, method by method. The figures are worked out again each time from the stored rows. */
 export default function OutcomePanel() {
   const s = useGet<{ data: ForecastRow[] }>('/open/forecast-record');
@@ -136,17 +182,7 @@ export default function OutcomePanel() {
           )}
         </p>
       </section>
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{t('Tests on past days')}</h2>
-        <ul className="panel divide-y divide-op-border px-5 text-sm">
-          {TESTED.map(([name, text]) => (
-            <li key={name} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[14rem_1fr]">
-              <b>{t(name)}</b>
-              <span>{text()}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Tests />
       <Fold icon={Scale} title={t('Method by method')}>
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {[...new Set(rows.map(r => r.method))].sort().map(m => {

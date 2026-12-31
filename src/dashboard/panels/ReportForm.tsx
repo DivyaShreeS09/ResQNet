@@ -16,7 +16,7 @@ import {
 import { btn, field, primary } from '../../components/ui';
 import { HAZARD_TYPES } from '../../shared/incidents';
 import { HelpFor } from '../../components/EmergencyHelp';
-import { emergency } from '../../shared/emergency';
+import { needOf } from '../../shared/emergency';
 
 const picked = () => {
   const [lat, lng] = (new URLSearchParams(window.location.search).get('at') ?? '').split(',').map(Number);
@@ -229,7 +229,7 @@ export default function ReportForm() {
             onChange={e => setF({ ...f, description: e.target.value })}
           />
         </label>
-        <HelpFor message={f.description} danger={emergency(f.description)} />
+        <HelpFor message={f.description} need={needOf(f.description)} />
         <div className="text-sm space-y-2">
           {demo ? (
             <button type="button" onClick={() => setPos({ lat: 13.1, lng: 80.24 })} className={btn}>

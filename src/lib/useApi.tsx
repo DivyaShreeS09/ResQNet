@@ -59,8 +59,8 @@ const WORLD = {
     limits: 'Weather models on squares of 9 to 25 km. Free for non-commercial use, up to 10,000 calls a day.',
   },
 };
-/** When the weather service refuses the server, the browser asks it, with the place rounded to about 5 km. The page says so (see SourceNote). */
-async function direct<T>(path: string, e: Error): Promise<T> {
+/** When the weather service refuses the server, or the server is still starting, the browser asks it, with the place rounded to about 5 km. The page says so (see SourceNote). */
+async function direct<T>(path: string): Promise<T | null> {
   const u = new URL(path, location.origin),
     lat = +u.searchParams.get('lat')!,
     lng = +u.searchParams.get('lng')!,
@@ -73,21 +73,43 @@ async function direct<T>(path: string, e: Error): Promise<T> {
       ],
     },
     q = ask[u.pathname];
-  if (!(e instanceof ApiError) || e.status !== 503 || !q) throw e;
+  if (!q) return null;
   const r = await fetch(q[0](), {
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
-  if (!r?.ok) throw e;
+  if (!r?.ok) return null;
   const data = q[1](await r.json());
-  if (u.pathname === '/open/weather' && !covers(data as PlaceForecast)) throw e; // out of date is not an answer
+  if (u.pathname === '/open/weather' && !covers(data as PlaceForecast)) return null; // out of date is not an answer
   return { ...WORLD, fetchedAt: new Date().toISOString(), data } as T;
 }
+/** The first answer counts: the server's own, or after four seconds of silence the weather service's. */
+const first = <T,>(path: string) =>
+  new Promise<T>((ok, no) => {
+    const late = setTimeout(
+      () =>
+        void direct<T>(path).then(
+          v => v && ok(v),
+          () => {},
+        ),
+      4000,
+    );
+    api<T>(path)
+      .finally(() => clearTimeout(late))
+      .then(ok, async e => {
+        const v =
+          e instanceof ApiError && [0, 503].includes(e.status)
+            ? await direct<T>(path).catch(() => null)
+            : null;
+        if (v) ok(v);
+        else no(e);
+      });
+  });
 export function useGet<T>(path: string | null) {
-  const { config } = useAuth(),
+  const { config, waking } = useAuth(),
     open = Boolean(path?.startsWith('/open/')),
     off = open && config?.features.openData === false,
-    wait = open && !config; // a server without open sources is not asked for them
+    wait = open && !config && !waking; // a server without open sources is not asked for them
   const [s, set] = useState<{ loading: boolean; error: string | null; value: T | null }>({
     loading: Boolean(path),
     error: null,
@@ -108,12 +130,10 @@ export function useGet<T>(path: string | null) {
     }
     let live = true;
     set({ loading: true, error: null, value: null }); // never show the previous selection's numbers under a new label
-    api<T>(path)
-      .catch(e => direct<T>(path, e as Error))
-      .then(
-        v => live && set({ loading: false, error: null, value: v }),
-        e => live && set({ loading: false, error: (e as Error).message, value: null }),
-      );
+    first<T>(path).then(
+      v => live && set({ loading: false, error: null, value: v }),
+      e => live && set({ loading: false, error: (e as Error).message, value: null }),
+    );
     return () => {
       live = false;
     };

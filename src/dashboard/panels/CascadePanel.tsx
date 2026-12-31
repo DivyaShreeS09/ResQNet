@@ -20,7 +20,7 @@ import { useAuth } from '../../lib/auth';
 import { EDGE } from '../../lib/localMap';
 import LocalMap from '../../components/LocalMap';
 import { HelpFor } from '../../components/EmergencyHelp';
-import { emergency } from '../../shared/emergency';
+import { needOf } from '../../shared/emergency';
 import { StudyPlace } from '../../components/Place';
 import { RESEARCH_ONLY } from '../../shared/simulation';
 import {
@@ -1075,7 +1075,7 @@ function Lab({
                 {act.busy ? t('Reading the records…') : t('Ask')}
               </button>
             </form>
-            <HelpFor message={q} danger={emergency(q)} />
+            <HelpFor message={q} need={needOf(q)} />
             {act.note}
             {a && (
               <div className="mt-3 space-y-2 text-sm">

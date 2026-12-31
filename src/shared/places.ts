@@ -142,6 +142,38 @@ export function careOf(
     ? 'public'
     : null;
 }
+/** Volunteers sometimes copy the PIN code of another region. One that disagrees with all its neighbours is left out, not corrected. */
+export function withoutOddPins<T extends { address: string | null }>(rows: T[]): T[] {
+  const region = (r: T) => /(?<!\d)([1-9]\d)\d ?\d{3}(?!\d)/.exec(r.address ?? '')?.[1],
+    seen = rows.map(region).filter(Boolean),
+    usual = [...new Set(seen)].find(p => seen.filter(x => x === p).length * 2 > seen.length);
+  if (seen.length < 4 || !usual) return rows;
+  return rows.map(r => {
+    const own = region(r);
+    return own && own !== usual
+      ? {
+          ...r,
+          address:
+            r
+              .address!.replace(/,?\s*(?<!\d)[1-9]\d{2} ?\d{3}(?!\d)/, '')
+              .replace(/^[,\s]+/, '')
+              .trim() || null,
+        }
+      : r;
+  });
+}
+/** Of several far places with one name, the quarter of a district town is meant more often than a hamlet. */
+export const quartersFirst = <
+  T extends { kind: string; same?: boolean; metres: number | null; town?: { km: number } | null },
+>(
+  rows: T[],
+): T[] => {
+  const far = (r: T) => r.kind === 'locality' && r.same && (r.metres ?? 0) > 50_000,
+    group = rows.filter(far),
+    sorted = [...group.filter(r => (r.town?.km ?? 99) <= 5), ...group.filter(r => (r.town?.km ?? 99) > 5)];
+  let i = 0;
+  return rows.map(r => (far(r) ? sorted[i++] : r));
+};
 export const CARE = {
   emergency: 'Marked as taking emergencies',
   public: 'Government hospital',

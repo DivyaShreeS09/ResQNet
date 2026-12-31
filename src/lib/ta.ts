@@ -2729,8 +2729,8 @@ export default {
   'Cyclones and storms': 'புயல்கள்',
   'Since the year {0}': '{0} ஆம் ஆண்டிலிருந்து',
   'Within {0} km': '{0} கிமீக்குள்',
-  '{0} events, {1} storms and {2} earthquakes match.':
-    '{0} நிகழ்வுகள், {1} புயல்கள், {2} நிலநடுக்கங்கள் பொருந்துகின்றன.',
+  'Matching: events {0}, storms {1}, earthquakes {2}.':
+    'பொருந்துபவை: நிகழ்வுகள் {0}, புயல்கள் {1}, நிலநடுக்கங்கள் {2}.',
   'Timeline, newest first': 'காலவரிசை, புதியது முதலில்',
   'Nothing matches. Widen the years or the distance.':
     'எதுவும் பொருந்தவில்லை. ஆண்டுகளை அல்லது தொலைவை அதிகரியுங்கள்.',
@@ -3746,8 +3746,6 @@ export default {
     'மாதிரி நீருக்கு வெளியே வரைபடத்தில் அருகிலுள்ள மருத்துவமனை: {0}, {1} கி.மீ.',
   'At {0}': '{0}-இல்',
   'Another place': 'வேறு இடம்',
-  'The 3D view cannot run in this browser, so the same ground is shown as a flat map.{0}':
-    'இந்த உலாவியில் முப்பரிமாணக் காட்சி இயங்காது; எனவே அதே நிலம் தட்டையான வரைபடமாகக் காட்டப்படுகிறது.{0}',
   'See the weather, hazards, past disasters and help near any place in Tamil Nadu, and how sure each answer is.':
     'தமிழ்நாட்டின் எந்த இடத்துக்கும் அருகிலுள்ள வானிலை, ஆபத்துகள், கடந்த பேரிடர்கள், உதவி ஆகியவற்றையும் ஒவ்வொரு பதிலும் எவ்வளவு உறுதியானது என்பதையும் பார்க்கவும்.',
   'The server took too long to answer. Try again in a minute.':
@@ -5017,4 +5015,70 @@ export default {
   'Every forecast is stored before its day and never changed. Misses stay in the list.':
     'ஒவ்வொரு முன்னறிவிப்பும் அந்த நாளுக்கு முன்பே சேமிக்கப்படுகிறது; பின்னர் மாற்றப்படுவதில்லை. தவறியவையும் பட்டியலில் இருக்கும்.',
   'Stored copy': 'சேமித்த நகல்',
+  'Research project, not an emergency service. In danger, call 112.':
+    'ஆய்வுத் திட்டம்; அவசர சேவை அல்ல. ஆபத்தில் 112-ஐ அழையுங்கள்.',
+  'Is someone in danger right now? Call 112.': 'இப்போது யாராவது ஆபத்தில் இருக்கிறார்களா? 112-ஐ அழையுங்கள்.',
+  'Someone to talk to: 14416': 'மனம் விட்டுப் பேச: 14416',
+  'ResQNet cannot send help and has not told anyone.':
+    'ResQNet உதவி அனுப்ப முடியாது; யாருக்கும் தெரிவிக்கவும் இல்லை.',
+  'What is happening now?': 'இப்போது என்ன நிலை?',
+  'Official warnings: {0} active. Read them first.':
+    'அதிகாரப்பூர்வ எச்சரிக்கைகள்: {0} நடப்பில் உள்ளன. முதலில் அவற்றைப் படியுங்கள்.',
+  'Official warnings are not connected here. Check the IMD page.':
+    'அதிகாரப்பூர்வ எச்சரிக்கைகள் இங்கு இணைக்கப்படவில்லை. IMD பக்கத்தைப் பாருங்கள்.',
+  'What could happen next?': 'அடுத்து என்ன நடக்கலாம்?',
+  'What should I do?': 'நான் என்ன செய்ய வேண்டும்?',
+  'Where can I find help?': 'உதவி எங்கே கிடைக்கும்?',
+  'A computer forecast, tested on past days only.': 'கணினி முன்னறிவிப்பு; கடந்த நாட்களில் மட்டுமே சோதிக்கப்பட்டது.',
+  'What the tests showed': 'சோதனைகள் காட்டியது',
+  'Looking for the nearest hospital…': 'அருகிலுள்ள மருத்துவமனை தேடப்படுகிறது…',
+  'In danger, call 112.': 'ஆபத்தில் 112-ஐ அழையுங்கள்.',
+  'No hospital is mapped within 25 km. Call 108 for an ambulance.':
+    '25 கி.மீ.க்குள் வரைபடத்தில் மருத்துவமனை இல்லை. ஆம்புலன்ஸுக்கு 108-ஐ அழையுங்கள்.',
+  'Nearest: {0}, {1} km in a straight line.': 'அருகில்: {0}, நேர்கோட்டில் {1} கி.மீ.',
+  'The map does not say whether it takes emergencies': 'அவசர சிகிச்சை உண்டா என்று வரைபடம் சொல்லவில்லை',
+  'From a volunteer map; call first.': 'தன்னார்வலர் வரைபடத்திலிருந்து; முதலில் அழைத்துக் கேளுங்கள்.',
+  'Starting…': 'தொடங்குகிறது…',
+  'The server cannot be reached. Try again in a minute.':
+    'சேவையகத்தை அடைய முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கவும்.',
+  'The server is starting; this takes about a minute. Weather and emergency numbers are ready now, the rest fills in by itself.':
+    'சேவையகம் தொடங்குகிறது; சுமார் ஒரு நிமிடம் ஆகும். வானிலையும் அவசர எண்களும் இப்போதே தயார்; மற்றவை தானாக நிரம்பும்.',
+  '{0} official Indian datasets are held here.': '{0} அதிகாரப்பூர்வ இந்தியத் தரவுத்தொகுப்புகள் இங்கு உள்ளன.',
+  'No official Indian government feed is connected.':
+    'இந்திய அரசின் எந்த அதிகாரப்பூர்வத் தரவு ஓடையும் இணைக்கப்படவில்லை.',
+  'Warnings, rain and river gauges and dam reports must be read at the offices themselves. A gap here is not an all-clear.':
+    'எச்சரிக்கைகள், மழை மற்றும் ஆற்று அளவீடுகள், அணை அறிக்கைகளை அந்தந்த அலுவலகங்களின் பக்கங்களிலேயே பார்க்க வேண்டும். இங்கு தகவல் இல்லை என்பது ஆபத்து இல்லை என்று பொருளல்ல.',
+  'open sources are read instead': 'திறந்த மூலங்கள் பதிலாகப் படிக்கப்படுகின்றன',
+  'datasets in the library, most of them of past events': 'நூலகத் தரவுத்தொகுப்புகள், பெரும்பாலும் கடந்த நிகழ்வுகள்',
+  'registered sources give no data yet': 'பதிவான மூலங்கள் இன்னும் தரவு தரவில்லை',
+  'What stands in the way': 'எது தடையாக உள்ளது',
+  'District boundaries': 'மாவட்ட எல்லைகள்',
+  'Government files examined': 'ஆராயப்பட்ட அரசுக் கோப்புகள்',
+  'How far each file got. Downloaded does not mean checked, and checked does not mean approved.':
+    'ஒவ்வொரு கோப்பும் எந்தக் கட்டத்தை எட்டியது. பதிவிறக்கம் என்பது சரிபார்ப்பு அல்ல; சரிபார்ப்பு என்பது ஒப்புதல் அல்ல.',
+  'The {0} registered government and research sources are not read automatically. The open sources that answer live stand under Data sources.':
+    "பதிவான {0} அரசு மற்றும் ஆய்வு மூலங்கள் தானாகப் படிக்கப்படுவதில்லை. நேரடியாகப் பதிலளிக்கும் திறந்த மூலங்கள் 'தரவு மூலங்கள்' பக்கத்தில் உள்ளன.",
+  'None recorded. No file has been taken in through this check, so this says nothing about quality.':
+    'எதுவும் பதிவாகவில்லை. இந்தச் சரிபார்ப்பின் வழியாக எந்தக் கோப்பும் எடுக்கப்படவில்லை; எனவே இது தரத்தைப் பற்றி எதுவும் சொல்லாது.',
+  'What the colours mean': 'நிறங்களின் பொருள்',
+  'What you can expect here': 'இங்கு எதிர்பார்க்கக்கூடியது',
+  'Up to {0} days ahead': '{0} நாட்கள் முன்பு வரை',
+  'Same day only': 'அதே நாளுக்கு மட்டும்',
+  'How often were forecasts right on past days?': 'கடந்த நாட்களில் முன்னறிவிப்புகள் எத்தனை முறை சரியாக இருந்தன?',
+  'One day ahead, October 2025 to December 2026. Fires: 2024 and 2025. Rivers: past floods.':
+    'ஒரு நாள் முன்பு, அக்டோபர் 2025 முதல் டிசம்பர் 2026 வரை. தீ: 2024, 2025. ஆறுகள்: கடந்த வெள்ளங்கள்.',
+  'Average error, shorter is better': 'சராசரிப் பிழை; குறுகியது நல்லது',
+  'Our forecast': 'எங்கள் முன்னறிவிப்பு',
+  'Repeating the last reading': 'கடைசி அளவீட்டையே திரும்பச் சொல்வது',
+  'The season average': 'பருவச் சராசரி',
+  'False alarm': 'பொய் எச்சரிக்கை',
+  'Ground around Chennai in 3D, heights stretched {0} times.':
+    'சென்னையைச் சுற்றிய நிலம் 3D-இல்; உயரங்கள் {0} மடங்கு நீட்டப்பட்டுள்ளன.',
+  'This browser has no 3D graphics. The same ground is drawn in 3D without them, so dots cannot be selected.{0}':
+    'இந்த உலாவியில் 3D வரைகலை இல்லை. அது இல்லாமலேயே அதே நிலம் 3D-இல் வரையப்படுகிறது; புள்ளிகளைத் தேர்ந்தெடுக்க முடியாது.{0}',
+  'Our temperature, less recent errors': 'எங்கள் வெப்பநிலை, அண்மைப் பிழைகள் நீக்கி',
+  '64.5 mm or more; we said 5% or more': '64.5 மி.மீ. அல்லது அதிகம்; நாங்கள் 5% அல்லது அதிகம் சொன்னது',
+  'Four airports': 'நான்கு விமான நிலையங்கள்',
+  'Eight forests': 'எட்டு காடுகள்',
+  'Failed the test, so no river forecast is given': 'சோதனையில் தோற்றது; எனவே ஆற்று முன்னறிவிப்பு தரப்படுவதில்லை',
 } as Record<string, string>;
