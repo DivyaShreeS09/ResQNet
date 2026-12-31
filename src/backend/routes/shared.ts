@@ -24,6 +24,7 @@ export interface Deps {
   open?: {
     src: import('../open/sources.js').OpenSources;
     cache: import('../open/cache.js').OpenCache;
+    probe: () => Promise<void>;
   } | null; // set by openRoutes; null when switched off
 }
 

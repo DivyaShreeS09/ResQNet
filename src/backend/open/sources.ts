@@ -234,7 +234,7 @@ export function openSources(
           };
         },
         undefined,
-        8000,
+        25_000, // 35 years of days take the source 5 to 15 seconds; the answer is then kept for a day
       );
     },
     /** Highest temperature and thunder at four airports, per day in India. Days with too few reports are left out. */

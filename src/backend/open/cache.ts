@@ -248,6 +248,7 @@ export function createOpenCache(
     health = new Map<string, Health>(),
     wait = new Map<string, number>();
   let bytes = 0;
+  const marked = new Map<string, number>();
   const h = (k: string) => {
     let x = health.get(k);
     if (!x) {
@@ -355,6 +356,11 @@ export function createOpenCache(
         }
         if (store && LASTING.includes(source) && body.length < 2_000_000)
           await store.put(k, v).catch(() => log.warn('answer_not_kept', { source }));
+        else if (store && v.at - (marked.get(source) ?? 0) > 600_000) {
+          // Pictures and large lists are not kept over a restart, but the time of the answer is.
+          marked.set(source, v.at);
+          await store.put(id(source, 'last answer'), { at: v.at, body: Buffer.from('{}') }).catch(() => {});
+        }
         x.lastSuccessAt = new Date(v.at).toISOString();
         x.failures = 0;
         x.lastError = null;

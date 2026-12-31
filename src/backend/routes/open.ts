@@ -39,7 +39,20 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
     }),
     src = openSources(cache, d.now, d.openFetch && (async () => null)), // a test never reads real ground heights
     s2 = sentinel(cache);
-  d.open = on ? { src, cache } : null;
+  const tile = (l: (typeof DAILY)[DailyKey], day: string, z: number, x: number, y: number, ttl: number) =>
+    cache.raw(
+      'gibs',
+      `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${l.id}/default/${day}/${l.set}/${z}/${y}/${x}.${l.ext}`,
+      ttl,
+      { maxBytes: 3_000_000 },
+    );
+  const before = (days: number) => new Date(d.now().getTime() - days * 86_400_000).toISOString().slice(0, 10);
+  /** Asks the two picture sources once, so that their state is known before a visitor needs a picture. */
+  const probe = async () => {
+    await tile(DAILY.truecolour, before(2), 5, 23, 14, 180).catch(() => undefined);
+    await s2.scenes(13.0827, 80.2707, before(30), before(0), 100).catch(() => undefined);
+  };
+  d.open = on ? { src, cache, probe } : null;
   r.use((_q, res, next) =>
     on
       ? next()
@@ -283,12 +296,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
         throw new HttpError(404, 'not_found', 'No picture at this zoom or date.');
       try {
         const old = Date.parse(p.day) < d.now().getTime() - 5 * 86_400_000,
-          f = await cache.raw(
-            'gibs',
-            `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${l.id}/default/${p.day}/${l.set}/${p.z}/${p.y}/${p.x}.${l.ext}`,
-            old ? 43_200 : 180,
-            { maxBytes: 3_000_000 },
-          );
+          f = await tile(l, p.day, p.z, p.x, p.y, old ? 43_200 : 180);
         res
           .type(l.ext === 'jpg' ? 'image/jpeg' : 'image/png')
           .set({

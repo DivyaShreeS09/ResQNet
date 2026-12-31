@@ -79,6 +79,8 @@ async function main() {
       o.fires,
       () => o.air(13.0827, 80.2707),
       () => o.normal(13.0827, 80.2707),
+      () => o.soil(13.0827, 80.2707),
+      () => deps.open!.probe(),
     ])
       await f().catch(() => undefined);
     await recordForecasts(deps.db, o, deps.now()).then(

@@ -10,6 +10,8 @@ import {
   NOT_A_HOSPITAL,
   NOT_EMERGENCY,
   oneTown,
+  quartersFirst,
+  withoutOddPins,
   type NearbyKind,
 } from '../../shared/places.js';
 import type { Deps } from './shared.js';
@@ -93,10 +95,9 @@ export function placeRoutes(d: Deps): Router {
           rows = [...towns, ...rows].slice(0, 12);
         }
       }
-      rows = oneEach(oneTown(rows)).map(({ same: _a, s: _b, ...x }) => ({
-        ...x,
-        town: nearTown(x.lat, x.lng),
-      }));
+      rows = quartersFirst(oneEach(oneTown(rows)).map(x => ({ ...x, town: nearTown(x.lat, x.lng) }))).map(
+        ({ same: _a, s: _b, ...x }) => x,
+      );
       res.set('Cache-Control', 'no-store').json({
         success: true,
         availability: rows.length ? 'available' : 'no_data',
@@ -133,7 +134,7 @@ export function placeRoutes(d: Deps): Router {
           [b.lat, b.lng, b.kind, b.km, b.limit],
         )
       ).rows;
-      const rows = oneEach(all as PlaceHit[]);
+      const rows = withoutOddPins(oneEach(all as PlaceHit[]));
       res.set('Cache-Control', 'no-store').json({
         success: true,
         availability: rows.length ? 'available' : 'no_data',
