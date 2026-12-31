@@ -202,7 +202,7 @@ Precision 82.6%, F1 0.88. All three misses are about suicide: "i wrote a letter 
 
 Precision 79.5%, F1 0.89. Nothing was missed, but 58 messages by the author of the rules cannot show that nothing will be. **The panel made for a person in crisis opened for only 5 of the 22 messages about suicide;** the other 17 got the general panel, which also names the mental health line 14416. Nearly half of the false alarms are messages of low mood. A milder message that raises no alarm now brings one quiet line with 14416: it appeared for 3 of the 4 such messages in this set. "I am drowning in homework" from set I still raises the alarm. First result: [emergency-holdout-J-first.json](evaluation/emergency-holdout-J-first.json).
 
-**Set K, 1 January 2027: the present detector.** After set J, more word rules were added for a plan, a goodbye or things being put in order, and the answer was changed: only the word rules raise the red alarm; a message that only the fitted scorer finds suspicious is asked "Is someone in danger now?" with the numbers beside it. Then 108 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+**Set K, 1 January 2027.** After set J, more word rules were added for a plan, a goodbye or things being put in order, and the answer was changed: only the word rules raise the red alarm; a message that only the fitted scorer finds suspicious is asked "Is someone in danger now?" with the numbers beside it. Then 108 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
 
 | Set K | Calls caught | Ordinary messages that got something | Of these, a red alarm |
 |---|---|---|---|
@@ -213,6 +213,18 @@ Precision 79.5%, F1 0.89. Nothing was missed, but 58 messages by the author of t
 | Mixed | 5 of 5 | 0 of 5 | 0 |
 
 Precision 72.6%, F1 0.83. **Of the 45 caught calls only 18 got the red alarm; 27 got the question.** Both name 112, 108 and 14416. Both misses are about suicide: "tonight i will finish it" and "i keep looking at the train tracks" (shortened here). The panel for a person in crisis again did not open for 10 of the messages it is meant for. Older sets still hold a few ordinary messages that raise the red alarm, such as a question whether one's house will be under water tomorrow. First result: [emergency-holdout-K-first.json](evaluation/emergency-holdout-K-first.json).
+
+**Set L, 1 January 2027: the present detector.** After set K, word rules were added for more hints of suicide, for a group that has not come back, and for plain questions, look-ups, sorrow and street complaints that should not be met with a question. On all older sets together, 1,891 messages, the needless questions fell from 72 to 29 and no call was lost, but those messages had been read while the rules were written. So 90 new messages were written by the developer, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+
+| Set L | Calls caught | Ordinary messages that got something | Of these, a red alarm |
+|---|---|---|---|
+| All | 36 of 37 | 17 of 53 (32%) | 1 |
+| English | 17 of 18 | 8 of 28 | 0 |
+| Tamil | 8 of 8 | 6 of 11 | 1 |
+| Tamil in Latin letters | 7 of 7 | 2 of 9 | 0 |
+| Mixed | 4 of 4 | 1 of 5 | 0 |
+
+**The new rules hardly helped on wordings nobody had seen:** the detector before them gave the same 36 of 37 and stopped 18 of the 53. Of the 36 caught calls 8 got the red alarm and 28 the question. The miss is again an indirect hint of suicide, "i do not think i will be here when the results come". The red alarm on an ordinary message was about water in the house a year ago. Sad or worried messages are asked about most often, 6 of 7. More word rules are unlikely to change this; it would need real messages, checked by people who answer such calls. Precision 67.9%, F1 0.80. First result: [emergency-holdout-L-first.json](evaluation/emergency-holdout-L-first.json).
 
 The targets set for E were every plain call and 98% of all calls. It reached 97.8% and 97.9%, so both were missed narrowly.
 

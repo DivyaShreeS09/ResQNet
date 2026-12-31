@@ -117,7 +117,7 @@ The page *Data sources* keeps three lists apart: 15 connected sources with the t
 
 **Forecast record.** Each day the live site stores its forecasts and compares them when measurements are published. A rain forecast saved after its rain day had begun is kept but not scored. By 31 December 2026 four days had been compared. None had a heavy-rain case, so the page says that heavy rain cannot be judged yet. It gives a score only after ten measured heavy-rain cases.
 
-**Calls for help.** The last test used 108 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once: 45 of 47 emergencies caught, 18 with a red alarm and 27 with the question whether someone is in danger. Of 61 other messages none raised the red alarm and 17 got the question. Precision 72.6%, F1 82.6%. Both misses were about suicide, so **a call can still be missed**; the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
+**Calls for help.** The last test used 90 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once: 36 of 37 emergencies caught, 8 with a red alarm and 28 with the question whether someone is in danger. Of 53 other messages one raised the red alarm and 16 got the question. Precision 67.9%, F1 80.0%. The miss was a hint of suicide, so **a call can still be missed**; the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
 
 Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
@@ -125,9 +125,9 @@ Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
 | Check, 1 January 2027 | Result |
 |---|---|
-| Unit | 274 passed |
+| Unit | 284 passed |
 | Integration and database security, real PostgreSQL | 289 passed, 1 needs local government files |
-| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 127 passed, 6 skipped |
+| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 131 passed, 6 skipped |
 
 Three tests failed on the first run and pass now: a new test asked for map pieces that the test folder does not hold, on two screen sizes, and the local AI model had not been started. An earlier version once stayed on "Loading…" in WebKit; the cause is not proven. GitHub skips the tests that need the local AI model.
 
