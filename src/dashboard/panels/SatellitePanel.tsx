@@ -78,7 +78,7 @@ function DailySatellite() {
     [fires, setFires] = useState(false);
   const map = useRef<L.Map | null>(null);
   const { config } = useAuth(),
-    off = config?.features.openData !== true;
+    off = config?.features.openData === false;
   const f = useGet<OpenReply<Fire[]>>(fires ? '/open/fires' : null);
   const max = back(DAILY[pic].lagDays),
     d = day > max ? max : day < DAILY[pic].from ? DAILY[pic].from : day,

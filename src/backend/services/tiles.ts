@@ -73,11 +73,12 @@ export function createTiles(dir: string | undefined, url?: string) {
       if (!m) return null;
       const header = await m.getHeader();
       const about = (await m.getMetadata()) as Record<string, unknown>;
+      const made = about['planetiler:osm:osmosisreplicationtime'] as string | undefined;
       return {
         minZoom: header.minZoom,
         maxZoom: header.maxZoom,
         bounds: [header.minLon, header.minLat, header.maxLon, header.maxLat],
-        dataTime: (about['planetiler:osm:osmosisreplicationtime'] as string | undefined) ?? null,
+        dataTime: made && made > '2000' ? made : null, // extracts without a date say 1970
         attribution: '© OpenMapTiles © OpenStreetMap contributors (ODbL)',
       };
     },

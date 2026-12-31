@@ -3,7 +3,8 @@ import * as gl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { MaplibreGL } from '@maplibre/maplibre-gl-leaflet';
-import { streetStyle, type Photo } from './streetStyle';
+import { streetStyle } from './streetStyle';
+import { FONTS, fontsReady, type Look, type Streets } from './streets';
 
 gl.setWorkerUrl(workerUrl);
 interface Layer {
@@ -29,33 +30,6 @@ interface Layer {
     });
   },
 });
-export const FONTS = "'Inter Variable','Noto Sans Tamil Variable','Nirmala UI',sans-serif";
-/** Labels are drawn by the browser's own text engine, so Tamil letters and their marks join correctly. The fonts have to be there first. */
-export const fontsReady = () =>
-  Promise.allSettled([
-    document.fonts.load("500 13px 'Inter Variable'", 'Ab'),
-    document.fonts.load("500 13px 'Noto Sans Tamil Variable'", 'அகி'),
-  ]);
-export interface Picked {
-  name: string;
-  nameTa: string | null;
-  kind: string;
-  layer: 'poi' | 'street' | 'place';
-  lat: number;
-  lng: number;
-}
-export interface Look {
-  dark: boolean;
-  lang: 'en' | 'ta';
-  photo: { wide: Photo; detail: Photo } | null;
-}
-export interface Streets {
-  remove(): void;
-  redo(l: Look): void;
-  pick(at: L.LatLng): Picked | null;
-  labels(): string[];
-}
-
 /** Maplibre never asks again for a map piece that failed, so its square would stay empty. It has to be named: a general refresh only waits for the request that already failed. Returns a function that stops it. */
 export function retryPieces(g: gl.Map) {
   let again = 0,

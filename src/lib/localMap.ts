@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { api } from './api';
 import { nice, onLang, t, type Lang } from './i18n';
-import type { Streets } from './streetMap';
+import type { Look, Streets } from './streets';
 import { isDark as siteDark, onTheme } from './prefs';
 
 type FC = GeoJSON.FeatureCollection;
@@ -74,14 +74,22 @@ export interface StreetInfo {
   dataTime: string | null;
   attribution: string;
 }
+/** Used when the server does not say in time. The street map is part of every installation; without it the pieces fail and the older layers stay. */
+const ASSUMED: StreetInfo = {
+  minZoom: 0,
+  maxZoom: 14,
+  bounds: [76.1, 7.9, 80.5, 13.7],
+  dataTime: null,
+  attribution: '© OpenMapTiles © OpenStreetMap contributors (ODbL)',
+};
 let info: Promise<StreetInfo | null> | null = null;
 const askInfo = (left: number): Promise<StreetInfo | null> =>
   api<{ data: StreetInfo | null }>('/basemap/tiles/info', { auth: false }).then(
     r => r.data,
     async () => {
       if (!left) {
-        info = null;
-        return null;
+        info = null; // asked again by the next map
+        return ASSUMED;
       }
       await new Promise(r => setTimeout(r, 2000)); // the free server may be waking up
       return askInfo(left - 1);
@@ -103,16 +111,19 @@ export interface LocalLayers {
   show: (on: boolean) => void;
   streets: Streets | null;
 }
-/** Streets, buildings, shops and names for all of Tamil Nadu. Null when the file is not installed or this browser cannot draw it; the older layers are used then. */
+/** Streets, buildings, shops and names for all of Tamil Nadu. A browser without WebGL 2 gets the same map on plain canvases. Null when the file is not installed; the older layers are used then. */
 async function addStreetLayers(
   m: L.Map,
   chennai: boolean,
   plain: () => Promise<LocalLayers | null>,
 ): Promise<LocalLayers | null> {
-  const x = await streetInfo();
-  if (!x || !canDraw()) return null;
-  const photo = chennai ? await loadPhoto() : null,
-    lib = await import('./streetMap').catch(() => null);
+  const x = await Promise.race([streetInfo(), new Promise<StreetInfo>(r => setTimeout(r, 5000, ASSUMED))]);
+  if (!x) return null;
+  const flat = () => import('./canvasMap'),
+    photo = chennai ? await loadPhoto() : null;
+  let lib: { addStreets(m: L.Map, look: Look, lost: () => void): Promise<Streets> } | null = await (
+    canDraw() ? import('./streetMap').catch(flat) : flat()
+  ).catch(() => null);
   if (!lib || !m.getPane('mapPane')?.isConnected) return null;
   let shown = Boolean(photo);
   const pic = photo && {
@@ -128,7 +139,7 @@ async function addStreetLayers(
   const look = () => ({
     dark: isDark(),
     lang: document.documentElement.lang as Lang,
-    photo: shown ? pic : null,
+    photo: shown && photo && m.getBounds().intersects(photo.wide.bounds) ? pic : null, // elsewhere the names would stand on a photo that is not there
   });
   let s: Streets | null = null,
     simple: LocalLayers | null = null,
@@ -139,8 +150,8 @@ async function addStreetLayers(
     s = null;
     if (!m.getPane('mapPane')?.isConnected) return;
     try {
-      if (rebuilt++ >= 2) throw new Error('graphics context lost again');
-      s = await lib.addStreets(m, look(), () => void lost());
+      if (rebuilt++ >= 2) lib = await flat(); // the graphics card keeps failing: draw without it
+      s = await lib!.addStreets(m, look(), () => void lost());
     } catch {
       delete m.getContainer().dataset.streets;
       simple = await plain().catch(() => null);
@@ -150,7 +161,11 @@ async function addStreetLayers(
   try {
     s = await lib.addStreets(m, look(), () => void lost());
   } catch {
-    return null;
+    try {
+      s = await (await flat()).addStreets(m, look());
+    } catch {
+      return null;
+    }
   }
   m.attributionControl.setPrefix(false).addAttribution(x.attribution);
   const credit = photo && t('Satellite photo of {0}: {1}', [photo.date, photo.credit]);
@@ -161,6 +176,7 @@ async function addStreetLayers(
     },
     off = [onTheme(redo), onLang(redo)];
   restyle.add(redo);
+  if (photo) m.on('moveend', redo);
   m.on('unload', () => {
     off.forEach(f => f());
     restyle.delete(redo);

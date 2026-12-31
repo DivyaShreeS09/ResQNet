@@ -31,6 +31,7 @@ const DRAPE: [string, string][] = [
 /** Real terrain and mapped places in 3D. Scenarios are drawn by a person and stay in the simulation store. */
 const City3D = lazy(() => import('./City3D'));
 const Flat2D = lazy(() => import('./Flat2D'));
+const Relief = lazy(() => import('./Relief'));
 export default function TwinPanel() {
   const { may, config } = useAuth();
   const drills = may('simulation.access') && Boolean(config?.features.simulation);
@@ -67,9 +68,10 @@ export default function TwinPanel() {
   place.current = (lat, lng) => add(lat, lng, tool);
 
   const flat = () =>
-    t('The 3D view cannot run in this browser, so the same ground is shown as a flat map.{0}', [
-      drills ? ` ${t('The scenario tools below still work.')}` : '',
-    ]);
+    t(
+      'This browser has no 3D graphics. The same ground is drawn in 3D without them, so dots cannot be selected.{0}',
+      [drills ? ` ${t('The scenario tools below still work.')}` : ''],
+    );
   const lost = useRef(0);
   useEffect(() => {
     let live = true;
@@ -182,6 +184,7 @@ export default function TwinPanel() {
       )}
       {err && terrain && (
         <Suspense fallback={<Wait what="flat map" />}>
+          <Relief terrain={terrain} tall={scale} />
           <Flat2D terrain={terrain} />
         </Suspense>
       )}

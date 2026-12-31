@@ -773,7 +773,7 @@ export default function MapPanel() {
     document.addEventListener('fullscreenchange', f);
     return () => document.removeEventListener('fullscreenchange', f);
   }, []);
-  const live = config?.features.openData === true;
+  const live = config?.features.openData !== false;
   const LAYERS: [Layer, string, boolean][] = [
     [
       'incidents',

@@ -5,7 +5,8 @@ All rights reserved. Use of the source code and documentation is governed by LIC
 Government datasets, map data, satellite data and other third-party data keep their own terms: see docs/TECHNICAL.md.
 
 Third-party software keeps its own licence. The browser bundle includes React, React DOM and three.js (MIT), Leaflet (BSD-2-Clause),
-MapLibre GL JS (BSD-3-Clause), maplibre-gl-leaflet (ISC),
+MapLibre GL JS (BSD-3-Clause), maplibre-gl-leaflet (ISC), the MapLibre style specification (ISC),
+Mapbox vector-tile and pbf (BSD-3-Clause),
 Lucide icons (ISC), Supabase auth-js (MIT) and the Inter, Space Grotesk, IBM Plex Mono and Noto Sans Tamil typefaces (SIL Open Font License 1.1).
 
 The server uses PMTiles (BSD-3-Clause) and geotiff.js (MIT). Routing uses Valhalla (MIT) as a separate program. The street map follows the OpenMapTiles schema (BSD-3-Clause; design CC BY 4.0).
