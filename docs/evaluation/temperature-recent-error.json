@@ -1,0 +1,66 @@
+{
+ "chosenOn": "days before 2026-05-01",
+ "judgedOn": "days from 2026-05-01 on",
+ "delayDays": 3,
+ "chosen": {
+  "days": 30,
+  "prior": 10
+ },
+ "leads": {
+  "1": {
+   "days": 2067,
+   "before": 1.227,
+   "after": 1.101,
+   "gain90": [
+    0.065,
+    0.183
+   ],
+   "biasBefore": 0.45,
+   "biasAfter": 0.12
+  },
+  "2": {
+   "days": 2066,
+   "before": 1.281,
+   "after": 1.162,
+   "gain90": [
+    0.056,
+    0.18
+   ],
+   "biasBefore": 0.36,
+   "biasAfter": 0.08
+  },
+  "3": {
+   "days": 2066,
+   "before": 1.337,
+   "after": 1.215,
+   "gain90": [
+    0.054,
+    0.187
+   ],
+   "biasBefore": 0.31,
+   "biasAfter": 0.07
+  },
+  "5": {
+   "days": 2066,
+   "before": 1.391,
+   "after": 1.28,
+   "gain90": [
+    0.046,
+    0.171
+   ],
+   "biasBefore": 0.23,
+   "biasAfter": 0.05
+  },
+  "7": {
+   "days": 2066,
+   "before": 1.42,
+   "after": 1.327,
+   "gain90": [
+    0.025,
+    0.155
+   ],
+   "biasBefore": 0.22,
+   "biasAfter": 0.06
+  }
+ }
+}

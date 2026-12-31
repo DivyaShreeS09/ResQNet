@@ -3,8 +3,11 @@ import { log } from '../logger.js';
 import { METHOD, type ForecastRow } from '../../shared/outlook.js';
 import {
   CHANCE_METHOD,
+  HEAT_METHOD,
   heatC,
   plusDays,
+  RECENT,
+  recentError,
   rainChance,
   THREE_METHOD,
   stormChance,
@@ -104,8 +107,30 @@ async function recordChances(db: Db, src: OpenSources, now: Date) {
       rain_chance: rainChance(d.lead, d.rainMm, d.day),
       storm_chance: stormChance(d.lead, d.rainMm, d.cape, d.day),
     }));
-  await store(db, rows);
-  return rows.length;
+  const wrong = await db.withContext(service, q =>
+    q.query<{ station: string; lead: number; e: number[] }>(
+      `SELECT station, (valid_on - issued_on)::int AS lead, array_agg((max_c - seen_max_c)::float) AS e FROM forecast_records
+       WHERE method = $1 AND max_c IS NOT NULL AND seen_max_c IS NOT NULL AND valid_on > $2::date - $3::int AND valid_on <= $2::date - $4::int GROUP BY 1, 2`,
+      [CHANCE_METHOD, run, RECENT.days + RECENT.delay, RECENT.delay],
+    ),
+  );
+  const again = rows.flatMap(r => {
+    const e = wrong.rows.find(w => w.station === r.station && plusDays(run, w.lead) === r.valid_on),
+      off = e && recentError(e.e);
+    return off == null || r.max_c === null
+      ? []
+      : [
+          {
+            issued_on: run,
+            station: r.station,
+            valid_on: r.valid_on,
+            method: HEAT_METHOD,
+            max_c: r.max_c - off,
+          },
+        ];
+  });
+  await store(db, [...rows, ...again]);
+  return rows.length + again.length;
 }
 async function fillIn(db: Db, src: OpenSources, now: Date) {
   const to = today(now),
@@ -151,17 +176,17 @@ async function fillIn(db: Db, src: OpenSources, now: Date) {
       );
   }
 }
-/** When each source last gave a forecast that was stored. */
+/** When each source last gave an answer, also before the last restart. */
 export async function lastStored(db: Db): Promise<Record<string, string>> {
   const r = await db.withContext(service, q =>
-    q.query<{ method: string; at: Date }>(
-      'SELECT method, max(issued_at) AS at FROM forecast_records GROUP BY method',
+    q.query<{ key: string; at: Date }>(
+      `SELECT key, max(at) AS at FROM (
+         SELECT CASE method WHEN $1 THEN 'weather' ELSE 'gfs' END AS key, issued_at AS at FROM forecast_records WHERE method IN ($1, $2)
+         UNION ALL SELECT split_part(key, '-', 1), fetched_at FROM kept_answers) x GROUP BY key`,
+      [METHOD, CHANCE_METHOD],
     ),
   );
-  const of: Record<string, string> = { [METHOD]: 'weather', [CHANCE_METHOD]: 'gfs' };
-  return Object.fromEntries(
-    r.rows.filter(x => of[x.method]).map(x => [of[x.method], new Date(x.at).toISOString()]),
-  );
+  return Object.fromEntries(r.rows.map(x => [x.key, new Date(x.at).toISOString()]));
 }
 /** Newest day measured by the two sources that only fill in the forecast record. Their answers are too large to keep over a restart, but what they said is stored there. */
 export async function newestMeasured(
@@ -208,9 +233,9 @@ export async function latestChances(
     r = await run(q =>
       q.query(
         `SELECT issued_on::text AS "issuedOn", issued_at AS "issuedAt", station, valid_on::text AS day, (valid_on - issued_on)::int AS lead, CASE WHEN valid_on + time '03:00' > $3::timestamptz AT TIME ZONE 'UTC' THEN round(rain_mm::numeric, 1)::float END AS "rainMm",
-                round(max_c::numeric, 1)::float AS "maxC", CASE WHEN valid_on + time '03:00' > $3::timestamptz AT TIME ZONE 'UTC' THEN round(rain_chance::numeric, 3)::float END AS "rainChance", round(storm_chance::numeric, 3)::float AS "stormChance"
-         FROM forecast_records WHERE method = $1 AND issued_on = (SELECT max(issued_on) FROM forecast_records WHERE method = $1) AND issued_on >= $2::date - 2 AND valid_on >= $2::date ORDER BY station, valid_on`,
-        [CHANCE_METHOD, to, now],
+                round(coalesce((SELECT h.max_c FROM forecast_records h WHERE h.method = $4 AND h.issued_on = f.issued_on AND h.station = f.station AND h.valid_on = f.valid_on), max_c)::numeric, 1)::float AS "maxC", CASE WHEN valid_on + time '03:00' > $3::timestamptz AT TIME ZONE 'UTC' THEN round(rain_chance::numeric, 3)::float END AS "rainChance", round(storm_chance::numeric, 3)::float AS "stormChance"
+         FROM forecast_records f WHERE method = $1 AND issued_on = (SELECT max(issued_on) FROM forecast_records WHERE method = $1) AND issued_on >= $2::date - 2 AND valid_on >= $2::date ORDER BY station, valid_on`,
+        [CHANCE_METHOD, to, now, HEAT_METHOD],
       ),
     );
   return {

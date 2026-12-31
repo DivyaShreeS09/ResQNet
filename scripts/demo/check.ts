@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
+import { OPEN_SOURCES } from '../../src/backend/open/cache';
 
 /** Written by the migrations: rules and names of roles, no records. */
 const RULES = [
@@ -42,9 +43,9 @@ const OPEN: Record<string, string> = {
   'public.data_sources':
     'SELECT count(*)::int n FROM data_sources WHERE contact_channel IS NOT NULL OR enabled',
   // ResQNet's own forecasts (Open-Meteo CC BY 4.0, NOAA) for NOAA weather stations, with NOAA readings beside them.
-  'public.forecast_records': `SELECT count(*)::int n FROM forecast_records WHERE station !~ '^IN[0-9]{9}$' OR method NOT IN ('open-meteo-best','resqnet-three-1','resqnet-gfs-1')`,
+  'public.forecast_records': `SELECT count(*)::int n FROM forecast_records WHERE station !~ '^IN[0-9]{9}$' OR method NOT IN ('open-meteo-best','resqnet-three-1','resqnet-gfs-1','resqnet-gfs-2')`,
   // Copies of answers from Open-Meteo, NOAA and NASA FIRMS. Their text is read below.
-  'public.kept_answers': `SELECT count(*)::int n FROM kept_answers WHERE key !~ '^(weather|river|station|fire|archive)-[0-9a-f]{32}$'`,
+  'public.kept_answers': `SELECT count(*)::int n FROM kept_answers WHERE key !~ '^(${Object.keys(OPEN_SOURCES).join('|')})-[0-9a-f]{32}$'`,
 };
 const BAD: [string, RegExp][] = [
   ['an e-mail address', /[\w.+-]+@(?!training\.invalid)[\w-]+\.[a-z]{2,}/i],

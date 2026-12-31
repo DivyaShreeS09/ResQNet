@@ -1,0 +1,374 @@
+{
+ "leadDays": 3,
+ "days": 12576,
+ "heavy": 51,
+ "heldOut": {
+  "month": {
+   "in use": {
+    "averagePrecision": 0.33,
+    "brierSkill": 0.186,
+    "at5": {
+     "tp": 27,
+     "fp": 127,
+     "tn": 12398,
+     "fn": 24
+    },
+    "at20": {
+     "tp": 16,
+     "fp": 21,
+     "tn": 12504,
+     "fn": 35
+    }
+   },
+   "with neighbours": {
+    "averagePrecision": 0.357,
+    "brierSkill": 0.21,
+    "at5": {
+     "tp": 28,
+     "fp": 118,
+     "tn": 12407,
+     "fn": 23
+    },
+    "at20": {
+     "tp": 15,
+     "fp": 18,
+     "tn": 12507,
+     "fn": 36
+    },
+    "averagePrecisionGain90": [
+     0.007751,
+     0.060366
+    ],
+    "brierGain90": [
+     3e-05,
+     0.000162
+    ]
+   },
+   "with neighbours and place": {
+    "averagePrecision": 0.373,
+    "brierSkill": 0.22,
+    "at5": {
+     "tp": 28,
+     "fp": 114,
+     "tn": 12411,
+     "fn": 23
+    },
+    "at20": {
+     "tp": 18,
+     "fp": 18,
+     "tn": 12507,
+     "fn": 33
+    },
+    "averagePrecisionGain90": [
+     0.012199,
+     0.082088
+    ],
+    "brierGain90": [
+     4e-05,
+     0.00024
+    ]
+   }
+  },
+  "month and station": {
+   "in use": {
+    "averagePrecision": 0.325,
+    "brierSkill": 0.191,
+    "at5": {
+     "tp": 28,
+     "fp": 116,
+     "tn": 12409,
+     "fn": 23
+    },
+    "at20": {
+     "tp": 16,
+     "fp": 23,
+     "tn": 12502,
+     "fn": 35
+    }
+   },
+   "with neighbours": {
+    "averagePrecision": 0.349,
+    "brierSkill": 0.205,
+    "at5": {
+     "tp": 26,
+     "fp": 110,
+     "tn": 12415,
+     "fn": 25
+    },
+    "at20": {
+     "tp": 16,
+     "fp": 18,
+     "tn": 12507,
+     "fn": 35
+    },
+    "averagePrecisionGain90": [
+     0.003195,
+     0.0569
+    ],
+    "brierGain90": [
+     9e-06,
+     0.000104
+    ]
+   },
+   "with neighbours and place": {
+    "averagePrecision": 0.372,
+    "brierSkill": 0.222,
+    "at5": {
+     "tp": 27,
+     "fp": 105,
+     "tn": 12420,
+     "fn": 24
+    },
+    "at20": {
+     "tp": 18,
+     "fp": 16,
+     "tn": 12509,
+     "fn": 33
+    },
+    "averagePrecisionGain90": [
+     0.01343,
+     0.085216
+    ],
+    "brierGain90": [
+     2.8e-05,
+     0.000219
+    ]
+   }
+  }
+ },
+ "split": {
+  "in use": {
+   "events": 27,
+   "days": 5352,
+   "likely": {
+    "line": 0.2,
+    "tp": 8,
+    "fp": 12,
+    "tn": 5313,
+    "fn": 19
+   },
+   "possible": {
+    "line": 0.05,
+    "tp": 15,
+    "fp": 67,
+    "tn": 5258,
+    "fn": 12
+   },
+   "watch": {
+    "line": 0.0019,
+    "tp": 26,
+    "fp": 1267,
+    "tn": 4058,
+    "fn": 1
+   },
+   "brierSkill": 0.221,
+   "brierSkill90": [
+    0.022,
+    0.344
+   ],
+   "otherPlaces": {
+    "watch": {
+     "tp": 26,
+     "fp": 1298,
+     "tn": 4027,
+     "fn": 1
+    },
+    "brierSkill": 0.221,
+    "brierSkill90": [
+     0.02,
+     0.343
+    ]
+   },
+   "calibration": [
+    [
+     0.002,
+     0.001,
+     5094
+    ],
+    [
+     0.03,
+     0.028,
+     176
+    ],
+    [
+     0.085,
+     0.102,
+     59
+    ],
+    [
+     0.406,
+     0.391,
+     23
+    ]
+   ],
+   "coef": [
+    0.84585,
+    0.13287,
+    -0.89241,
+    0.44846,
+    -0.84345,
+    0.57687
+   ],
+   "intercept": -8.76039
+  },
+  "with neighbours": {
+   "events": 27,
+   "days": 5352,
+   "likely": {
+    "line": 0.2,
+    "tp": 8,
+    "fp": 8,
+    "tn": 5317,
+    "fn": 19
+   },
+   "possible": {
+    "line": 0.05,
+    "tp": 15,
+    "fp": 62,
+    "tn": 5263,
+    "fn": 12
+   },
+   "watch": {
+    "line": 0.0017,
+    "tp": 26,
+    "fp": 1234,
+    "tn": 4091,
+    "fn": 1
+   },
+   "brierSkill": 0.237,
+   "brierSkill90": [
+    0.033,
+    0.365
+   ],
+   "otherPlaces": {
+    "watch": {
+     "tp": 26,
+     "fp": 1240,
+     "tn": 4085,
+     "fn": 1
+    },
+    "brierSkill": 0.239,
+    "brierSkill90": [
+     0.033,
+     0.37
+    ]
+   },
+   "calibration": [
+    [
+     0.002,
+     0.001,
+     5119
+    ],
+    [
+     0.031,
+     0.051,
+     156
+    ],
+    [
+     0.083,
+     0.107,
+     56
+    ],
+    [
+     0.434,
+     0.429,
+     21
+    ]
+   ],
+   "coef": [
+    0.07964,
+    0.18521,
+    -0.38812,
+    0.40268,
+    -0.56767,
+    0.26607,
+    0.6656,
+    0.27943,
+    0.14846,
+    0.09839
+   ],
+   "intercept": -8.63961
+  },
+  "with neighbours and place": {
+   "events": 27,
+   "days": 5352,
+   "likely": {
+    "line": 0.2,
+    "tp": 8,
+    "fp": 12,
+    "tn": 5313,
+    "fn": 19
+   },
+   "possible": {
+    "line": 0.05,
+    "tp": 14,
+    "fp": 63,
+    "tn": 5262,
+    "fn": 13
+   },
+   "watch": {
+    "line": 0.0013,
+    "tp": 26,
+    "fp": 1443,
+    "tn": 3882,
+    "fn": 1
+   },
+   "brierSkill": 0.246,
+   "brierSkill90": [
+    0.034,
+    0.379
+   ],
+   "otherPlaces": {
+    "watch": {
+     "tp": 26,
+     "fp": 1466,
+     "tn": 3859,
+     "fn": 1
+    },
+    "brierSkill": 0.254,
+    "brierSkill90": [
+     0.037,
+     0.39
+    ]
+   },
+   "calibration": [
+    [
+     0.002,
+     0.001,
+     5127
+    ],
+    [
+     0.03,
+     0.061,
+     148
+    ],
+    [
+     0.081,
+     0.091,
+     55
+    ],
+    [
+     0.429,
+     0.409,
+     22
+    ]
+   ],
+   "coef": [
+    0.05128,
+    0.177,
+    -0.4671,
+    0.29461,
+    -0.56956,
+    0.22065,
+    0.66766,
+    0.26606,
+    0.19622,
+    0.11242,
+    -0.04225,
+    0.24332,
+    -0.05314
+   ],
+   "intercept": -27.2093
+  }
+ }
+}

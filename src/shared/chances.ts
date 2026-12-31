@@ -104,6 +104,12 @@ export function heatC(
   const v = usual(day) + c[0] + dot(c.slice(1), x);
   return Number.isFinite(v) ? Math.round(v * 10) / 10 : null;
 }
+/** The highest temperature again, less what the station's own forecasts were wrong by of late. Tested by scripts/science/forecast/12_recent_error.mjs. */
+export const HEAT_METHOD = 'resqnet-gfs-2';
+export const RECENT = { days: 30, delay: 3, least: 5, prior: 10 };
+/** What to take off, from the known errors (forecast less measured) of one station and lead time. Few errors count for less. */
+export const recentError = (errors: number[]) =>
+  errors.length < RECENT.least ? null : errors.reduce((a, b) => a + b, 0) / (errors.length + RECENT.prior);
 /** Chance of five or more satellite heat detections in the box on `day`, from the days before it only. `weather` ends six days earlier. */
 export function fireChance(
   forest: number,
