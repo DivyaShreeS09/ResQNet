@@ -44,10 +44,10 @@ async function open(page: Page) {
 }
 /** The names used here, and where the restructured menus hold each page. */
 const WS: Record<string, [workspace: string, page: string]> = {
-  'Hazard register': ['Hazard intelligence', 'What can be forecast'],
-  'Past events': ['Hazard intelligence', 'Event studies'],
-  'Hazard records': ['Hazard intelligence', 'Hazard records'],
-  'Heat and rain': ['Hazard intelligence', 'Heat and rain by year'],
+  'Hazard register': ['Hazards and weather', 'What can be forecast'],
+  'Past events': ['Hazards and weather', 'Event studies'],
+  'Hazard records': ['Hazards and weather', 'Hazard records'],
+  'Heat and rain': ['Hazards and weather', 'Heat and rain by year'],
   'Water from space': ['Maps and Earth observation', 'Water from space'],
   'Model study': ['Research and AI', 'Model study'],
   'Ask the evidence': ['Research and AI', 'Ask past records'],

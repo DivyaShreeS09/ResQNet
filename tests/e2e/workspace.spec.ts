@@ -723,3 +723,209 @@ test('without 3D the same ground is shown flat, with its limits', async ({ brows
   await noOverflow(page);
   await c.close();
 });
+
+const TILES = {
+  minZoom: 0,
+  maxZoom: 14,
+  bounds: [76.1, 7.9, 80.5, 13.7],
+  dataTime: null,
+  attribution: 'TEST street map',
+};
+/** Counts the drawing contexts a page has made, so that lost and leaked ones can be seen. */
+const contexts = (page: Page) =>
+  page.addInitScript(() => {
+    const made: WebGL2RenderingContext[] = ((window as any).made = []);
+    const own = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) {
+      const c = (own as (...x: unknown[]) => any).call(this, k, ...a);
+      if (c && /webgl/.test(k) && !made.includes(c)) made.push(c);
+      return c;
+    } as typeof own;
+  });
+const alive = (page: Page) =>
+  page.evaluate(
+    () => ((window as any).made as WebGL2RenderingContext[]).filter(c => !c.isContextLost()).length,
+  );
+
+test('the street map fills in by itself after its pictures failed for some seconds', async ({
+  browser,
+}, info) => {
+  // the service worker would fetch the pictures itself, past the answers given here
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL, serviceWorkers: 'block' }),
+    page = await c.newPage();
+  let start = 0;
+  const refused = new Set<string>(),
+    later = new Set<string>();
+  await page.route('**/api/basemap/tiles/**', r => {
+    const u = r.request().url();
+    if (u.endsWith('/info')) return r.fulfill({ json: { success: true, data: TILES } });
+    if (!/tiles\/\d/.test(u)) return r.continue();
+    start ||= Date.now();
+    if (Date.now() - start < 5000) {
+      refused.add(u);
+      return r.fulfill({ status: 503, body: '' });
+    }
+    if (refused.has(u)) later.add(u);
+    return r.fulfill({ status: 200, contentType: 'application/x-protobuf', body: '' });
+  });
+  await chosen(page, 9.9252, 78.1198, 'Madurai');
+  await page.goto('/app/respond/report');
+  await expect(page.locator('[data-streets=on]').first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => refused.size, { timeout: 15_000 }).toBeGreaterThan(0);
+  // more may be refused while waiting, so both sides are read each time
+  await expect
+    .poll(() => later.size > 0 && [...refused].every(u => later.has(u)), { timeout: 30_000 })
+    .toBe(true);
+  await c.close();
+});
+
+test('the street map is drawn again after the browser took its graphics away', async ({ page }) => {
+  await contexts(page);
+  await page.route('**/api/basemap/tiles/**', r =>
+    r.request().url().endsWith('/info')
+      ? r.fulfill({ json: { success: true, data: TILES } })
+      : r.fulfill({ status: 200, contentType: 'application/x-protobuf', body: '' }),
+  );
+  await page.goto('/app/respond/report');
+  await expect(page.locator('[data-streets=on]').first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => alive(page)).toBeGreaterThan(0);
+  await page.evaluate(() =>
+    ((window as any).made as WebGL2RenderingContext[]).forEach(c =>
+      c.getExtension('WEBGL_lose_context')?.loseContext(),
+    ),
+  );
+  expect(await alive(page)).toBe(0);
+  await expect.poll(() => alive(page), { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect(page.locator('.maplibregl-canvas').first()).toBeVisible();
+});
+
+test('leaving the 3D page gives its graphics back', async ({ page }) => {
+  await contexts(page);
+  await page.goto('/app');
+  const to = (u: string) =>
+    page.evaluate(x => {
+      history.pushState({}, '', x);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, u);
+  for (let i = 0; i < 3; i++) {
+    await to('/app/maps/twin');
+    await expect(page.locator('[data-testid=twin][data-ready=true]')).toBeVisible({ timeout: 30_000 });
+    await to('/app/you/settings');
+    await expect(page.getByTestId('twin')).toHaveCount(0);
+  }
+  await expect.poll(() => alive(page)).toBe(0);
+});
+
+test('a satellite comparison with little in common says that it cannot tell, and folds the figures away', async ({
+  browser,
+}, info) => {
+  // the page's service worker would fetch past the stubs
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL, serviceWorkers: 'block' }),
+    page = await c.newPage();
+  const scene = (id: string, day: string) => ({
+      id,
+      at: `${day}T05:10:00Z`,
+      cloudPct: 40,
+      satellite: 'Sentinel-2',
+      tile: '43PHM',
+    }),
+    [old, late] = [scene('TEST-A', '2026-11-15'), scene('TEST-B', '2026-11-25')],
+    image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    bounds = [
+      [9.8, 78.0],
+      [10.0, 78.2],
+    ],
+    reply = (data: unknown) => ({
+      success: true,
+      fetchedAt: new Date().toISOString(),
+      stale: false,
+      source: { key: 'sentinel', name: 'TEST', attribution: 'TEST', licence: 'TEST', limits: '', url: '' },
+      data,
+    });
+  // the test server never asks outside sources; the answers below are made up here
+  await page.route('**/api/config/public', async r => {
+    const x = await r.fetch(),
+      j = await x.json();
+    j.features.openData = true;
+    await r.fulfill({ response: x, json: j });
+  });
+  let common = 24;
+  await page.route('**/api/open/satellite/**', r => {
+    const u = new URL(r.request().url());
+    if (u.pathname.endsWith('/scenes')) return r.fulfill({ json: reply([late, old]) });
+    if (u.pathname.endsWith('/view'))
+      return r.fulfill({
+        json: reply({
+          scene: u.searchParams.get('scene') === old.id ? old : late,
+          view: 'truecolour',
+          image,
+          bounds,
+          metres: 40,
+          clearPct: 60,
+          stats: { mean: null, waterKm2: null, areaKm2: 400 },
+        }),
+      });
+    if (u.pathname.endsWith('/change'))
+      return r.fulfill({
+        json: reply({
+          before: old,
+          after: late,
+          image,
+          bounds,
+          metres: 40,
+          comparedPct: common,
+          comparedKm2: 4 * common,
+          newWaterKm2: 1.5,
+          lostWaterKm2: 0.5,
+          sameWaterKm2: 3,
+        }),
+      });
+    return r.fulfill({ status: 404, body: '' });
+  });
+  await page.goto('/app/maps/satellite');
+  const box = page.getByTestId('detail-satellite'),
+    result = page.getByTestId('change'),
+    compare = async () => {
+      await box.getByTestId('scene-before').selectOption(old.id);
+      await box.getByRole('button', { name: 'Compare and find new water' }).click();
+      await expect(result).toContainText(`Compared: ${4 * common} km², ${common}% of this square`);
+    };
+  await compare();
+  await expect(result.getByRole('note')).toContainText('Too cloudy to say how the water changed. Only 24%');
+  await expect(result.getByText(/1\.5/).first()).toBeHidden();
+  await result.getByText('Figures for that part only').click();
+  await expect(result.getByText(/1\.5/).first()).toBeVisible();
+  common = 80;
+  await compare();
+  await expect(result.getByRole('note')).toHaveCount(0);
+  await expect(result.getByText(/1\.5/).first()).toBeVisible();
+  await c.close();
+});
+
+test('the words of the access bar do not lie over each other on a phone in Tamil', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, officer);
+  await page.goto('/app');
+  await page.getByRole('button', { name: 'தமிழ்' }).first().click();
+  const bar = page.getByRole('complementary', { name: 'அணுகல் முறை' });
+  await expect(bar.getByRole('button')).toBeVisible();
+  const over = await bar.evaluate(b => {
+    const r = [...b.children].map(c => {
+      const g = document.createRange();
+      g.selectNodeContents(c);
+      return g.getBoundingClientRect();
+    });
+    return r.some((p, i) =>
+      r.some(
+        (q, k) =>
+          k > i &&
+          p.left < q.right - 1 &&
+          q.left < p.right - 1 &&
+          p.top < q.bottom - 1 &&
+          q.top < p.bottom - 1,
+      ),
+    );
+  });
+  expect(over).toBe(false);
+});

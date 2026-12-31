@@ -122,7 +122,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
     }
     await page.reload();
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
-    await openPage(page, 'Hazard intelligence', 'River and rain gauges');
+    await openPage(page, 'Hazards and weather', 'River and rain gauges');
     const panel = page.getByTestId('hydrology-panel');
     await expect(panel).toBeVisible();
 
@@ -219,7 +219,7 @@ test.describe('hydrology validation workspace (real acquired National Water Data
       await c.end();
     }
     await page.reload();
-    await openPage(page, 'Hazard intelligence', 'River and rain gauges');
+    await openPage(page, 'Hazards and weather', 'River and rain gauges');
     const panel = page.getByTestId('hydrology-panel');
     await expect(panel).toBeVisible();
     external.length = 0; // the public /app map still loads online OpenStreetMap tiles (known limitation); only the workspace is held to the no-network rule

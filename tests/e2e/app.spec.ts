@@ -498,7 +498,21 @@ test('a call for help brings up the 112 panel at once, even when the question ca
     ).toEqual([]);
     await page.goto('/app/report');
     await page.getByLabel('What is happening?').fill('water inside the house and grandmother cannot get out');
-    await expect(page.getByTestId('emergency')).toBeVisible();
+    await expect(help).toHaveAttribute('data-kind', 'danger');
+    // also here, since words about suicide are often not recognised as such
+    await expect(help.locator('a[href="tel:14416"]')).toBeVisible();
+    await page
+      .getByLabel('What is happening?')
+      .fill('i cannot do this any more, i have the tablets in my hand');
+    await expect(help).toHaveAttribute('data-kind', 'crisis');
+    await expect(help.locator('a').first()).toHaveAttribute('href', 'tel:14416');
+    await page.evaluate(`${axe};0`);
+    expect(
+      await page.evaluate(async () =>
+        (await (window as any).axe.run('[data-testid=emergency]')).violations.map((v: any) => v.id),
+      ),
+      mode,
+    ).toEqual([]);
     await page.goto('/app');
     const search = page.getByRole('search').getByRole('searchbox').first();
     if (await search.isVisible()) {
