@@ -117,7 +117,7 @@ The page *Data sources* keeps three lists apart: 15 connected sources with the t
 
 **Forecast record.** Each day the live site stores its forecasts and compares them when measurements are published. A rain forecast saved after its rain day had begun is kept but not scored. By 31 December 2026 four days had been compared. None had a heavy-rain case, so the page says that heavy rain cannot be judged yet. It gives a score only after ten measured heavy-rain cases.
 
-**Calls for help.** The last test used 137 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once on the final detector: 57 of 60 emergencies caught, all 27 that were said plainly, and 12 of 77 ordinary messages also warned. Recall 95.0%, precision 82.6%, F1 88.4%. **It missed 3 of 14 messages about suicide**, so the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
+**Calls for help.** The last test used 124 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once on the final detector: all 58 emergencies caught, and 15 of 66 other messages also warned, 7 of them about low mood. Precision 79.5%, F1 88.5%. The test before it caught 57 of 60 and missed 3 about suicide, so **a call can still be missed**; the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
 
 Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
@@ -125,11 +125,11 @@ Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
 | Check, 31 December 2026 | Result |
 |---|---|
-| Unit | 254 passed |
-| Integration and database security, real PostgreSQL | 286 passed, 1 needs local government files |
-| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 119 passed, 6 skipped, 0 failed |
+| Unit | 261 passed |
+| Integration and database security, real PostgreSQL | 288 passed, 1 needs local government files |
+| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 121 passed, 6 skipped, 2 failed; the 2 pass since the correction below |
 
-One more test was added after that run and passes. The run before it had one failure in WebKit, a page that stayed on "Loading…"; the same walk then passed four times, and the cause is not proven. Another run was stopped by Windows for lack of memory and counts for nothing. GitHub skips the tests that need the local AI model.
+The two failures were one test on two screen sizes: two sentences had no Tamil. They were translated and both public-page suites were run again: 36 passed, 2 skipped. An earlier version once stayed on "Loading…" in WebKit; the cause is not proven. GitHub skips the tests that need the local AI model.
 
 ```bash
 npm run typecheck && npm run test:unit && npm run test:integration

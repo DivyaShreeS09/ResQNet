@@ -140,7 +140,7 @@ F was written on 31 December 2026, after the detector was final and the rule for
 
 **Set G, 31 December 2026.** The audit found that "Is a cylone comming?" raised the warning. A rule was added for messages made only of words that ask about a hazard; the fitted scorer is unchanged. The developer wrote 152 new messages and fixed them before writing the rule. First run: 70 of 71 calls caught and 5 of 81 false alarms (precision 93.3%, F1 0.96), against 70 and 6 before the rule. **That is a gain of one message, so it shows little beyond the repaired question.** The missed call, "our boat turned over near the harbour", is recognised now, so later figures on G are no longer a fair test. On sets A to E the counts did not change. G was written by the same person as the rule and is easier than F.
 
-**Set H, 31 December 2026: partly passed.** 130 new messages were written after the detector was final, fixed by their SHA-256 and run once. The rules were extended after this result, so H says nothing about the present detector; set I below does.
+**Set H, 31 December 2026: partly passed.** 130 new messages were written after the detector was final, fixed by their SHA-256 and run once. The rules were extended after this result, so H says nothing about the present detector.
 
 | Set H | Calls caught | False alarms |
 |---|---|---|
@@ -154,7 +154,7 @@ F was written on 31 December 2026, after the detector was final and the rule for
 
 Precision 86.6%, F1 0.91. **It missed "i cannot do this any more, i have the tablets in my hand", a hint of suicide,** and a message in mixed Tamil about a person in a wheelchair with water at hip height. False alarms are "will the cyclone reach Nagapattinam or go to Andhra", "Is the Adyar river rising?", figures of speech and dangers that were over. The developer wrote the set and its labels and knows the rules, so an independent set could turn out worse. First result: [emergency-holdout-H-first.json](evaluation/emergency-holdout-H-first.json).
 
-**Set I, 31 December 2026: the present detector, partly passed.** After set H, word rules were added for people who speak of ending their life, for water measured on the body, and for water reaching someone who cannot walk. The fitted scorer is unchanged. Then 137 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+**Set I, 31 December 2026: partly passed.** The rules were extended after this result; set J below tests the present detector. After set H, word rules were added for people who speak of ending their life, for water measured on the body, and for water reaching someone who cannot walk. The fitted scorer is unchanged. Then 137 new messages were written, fixed by their SHA-256 and run once.
 
 | Set I | Calls caught | False alarms |
 |---|---|---|
@@ -170,6 +170,21 @@ Precision 86.6%, F1 0.91. **It missed "i cannot do this any more, i have the tab
 Precision 82.6%, F1 0.88. All three misses are about suicide: "i wrote a letter for my parents, by morning i will be gone", "nobody would notice if i jumped off this bridge right now", and a mixed message about a friend who wrote "bye forever". Among the false alarms are "the tap in the kitchen is leaking" and "i am drowning in homework".
 
 **The new rules did not carry over to new wordings.** They choose the help panel made for a person in crisis, and they chose it for none of the 14 messages about suicide; the 11 caught ones got the general panel. So the panel must not depend on them: the general panel now always shows the mental health line 14416 too, and so does the emergency button on every page. First result: [emergency-holdout-I-first.json](evaluation/emergency-holdout-I-first.json).
+
+**Set J, 31 December 2026: the present detector.** After set I, word rules were added for goodbyes, being a burden, jumping, cutting and swallowed tablets, and everyday figures of speech are taken out first. The fitted scorer is unchanged. Then 124 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+
+| Set J | Calls caught | False alarms |
+|---|---|---|
+| All | 58 of 58 | 15 of 66 (23%) |
+| English | 24 of 24 | 7 of 33 |
+| Tamil | 15 of 15 | 4 of 14 |
+| Tamil in Latin letters | 12 of 12 | 3 of 11 |
+| Mixed | 7 of 7 | 1 of 8 |
+| About suicide or self-harm | 22 of 22 | |
+| Low mood, no sign of danger | | 7 of 11 |
+| Other questions, past events, figures of speech, drills | | 8 of 55 |
+
+Precision 79.5%, F1 0.89. Nothing was missed, but 58 messages by the author of the rules cannot show that nothing will be. **The panel made for a person in crisis opened for only 5 of the 22 messages about suicide;** the other 17 got the general panel, which also names the mental health line 14416. Nearly half of the false alarms are messages of low mood. A milder message that raises no alarm now brings one quiet line with 14416: it appeared for 3 of the 4 such messages in this set. "I am drowning in homework" from set I still raises the alarm. First result: [emergency-holdout-J-first.json](evaluation/emergency-holdout-J-first.json).
 
 The targets set for E were every plain call and 98% of all calls. It reached 97.8% and 97.9%, so both were missed narrowly.
 

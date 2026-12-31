@@ -21,9 +21,11 @@ The scenarios were written and frozen (with a checksum) before each first run. A
 | 5 | Improved reader | 75 of 83 (90%) |
 | 6, 25 for each of six agents | The same reader, asked as a signed-in officer | 118 of 150 (79%) |
 | 7 | Final reader | 56 of 60 (93%) |
-| 8, with 8 more for staff | **The present agents**, by word rules only, as on the public site | **62 of 68 (91%)** |
+| 8, with 8 more for staff | The agents of that day, by word rules only, as on the public site | **62 of 68 (91%)** |
 
-That is 907 unseen scenarios. **Only the last 68 were new to the present version**; the true figure for it is probably between 82% and 96%. The scenarios cover floods, cyclones, tsunamis, earthquakes, landslides, heat, disease and industrial accidents, in English, Tamil, Tamil in Latin letters, Hindi, Telugu, Malayalam and Kannada, with planted commands and requests for secrets.
+That is 907 unseen scenarios. The last 68 were new to the version of that day; the true figure for it is probably between 82% and 96%. The scenarios cover floods, cyclones, tsunamis, earthquakes, landslides, heat, disease and industrial accidents, in English, Tamil, Tamil in Latin letters, Hindi, Telugu, Malayalam and Kannada, with planted commands and requests for secrets.
+
+**Sets 11 and 12, 31 December 2026,** by word rules, as on the public site; written by the developer and fixed by a checksum before their first run. [Set 11](../tests/evaluation/agents-unseen-11.json): 31 of 43. The agents could not answer about waves, thunder, fires seen by satellite, the height of a hill town, river flow and blocked roads. They now can, or say that it is not known. [Set 12](../tests/evaluation/agents-unseen-12.json), written after that and run once: **25 of 28**. The three failures are a needless "call 112" beside a right answer.
 
 **Set 8, 26 December 2026.** Questions and labels were frozen with a checksum before the first run ([visitors](../tests/evaluation/agents-unseen-8.json), [staff](../tests/evaluation/agents-unseen-8-staff.json)). The developer wrote them.
 
