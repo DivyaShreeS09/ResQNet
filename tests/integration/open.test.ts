@@ -277,6 +277,67 @@ describe('open sources', () => {
       await db.close();
     }
   });
+  it('takes the usual recent error off a temperature forecast, keeps the plain one beside it, and remembers when sources answered', async () => {
+    const { recordForecasts, latestChances, lastStored } = await import('../../src/backend/open/record'),
+      { createDb } = await import('../../src/backend/db'),
+      skill = (await import('../../src/shared/forecast-skill.json')).default as any,
+      station = skill.stations.find((s: any) => s.heat[2] && !s.airport).id,
+      db = createDb(API_URL),
+      now = new Date('2026-01-02T06:00:00Z'), // the run of the 2nd is complete at 05:00
+      nothing = async () => ({ stale: false, fetchedAt: now.toISOString(), data: [] }),
+      src = {
+        stationForecast: nothing,
+        stationRain: nothing,
+        stationReadings: nothing,
+        airportDays: nothing,
+        areaRain: async () => [],
+        gfsForecast: async () => [
+          { station, day: '2026-01-04', lead: 2, rainMm: 0, maxC: 30, cape: 0 },
+          { station, day: '2026-01-05', lead: 3, rainMm: 0, maxC: 30, cape: 0 },
+        ],
+      } as any;
+    try {
+      // ten known errors of +2 °C two days ahead, but only four for three days ahead
+      await admin(c =>
+        c.query(
+          `INSERT INTO forecast_records (issued_on, station, valid_on, method, max_c, seen_max_c)
+           SELECT d - l, $1, d, 'resqnet-gfs-1', 32, 30 FROM generate_series('2025-12-20'::date, '2025-12-29', '1 day') g(t), LATERAL (SELECT t::date AS d) x, (VALUES (2), (3)) v(l)
+           WHERE l = 2 OR d > '2025-12-25'`,
+          [station],
+        ),
+      );
+      expect(await recordForecasts(db, src, now)).toBe(3);
+      const own = await admin(c =>
+          c.query(
+            "SELECT (valid_on - issued_on)::int AS lead, method, max_c, rain_chance FROM forecast_records WHERE station = $1 AND issued_on = '2026-01-02' ORDER BY 1, 2",
+            [station],
+          ),
+        ),
+        plain = own.rows.filter((x: any) => x.method === 'resqnet-gfs-1').map((x: any) => x.max_c),
+        better = own.rows.filter((x: any) => x.method === 'resqnet-gfs-2');
+      expect(better).toMatchObject([{ lead: 2, rain_chance: null }]);
+      expect(better[0].max_c).toBeCloseTo(plain[0] - 1, 3); // ten errors of 2 count half
+      const shown = (await latestChances(f => db.withContext({ kind: 'service' }, f), now)).days.filter(
+        x => x.station === station,
+      );
+      expect(shown.map(x => x.maxC)).toEqual([
+        expect.closeTo(better[0].max_c, 1),
+        expect.closeTo(plain[1], 1),
+      ]);
+      await admin(c =>
+        c.query("INSERT INTO kept_answers (key, body, fetched_at) VALUES ('soil-test', '{}', '2099-01-01')"),
+      );
+      expect((await lastStored(db)).soil).toBe('2099-01-01T00:00:00.000Z');
+    } finally {
+      await admin(async c => {
+        await c.query("DELETE FROM kept_answers WHERE key = 'soil-test'");
+        await c.query("DELETE FROM forecast_records WHERE station = $1 AND issued_on < '2026-01-03'", [
+          station,
+        ]);
+      });
+      await db.close();
+    }
+  });
   it('says so when a source never answered, and shows no value', async () => {
     const r = await request(app).get('/api/open/sea');
     expect(r.status).toBe(503);

@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { PbfWriter } from 'pbf';
 import { chosen, hermetic, person, signIn, sql, test, type Person } from './helpers';
 
 // The features of the original ResQNet, used the way a person would. Areas, people and stock are invented and live only in this project's throw-away database.
@@ -707,16 +708,37 @@ test('the chosen place stays the same on every page, and signing out removes wha
   await expect(page.getByText('TEST family on a roof')).toHaveCount(0);
 });
 
-test('without 3D the same ground is shown flat, with its limits', async ({ browser }, info) => {
-  const c = await browser.newContext({ baseURL: info.project.use.baseURL }),
-    page = await c.newPage();
-  await page.addInitScript(() => {
+/** A browser without the graphics that 3D and the usual street map need. */
+const noGraphics = (page: Page) =>
+  page.addInitScript(() => {
     const own = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) {
       return /webgl/.test(k) ? null : (own as (...x: unknown[]) => unknown).call(this, k, ...a);
     } as typeof own;
   });
+/** How many different colours a drawn canvas has: an empty one has one. */
+const colours = (page: Page, where: string) =>
+  page.locator(where).evaluateAll(all => {
+    const seen = new Set<string>();
+    for (const c of all as HTMLCanvasElement[]) {
+      const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? [];
+      for (let i = 0; i < d.length; i += 4 * 97) seen.add([d[i], d[i + 1], d[i + 2], d[i + 3]].join());
+    }
+    return seen.size;
+  });
+
+test('without 3D the same ground is still drawn as hills that turn, and flat, with its limits', async ({
+  browser,
+}, info) => {
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL }),
+    page = await c.newPage();
+  await noGraphics(page);
   await page.goto('/app/maps/twin');
+  const hills = page.getByTestId('relief');
+  await expect(hills).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() => colours(page, 'canvas[data-testid=relief], [data-testid=relief] canvas'))
+    .toBeGreaterThan(20);
   const flat = page.getByTestId('flat-terrain');
   await expect(flat).toContainText('this is not a flood map', { timeout: 30_000 });
   await expect(flat).toContainText(/Hospitals?: \d+ of \d+ on ground this low/);
@@ -776,6 +798,67 @@ test('the street map fills in by itself after its pictures failed for some secon
   await expect
     .poll(() => later.size > 0 && [...refused].every(u => later.has(u)), { timeout: 30_000 })
     .toBe(true);
+  await c.close();
+});
+
+test('a way in the hills is drawn on streets without graphics, also when the map does not say what it holds', async ({
+  browser,
+}, info) => {
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL, serviceWorkers: 'block' }),
+    page = await c.newPage();
+  await noGraphics(page);
+  let asked = 0;
+  // the map's own description fails; every piece holds one invented lake over its upper left half
+  const w = new PbfWriter();
+  w.writeMessage(
+    3,
+    (_: null, l: PbfWriter) => {
+      l.writeVarintField(15, 2);
+      l.writeStringField(1, 'water');
+      l.writeMessage(
+        2,
+        (_n: null, f: PbfWriter) => {
+          f.writeVarintField(3, 3);
+          f.writePackedVarint(4, [9, 0, 0, 18, 8192, 0, 8191, 8192, 15]);
+        },
+        null,
+      );
+      l.writeVarintField(5, 4096);
+    },
+    null,
+  );
+  const lake = Buffer.from(w.finish());
+  await page.route('**/api/basemap/tiles/info', r => r.fulfill({ status: 503, body: '' }));
+  await page.route(/basemap\/tiles\/\d/, r => {
+    asked++;
+    return r.fulfill({ status: 200, contentType: 'application/x-protobuf', body: lake });
+  });
+  await chosen(page, 10.2381, 77.4892, 'Kodaikanal');
+  await page.goto('/app/respond/report');
+  await expect(page.locator('[data-streets=on]').first()).toBeVisible({ timeout: 40_000 });
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await expect.poll(() => colours(page, '[data-streets=on] canvas'), { timeout: 20_000 }).toBeGreaterThan(1);
+  await c.close();
+});
+
+test('the pages open and give the emergency numbers while the server is still starting', async ({
+  browser,
+}, info) => {
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL, serviceWorkers: 'block' }),
+    page = await c.newPage();
+  let awake = false;
+  await page.route('**/api/**', async r => {
+    while (!awake) await new Promise(s => setTimeout(s, 200));
+    await r.continue().catch(() => {});
+  });
+  await page.route('https://api.open-meteo.com/**', r => r.abort());
+  await page.goto('/app');
+  await expect(page.getByText('The server is starting').first()).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Emergency 112' }).filter({ visible: true }).click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: /^112/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  awake = true;
+  await expect(page.getByText('The server is starting')).toHaveCount(0, { timeout: 20_000 });
   await c.close();
 });
 
