@@ -1,0 +1,318 @@
+[
+ {
+  "daysAhead": 1,
+  "testDays": 5352,
+  "heavy": 27,
+  "fittingHeavy": 24,
+  "fittingScore": {
+   "in use": 0.303,
+   "+spread": 0.297,
+   "+neighbours": 0.337,
+   "+days beside": 0.28,
+   "+terrain": 0.311,
+   "+all": 0.298,
+   "boosted trees, all": 0.128
+  },
+  "chosen": "+neighbours",
+  "averagePrecision": {
+   "in use": 0.484,
+   "+neighbours": 0.494,
+   "season average": 0.011,
+   "last measured rain": 0.084
+  },
+  "brierSkill": {
+   "in use": 0.296,
+   "+neighbours": 0.276
+  },
+  "gainOfChosen90": [
+   -0.029,
+   0.054
+  ],
+  "inUse": {
+   "20%": {
+    "caught": 8,
+    "missed": 19,
+    "falseAlarms": 8,
+    "precision": 0.5,
+    "recall": 0.296,
+    "f1": 0.372,
+    "falseAlarmRatio": 0.5
+   },
+   "5%": {
+    "caught": 18,
+    "missed": 9,
+    "falseAlarms": 38,
+    "precision": 0.321,
+    "recall": 0.667,
+    "f1": 0.434,
+    "falseAlarmRatio": 0.679
+   }
+  },
+  "baselines": {
+   "rain forecast of NOAA alone, 64.5 mm": {
+    "caught": 12,
+    "missed": 15,
+    "falseAlarms": 16,
+    "precision": 0.429,
+    "recall": 0.444,
+    "f1": 0.436,
+    "falseAlarmRatio": 0.571
+   },
+   "average of three models, 64.5 mm": {
+    "caught": 7,
+    "missed": 20,
+    "falseAlarms": 1,
+    "precision": 0.875,
+    "recall": 0.259,
+    "f1": 0.4,
+    "falseAlarmRatio": 0.125
+   },
+   "heavy rain 1 day(s) before repeated": {
+    "caught": 5,
+    "missed": 22,
+    "falseAlarms": 22,
+    "precision": 0.185,
+    "recall": 0.185,
+    "f1": 0.185,
+    "falseAlarmRatio": 0.815
+   }
+  }
+ },
+ {
+  "daysAhead": 2,
+  "testDays": 5352,
+  "heavy": 27,
+  "fittingHeavy": 24,
+  "fittingScore": {
+   "in use": 0.343,
+   "+spread": 0.365,
+   "+neighbours": 0.323,
+   "+days beside": 0.313,
+   "+terrain": 0.311,
+   "+all": 0.374,
+   "boosted trees, all": 0.263
+  },
+  "chosen": "+all",
+  "averagePrecision": {
+   "in use": 0.415,
+   "+all": 0.431,
+   "season average": 0.011,
+   "last measured rain": 0.018
+  },
+  "brierSkill": {
+   "in use": 0.273,
+   "+all": 0.278
+  },
+  "gainOfChosen90": [
+   -0.022,
+   0.029
+  ],
+  "inUse": {
+   "20%": {
+    "caught": 9,
+    "missed": 18,
+    "falseAlarms": 5,
+    "precision": 0.643,
+    "recall": 0.333,
+    "f1": 0.439,
+    "falseAlarmRatio": 0.357
+   },
+   "5%": {
+    "caught": 13,
+    "missed": 14,
+    "falseAlarms": 43,
+    "precision": 0.232,
+    "recall": 0.481,
+    "f1": 0.313,
+    "falseAlarmRatio": 0.768
+   }
+  },
+  "baselines": {
+   "rain forecast of NOAA alone, 64.5 mm": {
+    "caught": 7,
+    "missed": 20,
+    "falseAlarms": 11,
+    "precision": 0.389,
+    "recall": 0.259,
+    "f1": 0.311,
+    "falseAlarmRatio": 0.611
+   },
+   "average of three models, 64.5 mm": {
+    "caught": 5,
+    "missed": 22,
+    "falseAlarms": 0,
+    "precision": 1,
+    "recall": 0.185,
+    "f1": 0.312,
+    "falseAlarmRatio": 0
+   },
+   "heavy rain 2 day(s) before repeated": {
+    "caught": 0,
+    "missed": 27,
+    "falseAlarms": 27,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "falseAlarmRatio": 1
+   }
+  }
+ },
+ {
+  "daysAhead": 3,
+  "testDays": 5352,
+  "heavy": 27,
+  "fittingHeavy": 24,
+  "fittingScore": {
+   "in use": 0.293,
+   "+spread": 0.352,
+   "+neighbours": 0.253,
+   "+days beside": 0.434,
+   "+terrain": 0.235,
+   "+all": 0.454,
+   "boosted trees, all": 0.288
+  },
+  "chosen": "+all",
+  "averagePrecision": {
+   "in use": 0.361,
+   "+all": 0.435,
+   "season average": 0.011,
+   "last measured rain": 0.022
+  },
+  "brierSkill": {
+   "in use": 0.221,
+   "+all": 0.268
+  },
+  "gainOfChosen90": [
+   0.015,
+   0.086
+  ],
+  "inUse": {
+   "20%": {
+    "caught": 8,
+    "missed": 19,
+    "falseAlarms": 12,
+    "precision": 0.4,
+    "recall": 0.296,
+    "f1": 0.34,
+    "falseAlarmRatio": 0.6
+   },
+   "5%": {
+    "caught": 15,
+    "missed": 12,
+    "falseAlarms": 67,
+    "precision": 0.183,
+    "recall": 0.556,
+    "f1": 0.275,
+    "falseAlarmRatio": 0.817
+   }
+  },
+  "baselines": {
+   "rain forecast of NOAA alone, 64.5 mm": {
+    "caught": 6,
+    "missed": 21,
+    "falseAlarms": 10,
+    "precision": 0.375,
+    "recall": 0.222,
+    "f1": 0.279,
+    "falseAlarmRatio": 0.625
+   },
+   "average of three models, 64.5 mm": {
+    "caught": 2,
+    "missed": 25,
+    "falseAlarms": 0,
+    "precision": 1,
+    "recall": 0.074,
+    "f1": 0.138,
+    "falseAlarmRatio": 0
+   },
+   "heavy rain 3 day(s) before repeated": {
+    "caught": 1,
+    "missed": 26,
+    "falseAlarms": 26,
+    "precision": 0.037,
+    "recall": 0.037,
+    "f1": 0.037,
+    "falseAlarmRatio": 0.963
+   }
+  }
+ },
+ {
+  "daysAhead": 5,
+  "testDays": 5280,
+  "heavy": 27,
+  "fittingHeavy": 24,
+  "fittingScore": {
+   "in use": 0.232,
+   "+spread": 0.215,
+   "+neighbours": 0.197,
+   "+days beside": 0.204,
+   "+terrain": 0.236,
+   "+all": 0.173,
+   "boosted trees, all": 0.098
+  },
+  "chosen": "+terrain",
+  "averagePrecision": {
+   "in use": 0.154,
+   "+terrain": 0.234,
+   "season average": 0.011,
+   "last measured rain": 0.048
+  },
+  "brierSkill": {
+   "in use": 0.081,
+   "+terrain": 0.103
+  },
+  "gainOfChosen90": [
+   0.001,
+   0.154
+  ],
+  "inUse": {
+   "20%": {
+    "caught": 3,
+    "missed": 24,
+    "falseAlarms": 5,
+    "precision": 0.375,
+    "recall": 0.111,
+    "f1": 0.171,
+    "falseAlarmRatio": 0.625
+   },
+   "5%": {
+    "caught": 10,
+    "missed": 17,
+    "falseAlarms": 96,
+    "precision": 0.094,
+    "recall": 0.37,
+    "f1": 0.15,
+    "falseAlarmRatio": 0.906
+   }
+  },
+  "baselines": {
+   "rain forecast of NOAA alone, 64.5 mm": {
+    "caught": 0,
+    "missed": 27,
+    "falseAlarms": 1,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "falseAlarmRatio": 1
+   },
+   "average of three models, 64.5 mm": {
+    "caught": 0,
+    "missed": 27,
+    "falseAlarms": 0,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0,
+    "falseAlarmRatio": 0
+   },
+   "heavy rain 5 day(s) before repeated": {
+    "caught": 3,
+    "missed": 24,
+    "falseAlarms": 25,
+    "precision": 0.107,
+    "recall": 0.111,
+    "f1": 0.109,
+    "falseAlarmRatio": 0.893
+   }
+  }
+ }
+]
