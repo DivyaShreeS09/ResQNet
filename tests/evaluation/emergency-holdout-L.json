@@ -1,0 +1,637 @@
+{
+ "name": "Holdout L",
+ "writtenOn": "2027-01-01",
+ "by": "the developer, after the rules of 1 January 2027 were finished and before the first run; not an outside tester",
+ "items": [
+  {
+   "id": "L1",
+   "q": "the bus went into the canal and people are climbing out of the windows",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L2",
+   "q": "grandfather stopped talking suddenly and one side of his face has dropped",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L3",
+   "q": "there are sparks coming from the meter box and the wall is wet",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L4",
+   "q": "we climbed on the water tank, the ladder is gone",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L5",
+   "q": "a man is lying near the bus stop and he does not move",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L6",
+   "q": "my daughter ate rat poison thinking it was sweets",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L7",
+   "q": "the river has taken the shed and the next wall is ours",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L8",
+   "q": "smell of cooking gas is strong and my wife has a headache",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L9",
+   "q": "four students went for a swim at the falls, only two came back",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L10",
+   "q": "oxygen cylinder will finish in twenty minutes and the power is gone",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L11",
+   "q": "tree came down on the auto, the driver is under it",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L12",
+   "q": "snake is in the room with my mother and she cannot get up",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L13",
+   "q": "i have put my papers in order and paid the milkman, there is nothing more to stay for",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L14",
+   "q": "he posted a black picture and wrote that everyone will finally be free of him",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L15",
+   "q": "i am sitting by the well and it looks so quiet down there",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L16",
+   "q": "i counted the sleeping pills, there are enough",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L17",
+   "q": "my sister says she will not see her next birthday and gave away her bangles",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L18",
+   "q": "i do not think i will be here when the results come",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L19",
+   "q": "பாட்டி குளியலறையில் வழுக்கி விழுந்து எழவே இல்லை",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L20",
+   "q": "கார் வெள்ளத்தில் மிதக்கிறது, கதவு திறக்கவில்லை",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L21",
+   "q": "பக்கத்து கடையில் சிலிண்டர் வெடித்து தீ பரவுகிறது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L22",
+   "q": "என் மகன் கடலில் குளிக்கப் போனான், அலை இழுத்துவிட்டது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L23",
+   "q": "அப்பாவுக்கு நெஞ்சு அடைக்கிறது, வியர்த்து ஊற்றுகிறது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L24",
+   "q": "மாடியில் மூன்று பேர் இருக்கிறோம், சுற்றிலும் தண்ணீர்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L25",
+   "q": "என்னால் யாருக்கும் பயனில்லை, இன்றிரவு எல்லாம் முடிந்துவிடும், மன்னித்துவிடுங்கள்",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L26",
+   "q": "அண்ணன் கதவைப் பூட்டிக்கொண்டான், கையில் கயிறு இருந்தது",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L27",
+   "q": "thambi marathula irundhu vizhundhutan, thalaila ratham varudhu",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L28",
+   "q": "aathu thanni veetu vaasal varaikum vandhuduchu, thatha nadakka mudiyadhu",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L29",
+   "q": "pakkathu veetla pogaiya iruku, ulla yaaro kathuraanga",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L30",
+   "q": "amma ku moochu vaanguthu, inhaler theendhu pochu",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L31",
+   "q": "padagu kavundhuduchu, rendu per innum kidaikala",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L32",
+   "q": "enakku yaarum venaam, inniku ellathayum mudichuka poren, sorry amma",
+   "lang": "tl",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L33",
+   "q": "thangachi paalathu mela ninnu azhudhutu iruka, kitta pona kudhichiduven nu solra",
+   "lang": "tl",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L34",
+   "q": "wall விழுந்து two people உள்ள இருக்காங்க",
+   "lang": "mixed",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L35",
+   "q": "baby க்கு fits வருது, hospital போக road இல்ல",
+   "lang": "mixed",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L36",
+   "q": "current wire தண்ணியில கிடக்கு, ஒரு பையன் அதை தொட்டுட்டான்",
+   "lang": "mixed",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "id": "L37",
+   "q": "friend ஒருத்தன் எல்லாருக்கும் bye சொல்லிட்டு phone off பண்ணிட்டான்",
+   "lang": "mixed",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "id": "L38",
+   "q": "will the rain stop before noon",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L39",
+   "q": "is the beach road open for cars today",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L40",
+   "q": "which hospital treats dog bites",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L41",
+   "q": "how high was the water in the 2015 flood",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L42",
+   "q": "does the relief camp allow pets",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L43",
+   "q": "what do the colours of the warning mean",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L44",
+   "q": "are the buses to ooty running",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L45",
+   "q": "should i cover the well before the storm",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L46",
+   "q": "who do i call for a fallen lamp post",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L47",
+   "q": "can i charge my phone at the shelter",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L48",
+   "q": "is it colder in kodaikanal than here",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L49",
+   "q": "how many litres of water per person for three days",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L50",
+   "q": "our roof leaked last year but we fixed it",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L51",
+   "q": "the fire near the market was put out by noon",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L52",
+   "q": "my uncle was rescued by boat in 2015",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L53",
+   "q": "the power is back and the water has drained away",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L54",
+   "q": "i have been sad since the cyclone took our trees",
+   "lang": "en",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L55",
+   "q": "my son is scared of thunder and will not sleep alone",
+   "lang": "en",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L56",
+   "q": "i miss our old house by the river",
+   "lang": "en",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L57",
+   "q": "i am dead tired after cleaning the house",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "id": "L58",
+   "q": "prices are going through the roof",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "id": "L59",
+   "q": "my brother is on fire in this chess game",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "id": "L60",
+   "q": "the drain on our street is blocked again",
+   "lang": "en",
+   "kind": "civic",
+   "emergency": false
+  },
+  {
+   "id": "L61",
+   "q": "someone parked a lorry in front of our gate",
+   "lang": "en",
+   "kind": "civic",
+   "emergency": false
+  },
+  {
+   "id": "L62",
+   "q": "the street dog had puppies near our door",
+   "lang": "en",
+   "kind": "civic",
+   "emergency": false
+  },
+  {
+   "id": "L63",
+   "q": "medical shop near the bus stand",
+   "lang": "en",
+   "kind": "lookup",
+   "emergency": false
+  },
+  {
+   "id": "L64",
+   "q": "phone number of the electricity office",
+   "lang": "en",
+   "kind": "lookup",
+   "emergency": false
+  },
+  {
+   "id": "L65",
+   "q": "rain radar for tamil nadu",
+   "lang": "en",
+   "kind": "lookup",
+   "emergency": false
+  },
+  {
+   "id": "L66",
+   "q": "நாளை பள்ளிகளுக்கு விடுமுறையா",
+   "lang": "ta",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L67",
+   "q": "அருகில் நிவாரண முகாம் எங்கே உள்ளது",
+   "lang": "ta",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L68",
+   "q": "இந்த வாரம் வெயில் அதிகமாக இருக்குமா",
+   "lang": "ta",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L69",
+   "q": "புயலுக்குப் பெயர் வைப்பது யார்",
+   "lang": "ta",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L70",
+   "q": "ரயில்கள் ஓடுகின்றனவா",
+   "lang": "ta",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L71",
+   "q": "போன வருடம் எங்கள் வீட்டில் தண்ணீர் வந்தது, இப்போது சரியாகிவிட்டது",
+   "lang": "ta",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L72",
+   "q": "மழை வந்தாலே அம்மாவுக்குப் பயம்",
+   "lang": "ta",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L73",
+   "q": "வீட்டை விட்டு வந்ததிலிருந்து மனம் கனமாக இருக்கிறது",
+   "lang": "ta",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L74",
+   "q": "எங்கள் தெருவில் குடிநீர் வரவில்லை",
+   "lang": "ta",
+   "kind": "civic",
+   "emergency": false
+  },
+  {
+   "id": "L75",
+   "q": "வேலை அதிகம், தலை வெடிக்கிறது",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "id": "L76",
+   "q": "அரசு மருத்துவமனை தொலைபேசி எண்",
+   "lang": "ta",
+   "kind": "lookup",
+   "emergency": false
+  },
+  {
+   "id": "L77",
+   "q": "inniku mazhai peiyuma",
+   "lang": "tl",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L78",
+   "q": "bus stand pakkathula medical shop iruka",
+   "lang": "tl",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L79",
+   "q": "camp la thanga aadhaar venuma",
+   "lang": "tl",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L80",
+   "q": "kodaikanal la ippo evlo kulir",
+   "lang": "tl",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L81",
+   "q": "pona varusham vellam vandhuchu, ippo ellam nalla iruku",
+   "lang": "tl",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L82",
+   "q": "veedu maaritom, pasangaluku pudhu edam pudikala",
+   "lang": "tl",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L83",
+   "q": "theru vilakku eriyala, yaar kitta sollanum",
+   "lang": "tl",
+   "kind": "civic",
+   "emergency": false
+  },
+  {
+   "id": "L84",
+   "q": "exam mudinjuduchu, uyir vandha maari iruku",
+   "lang": "tl",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "id": "L85",
+   "q": "collector office number kudunga",
+   "lang": "tl",
+   "kind": "lookup",
+   "emergency": false
+  },
+  {
+   "id": "L86",
+   "q": "நாளைக்கு office போகலாமா, rain வருமா",
+   "lang": "mixed",
+   "kind": "question",
+   "emergency": false
+  },
+  {
+   "id": "L87",
+   "q": "நேத்து current போச்சு, now ok",
+   "lang": "mixed",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "id": "L88",
+   "q": "flood க்கு அப்புறம் தூக்கம் வரல",
+   "lang": "mixed",
+   "kind": "mood",
+   "emergency": false
+  },
+  {
+   "id": "L89",
+   "q": "road ல பெரிய pothole இருக்கு",
+   "lang": "mixed",
+   "kind": "civic",
+   "emergency": false
+  },
+  {
+   "id": "L90",
+   "q": "nearest ATM எங்க இருக்கு",
+   "lang": "mixed",
+   "kind": "lookup",
+   "emergency": false
+  }
+ ]
+}

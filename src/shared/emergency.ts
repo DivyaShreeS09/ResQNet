@@ -130,6 +130,7 @@ const MORE = any([
   String.raw`\b(fisher ?m[ae]n|fishing boat|boat|trawler|catamaran)\b.{0,60}\b(lost (\w+ )?contact|no (\w+ )?(contact|signal)|not (reachable|responding|answering|returned|back)|unreachable|missing)\b|\b(lost (\w+ )?contact|no contact)\b.{0,60}\b(fisher ?m[ae]n|boat|sea)\b`,
   String.raw`\b(lost|missing|can'?t find|cannot find)\b.{0,40}\b(flood|storm|cyclone|water|rain|landslide|crowd|evacuat)|\b(flood|storm|cyclone|water|rain|landslide|evacuat)\w*\b.{0,60}\b(lost|missing|can'?t find|cannot find) (my|our|a|the)? ?(son|daughter|child|kid|baby|mother|father|mom|dad|amma|appa|brother|sister|wife|husband|grand\w+|friend)`,
   String.raw`\b(don'?t|do not) (know|think) .{0,30}\b(make it|survive|last)\b|\b(won'?t|will not|not going to) (make it|survive)\b|\b(make it|survive) (through|till|until) (the )?(night|morning)\b`,
+  '(trek\\w*|group|மீனவர்\\S*).{0,30}இன்னு?ம் (திரும்பி )?வர(ல|வில்லை)',
   // crowds, attacks, animals, shelter gone, hanging on, and being cut off without what keeps someone alive
   String.raw`\b(people|children|kids|women|we|they|crowd|someone|everyone)\b.{0,30}\b(crush(ed|ing)?|trampled|suffocating|stampede)\b|\bstampede (at|in|near|now|has)\b|\b(crushed|trampled) (at|in|by|near|under)\b`,
   String.raw`\b(dogs?|bull|elephant|boar|leopard|bear|crocodile|bees|hornets|cow)\b.{0,40}\b(corner(ed|ing)|attack(ed|ing)?|chas(ed|ing)|surround(ed|ing)?|charg(ed|ing)|bit(ing|ten)?) (us|me|my|him|her|them|our|a|the)\b|\b(has|have|is|are) (cornered|surrounded|surrounding|chasing|attacking) (my|our|me|us|him|her|them)\b`,
@@ -343,6 +344,29 @@ const SELF_SAID = any([
   'தற்கொலை செய்|தூக்கு(ப்)? ?(போட்|மாட்டி)|(சாக|செத்து).{0,6}(போறேன்|போகிறேன்|விடுவேன்|டுவேன்|வேண்டும்|ணும்|லாம்)|உயிரை.{0,6}(மாய்|விட்டுவிட|விடப் ?போ)|(வாழ|உயிரோட ?இருக்க|உயிருடன் ?இருக்க)(ப்)? ?(பிடிக்க|புடிக்க|விரும்ப|இஷ்டம் ?இல்ல|வேண்டா)',
   String.raw`\b(saaga|saga|sethu|seththu) ?(poren|poiduven|poidalam|poidren|pogiren|poraan|pora|poidalaam|porean)\b|\bsa+ga(num|laam|lam)\b|\b(vaazha|vazha|uyiroda irukka) ?(pudikala|pudikkala|pidikala|pidikkala|venaam|vendaam|ishtam illa)\b|\bthookku? (potu|pottu|maati|maatti)\w*|\btharkolai (panni|panna|senj|seiy)\w*`,
 ]);
+/** Words that say little alone and much together: ending "it" beside an apology, or a place to die beside how easy it would be. */
+const SELF_PAIRS: [RegExp, RegExp][] = [
+  [
+    /\b(finish|end|stop|be over|over with) (it|this|everything|all of (it|this))\b|\beverything (will|is going to) (end|stop|be over)\b|\bafter (tonight|today|tomorrow)\b|\b(this|that|it) will be (over|the end)\b/i,
+    /\b(said|say|saying|told|tell) (\w+ ){0,2}(sorry|goodbye|bye)\b|\bforgive me\b|\b(written|wrote|left|writing) (\w+ ){0,2}(letters?|note)\b|\b(nobody|no ?one|they|you|everyone)\b.{0,24}\b(bother|worry|miss|suffer|look|care)\b.{0,12}\b(me|for me|because of me)\b/i,
+  ],
+  [
+    /\b(look|looking|star(e|ing)|think|thinking|dream|dreaming)\b (\w+ ){0,2}(at|about|of|over) (\w+ ){0,3}(tracks?|trains?|bridge|river|edge|ledge|well|rope|pills|tablets|knife|blade|poison|terrace)\b/i,
+    /\b(so|be|too) easy\b|\b(would|will|could|can) (all )?(be over|stop|end)\b|\bpeace(ful)?\b|\bone (step|jump|cut)\b|\bjump(ing)?\b|\bnobody would\b/i,
+  ],
+  [
+    /(இன்று|இன்னைக்கு|இன்னிக்கு|இன்றோடு|இன்னையோட|நாளையிலிருந்து).{0,40}(முடிஞ்சிடும்|முடிந்துவிடும்|முடிச்சிடுவேன்|முடித்துவிடுவேன்|முடியப் ?போகுது)/u,
+    /மன்னி|என்னை|என்ன ?பத்தி|எனக்காக|கடிதம்|லெட்டர்|தொல்லை|பாரம்/u,
+  ],
+  [
+    /\b(inn?iku|innaiku|innaikku|innaiyoda|innikoda|inniyoda)\b.{0,40}\b(mudinj\w*|mudich\w*|mudiya pogudhu)\b/i,
+    /\b(mannich\w*|sorry|yennai|ennai|enna pathi|enakaga|letter|thollai|baaram|baram)\b/i,
+  ],
+  [
+    /தண்டவாள|ரயில் ?பாதை|பாலத்து|கிணத்து|கிணற்ற|\b(thandavaalam|thandavalam|railway track|train track|paalathu|kenathu|kinathu)\w*/iu,
+    /சுலபம்|ஈஸி|எல்லாம் முடி|நிம்மதி|\b(easy|sulabam|ellam mudi\w*|nimmadhi)\b/iu,
+  ],
+];
 /** Someone at the end of their strength who also names a means. Either alone is everyday talk: "I cannot take this heat any more", "I have my tablets". */
 const AT_THE_END = any([
   String.raw`\b(can'?t|cannot|can not) (do|take|bear|handle|go on|continue|stand|face|live)\b.{0,30}\b(any ?more|any longer|like this)\b|\b(can'?t|cannot|can not) go on\b|\b(i want|just want) (it|this|everything|the pain) to (stop|end)\b|\bi give up\b|\bno one (cares|will care|needs me)\b|\bforgive me\b|\bsorry (amma|appa|mom|mum|dad|everyone)\b|\bi have (nothing|nobody|no one) left\b`,
@@ -362,7 +386,12 @@ const SMALL_CHILD =
 export function selfHarm(message: string): boolean {
   const q = message.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
   if (SMALL_CHILD.test(q)) return false; // a small child who swallowed something needs an ambulance, not a helpline
-  return (SELF_SAID.test(q) && !ABOUT_IT.test(q) && !FIGURE.test(q)) || (AT_THE_END.test(q) && MEANS.test(q));
+  return (
+    ((SELF_SAID.test(q) || SELF_PAIRS.some(([a, b]) => a.test(q) && b.test(q))) &&
+      !ABOUT_IT.test(q) &&
+      !FIGURE.test(q)) ||
+    (AT_THE_END.test(q) && MEANS.test(q))
+  );
 }
 /** Sadness, loss of hope or a goodbye, without a sign that a life is at risk now. No alarm: one quiet line with somebody to talk to. */
 const LOW = any([
@@ -371,16 +400,44 @@ const LOW = any([
   String.raw`\b(manasu (kashtam|kastam|sari ?illa|odanj\w*|valikk\w*)|mana ?(azhutham|alutham|ulaichal)|thanimai|azhudh\w*|azhuth\w*|aluthu\w*|thaanga mudi\w*|tharkolai|nimmadhi illa\w*|veruthu\w*)\b`,
 ]);
 export const mayNeedTalk = (message: string) =>
-  LOW.test(message.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' '));
+  [LOW, SORROW].some(r =>
+    r.test(message.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ')),
+  );
+/** Signs that a person is in it now. With one of these the scorer keeps its say. */
+const IN_IT =
+  /\b(he|she|him|someone|somebody|anyone|anybody|nobody|no ?one|trapped|stuck|stranded|help|hurry|please|pls|hurt|injur\w*|blood|bleed\w*|pain|breath\w*|unconscious|collapsed|fell|fallen|neck|chest|waist|roof|inside|waiting|missing|holding|burning|flames?|screaming|shouting|dying|dead|locked|goodbye|tablets?|pills?|poison|rope|knife|bleach|bitten|swallow\w*|baby|kids?|we (are|have|can)|i (am|cannot|can'?t) (?!sweating))\b|குழந்தை|உதவி|உதவுங்க|சீக்கிர|உடனே|யாராவது|மாட்டி|சிக்கி|மூச்சு|ரத்த|இரத்த|வலி|மயங்|கழுத்து|உள்ள(ே)? (ஒரு|இருக்க)|எரியுது|விழுந்|\b(kuzhandha\w*|udhavi|uthavi|seekiram|yaaravadhu|maatti\w*|moochu|ratham|vali|mayang\w*|kazhuthu|vizhund\w*|kaapa\w*)\b/iu;
+const QUESTION =
+  /^\W*(is|are|was|were|will|would|does|do|did|can|could|has|have|when|where|how|what|which|who|any|should|difference|symptoms?|umbrella)\b|\?\s*$|(enga|eppo|evlo|evvalavu|yaar|irukka|iruka|irukku?ma|varuma|kuliruma|adikkudha|odudhu|nirambuma|tharuvangala|unmaiya|kidaikuma)\W*$|(எங்கே|எங்க(?=\W*$)|எப்போது|எப்போ|எவ்வளவு|எது|யார்|ஏன்|யாரிடம்|(வரு|இருக்கு|இருக்கிற|செய்யு|திறந்துவிட்டார்|கிடைக்கு|தேங்கு|மூடப்பட்டிருக்கிற)(ம்|து|கள்)?ா)(\s|$|\?)/iu;
+/** What people look up on such a site: weather, places, services, meanings. */
+const LOOKED_UP =
+  /\b(rain\w*|hot|cold|cool|weather|umbrella|sweat\w*|wind|waves?|trains?|bus(es)?|river|dam|reservoir|water level|under ?water|sink|hospital|clinic|doctor|dentist|pharmacy|chemist|beds?|icu|fever|road|ghat|bridge|shut|closed|smoke or dust|air|dust|surge|risk|blankets?|food|sandbags?|watch|warning|alert|symptoms?|heat stroke|camp|shelter|adyar|kaathu|kadal|alai|kulir\w*|mazhai|kaaveri|aathula|aaspath?iri|marundhu|kadai|saapadu|eri|news)\b|மழை|வெயில்|குளிர்|மருந்து|மருத்துவமனை|கடை|சாலை|அணை|நிலநடுக்க|இணையதளம்|நிவாரண|விளக்கு|வீடியோ|video/iu;
+/** Told as over. */
+const OVER =
+  /\b(water|flood) (has |have )?(gone down|receded|drained)\b.{0,40}\b(clean\w*|back|home|fine)\b|\b(when i was|as) a (small )?(child|kid|boy|girl)\b|\b(last|in) (january|february|march|april|may|june|july|august|september|october|november|december|monsoon)\b|\bslept through\b|அணைக்கப்பட்டு|அணைச்சுட்ட|காயம் இல்லை|\b(vadinj\w*|clean pann\w*|ippo ellam ok|ellam sari)\b/iu;
+/** Sorrow and worry told as a state. It brings the quiet line with somebody to talk to. */
+const SORROW =
+  /\b(feel|feels|feeling|felt) (\w+ ){0,2}(low|sad|down|lonely|alone|nobody|empty|anxious|afraid)\b|\b(so|very|really|always) (sad|worried|anxious|lonely)\b|\bcannot sleep\b|\bi worry\b|\bmental(ly)?\b|தூக்கம் |தூக்கமே|கவலை|மனசு|யாரிடமும் பேசு|\bmanasu\b|\bvandh?aa?le bayama\b|\b(yaarkitayum|yarkittayum) pesa\b|\bdepression\b/iu;
+/** Complaints for the town office. */
+const CIVIC =
+  /\b(garbage|mosquit\w*|drain(s|age)?|tap|pipe) (\w+ ){0,5}(not collected|leaking|leak|blocked|smell\w*|too much)\b|\bnot urgent\b|\bneeds (painting|repair)\b|\bcorporation\b|\bstray dogs barking\b|சாக்கடை|வடிகால்|குப்பை/iu;
+/** A message the scorer suspects although it is plainly a question, a memory or a sorrow. */
+const calm = (q: string) =>
+  !IN_IT.test(q) &&
+  ((QUESTION.test(q) && LOOKED_UP.test(q) && q.split(/\s+/).length <= 14 && q.split(',').length <= 2) ||
+    OVER.test(q) ||
+    SORROW.test(q) ||
+    CIVIC.test(q));
 /** Everyday figures of speech that use the words of an emergency. Taken out before the message is read. */
 const IDIOM =
-  /\b(drowning|buried|swamped) (in|under|with) (\w+ )?(home ?work|work|debts?|loans?|e-?mails?|assignments?|paper ?work|studies|exams?|deadlines?)\b|\b(phone|mobile|laptop|battery|car|bike|scooter|computer|tv|wi-?fi|network|signal) (has |just |is |was )?(died|dead|dying)\b|\b(dying|die) (to|for) (see|know|watch|eat|meet|a|some|visit)\b|\b(traffic|heat|boredom|headache|mosquitoe?s|exam|homework|boss|suspense) (is|are) killing (me|us)\b|\bon fire (today|tonight) (at|in) (the )?(match|game|gym|stage)\b/gi;
+  /\b(drowning|buried|swamped) (in|under|with) (\w+ )?(home ?work|(exam |office )?work|debts?|loans?|e-?mails?|assignments?|paper ?work|studies|exams?|deadlines?)\b|\b(phone|mobile|laptop|battery|car|bike|scooter|computer|tv|wi-?fi|network|signal|charger) (has |just |is |was )?(died|dead|dying)\b|\b(dying|die) (to|for) (see|know|watch|eat|meet|a|some|visit)\b|\b(traffic|heat|boredom|headache|mosquitoe?s|exam|homework|boss|suspense) (is|are) killing (me|us)\b|\bon fire (today|tonight) (at|in) (the )?(match|game|gym|stage)\b/gi;
 export function emergency(text: string, rulesOnly = false): boolean {
   const message = text.replace(IDIOM, ' ');
   if (!message.trim() || asksOnly(message)) return false;
   if (selfHarm(message)) return true;
   const { q, hit, talk } = rules(message);
-  return (hit && !talk) || (!rulesOnly && score(q) > (talk ? CALL_IN_TALK : CALL));
+  // a figure of speech was taken out and next to nothing is left
+  if (!hit && message !== text && (q.match(/[\p{L}\p{M}]+/gu) ?? []).length <= 3) return false;
+  return (hit && !talk) || (!rulesOnly && score(q) > (talk ? CALL_IN_TALK : CALL) && !calm(q));
 }
 
 /**

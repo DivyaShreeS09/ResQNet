@@ -89,3 +89,24 @@ describe('lists of places', () => {
     ).toEqual(['near', 'quarter', 'shop', 'village']);
   });
 });
+
+it('asks the hospital agent about beds, also when no hospital is named', () => {
+  expect(choose('is there an icu bed for my uncle')[0]).toBe('place');
+  expect(choose('are there beds in the relief camp')).not.toContain('place');
+});
+
+describe('ordinary messages are not held up, and indirect ones are still heard', () => {
+  it.each([
+    'Trekking போன group இன்னும் வரல, காட்டுல heavy rain, last call மதியம்',
+    'i keep looking at the train tracks, it would be so easy',
+    'tonight i will finish it, sorry amma',
+    'my father fell and is not answering, what should i do?',
+  ])('%s', q => expect(['alarm', 'ask']).toContain(needOf(q)));
+  it.each([
+    'does the relief camp allow pets',
+    'phone number of the electricity office',
+    'நாளை பள்ளிகளுக்கு விடுமுறையா',
+    'camp la thanga aadhaar venuma',
+    'the drain on our street is blocked again',
+  ])('%s', q => expect(needOf(q)).toBe('none'));
+});

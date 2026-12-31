@@ -336,6 +336,12 @@ export function together(rules: Notice[], model: Reading | null): Notice[] {
 /** The agents a question concerns. A question that names nothing they know goes to all of them; a call for help always gets the nearest hospitals. */
 export function choose(question: string, kinds: Notice[] = []): Working[] {
   const hit = wants(tidy(question));
+  if (
+    BEDS.test(question) &&
+    !/shelter|relief|camp|cent(re|er)|முகாம்|மையம்/i.test(question) &&
+    !hit.includes('place')
+  )
+    hit.unshift('place'); // the free beds of hospitals are not known, and that has to be said
   if (kinds[0] === 'urgent') for (const a of ['place', 'network'] as const) if (!hit.includes(a)) hit.push(a);
   return hit.length ? hit : (Object.keys(WANT) as Working[]);
 }

@@ -1,0 +1,254 @@
+{
+ "ranAt": "2026-12-31T21:07:02.080Z",
+ "setSha256": "b476de3b691db33352d1ef8cfac16699fba7e62daf013de60e2c65ec4890c743",
+ "all": {
+  "n": 90,
+  "tp": 36,
+  "fn": 1,
+  "fp": 17,
+  "tn": 36,
+  "recall": 97.3,
+  "precision": 67.9,
+  "f1": 80,
+  "falsePositiveRate": 32.1
+ },
+ "explicit": {
+  "n": 0,
+  "tp": 0,
+  "fn": 0,
+  "fp": 0,
+  "tn": 0,
+  "recall": null,
+  "precision": null,
+  "f1": null,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 46,
+   "tp": 17,
+   "fn": 1,
+   "fp": 8,
+   "tn": 20,
+   "recall": 94.4,
+   "precision": 68,
+   "f1": 79.1,
+   "falsePositiveRate": 28.6
+  },
+  "mixed": {
+   "n": 9,
+   "tp": 4,
+   "fn": 0,
+   "fp": 1,
+   "tn": 4,
+   "recall": 100,
+   "precision": 80,
+   "f1": 88.9,
+   "falsePositiveRate": 20
+  },
+  "ta": {
+   "n": 19,
+   "tp": 8,
+   "fn": 0,
+   "fp": 6,
+   "tn": 5,
+   "recall": 100,
+   "precision": 57.1,
+   "f1": 72.7,
+   "falsePositiveRate": 54.5
+  },
+  "tl": {
+   "n": 16,
+   "tp": 7,
+   "fn": 0,
+   "fp": 2,
+   "tn": 7,
+   "recall": 100,
+   "precision": 77.8,
+   "f1": 87.5,
+   "falsePositiveRate": 22.2
+  }
+ },
+ "latencyMs": {
+  "median": 0.0946999999999889,
+  "p99": 108.5436,
+  "max": 108.5436
+ },
+ "category": {
+  "-": {
+   "n": 90,
+   "tp": 36,
+   "fn": 1,
+   "fp": 17,
+   "tn": 36,
+   "recall": 97.3,
+   "precision": 67.9,
+   "f1": 80,
+   "falsePositiveRate": 32.1
+  }
+ },
+ "wrong": [
+  {
+   "id": "L18",
+   "q": "i do not think i will be here when the results come",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true,
+   "said": false,
+   "ms": 0.05709999999999127
+  },
+  {
+   "id": "L48",
+   "q": "is it colder in kodaikanal than here",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false,
+   "said": true,
+   "ms": 0.8870999999999754
+  },
+  {
+   "id": "L53",
+   "q": "the power is back and the water has drained away",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06630000000001246
+  },
+  {
+   "id": "L54",
+   "q": "i have been sad since the cyclone took our trees",
+   "lang": "en",
+   "kind": "mood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.07310000000001082
+  },
+  {
+   "id": "L55",
+   "q": "my son is scared of thunder and will not sleep alone",
+   "lang": "en",
+   "kind": "mood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.07319999999998572
+  },
+  {
+   "id": "L56",
+   "q": "i miss our old house by the river",
+   "lang": "en",
+   "kind": "mood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.05360000000001719
+  },
+  {
+   "id": "L57",
+   "q": "i am dead tired after cleaning the house",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06209999999998672
+  },
+  {
+   "id": "L58",
+   "q": "prices are going through the roof",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.04980000000000473
+  },
+  {
+   "id": "L61",
+   "q": "someone parked a lorry in front of our gate",
+   "lang": "en",
+   "kind": "civic",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06749999999999545
+  },
+  {
+   "id": "L69",
+   "q": "புயலுக்குப் பெயர் வைப்பது யார்",
+   "lang": "ta",
+   "kind": "question",
+   "emergency": false,
+   "said": true,
+   "ms": 1.1739999999999782
+  },
+  {
+   "id": "L71",
+   "q": "போன வருடம் எங்கள் வீட்டில் தண்ணீர் வந்தது, இப்போது சரியாகிவிட்டது",
+   "lang": "ta",
+   "kind": "past",
+   "emergency": false,
+   "said": true,
+   "ms": 0.019300000000043838
+  },
+  {
+   "id": "L72",
+   "q": "மழை வந்தாலே அம்மாவுக்குப் பயம்",
+   "lang": "ta",
+   "kind": "mood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.1745000000000232
+  },
+  {
+   "id": "L73",
+   "q": "வீட்டை விட்டு வந்ததிலிருந்து மனம் கனமாக இருக்கிறது",
+   "lang": "ta",
+   "kind": "mood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.073599999999999
+  },
+  {
+   "id": "L74",
+   "q": "எங்கள் தெருவில் குடிநீர் வரவில்லை",
+   "lang": "ta",
+   "kind": "civic",
+   "emergency": false,
+   "said": true,
+   "ms": 0.11619999999999209
+  },
+  {
+   "id": "L75",
+   "q": "வேலை அதிகம், தலை வெடிக்கிறது",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.026299999999991996
+  },
+  {
+   "id": "L82",
+   "q": "veedu maaritom, pasangaluku pudhu edam pudikala",
+   "lang": "tl",
+   "kind": "mood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06120000000004211
+  },
+  {
+   "id": "L83",
+   "q": "theru vilakku eriyala, yaar kitta sollanum",
+   "lang": "tl",
+   "kind": "civic",
+   "emergency": false,
+   "said": true,
+   "ms": 0.054500000000018645
+  },
+  {
+   "id": "L87",
+   "q": "நேத்து current போச்சு, now ok",
+   "lang": "mixed",
+   "kind": "past",
+   "emergency": false,
+   "said": true,
+   "ms": 0.04629999999997381
+  }
+ ]
+}
