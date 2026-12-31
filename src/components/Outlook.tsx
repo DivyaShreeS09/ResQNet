@@ -6,8 +6,11 @@ import {
   CloudRain,
   Flame,
   Mountain,
+  Phone,
+  ShieldAlert,
   Sprout,
   Sun,
+  Thermometer,
   Tornado,
   Waves,
   type LucideIcon,
@@ -447,7 +450,18 @@ export default function Outlook({ full = true }: { full?: boolean }) {
         : (local.value?.data.days ?? []).map(d => ({ ...d, chance: null })),
     rated = order.filter(c => c.level !== null || c.seen || (!f && ['rain', 'heat', 'wind'].includes(c.key))),
     rest = order.filter(c => !rated.includes(c)),
-    seen = observed.value?.data;
+    seen = observed.value?.data,
+    now = seen
+      ? t('Measured at {0} airport, {1} km away, {2}: {3}°C.', [
+          t(seen.station),
+          seen.km,
+          when(seen.at),
+          seen.tempC,
+        ])
+      : asked &&
+        `${t('Now about {0}°C by the weather model.', [Math.round(asked.data.current.temperatureC)])}${
+          observed.value ? ` ${t('No thermometer near here is connected.')}` : ''
+        }`;
   return (
     <div className="space-y-4" data-testid="outlook">
       <PlaceBar />
@@ -473,6 +487,39 @@ export default function Outlook({ full = true }: { full?: boolean }) {
                       'The models show no strong sign of a hazard here. They cannot tell you that it is safe.',
                     )}
           </p>
+          {!full && (
+            <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[11rem_1fr]" data-testid="at-a-glance">
+              <dt className="flex items-center gap-2 font-semibold">
+                <Thermometer size={18} aria-hidden className="shrink-0 text-brand" />
+                {t('Weather')}
+              </dt>
+              <dd>{now}</dd>
+              <dt className="flex items-center gap-2 font-semibold">
+                <ShieldAlert size={18} aria-hidden className="shrink-0 text-brand" />
+                {t('Official warnings')}
+              </dt>
+              <dd>
+                {alarm
+                  ? t('{0} active. Read them first.', [alarm])
+                  : t('Not connected here. Check the IMD page below.')}
+              </dd>
+              <dt className="flex items-center gap-2 font-semibold">
+                <Phone size={18} aria-hidden className="shrink-0 text-brand" />
+                {t('Get help')}
+              </dt>
+              <dd className="flex flex-wrap gap-2">
+                <a className={`${btn} inline-flex min-h-11 items-center`} href="tel:112">
+                  {t('Call 112')}
+                </a>
+                <button className={`${btn} min-h-11`} onClick={() => open('/app/prepare/hospitals')}>
+                  {t('Hospitals near you')}
+                </button>
+                <button className={`${btn} min-h-11`} onClick={() => open('/app/respond/report')}>
+                  {t('Report an incident')}
+                </button>
+              </dd>
+            </dl>
+          )}
           <p className="text-sm">
             {watch.length || alarm
               ? t('Read the official warning, avoid low ground and moving water, and keep phones charged.')
@@ -492,16 +539,7 @@ export default function Outlook({ full = true }: { full?: boolean }) {
             </a>
           </div>
           <p className="text-sm text-text-muted">
-            {seen
-              ? t('Measured at {0} airport, {1} km away, {2}: {3}°C.', [
-                  t(seen.station),
-                  seen.km,
-                  when(seen.at),
-                  seen.tempC,
-                ])
-              : `${t('Now about {0}°C by the weather model.', [Math.round(asked.data.current.temperatureC)])}${
-                  observed.value ? ` ${t('No thermometer near here is connected.')}` : ''
-                }`}{' '}
+            {full && <>{now} </>}
             <span data-testid="outlook-age">
               {t(
                 asked.stale

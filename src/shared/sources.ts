@@ -1,8 +1,12 @@
 /** What the state of a source means, in the order it is shown. */
 export const STATES = {
-  working: ['Working', 'Answered recently. Pages show its data with the time.'],
+  working: ['Answered recently', 'It answered this server on time. Pages show its data with the time.'],
+  copy: [
+    'Stored copy',
+    'Not asked since the server last started. Pages show the stored answer with its time until it is due again.',
+  ],
   old: ['Older copy', 'The last answer is older than usual. It is asked again when a page needs it.'],
-  idle: ['Asked when needed', 'Not asked since the server last started. This is not a fault.'],
+  idle: ['No answer yet', 'This server has no answer from it on record, so it is not counted as working.'],
   failed: ['Not answering', 'The last request failed. Pages say so, or show the last copy with its time.'],
   past: [
     'Past files only',
@@ -19,6 +23,7 @@ export type State = keyof typeof STATES;
 
 interface Live {
   lastError: string | null;
+  lastAttemptAt: string | null;
   lastSuccessAt: string | null;
   everyMin: number;
 }
@@ -29,7 +34,9 @@ export const stateOfLive = (h: Live, now: number): State =>
       ? 'idle'
       : now - Date.parse(h.lastSuccessAt) > h.everyMin * 3 * 60_000
         ? 'old'
-        : 'working';
+        : h.lastAttemptAt
+          ? 'working'
+          : 'copy';
 export const stateOfRegistered = (access: string, licence: string): State =>
   access === 'blocked'
     ? 'blocked'
@@ -88,6 +95,24 @@ export const LIVE_COVER: Record<string, readonly [string, string]> = {
   fire: ['All of Tamil Nadu, last 7 days', 'Fires under clouds or between passes are missed'],
   quake: ['India and its seas', 'Small earthquakes are often missing'],
   gdacs: ['Whole world, larger events only', 'Local events are not listed'],
+};
+/** How far the newest data lie behind the moment of the request. The time of an answer is not the time of a measurement. */
+export const LIVE_AGE: Record<string, string> = {
+  weather: 'Forecast, worked out anew several times a day',
+  gfs: 'Forecast, from the run of midnight UTC',
+  airport: 'Measured, usually within the last hour or two',
+  soil: 'Calculated for days one to two months ago',
+  gauge: 'Measured 1 to 2 days earlier',
+  station: 'Measured days earlier; some days never arrive',
+  archive: 'Calculated for days up to about 5 days ago',
+  air: 'Calculated for the present hour',
+  river: 'Calculated once a day',
+  marine: 'Forecast, worked out anew several times a day',
+  gibs: 'Seen the same day or the day before',
+  sentinel: 'Seen on the date shown with each picture, often days ago',
+  fire: 'Seen some hours earlier',
+  quake: 'Measured; new earthquakes appear after some minutes',
+  gdacs: 'Alerts; each carries its own date',
 };
 /** The hazards each live source says something about. */
 export const LIVE_HAZARD: Record<string, readonly string[]> = {

@@ -22,8 +22,7 @@ import { btn, field, Head, Hypothetical, primary, Range, SaveRun, useAction } fr
 export type StudioRun = StudioResult & { sensors: SensorSeries[] };
 const Title = ({ children }: { children: React.ReactNode }) => (
   <header>
-    <p className="micro text-gold">{t('Simulation and decision knowledge base studio')}</p>
-    <h2 className="text-lg font-semibold">{t('Disaster simulation and scenario matching engine')}</h2>
+    <h2 className="text-lg font-semibold">{t('Disaster simulation and similar past events')}</h2>
     <p className="text-sm text-text-muted">{children}</p>
   </header>
 );

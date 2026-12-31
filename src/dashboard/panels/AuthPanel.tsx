@@ -20,7 +20,7 @@ export function AccountPanel() {
         void a.run(() => api('/me', { method: 'PATCH', body: { displayName: name } }), t('Saved.'));
       }}
     >
-      <h2 className="text-lg font-semibold">{t('Account')}</h2>
+      <h2 className="sr-only">{t('Account')}</h2>
       <p>{t('Signed in as {0}.', [me?.email ?? me?.displayName ?? t('a temporary account')])}</p>
       <p>
         {me?.assignments.length

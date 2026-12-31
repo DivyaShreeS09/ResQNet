@@ -30,7 +30,7 @@ export default {
   'My reports': 'எனது அறிக்கைகள்',
   Incidents: 'சம்பவங்கள்',
   'Reports queue': 'அறிக்கைகள் வரிசை',
-  Notifications: 'அறிவிப்புகள்',
+  Notifications: 'உங்களுக்கான அறிவிப்புகள்',
   Inventory: 'இருப்பு',
   'Relief centres and facilities': 'நிவாரண மையங்களும் வசதிகளும்',
   'Past events': 'கடந்த நிகழ்வுகள்',
@@ -4886,4 +4886,67 @@ export default {
   'crew not recorded': 'பணியாளர்கள் பதிவில் இல்லை',
   'fuel not recorded': 'எரிபொருள் பதிவில் இல்லை',
   'Nothing here replaces an official warning.': 'இங்குள்ள எதுவும் அதிகாரப்பூர்வ எச்சரிக்கைக்கு மாற்றாகாது.',
+  'Too cloudy to say how the water changed. Only {0}% of the area was clear on both dates. Choose two clearer pictures.':
+    'நீர் எப்படி மாறியது என்று சொல்ல முடியாத அளவுக்கு மேகம். பகுதியின் {0}% மட்டுமே இரு தேதிகளிலும் தெளிவாக இருந்தது. தெளிவான இரு படங்களைத் தேர்வு செய்யுங்கள்.',
+  'Compared: {0} km², {1}% of this square. The rest was cloud or shadow on one of the dates.':
+    'ஒப்பிட்டது: {0} கிமீ², இந்தச் சதுரத்தின் {1}%. மீதி ஏதோ ஒரு தேதியில் மேகம் அல்லது நிழல்.',
+  'Figures for that part only': 'அந்தப் பகுதிக்கு மட்டுமான எண்கள்',
+  'Answered recently': 'அண்மையில் பதிலளித்தது',
+  'It answered this server on time. Pages show its data with the time.':
+    'இந்தச் சேவையகத்துக்கு உரிய நேரத்தில் பதிலளித்தது. பக்கங்கள் அதன் தரவை நேரத்துடன் காட்டும்.',
+  'Stored copy': 'சேமித்த நகல்',
+  'Not asked since the server last started. Pages show the stored answer with its time until it is due again.':
+    'சேவையகம் கடைசியாகத் தொடங்கிய பின் கேட்கப்படவில்லை. மீண்டும் கேட்கும் நேரம் வரை சேமித்த பதிலைப் பக்கங்கள் நேரத்துடன் காட்டும்.',
+  'No answer yet': 'இன்னும் பதில் இல்லை',
+  'This server has no answer from it on record, so it is not counted as working.':
+    'இதனிடமிருந்து எந்தப் பதிலும் இந்தச் சேவையகத்தில் பதிவாகவில்லை; எனவே இயங்குவதாகக் கணக்கிடப்படவில்லை.',
+  'Forecast, worked out anew several times a day': 'முன்னறிவிப்பு, நாளில் பல முறை புதிதாகக் கணக்கிடப்படும்',
+  'Forecast, from the run of midnight UTC': 'முன்னறிவிப்பு, UTC நள்ளிரவுக் கணக்கீட்டிலிருந்து',
+  'Measured, usually within the last hour or two': 'அளவிடப்பட்டது, பெரும்பாலும் கடந்த ஓரிரு மணி நேரத்தில்',
+  'Calculated for days one to two months ago': 'ஒன்று முதல் இரண்டு மாதங்களுக்கு முந்தைய நாட்களுக்குக் கணக்கிடப்பட்டது',
+  'Measured 1 to 2 days earlier': '1 முதல் 2 நாட்களுக்கு முன் அளவிடப்பட்டது',
+  'Measured days earlier; some days never arrive':
+    'சில நாட்களுக்கு முன் அளவிடப்பட்டது; சில நாட்களின் அளவீடு வருவதே இல்லை',
+  'Calculated for days up to about 5 days ago': 'சுமார் 5 நாட்களுக்கு முன் வரையான நாட்களுக்குக் கணக்கிடப்பட்டது',
+  'Calculated for the present hour': 'இந்த மணி நேரத்துக்குக் கணக்கிடப்பட்டது',
+  'Calculated once a day': 'நாளுக்கு ஒரு முறை கணக்கிடப்படும்',
+  'Seen the same day or the day before': 'அதே நாள் அல்லது முந்தைய நாள் பார்த்தது',
+  'Seen on the date shown with each picture, often days ago':
+    'ஒவ்வொரு படத்துடனும் காட்டும் தேதியில் பார்த்தது, பெரும்பாலும் சில நாட்களுக்கு முன்',
+  'Seen some hours earlier': 'சில மணி நேரத்துக்கு முன் பார்த்தது',
+  'Measured; new earthquakes appear after some minutes':
+    'அளவிடப்பட்டது; புதிய நிலநடுக்கங்கள் சில நிமிடங்களில் சேரும்',
+  'Alerts; each carries its own date': 'எச்சரிக்கைகள்; ஒவ்வொன்றிலும் அதன் தேதி உண்டு',
+  '{0} of {1} sources answered recently.': '{1} மூலங்களில் {0} அண்மையில் பதிலளித்தன.',
+  'Age of the data': 'தரவின் காலம்',
+  '{0} of {1} datasets are held here.': '{1} தரவுத்தொகுப்புகளில் {0} இங்கே உள்ளன.',
+  'Stored forecasts are never changed, and misses stay in the list. A rain forecast saved after its rain day had begun is kept but not scored. Forecasts for the same day made on different dates are not separate events.':
+    'சேமித்த முன்னறிவிப்புகள் மாற்றப்படுவதில்லை; தவறியவையும் பட்டியலில் இருக்கும். மழை நாள் தொடங்கிய பின் சேமித்த மழை முன்னறிவிப்பு வைக்கப்படும், ஆனால் மதிப்பிடப்படாது. ஒரே நாளுக்கு வெவ்வேறு தேதிகளில் செய்த முன்னறிவிப்புகள் தனித்தனி நிகழ்வுகள் அல்ல.',
+  'Hospital without a name on the map': 'வரைபடத்தில் பெயர் இல்லாத மருத்துவமனை',
+  'Hazards and weather': 'ஆபத்துகளும் வானிலையும்',
+  'Plan by three agents': 'மூன்று முகவர்களின் திட்டம்',
+  'Disaster simulation and similar past events': 'பேரிடர் பாவனையும் ஒத்த கடந்த நிகழ்வுகளும்',
+  '{0} active. Read them first.': '{0} நடப்பில் உள்ளன. முதலில் அவற்றைப் படியுங்கள்.',
+  'Not connected here. Check the IMD page below.': 'இங்கே இணைக்கப்படவில்லை. கீழே உள்ள IMD பக்கத்தைப் பாருங்கள்.',
+  'Get help': 'உதவி பெற',
+  'Ask a question': 'கேள்வி கேளுங்கள்',
+  'Give the role (to be verified)': 'பங்கை வழங்கு (சரிபார்க்கப்பட வேண்டும்)',
+  'Account {0}': 'கணக்கு {0}',
+  'None of the {0} registered sources is switched on.': 'பதிவு செய்த {0} மூலங்களில் எதுவும் இயக்கத்தில் இல்லை.',
+  'You do not have to go through this alone. Talk to someone now.':
+    'நீங்கள் தனியாக இதைச் சமாளிக்க வேண்டியதில்லை. இப்போதே ஒருவரிடம் பேசுங்கள்.',
+  'Tele MANAS 14416': 'டெலி மானஸ் 14416',
+  'Tele MANAS is the free mental health helpline of the government, day and night.':
+    'டெலி மானஸ் என்பது இரவும் பகலும் இயங்கும் அரசின் இலவச மனநல உதவி எண்.',
+  'If something has been swallowed or someone is hurt, call 108 at once.':
+    'எதையாவது விழுங்கியிருந்தால் அல்லது யாருக்காவது காயம் இருந்தால் உடனே 108-ஐ அழையுங்கள்.',
+  'Go to someone you trust, or ask them to come. Do not stay alone.':
+    'நம்பிக்கையான ஒருவரிடம் செல்லுங்கள், அல்லது வரச் சொல்லுங்கள். தனியாக இருக்க வேண்டாம்.',
+  'Move away from anything that could hurt you, or ask someone to take it away.':
+    'உங்களுக்குத் தீங்கு செய்யக்கூடிய எதையும் விட்டு விலகுங்கள், அல்லது அதை எடுத்துச் செல்ல ஒருவரிடம் சொல்லுங்கள்.',
+  'ResQNet cannot send help and has not told anyone. Please make the call.':
+    'ResQNet உதவியை அனுப்ப முடியாது; யாருக்கும் சொல்லவும் இல்லை. தயவுசெய்து அழையுங்கள்.',
+  'Mental health helpline, free, day and night': 'மனநல உதவி எண், இலவசம், இரவும் பகலும்',
+  'Thinking of ending your life, or afraid that someone will? Talk to Tele MANAS, free, day and night:':
+    'உயிரை முடித்துக்கொள்ள நினைக்கிறீர்களா, அல்லது வேறு யாராவது அப்படிச் செய்வார் என்று பயமா? டெலி மானஸிடம் பேசுங்கள், இலவசம், இரவும் பகலும்:',
 } as Record<string, string>;

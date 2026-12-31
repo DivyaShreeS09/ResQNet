@@ -585,18 +585,28 @@ function DetailSatellite() {
                 <h3 className="font-semibold">
                   {t('Water, {0} to {1}', [ch.data.before.at.slice(0, 10), ch.data.after.at.slice(0, 10)])}
                 </h3>
+                {weak(ch.data.comparedPct) && (
+                  <p role="note" className="border-l-4 border-warning bg-warning/10 p-3 font-semibold">
+                    {t(
+                      'Too cloudy to say how the water changed. Only {0}% of the area was clear on both dates. Choose two clearer pictures.',
+                      [ch.data.comparedPct],
+                    )}
+                  </p>
+                )}
                 <p>
-                  {t('New water {0} km², water gone {1} km², water on both dates {2} km².', [
-                    ch.data.newWaterKm2,
-                    ch.data.lostWaterKm2,
-                    ch.data.sameWaterKm2,
-                  ])}
+                  {t(
+                    'Compared: {0} km², {1}% of this square. The rest was cloud or shadow on one of the dates.',
+                    [ch.data.comparedKm2, ch.data.comparedPct],
+                  )}
                 </p>
-                <p>
-                  {t('Only {0}% of the area was clear on both dates and could be compared.', [
-                    Math.round(ch.data.comparedPct),
-                  ])}
-                </p>
+                {weak(ch.data.comparedPct) ? (
+                  <details>
+                    <summary className="cursor-pointer">{t('Figures for that part only')}</summary>
+                    <WaterFigures c={ch.data} />
+                  </details>
+                ) : (
+                  <WaterFigures c={ch.data} />
+                )}
                 <p className="text-text-muted">
                   {t(
                     'New water can be a filled lake, a wet field or a flood. This map does not say which, and water between buildings is missed.',
@@ -627,6 +637,27 @@ function DetailSatellite() {
     </div>
   );
 }
+/** Under half of the square in common is too little to speak for it. A judgement of this project, not a standard. */
+const weak = (pct: number) => pct < 50;
+/** Colours as the server draws them. */
+const WaterFigures = ({ c }: { c: SceneChange }) => (
+  <ul className="space-y-1">
+    {(
+      [
+        ['rgb(225 60 130)', 'New water', c.newWaterKm2],
+        ['rgb(230 170 50)', 'Water gone', c.lostWaterKm2],
+        ['rgb(70 130 190)', 'Water on both dates', c.sameWaterKm2],
+        ['rgb(150 150 150)', 'Not seen on one of the dates', null],
+      ] as const
+    ).map(([colour, name, v]) => (
+      <li key={name} className="flex items-center gap-2">
+        <span aria-hidden className="h-3 w-3 border border-op-border" style={{ background: colour }} />
+        <span className="grow">{t(name)}</span>
+        {v !== null && <b className="tabular-nums">{v} km²</b>}
+      </li>
+    ))}
+  </ul>
+);
 export default function SatellitePanel() {
   return (
     <div className="space-y-5">

@@ -34,7 +34,7 @@ export function MyReports() {
   const l = useListing<Rep>('/reports/mine');
   return (
     <section aria-labelledby="mr">
-      <h2 id="mr" className="mb-2 text-lg font-semibold">
+      <h2 id="mr" className="sr-only">
         {t('My reports')}
       </h2>
       <DataGate label={t('Your reports')} state={l}>

@@ -131,7 +131,9 @@ export default function OutcomePanel() {
           ))}
         </dl>
         <p className="text-sm text-text-muted">
-          {t('Every forecast is stored before its day and never changed. Misses stay in the list.')}
+          {t(
+            'Stored forecasts are never changed, and misses stay in the list. A rain forecast saved after its rain day had begun is kept but not scored. Forecasts for the same day made on different dates are not separate events.',
+          )}
         </p>
       </section>
       <section className="space-y-2">
@@ -153,8 +155,7 @@ export default function OutcomePanel() {
               n = (k: ForecastRow['status']) => own.filter(x => x.status === k).length;
             return (
               <li key={m} className="panel p-4 text-sm">
-                <h3 className="font-semibold">{methodName(m)}</h3>
-                <p className="mb-2 text-xs text-text-muted">{m}</p>
+                <h3 className="mb-2 font-semibold">{methodName(m)}</h3>
                 <dl className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] break-words gap-x-4 gap-y-1 tabular-nums">
                   {(
                     [

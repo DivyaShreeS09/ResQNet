@@ -10,6 +10,7 @@ import { KIND, type H } from '../../components/SourceHealth';
 import { type Src } from './DataCoverage';
 import {
   IN_LIBRARY,
+  LIVE_AGE,
   LIVE_COVER,
   LIVE_FALLBACK,
   LIVE_HAZARD,
@@ -26,6 +27,7 @@ import { KINDS, LIBRARY, PROPOSED, type LibraryCount } from '../../shared/librar
 
 const DOT: Record<State, string> = {
   working: 'bg-safe',
+  copy: 'bg-info',
   old: 'bg-warning',
   idle: 'bg-text-muted',
   failed: 'bg-critical',
@@ -35,7 +37,7 @@ const DOT: Record<State, string> = {
   none: 'bg-text-muted',
 };
 const PARTS = [
-  ['live', 'In use now'],
+  ['live', 'Connected'],
   ['library', 'Dataset library'],
   ['roadmap', 'Not connected yet'],
 ] as const;
@@ -131,14 +133,15 @@ const Pick = ({
 
 function Live({ rows }: { rows: H[] }) {
   const state = (h: H) => stateOfLive(h, Date.now()),
-    bad = rows.filter(h => state(h) === 'failed');
+    count = (s: State) => rows.filter(h => state(h) === s).length;
   return (
     <>
       <p className="text-sm">
-        <b>{t('{0} sources deliver data now or on request.', [rows.length - bad.length])}</b>{' '}
-        {bad.length > 0
-          ? t('{0} did not answer when last asked.', [bad.length])
-          : t('None of them failed when last asked.')}
+        <b>{t('{0} of {1} sources answered recently.', [count('working'), rows.length])}</b>{' '}
+        {(['copy', 'old', 'idle', 'failed'] as const)
+          .filter(s => count(s))
+          .map(s => `${t(STATES[s][0])}: ${count(s)}.`)
+          .join(' ')}
       </p>
       <ul className="divide-y divide-op-border">
         {[...rows]
@@ -159,6 +162,7 @@ function Live({ rows }: { rows: H[] }) {
               facts={[
                 [t('Status'), t(STATES[state(h)][1])],
                 [t('Newest request'), requestOf(h)],
+                [t('Age of the data'), t(LIVE_AGE[h.key] ?? '')],
                 [t('Last answer'), h.lastSuccessAt ? when(h.lastSuccessAt) : t('None yet')],
                 [
                   t('Refreshed every'),
@@ -185,6 +189,7 @@ function Library() {
     [kind, setKind] = useState(''),
     [hazard, setHazard] = useState(''),
     [q, setQ] = useState('');
+  const held = s.value && LIBRARY.filter(x => x.fixed || s.value!.data[x.key]?.n);
   const shown = LIBRARY.filter(
     x =>
       (!kind || x.kind === kind) &&
@@ -198,7 +203,14 @@ function Library() {
   return (
     <>
       <p className="text-sm">
-        {t('Data this website holds, with the number of records counted on this server.')}
+        {held && (
+          <>
+            <b>{t('{0} of {1} datasets are held here.', [held.length, LIBRARY.length])}</b>{' '}
+            {Object.entries(KINDS)
+              .map(([k, v]) => `${t(v)}: ${held.filter(x => x.kind === k).length}.`)
+              .join(' ')}
+          </>
+        )}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -343,9 +355,8 @@ export default function DataHealth() {
     live = useGet<{ data: H[] }>(`/open/sources?v=${again}`),
     reg = useListing<Src & { temporal_coverage?: string | null }>('/sources'),
     missing = (reg.value?.data ?? []).filter(r => !twinOf(r.name) && !IN_LIBRARY.test(r.name)),
-    count: Record<Part, number | undefined> = {
+    count: Partial<Record<Part, number>> = {
       live: live.value?.data.length,
-      library: LIBRARY.length,
       roadmap: reg.value ? missing.length + PROPOSED.length : undefined,
     };
   return (

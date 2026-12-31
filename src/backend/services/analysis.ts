@@ -1101,11 +1101,15 @@ export async function analyse(
       .sort(
         (x, y) => y.weight + relevance(asked, fill(y.k, y.v)) - x.weight - relevance(asked, fill(x.k, x.v)),
       ),
+    // facts about another subject only hide the answer; with nothing on the subject, the notice above says so
+    onTopic = all.filter((f, i) => i === 0 || relevance(asked, fill(f.k, f.v)) > 0),
     rules = (reason: string | null, removed: { reason: string }[] = []) =>
       emit({
         type: 'answer',
         by: 'rules',
-        statements: all.slice(0, 6).map(f => ({ text: '', ids: [f.id] })),
+        statements: (byRule[0] !== 'urgent' && onTopic.length > 1 ? onTopic : all)
+          .slice(0, 6)
+          .map(f => ({ text: '', ids: [f.id] })),
         removed,
         reason,
       });

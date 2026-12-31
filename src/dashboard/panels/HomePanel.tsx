@@ -434,9 +434,9 @@ export default function HomePanel({ sum: s, tick }: { sum: Summary | undefined; 
     [Database, t('Hazard records'), '/app/hazards/records', may('intel.read') && !may('incidents.read')],
     [Database, t('Dataset library'), '/app/data/health?part=library', may('intel.read')],
     [Scale, t('Was the forecast right?'), '/app/recover/outcomes', may('intel.read')],
-    [BriefcaseMedical, t('Hospitals near you'), '/app/prepare/hospitals', !staff && !office],
     [House, t('Find a relief centre'), '/app/prepare/shelters', !staff && !office],
-    [Plus, t('Report an incident'), '/app/respond/report', !staff && !office],
+    [Sparkles, t('Ask a question'), '/app/research/agents', !staff && !office],
+    [BriefcaseMedical, t('Get ready: household checklist'), '/app/prepare/ready', !staff && !office],
     [Layers, t('Plan a route'), '/app/maps/map', !staff && !office],
   ];
   const outlook = (

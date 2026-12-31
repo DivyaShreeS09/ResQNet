@@ -87,7 +87,7 @@ export default function IncidentsPanel() {
   return (
     <section aria-labelledby="ip-h" className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="ip-h" className="text-lg font-semibold">
+        <h2 id="ip-h" className="sr-only">
           {t('Incidents')}
         </h2>
         <span className="text-xs text-text-muted">

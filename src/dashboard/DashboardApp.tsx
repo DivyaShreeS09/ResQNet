@@ -759,7 +759,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
   ];
   const GROUPS: [Group, string, typeof User][] = [
     ['overview', t('Overview'), LayoutDashboard],
-    ['hazards', t('Hazard intelligence'), CloudRain],
+    ['hazards', t('Hazards and weather'), CloudRain],
     ['maps', t('Maps and Earth observation'), MapIcon],
     ['prepare', t('Preparedness'), ClipboardCheck],
     ['respond', t('Response'), ShieldAlert],
@@ -1063,7 +1063,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-op-border px-4 py-1.5 text-xs lg:px-6 ${staffView ? 'bg-surface-2/60' : 'bg-info/10'}`}
         >
           <p
-            className={`flex min-w-0 grow basis-0 items-center gap-2 sm:basis-72 ${me ? '' : 'max-sm:hidden'}`}
+            className={`flex min-w-0 grow basis-full items-center gap-2 sm:basis-72 ${me ? '' : 'max-sm:hidden'}`}
           >
             {staffView ? (
               <Landmark size={14} aria-hidden className="shrink-0 text-brand" />

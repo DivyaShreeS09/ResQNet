@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t, when } from '../../lib/i18n';
+import { nice, t, when } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
 import { useListing } from '../../lib/useApi';
@@ -318,45 +318,56 @@ export function AdminDataQuality() {
         <h3 id="dq-h" className="mb-1 font-semibold">
           {t('Source health')}
         </h3>
-        <ul className="space-y-1 text-sm">
-          {v.sources.map(s => {
-            const state = !s.enabled ? 'unavailable' : s.last_success_at ? 'unverified' : 'unavailable';
-            return (
-              <li key={s.source_id} className="border border-op-border p-2">
-                <StateBadge state={state} /> <b>{s.organisation}</b> — {s.name}
-                <br />
-                <span className="text-xs text-text-muted">
-                  {t('{0} · last attempt {1} · last success {2} · {3} failure(s) in last 20 runs{4}', [
-                    s.enabled ? t('ingesting') : t('not ingesting (disabled)'),
-                    s.last_attempt_at ? when(s.last_attempt_at) : t('never'),
-                    s.last_success_at
-                      ? t('{0} ({1} min ago)', [
-                          when(s.last_success_at),
-                          Math.round((now - Date.parse(s.last_success_at)) / 60000),
-                        ])
-                      : t('never'),
-                    s.failures_in_last_20,
-                    s.last_error_class ? t(' · last error: {0}', [s.last_error_class]) : '',
-                  ])}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        {!v.sources.some(s => s.enabled) && (
+          <p className="text-sm">
+            {t('None of the {0} registered sources is switched on.', [v.sources.length])}
+          </p>
+        )}
+        <details className="text-sm" open={v.sources.some(s => s.enabled)}>
+          <summary className="cursor-pointer font-semibold">{t('Show all {0}', [v.sources.length])}</summary>
+          <ul className="mt-2 space-y-1">
+            {v.sources.map(s => {
+              const state = !s.enabled ? 'unavailable' : s.last_success_at ? 'unverified' : 'unavailable';
+              return (
+                <li key={s.source_id} className="border border-op-border p-2">
+                  <StateBadge state={state} /> <b>{s.organisation}</b> — {s.name}
+                  <br />
+                  <span className="text-xs text-text-muted">
+                    {t('{0} · last attempt {1} · last success {2} · {3} failure(s) in last 20 runs{4}', [
+                      s.enabled ? t('ingesting') : t('not ingesting (disabled)'),
+                      s.last_attempt_at ? when(s.last_attempt_at) : t('never'),
+                      s.last_success_at
+                        ? t('{0} ({1} min ago)', [
+                            when(s.last_success_at),
+                            Math.round((now - Date.parse(s.last_success_at)) / 60000),
+                          ])
+                        : t('never'),
+                      s.failures_in_last_20,
+                      s.last_error_class ? t(' · last error: {0}', [s.last_error_class]) : '',
+                    ])}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
       </section>
       <section aria-labelledby="dq-b">
         <h3 id="dq-b" className="mb-1 font-semibold">
           {t('Blocked or unapproved sources ({0})', [v.blockedSources.length])}
         </h3>
-        <ul className="space-y-1 text-xs">
-          {v.blockedSources.map((s, i) => (
-            <li key={i}>
-              <b>{s.organisation}</b> — {s.name}: {t(ACCESS[s.accessStatus] ?? s.accessStatus)};{' '}
-              {t(LICENCE[s.licence] ?? s.licence)}
-              {s.requiredApproval ? t('. Needed: {0}', [s.requiredApproval]) : ''}
-            </li>
-          ))}
-        </ul>
+        <details>
+          <summary className="cursor-pointer text-sm">{t('Show all {0}', [v.blockedSources.length])}</summary>
+          <ul className="mt-2 space-y-1 text-xs">
+            {v.blockedSources.map((s, i) => (
+              <li key={i}>
+                <b>{s.organisation}</b> — {s.name}: {t(ACCESS[s.accessStatus] ?? s.accessStatus)};{' '}
+                {t(LICENCE[s.licence] ?? s.licence)}
+                {s.requiredApproval ? t('. Needed: {0}', [nice(s.requiredApproval)]) : ''}
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
       <section aria-labelledby="dq-i">
         <h3 id="dq-i" className="mb-1 font-semibold">

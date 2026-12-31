@@ -8,7 +8,7 @@ import { Status, useGet, useListing } from '../../lib/useApi';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { DataGate, StateBadge } from '../../components/Provenance';
 import { btn, field, Practice, primary, useAction } from '../../components/ui';
-import { emergencyLikely, metres, type PlaceHit } from '../../shared/places';
+import { emergencyLikely, metres, nameless, oneEach, type PlaceHit } from '../../shared/places';
 
 type Supply = 'ok' | 'low' | 'out';
 interface Services {
@@ -424,7 +424,7 @@ function Mapped() {
     s = useGet<{ data: PlaceHit[] }>(
       `/places/nearby?lat=${place.lat.toFixed(4)}&lng=${place.lng.toFixed(4)}&kind=hospital&km=${km}&limit=100`,
     ),
-    rows = s.value?.data ?? [],
+    rows = oneEach(s.value?.data ?? []),
     group = (h: PlaceHit) => h.care ?? (emergencyLikely(h.name) ? 'general' : 'special');
   return (
     <div className="space-y-4" data-testid="mapped-hospitals">
@@ -471,7 +471,9 @@ function Mapped() {
                           className="min-w-0 grow text-left underline underline-offset-2 wrap-anywhere"
                           onClick={() => go(`/app/maps/map?at=${h.lat},${h.lng}`)}
                         >
-                          {(lang === 'ta' && h.nameTa) || h.name}
+                          {nameless(h.name)
+                            ? t('Hospital without a name on the map')
+                            : (lang === 'ta' && h.nameTa) || h.name}
                         </button>
                         {h.phone && (
                           <a
@@ -498,7 +500,7 @@ function Mapped() {
             );
           })
         )}
-        {rows.length === 100 && (
+        {s.value?.data.length === 100 && (
           <p className="text-xs text-text-muted">{t('Only the nearest 100 are listed.')}</p>
         )}
       </section>

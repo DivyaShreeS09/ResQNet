@@ -57,7 +57,7 @@ export default function AuthorityPanel() {
     <div className="space-y-4" data-testid="authority">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="grow basis-80">
-          <h2 className="text-lg font-semibold">{t('3-agent AI pipeline')}</h2>
+          <h2 className="text-lg font-semibold">{t('Plan by three agents')}</h2>
           <p className="text-[13px] text-text-muted">
             {t('Evidence, planning and verification are separate steps. A person approves every action.')}
           </p>

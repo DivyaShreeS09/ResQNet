@@ -382,6 +382,7 @@ export function sentinel(c: OpenCache) {
           bounds: g.bounds,
           metres: Math.max(20, g.metres),
           comparedPct: Math.round((100 * both) / ga.length),
+          comparedKm2: km2(both, g),
           newWaterKm2: km2(more, g),
           lostWaterKm2: km2(less, g),
           sameWaterKm2: km2(same, g),

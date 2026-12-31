@@ -164,6 +164,24 @@ export interface PlaceHit {
   area?: string | null;
   care?: Care | null;
 }
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+/** The volunteer map often draws one hospital twice, as a point and as a building. Same name within 250 m counts as one; the entry that says more is kept. */
+export function oneEach<T extends Pick<PlaceHit, 'name' | 'lat' | 'lng' | 'address' | 'phone' | 'care'>>(
+  rows: T[],
+): T[] {
+  const kept: T[] = [],
+    says = (h: T) => +Boolean(h.phone) + +Boolean(h.address) + +Boolean(h.care);
+  for (const h of rows) {
+    const i = kept.findIndex(
+      k => !nameless(h.name) && plain(k.name) === plain(h.name) && metres(k.lat, k.lng, h.lat, h.lng) < 250,
+    );
+    if (i < 0) kept.push(h);
+    else if (says(h) > says(kept[i])) kept[i] = h;
+  }
+  return kept;
+}
+/** A name that is only the word itself is no name. */
+export const nameless = (name: string) => /^(hospital|clinic|மருத்துவமனை|unnamed)$/i.test(name.trim());
 /** Names in the event records that are not head towns, or are spelt another way. */
 const ALSO: typeof TOWNS = [
   ['Kanyakumari', 8.0883, 77.5385],

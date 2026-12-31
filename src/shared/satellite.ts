@@ -152,6 +152,7 @@ export interface SceneChange {
   bounds: [[number, number], [number, number]];
   metres: number;
   comparedPct: number;
+  comparedKm2: number;
   newWaterKm2: number;
   lostWaterKm2: number;
   sameWaterKm2: number;

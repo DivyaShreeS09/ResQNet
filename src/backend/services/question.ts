@@ -337,6 +337,11 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
   [/tsunami|சுனாமி|sunami|सुनामी/i, /sunami/],
   [/drought|lightning|chemical|industrial|erosion|surge|epidemic|disease|cholera/i, /holds no records/],
   [/flood|வெள்ள|vellam|बाढ़/i, /floods|new open water/],
+  // rain ahead answers "will it flood", not "what happened in past floods"
+  [
+    /^(?!.*(\bpast\b|histor|\blast\b|previous|happened|\bdid\b|\bwere\b|\b(19|20)\d\d\b|முன்பு|நடந்த)).*(flood|வெள்ள|vellam|बाढ़)/is,
+    /mm of rain/,
+  ],
   [/report|complain|புகார்/i, /reports/],
 ];
 export const relevance = (question: string, text: string) =>

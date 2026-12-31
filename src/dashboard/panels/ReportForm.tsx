@@ -181,7 +181,7 @@ export default function ReportForm() {
   return (
     <div className="grid gap-6">
       <form onSubmit={submit} className="space-y-3" aria-labelledby="rf-h">
-        <h2 id="rf-h" className="text-lg font-semibold">
+        <h2 id="rf-h" className="sr-only">
           {t('Report an incident')}
         </h2>
         <p className="border border-critical/40 bg-critical/10 p-3 text-sm">

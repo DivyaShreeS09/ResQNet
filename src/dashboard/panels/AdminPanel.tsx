@@ -5,14 +5,15 @@ import { useAuth } from '../../lib/auth';
 import { useListing } from '../../lib/useApi';
 import { DataGate } from '../../components/Provenance';
 
-import { field, primary, useAction, type Area } from '../../components/ui';
+import { btn, field, primary, useAction, type Area } from '../../components/ui';
 
 export function AuditPanel() {
   const l = useListing<any>('/admin/audit?limit=300');
-  const [f, setF] = useState('');
+  const [f, setF] = useState(''),
+    [all, setAll] = useState(false);
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{t('Audit history')}</h2>
+      <h2 className="sr-only">{t('Audit history')}</h2>
       <p className="text-sm text-text-muted">
         {t(
           'The newest 300 entries. Entries cannot be edited or deleted, and each is chained to the one before.',
@@ -49,22 +50,34 @@ export function AuditPanel() {
               <tbody>
                 {rows
                   .filter((r: any) => JSON.stringify(r).toLowerCase().includes(f.toLowerCase()))
+                  .slice(0, all || f ? undefined : 30)
                   .map((r: any) => (
                     <tr key={r.id} className="border-t border-op-border align-top">
                       <td className="whitespace-nowrap p-1">{when(r.at)}</td>
-                      <td>{r.action}</td>
+                      <td>{nice(r.action.replace(/\./g, ' '))}</td>
                       <td className={r.outcome === 'success' ? '' : 'text-warning'}>{nice(r.outcome)}</td>
                       <td className="mono">{r.actorId?.slice(0, 8) ?? t('no account')}</td>
-                      <td>
-                        {r.targetType} {r.targetId?.slice(0, 8)}
-                      </td>
+                      <td>{r.targetType && nice(r.targetType)}</td>
                       <td className="break-all">
-                        {Object.keys(r.meta).length ? JSON.stringify(r.meta) : ''}
+                        <details>
+                          <summary className="cursor-pointer">{t('Show')}</summary>
+                          {t('Record')}: {r.action} {r.targetId ?? ''}
+                          {Object.entries(r.meta).map(([k, v]) => (
+                            <div key={k}>
+                              {nice(k)}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
+                            </div>
+                          ))}
+                        </details>
                       </td>
                     </tr>
                   ))}
               </tbody>
             </table>
+            {!all && !f && rows.length > 30 && (
+              <button className={`${btn} mt-2`} onClick={() => setAll(true)}>
+                {t('Show all {0}', [rows.length])}
+              </button>
+            )}
           </div>
         )}
       </DataGate>
@@ -171,7 +184,7 @@ export default function AdminPanel() {
   const areas = useListing<Area & { hasBoundary: boolean; verification: string }>('/areas');
   const person = (id: string) => {
       const u = users.value?.data.find((x: any) => x.id === id);
-      return u?.email ?? `${id.slice(0, 8)}…`;
+      return u?.email ?? u?.displayName ?? t('Account {0}', [id.slice(0, 8)]);
     },
     areaName = (id: string) => areas.value?.data.find(x => x.id === id)?.name ?? `${id.slice(0, 8)}…`;
   const [f, setF] = useState({ userId: '', roleKey: 'emergency_responder', areaId: '' });
@@ -298,7 +311,7 @@ export default function AdminPanel() {
             ))}
           </select>
           <button className="rounded-md bg-brand px-3 py-2 text-sm font-semibold text-ink hover:brightness-110 sm:col-span-3">
-            {t('Provision (pending)')}
+            {t('Give the role (to be verified)')}
           </button>
         </form>
       )}
@@ -356,7 +369,7 @@ export default function AdminPanel() {
                 .filter((u: any) => old || u.status === 'active')
                 .map((u: any) => (
                   <li key={u.id} className="border border-op-border p-2">
-                    {u.email ?? u.id} — {nice(u.status)}{' '}
+                    {person(u.id)} — {nice(u.status)}{' '}
                     {!looking && u.status === 'active' && (
                       <button className="ml-2 underline" onClick={() => deact(u.id)}>
                         {t('deactivate')}
