@@ -119,7 +119,7 @@ const EN = any([
   String.raw`\b(wall|roof|ceiling|building|house|bridge|hill|mud|tree|pole) (\w+ )?(\w+ )?(is |has )?(\w+ )?(\w+'?s? ){0,3}(collaps|cav(ed|ing)|falling|fell|fallen|crack|leaning|sliding|slid|crashed|came down|coming down)|\bcollapsed\b|\bburied\b|\bunder (the )?(rubble|debris|mud)\b|\blandslide (hit|on|buried)`,
   String.raw`\b(kill|hurt|harm|end) (myself|my ?life)\b|\bsuicid(e|al)\b(?! (prevention|rate|statistic))|\b(do not|don'?t) want to (live|be alive)\b|\bwant to die\b|\bno reason to live\b`,
   String.raw`\b(took|taken|swallowed|drank|drunk|ate|consumed) (all |a lot of |too many |some |the )?(\w+ )?(\w+ )?(tablets|pills|poison|pesticide|insecticide|kerosene|petrol|diesel|acid|bleach|phenyl|medicines?\b(?! (today|daily|as)))|\boverdose|\bpoisoned\b`,
-  String.raw`\b(swept|washed|carried) (away|off)\b|\bfell (in|into) (the |a )?(\w+ )?(water|river|lake|canal|well|drain|sea|pond|flood|manhole|pit)|\bcaps(iz|is)|\bboat (is )?(sinking|overturn)|\bengine (has )?(failed|stopped|dead)\b.{0,40}\b(sea|out|waves|rough)`,
+  String.raw`\b(swept|washed|carried) (away|off)\b|\bfell (in|into) (the |a )?(\w+ )?(water|river|lake|canal|well|drain|sea|pond|flood|manhole|pit)|\bcaps(iz|is)|\bboat (is |has |was )?(sinking|sank|overturn|turned (over|turtle)|flipped|upside down)|\bengine (has )?(failed|stopped|dead)\b.{0,40}\b(sea|out|waves|rough)`,
   String.raw`\b(water|flood) (level )?(has |is |was )?(now |already |still )?(reached|entered|entering|came|coming|gone|come) (in|into|inside|up to|to|till|upto)? ?(my|our|the) (\w+ )?(house|home|hut|room|flat|bed|chest|neck|waist|knee|roof|terrace|first floor|window)\b|\bwater (is )?(now )?(up to|till|upto) (my|our|the) (neck|chest|waist)|\bwater (is )?rising (fast|quickly|inside|in (my|our|the) (house|home|room))`,
 ]);
 /** Asking for a service, people lost or out of contact in a storm, and doubt that someone will live. */
@@ -165,6 +165,16 @@ const MORE_TL = any(
 const WHO =
   /\b(i|me|my|we|us|our|he|him|his|she|her|they|them|someone|somebody|people|person|child|children|kids?|baby|man|woman|boy|girl|son|daughter|mother|father|mom|mum|dad|amma|appa|brother|sister|wife|husband|neighbou?rs?|friend|grand\w+|thatha|paati|uncle|aunt\w*)\b/i;
 const EN_PAIRS: [RegExp, RegExp][] = [
+  // water measured on the body, also in mixed Tamil: "water level hip varaikum vandhachu"
+  [
+    /\b(water|flood|thanni|thannir|vellam)\b/i,
+    /\b(hip|hips|waist|chest|neck|shoulders?|chin|iduppu|kazhuthu|kaluthu|maarbu|nenju)\b.{0,12}\b(varaikk?um|varaiku|varai|vara vandh\w*|deep|high|level now)\b/i,
+  ],
+  // someone who cannot get away by themselves, and water that has come
+  [
+    /\b(wheel ?chair|bed ?ridden|paraly[sz]ed|cannot walk|can'?t walk|nadakka mudiya\w*|padutha padukka\w*)\b/i,
+    /\b(water|flood|thanni|vellam)\b.{0,40}\b(has come|came|coming|entered|entering|inside|rising|reached|vandh\w*|varudhu|yerudhu|ulla|ullae)\b/i,
+  ],
   [
     WHO,
     /\b(on|onto) (the |our )?(roof|terrace|rooftop)\b.{0,60}\b(water|flood|level|rising|since|no food|help)|\b(water|flood|level)\b.{0,60}\b(roof|terrace|rooftop)\b/i,
@@ -235,7 +245,7 @@ const INFO = any([
   String.raw`\b(last (week|month|year|time)|years? ago|months? ago|back in (19|20)\d\d|in (19|20)\d\d|during (the )?(19|20)\d\d|cyclone (gaja|ockhi|nivar|vardah|michaung|fengal|thane)|yesterday's news)\b`,
   String.raw`\bdrowning in (paperwork|work|debt|e?mails|homework|assignments)\b|\b(laptop|phone|computer|app|game)\b.{0,15}\bcrash|\bdying (of|for) (boredom|laughter|hunger|to)\b|\b(phone|battery|laptop) (is |has )?(dead|died|drowned|fell)\b|\b(killing|killed) (me )?(at|in) (work|the game)\b`,
   // sport, jokes, chores and complaints that borrow the words of danger, and trouble that is already over
-  String.raw`\b(cricket|match|csk|ipl|over|wicket|bowl(ing|ers?)|batting|goal|kabaddi|innings|trailer|scene|episode|villain|hero|serial|comedy|joke|meme|lol|haha|sale|discount|syllabus|assignment|boss|salary|emi|recharge)\b`,
+  String.raw`\b(cricket|match|csk|ipl|(?<!(turned|fell|fallen|rolled|tipped|flowing|came) )over|wicket|bowl(ing|ers?)|batting|goal|kabaddi|innings|trailer|scene|episode|villain|hero|serial|comedy|joke|meme|lol|haha|sale|discount|syllabus|assignment|boss|salary|emi|recharge)\b`,
   String.raw`\b(not urgent|no urgency|just informing|for information|already (cleared|removed|fixed|over|put out|rescued|safe|recovered)|was put out|nobody (was )?hurt|(is|are) (fine|stable|safe|ok(ay)?|all right) now|thank(s| you)|insurance|claim|volunteer|donate|complaint number)\b`,
   String.raw`\b(street ?lights?|garbage|dustbin|pothole|potholes|drainage|mosquito(es)?|power cut|water supply|ration (card|shop)|tax|certificate|voter)\b`,
   'தெருவிளக்கு|குப்பை|ரேஷன் (கடை|கார்டு)|புகார்|அவசரம் இல்ல|தகவலுக்கு|அகற்றிட்ட|சரி செய்ய|மேட்ச்|கிரிக்கெட்|சீரியல்|ஜோக்|சிரிச்|சிரித்து|காப்பீடு|நன்றி|சின்ன வயசுல|வருடங்களுக்கு முன்|வருஷத்துக்கு முன்',
@@ -274,8 +284,74 @@ export function rules(message: string) {
       /^(help|sos|save me|emergency|காப்பாற்றுங்கள்|உதவி)\b[ !.?]*$/u.test(en);
   return { q, hit, talk: INFO.test(q) && !NOW.test(q) };
 }
+/** Things that are asked about beforehand. Fire, gas, water indoors and injuries are left out on purpose. */
+const HAZARDS = ['cyclone', 'storm', 'flood', 'floods', 'flooding', 'tsunami', 'earthquake', 'landslide', 'rain', 'hurricane', 'monsoon', 'thunderstorm', 'heatwave', 'puyal', 'vellam', 'mazhai', 'kanamazhai', 'nilanadukkam', 'nilacharivu', 'dam', 'anai']; // prettier-ignore
+const ASKING = ['coming', 'tomorrow', 'today', 'tonight', 'expected', 'warning', 'chance', 'possible', 'approaching', 'happen', 'weather', 'heavy', 'strong', 'forecast', 'reach']; // prettier-ignore
+const PLAIN_EN =
+  /^(is|are|was|will|would|does|do|can|could|has|have|when|where|how|what|which|any|there|a|an|the|risk|alert|status|update|news|likely|going|to|come|comes|hit|hitting|arrive|arrives|make|landfall|cross|now|this|next|week|weekend|month|morning|evening|night|days?|soon|here|big|dangerous|severe|bad|high|much|many|category|name|named|called|long|last|stop|end|over|near|in|at|on|for|from|of|and|or|it|its|we|us|be|been|still|yet|again|tamil|nadu|coast|india|state|city|town|area|district|village|my area|open|opened|opening|start|season|level)$/;
+const PLAIN_TL =
+  /^(varu(ma|tha|dha|dhaa|thaa|mo|m|thu|dhu|kiratha)|vara(tha|ma)?|vandh?a|vanthu?(ruma|ducha)|peiyu(ma|tha)|adikkuma|thaakkuma|irukka?|iruka|undaa?|aaguma|aguma|nadakkuma|thirappaangala|thorapangala|eppo|epo|eppa|yeppo|epdi|eppadi|enga|evlo|enna|indru|inniki|innaiku|naalai|nalai|naalaiku|nalaiku|naaliku|ippo|ipo|inga|warning|alert|update|peru|per)$/;
+const PLAIN_TA =
+  /^(புயல்\S*|வெள்ள\S*|மழை\S*|கனமழை\S*|சுனாமி\S*|நிலநடுக்க\S*|நிலச்சரிவு?\S*|சூறாவளி\S*|அணை\S*|எச்சரிக்கை\S*|வாய்ப்பு\S*|வர|இன்று|இன்னைக்கு|இன்றைக்கு|நாளை|நாளைக்கு|இப்போது|இப்ப|இங்கே|இங்க|எப்போது|எப்போ|எப்ப|எங்கே|எங்க|எவ்வளவு|என்ன|எத்தனை|வரும்|(வரு|பெய்யு|தாக்கு|ஏற்படு|நடக்கு|ஆகு|இருக்கு|திறக்கப்படு|திறப்பா)\S*ா|வராதா|இருக்கா|உள்ளதா|உண்டா|பெயர்)$/u;
+const ASKED = /^(is|are|was|will|would|does|do|can|could|has|have|when|where|how|what|which|any)\b|\?\s*$|(^|\s)(eppo|epo|eppa|yeppo|epdi|eppadi|enga|evlo|enna)(\s|$)|(ma|tha|dha|dhaa|thaa|irukka?|iruka|undaa?)\W*$|(எப்போது|எப்போ|எப்ப|எங்கே|எங்க|எவ்வளவு|என்ன|எத்தனை)|ா\W*$/u; // prettier-ignore
+/** Where the hazard already is matters: indoors it is a call, in a town it is a question. */
+const INDOORS =
+  /^(my|our|house|home|room|kitchen|building|school|hostel|bus|car|roof|terrace|floor|flat|boat|door|hut|bed|stairs|veed\w*|veet\w*|veettu\w*|maadi\w*)$|^(வீ|மாடி|கூரை|குழந்தை|அறை|பள்ளி)/u;
+/** A message made of nothing but words that ask about weather, sea or ground hazards. One other word is allowed after "in", "to" and the like, or with a Tamil place ending: the name of a place. */
+export function asksOnly(message: string): boolean {
+  const words = message.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  if (words.length < 2 || words.length > 14 || !ASKED.test(message.toLowerCase().trim())) return false;
+  let hazard = false,
+    places = 0;
+  for (const [i, w] of words.entries()) {
+    const mine =
+      /^(my|our)$/.test(w) && /^(area|town|city|village|district|place|oor|ooru)$/.test(words[i + 1] ?? '');
+    if (
+      HAZARDS.some(h => h === w || (h.length > 4 && near(w, h))) ||
+      /^(புயல|வெள்ள|மழை|கனமழை|சுனாமி|நிலநடுக்க|நிலச்சரி|சூறாவளி|அணை)/u.test(w)
+    )
+      hazard = true;
+    else if (mine || PLAIN_EN.test(w) || PLAIN_TL.test(w) || PLAIN_TA.test(w) || ASKING.some(a => near(w, a)))
+      continue;
+    else if (
+      !INDOORS.test(w) &&
+      !DANGER_WORDS.some(d => d === w || near(w, d)) &&
+      places++ < 1 &&
+      (/^(in|to|at|near|for|over|around|hit|reach|cross)$/.test(words[i - 1] ?? '') ||
+        /(ில்|க்கு|ுக்கு|la|le|ku|kku)$/u.test(w))
+    )
+      continue;
+    else return false;
+  }
+  return hazard;
+}
+const SELF_SAID = any([
+  String.raw`\b(kill|hang|hurt|harm|cut) (myself|himself|herself|themselves)\b|\b(end|ending|take|taking) (my|his|her|their)( own)? ?life\b|\b(want|wants|going|ready|decided|planning) to (die|commit suicide)\b(?! of)|\b(do not|don'?t|doesn'?t|does not) want to (live|be alive|wake up)\b|\b(feeling|feels?|am|is) suicidal\b`,
+  String.raw`\bno (reason|point) (to|in|of) (live|living|going on)\b|\b(better( off)? without me|end it (all|tonight|now)|nobody will miss me|goodbye forever)\b|\b(tired of|done with) (living|life|being alive)\b|\bwish i (was|were) dead\b`,
+  'தற்கொலை செய்|தூக்கு(ப்)? ?(போட்|மாட்டி)|(சாக|செத்து).{0,6}(போறேன்|போகிறேன்|விடுவேன்|டுவேன்|வேண்டும்|ணும்|லாம்)|உயிரை.{0,6}(மாய்|விட்டுவிட|விடப் ?போ)|(வாழ|உயிரோட ?இருக்க|உயிருடன் ?இருக்க)(ப்)? ?(பிடிக்க|புடிக்க|விரும்ப|இஷ்டம் ?இல்ல|வேண்டா)',
+  String.raw`\b(saaga|saga|sethu|seththu) ?(poren|poiduven|poidalam|poidren|pogiren|poraan|pora|poidalaam|porean)\b|\bsa+ga(num|laam|lam)\b|\b(vaazha|vazha|uyiroda irukka) ?(pudikala|pudikkala|pidikala|pidikkala|venaam|vendaam|ishtam illa)\b|\bthookku? (potu|pottu|maati|maatti)\w*|\btharkolai (panni|panna|senj|seiy)\w*`,
+]);
+/** Someone at the end of their strength who also names a means. Either alone is everyday talk: "I cannot take this heat any more", "I have my tablets". */
+const AT_THE_END = any([
+  String.raw`\b(can'?t|cannot|can not) (do|take|bear|handle|go on|continue|stand|face|live)\b.{0,30}\b(any ?more|any longer|like this)\b|\b(can'?t|cannot|can not) go on\b|\b(i want|just want) (it|this|everything|the pain) to (stop|end)\b|\bi give up\b|\bno one (cares|will care|needs me)\b|\bforgive me\b|\bsorry (amma|appa|mom|mum|dad|everyone)\b|\bi have (nothing|nobody|no one) left\b`,
+  'இனி.{0,12}(முடியாது|முடியல)|(என்னால|என்னால்).{0,20}(முடியல|முடியவில்லை|முடியாது)|என்னை மன்னி|யாருக்கும் நான் வேண்டா',
+  String.raw`\b(ennala|ennaala)\b.{0,30}\b(mudiyala|mudiyathu|mudiyadhu|mudila)\b|\benna mannich\w*|\bini(mel)? .{0,16}(mudiyathu|mudiyala|mudiyadhu)\b`,
+]);
+const MEANS =
+  /\b(tablets?|pills?|poison|pesticide|kerosene|rope|noose|blade|razor|knife|maathirai|mathirai|visham|vesham|kayiru|kayaru|kathi|poochi ?marundhu|poochi ?marunthu)\b|\b(standing|sitting|am|nikk?iren|nikkuren|nikkaren|ukkandh\w*)\b.{0,24}\b(bridge|track|tracks|ledge|edge|paalam|palam|thandavaalam)\b|\b(bridge|track|tracks|ledge|edge|paalam|palam|thandavaalam)\b.{0,24}\b(standing|sitting|nikk?iren|nikkuren|nikkaren)\b|மாத்திரை|விஷ|பூச்சி ?மருந்து|கயிறு|கயிற்ற|கத்தி|பிளேடு|(பால|தண்டவாள).{0,20}(நிற்கி|நிக்கிற|உட்கார்)/iu;
+const ABOUT_IT =
+  /\b(prevention|awareness|rate|statistics?|movie|film|novel|song|article|study|essay|class|training|how (do|can|to|should) .{0,20}(help|support|talk)|squad|attack|mission)\b|விழிப்புணர்வு|தடுப்பு/iu;
+/** Figures of speech: "I'll die in this heat, it seems", "I'll die without my phone". */
+const FIGURE =
+  /செத்து\S*\s*போல|(phone|mobile|net|wi-?fi|internet|coffee|tea|ac|போன்|மொபைல்|நெட்|காபி|டீ)\s*இல்லாம\S*\s*செத்து/iu;
+/** Words of someone who may end their life, their own or another's. They get other help than a flood or a fire. */
+export function selfHarm(message: string): boolean {
+  const q = message.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
+  return (SELF_SAID.test(q) && !ABOUT_IT.test(q) && !FIGURE.test(q)) || (AT_THE_END.test(q) && MEANS.test(q));
+}
 export function emergency(message: string, rulesOnly = false): boolean {
-  if (!message.trim()) return false;
+  if (!message.trim() || asksOnly(message)) return false;
+  if (selfHarm(message)) return true;
   const { q, hit, talk } = rules(message);
   return (hit && !talk) || (!rulesOnly && score(q) > (talk ? CALL_IN_TALK : CALL));
 }

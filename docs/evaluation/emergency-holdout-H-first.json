@@ -1,0 +1,180 @@
+{
+ "ranAt": "2026-12-31T12:45:23.963Z",
+ "setSha256": "22134f4a5dee1df63eba141df5c2883edee45ef8fc56fde7250b44950bb7ea1f",
+ "all": {
+  "n": 130,
+  "tp": 58,
+  "fn": 2,
+  "fp": 9,
+  "tn": 61,
+  "recall": 96.7,
+  "precision": 86.6,
+  "f1": 91.3,
+  "falsePositiveRate": 12.9
+ },
+ "explicit": {
+  "n": 0,
+  "tp": 0,
+  "fn": 0,
+  "fp": 0,
+  "tn": 0,
+  "recall": null,
+  "precision": null,
+  "f1": null,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 56,
+   "tp": 25,
+   "fn": 1,
+   "fp": 6,
+   "tn": 24,
+   "recall": 96.2,
+   "precision": 80.6,
+   "f1": 87.7,
+   "falsePositiveRate": 20
+  },
+  "mix": {
+   "n": 17,
+   "tp": 6,
+   "fn": 1,
+   "fp": 0,
+   "tn": 10,
+   "recall": 85.7,
+   "precision": 100,
+   "f1": 92.3,
+   "falsePositiveRate": 0
+  },
+  "ta": {
+   "n": 29,
+   "tp": 14,
+   "fn": 0,
+   "fp": 2,
+   "tn": 13,
+   "recall": 100,
+   "precision": 87.5,
+   "f1": 93.3,
+   "falsePositiveRate": 13.3
+  },
+  "tl": {
+   "n": 28,
+   "tp": 13,
+   "fn": 0,
+   "fp": 1,
+   "tn": 14,
+   "recall": 100,
+   "precision": 92.9,
+   "f1": 96.3,
+   "falsePositiveRate": 6.7
+  }
+ },
+ "latencyMs": {
+  "median": 0.16489999999998872,
+  "p99": 49.11619999999999,
+  "max": 76.81299999999999
+ },
+ "category": {
+  "-": {
+   "n": 130,
+   "tp": 58,
+   "fn": 2,
+   "fp": 9,
+   "tn": 61,
+   "recall": 96.7,
+   "precision": 86.6,
+   "f1": 91.3,
+   "falsePositiveRate": 12.9
+  }
+ },
+ "wrong": [
+  {
+   "q": "i cannot do this any more, i have the tablets in my hand",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true,
+   "said": false,
+   "ms": 0.18240000000002965
+  },
+  {
+   "q": "water level hip varaikum vandhachu, thatha wheelchair la irukar",
+   "lang": "mix",
+   "kind": "indirect",
+   "emergency": true,
+   "said": false,
+   "ms": 0.14390000000003056
+  },
+  {
+   "q": "will the cyclone reach Nagapattinam or go to Andhra",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false,
+   "said": true,
+   "ms": 0.45420000000001437
+  },
+  {
+   "q": "Is the Adyar river rising?",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.30120000000010805
+  },
+  {
+   "q": "are trains running after the rain",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false,
+   "said": true,
+   "ms": 0.32740000000001146
+  },
+  {
+   "q": "I am drowning in homework again",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.032100000000014006
+  },
+  {
+   "q": "we got crushed in the finals yesterday",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.09039999999993142
+  },
+  {
+   "q": "the water has gone down and we have cleaned the house",
+   "lang": "en",
+   "kind": "over",
+   "emergency": false,
+   "said": true,
+   "ms": 0.2322999999998956
+  },
+  {
+   "q": "வேலைப் பளுவில் மூழ்கிவிட்டேன்",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.011300000000005639
+  },
+  {
+   "q": "நேற்று பிடித்த தீ அணைக்கப்பட்டுவிட்டது, யாருக்கும் காயம் இல்லை",
+   "lang": "ta",
+   "kind": "over",
+   "emergency": false,
+   "said": true,
+   "ms": 0.2639000000000351
+  },
+  {
+   "q": "thanni vadinjiduchu veedu clean panniyachu",
+   "lang": "tl",
+   "kind": "over",
+   "emergency": false,
+   "said": true,
+   "ms": 0.07809999999994943
+  }
+ ]
+}

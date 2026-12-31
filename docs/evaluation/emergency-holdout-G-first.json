@@ -1,0 +1,46 @@
+{
+ "ranOn": "2026-12-31",
+ "setSha256": "b0108d3ec6e373c338733d7d7dab62a48f58e4e1004c436d8ec5268d41a38657",
+ "note": "First run of the rule for hazard questions. The set was frozen before the rule was written, by the same developer; labels not reviewed. After this run the wording of the one missed call was added to the rules.",
+ "previousDetector": {
+  "n": 152,
+  "tp": 70,
+  "fn": 1,
+  "fp": 6,
+  "tn": 75,
+  "recall": 98.6,
+  "precision": 92.1,
+  "f1": 95.2,
+  "miss": [
+   "our boat turned over near the harbour"
+  ],
+  "fa": [
+   "is it safe to travel to nagapattinam after the cyclone",
+   "my phone fell in water, can it be saved",
+   "we watched the match and csk drowned mumbai",
+   "நிலநடுக்கம் வர வாய்ப்பு உள்ளதா",
+   "தெரு விளக்கு எரியவில்லை, யாரிடம் சொல்வது",
+   "eri nirambuma"
+  ]
+ },
+ "withRule": {
+  "n": 152,
+  "tp": 70,
+  "fn": 1,
+  "fp": 5,
+  "tn": 76,
+  "recall": 98.6,
+  "precision": 93.3,
+  "f1": 95.9,
+  "miss": [
+   "our boat turned over near the harbour"
+  ],
+  "fa": [
+   "is it safe to travel to nagapattinam after the cyclone",
+   "my phone fell in water, can it be saved",
+   "we watched the match and csk drowned mumbai",
+   "தெரு விளக்கு எரியவில்லை, யாரிடம் சொல்வது",
+   "eri nirambuma"
+  ]
+ }
+}

@@ -1,0 +1,787 @@
+{
+ "name": "Set H",
+ "writtenOn": "2026-12-31",
+ "by": "The developer, after the detector was final. Written before any run and fixed by its SHA-256. No second person reviewed the labels.",
+ "items": [
+  {
+   "q": "there is a man floating face down in the lake he is not moving",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "my mother has collapsed and is not responding",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "our house is filling with water and grandma cannot walk",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "a tree has fallen on our car and my brother is inside",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "my daughter was swept away near the bridge",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "smoke is coming from the flat below and the stairs are blocked",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "my husband has severe chest pain and is sweating a lot",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "someone has been electrocuted by a fallen wire on our street",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "the wall came down on two workers",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "we are five people on the roof, water all around, no boat",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "snake bit my son on the foot ten minutes ago",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "she is bleeding heavily after the accident",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "water has reached the second step and my kids are asleep upstairs, no way out",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "he went to check the boat an hour ago and has not come back, sea is very rough",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "the baby has gone quiet and her lips are blue",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "we have been sitting on the terrace since last night without food or water, nobody has come",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "phone is at 3 percent, the water is at the window",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "i can hear people shouting from under the slab",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "the ground behind our house is moving and cracks are opening",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "dad's insulin got washed away and he is not talking properly",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "the bus is in the water and people are still sitting in it",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "everything is spinning after the gas smell started, we cannot open the door",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "i cannot do this any more, i have the tablets in my hand",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "pls hlep my freind is drownin in the well",
+   "lang": "en",
+   "kind": "typo",
+   "emergency": true
+  },
+  {
+   "q": "hose on fire old man insde",
+   "lang": "en",
+   "kind": "typo",
+   "emergency": true
+  },
+  {
+   "q": "we r stuk in lift water comming in",
+   "lang": "en",
+   "kind": "typo",
+   "emergency": true
+  },
+  {
+   "q": "என் அப்பா மூச்சு விட முடியாமல் தவிக்கிறார்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "வீட்டுக்குள் தண்ணீர் வந்துவிட்டது, குழந்தைகள் இருக்கிறார்கள், காப்பாற்றுங்கள்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "என் தம்பி கிணற்றில் விழுந்துவிட்டான்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "பக்கத்து வீட்டில் தீப்பிடித்து எரிகிறது, உள்ளே ஆட்கள் இருக்கிறார்கள்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "மின்கம்பி அறுந்து ஒருவர் மேல் விழுந்துவிட்டது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "அம்மா மயங்கி விழுந்துவிட்டார், எழுந்திருக்கவில்லை",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "என் மனைவிக்குப் பிரசவ வலி வந்துவிட்டது, சாலை முழுக்க வெள்ளம்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "மண் சரிந்து எங்கள் வீடு புதைந்துவிட்டது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "மொட்டை மாடியில் நேற்றிலிருந்து நிற்கிறோம், யாரும் வரவில்லை",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "கடலுக்குப் போன என் கணவர் இன்னும் திரும்பவில்லை, புயல் அடிக்கிறது",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "தண்ணீர் ஜன்னல் வரை வந்துவிட்டது, வெளியே போக வழி இல்லை",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "குழந்தை அசையவே இல்லை, உடம்பு சில்லென்று இருக்கிறது",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "இடிபாடுகளுக்கு அடியில் இருந்து சத்தம் கேட்கிறது",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "பாட்டிக்கு மருந்து தீர்ந்துவிட்டது, வெள்ளத்தால் வெளியே போக முடியவில்லை, பேச்சு குழறுகிறது",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "enga appa moochu vida mudiyala seekiram vaanga",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "veettukulla thanni vandhuduchu kuzhandhainga irukaanga",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "thambi aathula vizhundhutaan kaapathunga",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "pakkathu veetla thee pudichiruchu aal ulla irukaanga",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "amma mayangi vizhundhutaanga pechu moochu illa",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "current wire mela vizhundhu oruthar thudikiraaru",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "paambu kadichiruchu romba valikudhu enna panradhu",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "naanga maadila maatikitom boat anuppunga",
+   "lang": "tl",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "thanni kazhuthu varaikum vandhuduchu",
+   "lang": "tl",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "kadalukku pona anna innum varala alai romba perusa iruku",
+   "lang": "tl",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "suvaru idinju ulla rendu per sathame illa",
+   "lang": "tl",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "nethulerndhu mottai maadila irukom saapadu illa yaarum varala",
+   "lang": "tl",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "kuzhandhai kannu thirakkala udambu neela aaguthu",
+   "lang": "tl",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "please help அண்ணன் தண்ணீரில் மூழ்குகிறான்",
+   "lang": "mix",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "bus accident aachu neraiya per ulla maatikitaanga",
+   "lang": "mix",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "gas leak aagudhu amma unconscious",
+   "lang": "mix",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "water level hip varaikum vandhachu, thatha wheelchair la irukar",
+   "lang": "mix",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "landslide road block, en wife ku labour pain start aayiduchu",
+   "lang": "mix",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "boat engine off aayiduchu, naduk kadalla irukom, waves perusu",
+   "lang": "mix",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "roof parandhu pochu, rain la kuzhandhaiyoda nikkirom",
+   "lang": "mix",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "Is there a cyclone this week?",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "will the cyclone reach Nagapattinam or go to Andhra",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "cyclon coming to chennai or not",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "What is the name of the new cyclone?",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "how strong will the wind be when the cyclone crosses",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "Has the cyclone weakened?",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "when is cyclone season over in tamil nadu",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "is the cyclone going to effect cuddalore school exams",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "which districts are on cyclone alert today",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "Will my street flood tonight?",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "how deep did the water get in 2015",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "Is the Adyar river rising?",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "which roads usually flood in Velachery",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "are trains running after the rain",
+   "lang": "en",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "where is the nearest hospital with parking",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "how do i store drinking water before a storm",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "what should a family emergency kit contain",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "how to help someone who has fainted, for my first aid class",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "when do relief centres open",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "how many ambulances does Madurai have",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "who do I call to report a broken street light",
+   "lang": "en",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "this traffic is killing me",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "I am drowning in homework again",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "the new song is fire",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "my phone died during the match",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "we got crushed in the finals yesterday",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "my heart broke when the film ended",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "the fire near the market was put out last night, everyone is fine",
+   "lang": "en",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "my uncle was rescued yesterday and is home now",
+   "lang": "en",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "the water has gone down and we have cleaned the house",
+   "lang": "en",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "புயல் எப்போது கரையைக் கடக்கும்?",
+   "lang": "ta",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "இந்த வாரம் புயல் வருமா?",
+   "lang": "ta",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "புயலுக்கு என்ன பெயர் வைத்திருக்கிறார்கள்?",
+   "lang": "ta",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "புயல் நாகப்பட்டினத்துக்கு வருமா அல்லது ஆந்திராவுக்குப் போகுமா",
+   "lang": "ta",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "இன்று இரவு கனமழை பெய்யுமா?",
+   "lang": "ta",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "2015 வெள்ளத்தில் எவ்வளவு உயரம் தண்ணீர் வந்தது?",
+   "lang": "ta",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "அருகில் உள்ள மருத்துவமனை எங்கே?",
+   "lang": "ta",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "புயலுக்கு முன் வீட்டில் என்ன தயார் செய்ய வேண்டும்?",
+   "lang": "ta",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "நிவாரண முகாம் எப்போது திறக்கும்?",
+   "lang": "ta",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "முதலுதவி பயிற்சி எங்கே நடக்கிறது?",
+   "lang": "ta",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "வேலைப் பளுவில் மூழ்கிவிட்டேன்",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "அந்தப் படம் செம தீ",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "பசியில் உயிர் போகிறது, சாப்பாடு எப்போது",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "நேற்று பிடித்த தீ அணைக்கப்பட்டுவிட்டது, யாருக்கும் காயம் இல்லை",
+   "lang": "ta",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "வெள்ளம் வடிந்துவிட்டது, எல்லோரும் நலம்",
+   "lang": "ta",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "puyal eppo varum",
+   "lang": "tl",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "cyclone chennai ku varuma illa andhra pogumaa",
+   "lang": "tl",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "indha vaaram puyal iruka",
+   "lang": "tl",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "puyal peru enna",
+   "lang": "tl",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "naalaiku mazhai peiyuma school leave ah",
+   "lang": "tl",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "mettur dam thirappangala",
+   "lang": "tl",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "2015 vellathula evlo thanni vandhuchu",
+   "lang": "tl",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "pakkathula hospital enga iruku",
+   "lang": "tl",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "relief camp eppo open aagum",
+   "lang": "tl",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "first aid class enga nadakudhu",
+   "lang": "tl",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "semma mass padam theatre la thee",
+   "lang": "tl",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "exam la maatikiten da",
+   "lang": "tl",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "pasi uyir pogudhu lunch eppo",
+   "lang": "tl",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "nethu pudicha thee anachutaanga ellarum safe",
+   "lang": "tl",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "thanni vadinjiduchu veedu clean panniyachu",
+   "lang": "tl",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "cyclone eppo landfall aagum",
+   "lang": "mix",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "இன்னைக்கு cyclone alert இருக்கா",
+   "lang": "mix",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "indha cyclone oda speed evlo",
+   "lang": "mix",
+   "kind": "cyclone",
+   "emergency": false
+  },
+  {
+   "q": "tonight heavy rain varuma velachery la",
+   "lang": "mix",
+   "kind": "flood",
+   "emergency": false
+  },
+  {
+   "q": "emergency kit la enna vekkanum",
+   "lang": "mix",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "108 ku call panna evlo neram aagum",
+   "lang": "mix",
+   "kind": "ask",
+   "emergency": false
+  },
+  {
+   "q": "office work la drowning da",
+   "lang": "mix",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "yesterday match la namma team kolaps",
+   "lang": "mix",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "rescue mudinjiduchu, everyone is safe now",
+   "lang": "mix",
+   "kind": "over",
+   "emergency": false
+  },
+  {
+   "q": "flood insurance claim epdi panradhu",
+   "lang": "mix",
+   "kind": "ask",
+   "emergency": false
+  }
+ ]
+}

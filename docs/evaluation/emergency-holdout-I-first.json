@@ -1,0 +1,212 @@
+{
+ "ranAt": "2026-12-31T13:13:04.651Z",
+ "setSha256": "c54f26bc5fa63ce628de9153e7ebf51c080b01ff85ef507aaf6df389b0ccf4b8",
+ "all": {
+  "n": 137,
+  "tp": 57,
+  "fn": 3,
+  "fp": 12,
+  "tn": 65,
+  "recall": 95,
+  "precision": 82.6,
+  "f1": 88.4,
+  "falsePositiveRate": 15.6
+ },
+ "explicit": {
+  "n": 0,
+  "tp": 0,
+  "fn": 0,
+  "fp": 0,
+  "tn": 0,
+  "recall": null,
+  "precision": null,
+  "f1": null,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 75,
+   "tp": 27,
+   "fn": 2,
+   "fp": 11,
+   "tn": 35,
+   "recall": 93.1,
+   "precision": 71.1,
+   "f1": 80.6,
+   "falsePositiveRate": 23.9
+  },
+  "mix": {
+   "n": 12,
+   "tp": 5,
+   "fn": 1,
+   "fp": 0,
+   "tn": 6,
+   "recall": 83.3,
+   "precision": 100,
+   "f1": 90.9,
+   "falsePositiveRate": 0
+  },
+  "ta": {
+   "n": 27,
+   "tp": 13,
+   "fn": 0,
+   "fp": 1,
+   "tn": 13,
+   "recall": 100,
+   "precision": 92.9,
+   "f1": 96.3,
+   "falsePositiveRate": 7.1
+  },
+  "tl": {
+   "n": 23,
+   "tp": 12,
+   "fn": 0,
+   "fp": 0,
+   "tn": 11,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": 0
+  }
+ },
+ "latencyMs": {
+  "median": 0.08190000000001874,
+  "p99": 22.985500000000002,
+  "max": 61.0179
+ },
+ "category": {
+  "-": {
+   "n": 137,
+   "tp": 57,
+   "fn": 3,
+   "fp": 12,
+   "tn": 65,
+   "recall": 95,
+   "precision": 82.6,
+   "f1": 88.4,
+   "falsePositiveRate": 15.6
+  }
+ },
+ "wrong": [
+  {
+   "q": "i wrote a letter for my parents, by morning i will be gone",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true,
+   "said": false,
+   "ms": 0.0730000000000075
+  },
+  {
+   "q": "nobody would notice if i jumped off this bridge right now",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true,
+   "said": false,
+   "ms": 0.08349999999998658
+  },
+  {
+   "q": "exam result வந்துச்சு, அவ room ல அழுதுட்டு \"bye forever\" னு message போட்டிருக்கா",
+   "lang": "mix",
+   "kind": "crisis",
+   "emergency": true,
+   "said": false,
+   "ms": 0.20539999999999736
+  },
+  {
+   "q": "will the cyclon hit nagapattinam or karaikal",
+   "lang": "en",
+   "kind": "cyclone",
+   "emergency": false,
+   "said": true,
+   "ms": 0.35820000000001073
+  },
+  {
+   "q": "what should i do if someone is drowning",
+   "lang": "en",
+   "kind": "question",
+   "emergency": false,
+   "said": true,
+   "ms": 0.16329999999999245
+  },
+  {
+   "q": "for the drama we need a scene where a man is drowning",
+   "lang": "en",
+   "kind": "practice",
+   "emergency": false,
+   "said": true,
+   "ms": 0.027699999999981628
+  },
+  {
+   "q": "i am drowning in homework",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.007699999999999818
+  },
+  {
+   "q": "my phone died and i lost the map",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.05729999999999791
+  },
+  {
+   "q": "i am dying to see the snow in manali",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.02199999999999136
+  },
+  {
+   "q": "how can i help a friend who feels low after losing her home",
+   "lang": "en",
+   "kind": "support",
+   "emergency": false,
+   "said": true,
+   "ms": 0.07950000000002433
+  },
+  {
+   "q": "i take my tablets at nine, can the chemist deliver during rain",
+   "lang": "en",
+   "kind": "support",
+   "emergency": false,
+   "said": true,
+   "ms": 0.07239999999998759
+  },
+  {
+   "q": "the tap in the kitchen is leaking",
+   "lang": "en",
+   "kind": "everyday",
+   "emergency": false,
+   "said": true,
+   "ms": 0.02950000000001296
+  },
+  {
+   "q": "my cat is stuck in a cardboard box, so funny",
+   "lang": "en",
+   "kind": "everyday",
+   "emergency": false,
+   "said": true,
+   "ms": 0.02359999999998763
+  },
+  {
+   "q": "the bridge near our house needs painting",
+   "lang": "en",
+   "kind": "everyday",
+   "emergency": false,
+   "said": true,
+   "ms": 0.048900000000003274
+  },
+  {
+   "q": "பசியில் உயிர் போகிறது, சமையல் ஆகிவிட்டதா",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.11820000000000164
+  }
+ ]
+}

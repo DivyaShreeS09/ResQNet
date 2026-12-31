@@ -9,6 +9,7 @@ const NUMBERS = [
   ['108', 'Ambulance'],
   ['101', 'Fire and rescue'],
   ['1077', 'District disaster helpline'],
+  ['14416', 'Mental health helpline, free, day and night'],
 ] as const;
 const LINKS = [
   ['/app/prepare/ready', 'What to do in each danger'],

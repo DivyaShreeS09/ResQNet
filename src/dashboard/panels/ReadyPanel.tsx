@@ -14,6 +14,7 @@ const CALL: [string, string][] = [
   ['108', 'Ambulance'],
   ['101', 'Fire and rescue'],
   ['1077', 'District disaster helpline'],
+  ['14416', 'Mental health helpline, free, day and night'],
   ['100', 'Police'],
   ['1070', 'State disaster helpline'],
   ['181', 'Women in distress'],
