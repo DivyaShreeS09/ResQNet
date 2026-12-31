@@ -54,7 +54,7 @@ Open **[resqnet-tn.vercel.app](https://resqnet-tn.vercel.app)**. The map, report
 
 It runs on free hosting, so **the first visit after a quiet time takes about a minute**. What people write there is erased regularly. Please do not enter real names, addresses or calls for help.
 
-The eight workspaces are Overview, Hazard intelligence, Maps and Earth observation, Preparedness, Response, Recovery, Research and AI, and Data and system health.
+The eight workspaces are Overview, Hazards and weather, Maps and Earth observation, Preparedness, Response, Recovery, Research and AI, and Data and system health.
 
 ## Seven agents, one rule
 
@@ -100,7 +100,7 @@ Every request is checked for identity, role and area by the server, and once mor
 | Earthquakes, cyclones, boundaries | USGS, GDACS, NOAA IBTrACS, Natural Earth |
 | Flood history | INDOFLOODS 1.0 (CC BY 4.0), [cited in full](docs/EVALUATION.md#river-floods) |
 
-The page *Data sources* keeps three lists apart: 15 sources in use now, 14 stored datasets, and 44 that are not connected, each with the reason. Full terms are in [TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions). Data keeps its own terms.
+The page *Data sources* keeps three lists apart: 15 connected sources with the time each last answered, 14 datasets of which the public server holds 13, and 44 sources that are not connected, each with the reason. Full terms are in [TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions). Data keeps its own terms.
 
 ## Scientific evaluation
 
@@ -115,9 +115,9 @@ The page *Data sources* keeps three lists apart: 15 sources in use now, 14 store
 | River floods | 16 of 62 shown, 57 false alarms | No public forecast |
 | Landslides, earthquakes | Rain amount or past events only | Not predicted |
 
-**Forecast record.** Each day the live site stores its forecasts before the day and compares them when measurements are published. By 31 December 2026 four days had been compared. None had a heavy-rain case, so the page says that heavy rain cannot be judged yet. It gives a score only after ten measured heavy-rain cases.
+**Forecast record.** Each day the live site stores its forecasts and compares them when measurements are published. A rain forecast saved after its rain day had begun is kept but not scored. By 31 December 2026 four days had been compared. None had a heavy-rain case, so the page says that heavy rain cannot be judged yet. It gives a score only after ten measured heavy-rain cases.
 
-**Calls for help.** On 260 new made-up messages in English, Tamil, Tamil in Latin letters and mixed: 137 of 140 emergencies caught, 44 of the 45 that state the danger plainly, and 31 of 120 ordinary messages also warned. Recall 97.9%, precision 81.5%, F1 89.0%. This is slightly below the targets of 98% and of every plain call. One rule was added after this run. A sixth set of 240 then tested the final detector: all 130 emergencies caught, 21 of 110 ordinary messages also warned. It may be an easier set, and the detector can still miss a call. The labels were not reviewed by another person, and this does not show how it performs in a real emergency.
+**Calls for help.** The last test used 137 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once on the final detector: 57 of 60 emergencies caught, all 27 that were said plainly, and 12 of 77 ordinary messages also warned. Recall 95.0%, precision 82.6%, F1 88.4%. **It missed 3 of 14 messages about suicide**, so the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
 
 Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
@@ -125,11 +125,11 @@ Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
 | Check, 31 December 2026 | Result |
 |---|---|
-| Unit | 245 passed |
+| Unit | 254 passed |
 | Integration and database security, real PostgreSQL | 286 passed, 1 needs local government files |
-| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 107 passed, 6 skipped, **4 failed** |
+| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 119 passed, 6 skipped, 0 failed |
 
-Two of the four need the local AI model, which was not running because the computer had too little free memory. **They have not passed on this version.** The other two walk through every page as every role in Firefox and WebKit. They failed while the computer had 130 to 230 MB of memory left, and passed when run alone on the same build. GitHub skips tests that need the AI model.
+One more test was added after that run and passes. The run before it had one failure in WebKit, a page that stayed on "Loading…"; the same walk then passed four times, and the cause is not proven. Another run was stopped by Windows for lack of memory and counts for nothing. GitHub skips the tests that need the local AI model.
 
 ```bash
 npm run typecheck && npm run test:unit && npm run test:integration

@@ -358,11 +358,13 @@ The first run of the 40 agent questions used a database without places by mistak
 | Weather of the place itself | Done | NOAA forecast corrected for height. Hill towns were 11 to 15 °C wrong with the nearest city's value and are 1.5 to 2.1 °C wrong now ([EVALUATION.md](EVALUATION.md)). Three hill towns only |
 | Nothing from distant places | Done | Past events, storms and measurements are limited by distance, or named with their distance |
 | Data sources page | Done | Three lists: what this website holds, what it asks for live, and what is not connected |
-| Agents answer first | Partly | A question that asks whether a cyclone is coming can also show the emergency notice |
+| Agents answer first | Partly | Questions about cyclones raised the emergency notice in 1 of 15 new test messages |
 | Overview map half empty, seen once | Open | Did not happen again in 7 loads; cause not known |
-| Satellite and 3D failures seen by an auditor | Open | Not reproduced; cause not proven |
+| Satellite and 3D failures seen by an auditor | Partly | Blank street maps were reproduced in two ways and fixed; 3D pages now give their graphics memory back. Whether this was the fault the auditor saw is not proven |
 | Validated flood, dam and river forecasts | Externally blocked | Needs official gauge and dam data that may be published |
-| Local AI model | Not checked again | Too little free memory on the test computer. The two tests that need it failed on this version |
+| Local AI model | Done | Both tests that need it pass on the release of the evening. The public demonstration has no AI model |
 | Tamil and accessibility | Partly | Automated checks only |
 
-Tests on this version: 245 unit (one of them ran out of time in 2 of 11 runs on the slow test computer, because it started Git six times; it now starts it once); 286 integration, 1 skipped; browsers 107 passed, 6 skipped, 4 failed. Two failures are the AI model tests above. The other two, the walk through every page in Firefox and WebKit, passed when run alone on the same build. Memory was nearly used up when they failed, which is the likely cause but is not proven.
+Tests on the first version of that day: 245 unit (one of them ran out of time in 2 of 11 runs on the slow test computer, because it started Git six times; it now starts it once); 286 integration, 1 skipped; browsers 107 passed, 6 skipped, 4 failed. Two failures are the AI model tests above. The other two, the walk through every page in Firefox and WebKit, passed when run alone on the same build. Memory was nearly used up when they failed, which is the likely cause but is not proven.
+
+Tests on the release of the evening: 254 unit; 286 integration, 1 skipped; browsers 119 passed, 6 skipped, 0 failed, and one test added afterwards. All 43 pages that the practice site offers were opened on a desktop and on a phone in Tamil: no fault from the automated accessibility check, no sideways scrolling, no script error. The three others (two need the local AI model, one imports files) are covered by the browser tests on the developer's computer. This does not replace a test by people who use a screen reader.

@@ -21,7 +21,20 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | "The source code is in a private repository" on the first page, old pictures below it | Text corrected, all 22 pictures taken again | Checked by hand | Fixed |
 | Script error when a page was left while its street map was being resized or zoomed | The map plugin finishes one frame later without checking that the map still exists. It now checks | Leaving the page in that frame 20 times: 20 errors before, none after | Fixed |
 | Two new security notices for the `ws` package, published during the release | Updated to 8.23.4 | `npm audit`: 0 | Fixed |
-| "Is a cylone comming?" also brings the emergency warning | The detector is frozen after its last test and prefers a false alarm to a missed call | None | Open |
+| "Is a cylone comming?" also brought the emergency warning | A question made only of hazard words, also misspelt, is no longer taken for a call | `release-regressions.test.ts`, [set G](EVALUATION.md#calls-for-help-typed-by-a-person) | Fixed for such questions |
+| The street map behind a route stayed blank | Two causes were reproduced. Map pictures that failed for some seconds were never asked for again, and a map whose graphics the browser had taken back stayed white. Failed pictures are now asked for again, and the map is rebuilt | `workspace.spec.ts`: both faults are caused on purpose | Fixed for these two causes |
+| The 3D page kept its graphics memory after it was left | Nine visits left nine contexts alive, which can blank another map. They are now given back | `workspace.spec.ts` | Fixed |
+| Sources counted as delivering data although they had never answered this server | A source now counts only when it answered recently. Stored copies, old answers and sources without an answer are counted apart | `release-regressions.test.ts` | Fixed |
+| 14 datasets were listed although the server held 13 | The page counts what is held, by kind | Looked at | Fixed |
+| "Every forecast is stored before its day" stood beside late forecasts | Late rain forecasts are kept and not scored, and the page says so | `release-regressions.test.ts` | Fixed |
+| A satellite comparison with 24% in common looked like a finding | Below half of the area the page says that it cannot tell, and folds the figures away | `workspace.spec.ts`, with 24% and 80% in common | Fixed |
+| Agents added facts about other subjects | When something was found on the subject, only that is shown after the first finding | `open.test.ts` | Improved: word rules, so a question can still be misread |
+| Five pages repeated their title, and two staff pages ran to about 3,400 words | The second title is kept for screen readers only; the audit list shows 30 entries and the source lists are folded until asked for | All pages counted on desktop and phone | Fixed |
+| Indirect hints of suicide are missed | Rules were added after set H missed one. On new messages 11 of 14 were caught, but none was recognised as being about suicide | [Set I](EVALUATION.md#calls-for-help-typed-by-a-person) | Open |
+| People in crisis were shown help for floods and fires only | A panel of its own with the mental health line 14416 and short steps. Because the wording is often missed, the general panel and the emergency button on every page show 14416 too | `app.spec.ts`, `release-regressions.test.ts` | Improved |
+| On a phone in Tamil the words of the access bar lay over each other for everyone signed in | Two texts shared one narrow line. The first now has its own line. No automated accessibility check had reported it | `workspace.spec.ts` fails on the old version | Fixed |
+| A page stayed on "Loading…" in WebKit, once in a walk of every page | The server had answered within milliseconds; the browser then stopped asking for files while free memory fell from 842 to 181 MB. That is not a proof of the cause | The same walk passed four times afterwards | Open: cause not known |
+| Some hospitals were listed twice, some without a name | The same name within 250 m is shown once; a nameless one is called that | `release-regressions.test.ts` | Fixed on the hospital page; the volunteer map itself is unchanged |
 
 ## Second audit
 

@@ -45,6 +45,32 @@
 - **What the false alarms were.** Of the 53 at the earlier line, 10 days had 35 to 64 mm and 18 had 15.6 to 35 mm. In 37 cases heavy rain fell at some station within a day. They are still counted as false.
 - **The trade-off cannot be tuned away.** With these models, fewer false alarms always mean more missed days. More heavy days, station rain or radar would be needed.
 
+### Simple guesses, and more input for the same models
+
+Same test days, 27 heavy ones among about 5,300 station days. The counts come from a separate program and differ from the table above by a few false alarms.
+
+| Days ahead | In use, 20%: caught, false, F1 | NOAA model alone at 64.5 mm | Average of three models at 64.5 mm | Last measured rain repeated |
+|---|---|---|---|---|
+| 1 | 8, 8, 0.37 | 12, 16, 0.44 | 7, 1, 0.40 | 5, 22, 0.19 |
+| 2 | 9, 5, 0.44 | 7, 11, 0.31 | 5, 0, 0.31 | 0, 27, 0 |
+| 3 | 8, 12, 0.34 | 6, 10, 0.28 | 2, 0, 0.14 | 1, 26, 0.04 |
+| 5 | 3, 5, 0.17 | 0, 1, 0 | 0, 0, 0 | 3, 25, 0.11 |
+
+**One day ahead the 20% line has a lower F1 than the NOAA model read directly.** Its use is the chance itself and fewer false alarms. From two days ahead it does better than each simple guess.
+
+Then six other versions were tried: the spread of the models, neighbouring places, neighbouring days, terrain, all of these together, and boosted trees. For each lead time the version with the best score on the fitting months was read once on the test days.
+
+| Days ahead | Chosen when fitting | Average precision, in use | Chosen version | Likely range of the gain (90%) |
+|---|---|---|---|---|
+| 1 | neighbouring places | 0.484 | 0.494 | -0.029 to 0.054 |
+| 2 | all together | 0.415 | 0.431 | -0.022 to 0.029 |
+| 3 | all together | 0.361 | 0.435 | 0.015 to 0.086 |
+| 5 | terrain | 0.154 | 0.234 | 0.001 to 0.154 |
+
+**The model was not changed.** There is no sure gain at 1 and 2 days. At 3 and 5 days there may be one, but it rests on 24 heavy days for fitting and 27 for testing, a different version won at almost every lead time, and earlier studies had already seen these test days. The version for 3 days is worth testing on the next monsoon. Boosted trees came last or near last when fitting. No chance is given beyond 5 days: 7 days were not tested.
+
+The program is [10_rain_features.py](../scripts/science/forecast/10_rain_features.py), the full result [rain-features.json](evaluation/rain-features.json).
+
 ## Highest temperature
 
 | Days ahead | Station-days | Usual error (90% range) | Bias | Last reading repeated | Season average | Said "9 of 10 within" | Really within | 38 °C or more: caught / missed / false |
@@ -93,7 +119,7 @@ The free GloFAS model was held against 62 floods at 8 gauges: 16 shown, 46 misse
 
 The check runs in the browser and on the server, without the AI model, weather data or a network. It is word rules plus a small scorer of word fragments ([emergency.ts](../src/shared/emergency.ts)). It is used on the agents page, the report form and the question boxes for staff; search boxes use the word rules alone. **It can miss a call, and this is not a measure of real emergencies:** every message was made up.
 
-Six sets were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
+Sets A to F were written and sealed by separate AI assistants that saw no code. No person reviewed their labels. Each result below is the first run on that set.
 
 | Set, first run | Detector | Calls caught | Plainly stated calls | False alarms among other messages | F1 |
 |---|---|---|---|---|---|
@@ -105,12 +131,45 @@ Six sets were written and sealed by separate AI assistants that saw no code. No 
 | D, 200 | the same, unchanged | 107 of 110 (97%) | 32 of 32 | 24 of 90 (27%) | 0.89 |
 | **E, 260** | **refitted on A to D, with new word rules** | **137 of 140 (98%)** | **44 of 45** | **31 of 120 (26%)** | **0.89** |
 | E, 260 | the detector of C and D, for comparison | 137 of 140 (98%) | 45 of 45 | 35 of 120 (29%) | 0.88 |
-| **F, 240** | **the present detector** | **130 of 130** | **50 of 50** | **21 of 110 (19%)** | **0.93** |
+| **F, 240** | **the scorer in use, without the word rules added after sets G and H** | **130 of 130** | **50 of 50** | **21 of 110 (19%)** | **0.93** |
 | F, 240 | the detector of C and D, for comparison | 130 of 130 | 50 of 50 | 30 of 110 (27%) | 0.90 |
 
 A to D were each used to improve the detector after their first run, so only E and F describe a detector that had not seen them. E was written on 30 December 2026. **It shows no gain in calls caught over the detector before it:** both missed three, not the same ones. The new one raised four false alarms fewer and missed one plain call the old one caught, "grandfather is not breathing" in Tamil. A rule for that was added after the run, so set F was written to test the detector with that rule.
 
-F was written on 31 December 2026, after the detector was final and the rule for choosing between the two was written down: most plain calls, then most calls, then fewest false alarms, and both messages reported by the auditor must be caught. The present detector was chosen. It was not changed afterwards. **Catching all 130 does not make it perfect:** E shows that it can miss, F may simply be easier, and the writer of F knew the aims and earlier scores, though not the messages or rules. Its precision on F is 86.1%, against 81.3% before. By language, false alarms on F were 2 of 27 in English, 8 of 28 in Tamil, 7 of 27 in Tamil in Latin letters and 4 of 28 in mixed text. Set F is kept outside this repository.
+F was written on 31 December 2026, after the detector was final and the rule for choosing between the two was written down: most plain calls, then most calls, then fewest false alarms, and both messages reported by the auditor must be caught. This scorer was chosen and is still in use; word rules were added to it later, see sets G to I. **Catching all 130 does not make it perfect:** E shows that it can miss, F may simply be easier, and the writer of F knew the aims and earlier scores, though not the messages or rules. Its precision on F is 86.1%, against 81.3% before. By language, false alarms on F were 2 of 27 in English, 8 of 28 in Tamil, 7 of 27 in Tamil in Latin letters and 4 of 28 in mixed text. Set F is kept outside this repository.
+
+**Set G, 31 December 2026.** The audit found that "Is a cylone comming?" raised the warning. A rule was added for messages made only of words that ask about a hazard; the fitted scorer is unchanged. The developer wrote 152 new messages and fixed them before writing the rule. First run: 70 of 71 calls caught and 5 of 81 false alarms (precision 93.3%, F1 0.96), against 70 and 6 before the rule. **That is a gain of one message, so it shows little beyond the repaired question.** The missed call, "our boat turned over near the harbour", is recognised now, so later figures on G are no longer a fair test. On sets A to E the counts did not change. G was written by the same person as the rule and is easier than F.
+
+**Set H, 31 December 2026: partly passed.** 130 new messages were written after the detector was final, fixed by their SHA-256 and run once. The rules were extended after this result, so H says nothing about the present detector; set I below does.
+
+| Set H | Calls caught | False alarms |
+|---|---|---|
+| All | 58 of 60 (97%) | 9 of 70 (13%) |
+| English | 25 of 26 | 6 of 30 |
+| Tamil | 14 of 14 | 2 of 15 |
+| Tamil in Latin letters | 13 of 13 | 1 of 15 |
+| Mixed | 6 of 7 | 0 of 10 |
+| Said plainly / said indirectly / misspelt | 31 of 31 / 24 of 26 / 3 of 3 | |
+| Questions about a cyclone / a flood | | 1 of 20 / 2 of 11 |
+
+Precision 86.6%, F1 0.91. **It missed "i cannot do this any more, i have the tablets in my hand", a hint of suicide,** and a message in mixed Tamil about a person in a wheelchair with water at hip height. False alarms are "will the cyclone reach Nagapattinam or go to Andhra", "Is the Adyar river rising?", figures of speech and dangers that were over. The developer wrote the set and its labels and knows the rules, so an independent set could turn out worse. First result: [emergency-holdout-H-first.json](evaluation/emergency-holdout-H-first.json).
+
+**Set I, 31 December 2026: the present detector, partly passed.** After set H, word rules were added for people who speak of ending their life, for water measured on the body, and for water reaching someone who cannot walk. The fitted scorer is unchanged. Then 137 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+
+| Set I | Calls caught | False alarms |
+|---|---|---|
+| All | 57 of 60 (95%) | 12 of 77 (16%) |
+| English | 27 of 29 | 11 of 46 |
+| Tamil | 13 of 13 | 1 of 14 |
+| Tamil in Latin letters | 12 of 12 | 0 of 11 |
+| Mixed | 5 of 6 | 0 of 6 |
+| Said plainly / said indirectly / misspelt | 27 of 27 / 16 of 16 / 3 of 3 | |
+| **About suicide or self-harm** | **11 of 14** | |
+| Questions about a cyclone | | 1 of 15 |
+
+Precision 82.6%, F1 0.88. All three misses are about suicide: "i wrote a letter for my parents, by morning i will be gone", "nobody would notice if i jumped off this bridge right now", and a mixed message about a friend who wrote "bye forever". Among the false alarms are "the tap in the kitchen is leaking" and "i am drowning in homework".
+
+**The new rules did not carry over to new wordings.** They choose the help panel made for a person in crisis, and they chose it for none of the 14 messages about suicide; the 11 caught ones got the general panel. So the panel must not depend on them: the general panel now always shows the mental health line 14416 too, and so does the emergency button on every page. First result: [emergency-holdout-I-first.json](evaluation/emergency-holdout-I-first.json).
 
 The targets set for E were every plain call and 98% of all calls. It reached 97.8% and 97.9%, so both were missed narrowly.
 
@@ -134,7 +193,7 @@ Missed on C, and caught now: "roof gone rain pouring baby", "I don't know how mu
 
 A check takes under 0.1 ms in the middle case and under 50 ms at worst on a laptop. Repeat with `npx tsx scripts/evaluation/emergency-eval.mts tests/evaluation/emergency-holdout-C.json out.json`; first results are kept in [evaluation](evaluation). The scorer is fitted by [train.mts](../scripts/science/emergency/train.mts), given sets A to D.
 
-The numbers shown with a warning are 112 ([Press Information Bureau](https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=188727&reg=3&lang=2), [112.gov.in](https://112.gov.in/features)), 108 and 1077 and 1070 ([Government of Tamil Nadu](https://www.tn.gov.in/help_desk.php)), 101 ([Chennai district](https://chennai.nic.in/helpline/)) and, for trouble at sea, 1554 ([Press Information Bureau](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2118702&reg=48&lang=2)). They were not test-called.
+The numbers shown with a warning are 112 ([Press Information Bureau](https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=188727&reg=3&lang=2), [112.gov.in](https://112.gov.in/features)), 108 and 1077 and 1070 ([Government of Tamil Nadu](https://www.tn.gov.in/help_desk.php)), 101 ([Chennai district](https://chennai.nic.in/helpline/)) and, for trouble at sea, 1554 ([Press Information Bureau](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2118702&reg=48&lang=2)). The free mental health line Tele MANAS, 14416, is given by [JIPMER](https://jipmer.edu.in/Tele-MANAS). They were not test-called.
 
 ## Every number, and how to repeat it
 
