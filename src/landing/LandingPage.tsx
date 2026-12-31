@@ -13,8 +13,8 @@ import {
   LockKeyhole,
   MapPin,
   Menu,
+  Navigation,
   Phone,
-  Radio,
   Satellite,
   ShieldCheck,
   SlidersHorizontal,
@@ -126,7 +126,7 @@ const CAPS: [typeof MapPin, string, string][] = [
     'Three agents gather records, draft a plan and check it by fixed rules. Each suggestion shows the records behind it.',
   ],
   [
-    Radio,
+    Navigation,
     'Road routes, with their limits',
     'Ways by car, two-wheeler or on foot around places you choose to avoid. Water, closures and traffic of the moment are not known.',
   ],
@@ -143,9 +143,9 @@ const CAPS: [typeof MapPin, string, string][] = [
 ];
 const TRUST = [
   'The evidence it was derived from',
-  'A confidence level, not a false-precision percentage',
+  'How sure it is, in plain words',
   'The affected area',
-  'Assumptions the model made',
+  'What was assumed',
   'Data freshness and source status',
   'A human approval step',
 ];
@@ -235,7 +235,7 @@ const VIEWS: { title: string; text: string; shots: Shot[] }[] = [
       [
         'studies',
         'Satellite pictures',
-        'Radar images from late 2015 and reservoir photos from 2018 and 2019, each with its date.',
+        'Dated pictures of any place since 2015, daily wide views, and radar images of the 2015 floods.',
         '/app/maps/satellite',
       ],
     ],
@@ -337,7 +337,7 @@ const STAGES: {
     text: 'Test what could follow.',
     steps: [3],
     to: '/app/research/simulation',
-    link: 'Open the studio',
+    link: 'Try an exercise',
   },
   {
     name: 'Coordinate',
@@ -865,9 +865,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
             </div>
             <Showcase onOpen={onOpen} light={shots ?? !dark} setLight={setShots} />
             <div className="rise mt-24">
-              <h3 className="text-2xl font-semibold tracking-tight">
-                {t('Built on the system’s own architecture, not a feature checklist.')}
-              </h3>
+              <h3 className="text-2xl font-semibold tracking-tight">{t('What you can do with it')}</h3>
               <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
                 {CAPS.map(([Icon, a, b]) => (
                   <li key={a} className="flex gap-4 border-t border-op-border py-5">
@@ -886,7 +884,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
         <section id="workflow" className="scroll-mt-16 border-y border-op-border bg-surface">
           <div className={`${wrap} py-20 lg:py-28`}>
             <div className="rise max-w-3xl">
-              <p className={kicker}>{t('A closed-loop response workflow')}</p>
+              <p className={kicker}>{t('How a response is practised')}</p>
               <h2 className={h2}>{t('From observation to response')}</h2>
             </div>
             <ol className="journey rise mt-14">
@@ -922,10 +920,8 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
                 <p className={kicker}>{t('Trust and evidence')}</p>
                 <h2 className={h2}>{t('Evidence Before Assumptions.')}</h2>
                 <p className="mt-4 max-w-lg text-text-muted">
-                  {t(
-                    'Emergency response software should never imply more confidence than the underlying data supports. ResQNet AI is built to show its work.',
-                  )}{' '}
-                  {t('AI recommendations are not treated as certainty.')}
+                  {t('Every answer says where it comes from, how old it is and how sure it is.')}{' '}
+                  {t('Suggestions are never treated as certain, and a person decides.')}
                 </p>
                 <ul className="mt-8 space-y-4 text-sm">
                   {(
@@ -946,13 +942,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
                         Languages,
                         t('English and Tamil throughout, with a keyboard and a screen reader in mind.'),
                       ],
-                      [
-                        Radio,
-                        t(
-                          'An experiment tested machine learning for filling gaps in river readings. It is a study, not a forecast.',
-                        ),
-                      ],
-                    ] as [typeof Radio, string][]
+                    ] as [typeof Users, string][]
                   ).map(([Icon, x]) => (
                     <li key={x} className="flex gap-3">
                       <Icon size={18} aria-hidden className="mt-0.5 shrink-0 text-gold" />
@@ -1135,7 +1125,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
             </h2>
             <p>
               {t(
-                'Explore how connected intelligence, scientific evidence and coordinated workflows can support a more informed approach to disaster preparedness.',
+                'Look up your place, see what this week may bring, and get your household ready before the next storm.',
               )}
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -1154,7 +1144,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
             <div>
               <p className={kicker}>{t('Get started')}</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-                {t('Choose a view to explore the current build.')}
+                {t('Where would you like to start?')}
               </h2>
               <p className="mt-3 text-sm text-text-muted">
                 {t(
@@ -1195,7 +1185,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
           <div>
             <Logo kind="nav" className="h-12" alt="ResQNet" />
             <p className="mt-3 font-medium">
-              {t('Multi-Hazard Disaster Intelligence and Response Platform')}
+              {t('Disaster information, preparedness and research for Tamil Nadu')}
             </p>
             <div className="mt-3 max-w-md">
               <NonOfficialNotice />

@@ -480,12 +480,13 @@ export default function Outlook({ full = true }: { full?: boolean }) {
               : watch.length
                 ? t('Next 7 days, the models point to: {0}.', [watch.map(c => c.name).join(', ')])
                 : maybe
-                  ? t(
-                      'Heavy rain cannot be ruled out in the next 5 days. The models show no strong sign of it.',
-                    )
-                  : t(
-                      'The models show no strong sign of a hazard here. They cannot tell you that it is safe.',
-                    )}
+                  ? t('Heavy rain in the next 5 days: low chance by the models, but it cannot be ruled out.')
+                  : t('Heavy rain, heat and strong wind: low chance here this week by the models.')}
+          </p>
+          <p className="text-sm font-semibold" data-testid="not-assessed">
+            {t(
+              'Not assessed here: street and river floods, dam releases, landslides, storm surge, earthquakes, tsunamis. This is not an all-clear.',
+            )}
           </p>
           {!full && (
             <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[11rem_1fr]" data-testid="at-a-glance">
@@ -546,7 +547,8 @@ export default function Outlook({ full = true }: { full?: boolean }) {
                   ? 'The source is not answering; this is the saved forecast of {0}.'
                   : 'Forecast loaded {0}.',
                 [when(asked.fetchedAt)],
-              )}
+              )}{' '}
+              {t('New forecasts come several times a day.')}
             </span>
           </p>
           <details className="text-sm" data-testid="outlook-facts">

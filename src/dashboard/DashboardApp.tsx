@@ -1106,7 +1106,10 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           ) : (
             !me &&
             !unsure && (
-              <button className={`${btn} min-h-8! py-0.5!`} onClick={() => go('/app/you/account')}>
+              <button
+                className={`${btn} min-h-8! py-0.5! max-sm:hidden`}
+                onClick={() => go('/app/you/account')}
+              >
                 {t('Authority sign-in')}
               </button>
             )

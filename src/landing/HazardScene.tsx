@@ -368,7 +368,7 @@ export default function HazardScene() {
       <p className="mx-auto max-w-7xl px-4 text-xs text-text-muted sm:px-6">
         <TreeDeciduous size={13} aria-hidden className="mr-1 inline" />
         {t(
-          'The landscape is a drawing. It shows no current event, and ResQNet predicts none of these hazards.',
+          'The landscape is a drawing and shows no current event. Earthquakes, tsunamis, landslides and street floods cannot be forecast here.',
         )}
       </p>
     </div>

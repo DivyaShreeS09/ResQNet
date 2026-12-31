@@ -10,7 +10,7 @@ const LAYERS: [file: string, name: string, text: string][] = [
   [
     'scenario',
     'Hazard and scenario analysis',
-    'Water from one run of the Simulation Studio: 110 mm of rain an hour for three hours. An exercise.',
+    'Water from one exercise: 110 mm of rain an hour for three hours. Not a forecast.',
   ],
   [
     'satellite',
@@ -78,9 +78,9 @@ export default function LayerStack() {
           </div>
         </div>
         <div>
-          <p className="text-sm font-semibold text-brand">{t('Intelligence in layers')}</p>
+          <p className="text-sm font-semibold text-brand">{t('Map layers')}</p>
           <h2 className="mt-2 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-            {t('See the Connections Others Miss.')}
+            {t('See How One Thing Affects Another.')}
           </h2>
           <p className="mt-4 max-w-md text-text-muted">
             {t(

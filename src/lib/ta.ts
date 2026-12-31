@@ -160,8 +160,6 @@ export default {
   'Tamil Nadu has 38 districts; this is the target, not loaded data.':
     'தமிழ்நாட்டில் 38 மாவட்டங்கள் உள்ளன; இது இலக்கு, ஏற்றப்பட்ட தரவு அல்ல.',
   'Datasets with verified records': 'சரிபார்க்கப்பட்ட பதிவுகள் உள்ள தரவுத்தொகுப்புகள்',
-  'No dataset definitions are registered, so no verified records exist. This is a gap, not an all-clear.':
-    'தரவுத்தொகுப்பு வரையறைகள் எதுவும் பதிவு செய்யப்படவில்லை; எனவே சரிபார்க்கப்பட்ட பதிவுகள் இல்லை. இது ஒரு குறைபாடு; ஆபத்து இல்லை என்று பொருள் அல்ல.',
   '{0} verified of {1} stored': 'சேமித்த {1} இல் {0} சரிபார்க்கப்பட்டவை',
   'latest observation {0}': 'கடைசிக் கவனிப்பு {0}',
   'no observation time': 'கவனித்த நேரம் இல்லை',
@@ -228,14 +226,11 @@ export default {
   'gauge readings the publisher changed or withdrew': 'வெளியீட்டாளர் மாற்றிய அல்லது திரும்பப் பெற்ற அளவீடுகள்',
   'Official alerts': 'அதிகாரப்பூர்வ எச்சரிக்கைகள்',
   details: 'விவரங்கள்',
-  'The alert list could not be loaded.': 'எச்சரிக்கைப் பட்டியலை ஏற்ற முடியவில்லை.',
   'No official alert feed is connected.': 'அதிகாரப்பூர்வ எச்சரிக்கை ஊட்டம் எதுவும் இணைக்கப்படவில்லை.',
   'This does not mean there is no hazard. Follow TNSDMA, IMD and the national alert site.':
     'இதனால் ஆபத்து இல்லை என்று பொருள் அல்ல. TNSDMA, IMD, தேசிய எச்சரிக்கைத் தளம் ஆகியவற்றைப் பின்பற்றவும்.',
   'National alerts (SACHET, NDMA)': 'தேசிய எச்சரிக்கைகள் (SACHET, NDMA)',
   '(opens in a new tab)': '(புதிய தாவலில் திறக்கும்)',
-  'Staff see incidents, resources and analysis after':
-    'பணியாளர்கள் சம்பவங்கள், வளங்கள், பகுப்பாய்வு ஆகியவற்றைக் காண வேண்டியது:',
   'signing in': 'உள்நுழைவு',
   'Responsible: {0}': 'பொறுப்பு: {0}',
   'No readings in this date range. (This does not mean the value was zero: absence of a reading is not a measurement.)':
@@ -488,7 +483,6 @@ export default {
   'used up': 'பயன்படுத்தியது',
   'Return the rest': 'மீதியைத் திருப்பு',
   'Set aside. Nobody has been contacted.': 'ஒதுக்கப்பட்டது. யாரும் தொடர்பு கொள்ளப்படவில்லை.',
-  '{0}: {1} of {2} {3} free': '{0}: {2} {3} இல் {1} காலி',
   Quantity: 'அளவு',
   'Set aside': 'ஒதுக்கு',
   'HISTORICAL ANALYSIS.': 'வரலாற்றுப் பகுப்பாய்வு.',
@@ -1196,7 +1190,6 @@ export default {
   'Only pending assignments can be verified': 'நிலுவையில் உள்ள ஒதுக்கீடுகளை மட்டுமே சரிபார்க்க முடியும்',
   'You cannot verify your own role assignment': 'உங்கள் சொந்தப் பொறுப்பு ஒதுக்கீட்டை நீங்கள் சரிபார்க்க முடியாது',
   'A different administrator must verify this assignment': 'வேறொரு நிர்வாகி இந்த ஒதுக்கீட்டைச் சரிபார்க்க வேண்டும்',
-  'lat and lng are required and must be within India': 'இந்தியாவிற்குள் உள்ள அட்சரேகையும் தீர்க்கரேகையும் தேவை',
   'Rainfall totals are not calculated: the publisher has not said whether an hourly value is the rain in that hour or a running total, and dry hours are never published.':
     'மழையின் மொத்தம் கணக்கிடப்படுவதில்லை: மணி மதிப்பு அந்த மணியின் மழையா அல்லது தொடர் கூட்டுத்தொகையா என்று வெளியீட்டாளர் கூறவில்லை; மழை இல்லாத மணிநேரங்களும் வெளியிடப்படுவதில்லை.',
   'Unapproved data held for validation. Not an official warning, forecast or flood assessment.':
@@ -1339,7 +1332,6 @@ export default {
   'Look around': 'சுற்றிப் பார்',
   'Place zones': 'மண்டலங்களை வை',
   'Place teams': 'குழுக்களை வை',
-  'no active official alerts in ingested sources': 'பெறப்பட்ட மூலங்களில் செயலில் உள்ள அதிகாரப்பூர்வ எச்சரிக்கை இல்லை',
   submitted: 'அனுப்பப்பட்டது',
   complete: 'முழுமை',
   partial: 'பகுதி',
@@ -1435,7 +1427,6 @@ export default {
   Settings: 'அமைப்புகள்',
   '3D digital twin': 'முப்பரிமாண டிஜிட்டல் மாதிரி',
   'Sensors and analytics': 'உணரிகளும் பகுப்பாய்வும்',
-  '{0} open with nobody assigned': '{0} சம்பவங்கள் யாருக்கும் ஒதுக்கப்படாமல் திறந்துள்ளன',
   '{0} open': '{0} திறந்துள்ளன',
   'System status': 'அமைப்பின் நிலை',
   'No connection': 'இணைப்பு இல்லை',
@@ -1570,7 +1561,6 @@ export default {
   'Total beds': 'மொத்தப் படுக்கைகள்',
   'Free beds now': 'இப்போது காலியாக உள்ள படுக்கைகள்',
   'ICU beds in total': 'மொத்தத் தீவிர சிகிச்சைப் படுக்கைகள்',
-  'Beds and services are not known.': 'படுக்கைகளும் சேவைகளும் தெரியவில்லை.',
   'Dependency graph and cascades ({0})': 'சார்பு வரைபடமும் தொடர் விளைவுகளும் ({0})',
   'Response strategy optimiser ({0})': 'மீட்பு உத்தி ஒப்பீடு ({0})',
   'What-if scenario lab': '"என்ன ஆகும்" சூழல் ஆய்வகம்',
@@ -1695,10 +1685,6 @@ export default {
   Assumptions: 'அனுமானங்கள்',
   'This gives no probability and no confidence figure, because nothing exists to test it against.':
     'சோதித்துப் பார்க்கத் தரவு இல்லாததால், இது நிகழ்தகவையோ நம்பக அளவையோ தருவதில்லை.',
-  'Citizen emergency and evacuation portal': 'குடிமக்கள் அவசர, வெளியேற்றத் தளம்',
-  'Evacuation routes and incident reporting': 'வெளியேறும் வழிகளும் சம்பவம் தெரிவித்தலும்',
-  'Find a way to a relief centre or hospital, and report stranded people, flooding or damage.':
-    'நிவாரண மையத்திற்கோ மருத்துவமனைக்கோ வழி தேடுங்கள்; சிக்கியவர்கள், வெள்ளம், சேதம் பற்றித் தெரிவியுங்கள்.',
   'Emergency: 112': 'அவசரம்: 112',
   'State disaster helpline: 1070': 'மாநிலப் பேரிடர் உதவி எண்: 1070',
   'Map of the route': 'வழியின் வரைபடம்',
@@ -1709,12 +1695,9 @@ export default {
   'All units are recorded as full.': 'எல்லா அலகுகளும் முழுமையாக உள்ளதாகப் பதியப்பட்டன.',
   'Yes, all full': 'ஆம், அனைத்தும் முழு',
   'Refill all units': 'எல்லா அலகுகளையும் நிரப்பு',
-  '{0} set aside or deployed': '{0} ஒதுக்கப்பட்டவை அல்லது பணியில்',
   'Average supply level': 'சராசரிப் பொருள் அளவு',
-  'from {0} of {1} units': '{1} அலகுகளில் {0} தந்த தகவல்',
   'below {0}%': '{0}% க்குக் கீழ்',
   'Crew on record': 'பதிவில் உள்ள குழுவினர்',
-  '{0} of {1} {2} free': '{1} {2} இல் {0} காலி',
   'Status of {0}': '{0} இன் நிலை',
   'Status not entered': 'நிலை பதியப்படவில்லை',
   Used: 'பயன்படுத்தியது',
@@ -1858,8 +1841,6 @@ export default {
   training: 'பயிற்சி',
   'Message channels stay off until an authorised provider approves them.':
     'அங்கீகரிக்கப்பட்ட சேவை வழங்குநர் ஏற்கும் வரை செய்தி வழிகள் நிறுத்தப்பட்டிருக்கும்.',
-  'Simulation and decision knowledge base studio': 'பாவனை, முடிவு அறிவுத் தளக் கூடம்',
-  'Disaster simulation and scenario matching engine': 'பேரிடர் பாவனை, சூழல் பொருத்த இயந்திரம்',
   'Run what-if scenarios on real terrain, match them to past disasters and read what was learned.':
     'உண்மையான நிலப்பரப்பில் "என்ன ஆகும்" சூழல்களை இயக்குங்கள்; கடந்த பேரிடர்களுடன் பொருத்துங்கள்; கற்ற பாடங்களைப் படியுங்கள்.',
   'Rainfall rate': 'மழை வீதம்',
@@ -1913,16 +1894,11 @@ export default {
   Reload: 'மீண்டும் ஏற்று',
   Scenario: 'சூழல்',
   When: 'எப்போது',
-  'Operational intelligence for urban disaster response': 'நகர்ப்புறப் பேரிடர் மீட்புக்கான செயல்பாட்டு அறிவு',
   'On this page': 'இந்தப் பக்கத்தில்',
   Workflow: 'பணிமுறை',
   Capabilities: 'திறன்கள்',
   'Trust and evidence': 'நம்பிக்கையும் ஆதாரமும்',
   'Authority console': 'அதிகாரி கட்டளை மையம்',
-  'Digital twin map, coordination, simulation, decision support':
-    'டிஜிட்டல் மாதிரி வரைபடம், ஒருங்கிணைப்பு, பாவனை, முடிவு உதவி',
-  'Report an incident, plan a route, find a relief centre':
-    'சம்பவத்தைத் தெரிவிக்க, வழித்தடம் திட்டமிட, நிவாரண மையம் தேட',
   'No account required for public access': 'பொதுப் பயன்பாட்டிற்குக் கணக்கு தேவையில்லை',
   'A person approves every action': 'ஒவ்வொரு செயலையும் ஒரு மனிதர் ஏற்கிறார்',
   'Says plainly when a source is missing': 'ஒரு மூலம் இல்லாதபோது அதைத் தெளிவாகச் சொல்கிறது',
@@ -1933,19 +1909,8 @@ export default {
   'The problem': 'சிக்கல்',
   'How it works': 'எவ்வாறு செயல்படுகிறது',
   'A closed-loop response workflow': 'முழுச் சுற்று மீட்புப் பணிமுறை',
-  'Built on the system’s own architecture, not a feature checklist.':
-    'அமைப்பின் சொந்தக் கட்டமைப்பில் உருவானது; வெறும் அம்சப் பட்டியல் அல்ல.',
-  'AI recommendations are not treated as certainty.': 'AI பரிந்துரைகள் உறுதியானவையாகக் கருதப்படுவதில்லை.',
-  'Emergency response software should never imply more confidence than the underlying data supports. ResQNet AI is built to show its work.':
-    'அடிப்படைத் தரவு தாங்கும் அளவைவிட அதிக நம்பிக்கையை அவசர மீட்பு மென்பொருள் காட்டக் கூடாது. ResQNet AI தன் வேலையைக் காட்டும் வகையில் உருவாக்கப்பட்டுள்ளது.',
-  'No current weather, river levels or satellite images, and no flood forecasts.':
-    'தற்போதைய வானிலை, ஆற்று மட்டம், செயற்கைக்கோள் படங்கள் இல்லை; வெள்ள முன்னறிவிப்புகளும் இல்லை.',
   'Every recommendation shows': 'ஒவ்வொரு பரிந்துரையும் காட்டுவது',
   'Get started': 'தொடங்குங்கள்',
-  'Choose a view to explore the current build.': 'தற்போதைய பதிப்பைப் பார்க்க ஒரு காட்சியைத் தேர்ந்தெடுக்கவும்.',
-  'Both views run on the same records. The authority console adds coordination, simulation and decision support for verified staff.':
-    'இரண்டு காட்சிகளும் ஒரே பதிவுகளைப் பயன்படுத்துகின்றன. அதிகாரி மையம் சரிபார்க்கப்பட்ட பணியாளர்களுக்கு ஒருங்கிணைப்பு, பாவனை, முடிவு உதவி ஆகியவற்றைச் சேர்க்கிறது.',
-  'Pilot scope · South Chennai flood response': 'முன்னோட்டப் பகுதி · தென் சென்னை வெள்ள மீட்பு',
   'Flood and urban inundation': 'வெள்ளமும் நகர நீர்த்தேக்கமும்',
   'Cyclone and storm surge': 'புயலும் கடல் எழுச்சியும்',
   Earthquake: 'நிலநடுக்கம்',
@@ -2149,7 +2114,6 @@ export default {
   'A person assigns people and sets stock aside. Nothing is sent to an emergency service.':
     'ஒரு மனிதர் ஆட்களை நியமித்து இருப்பை ஒதுக்குகிறார். எந்த அவசரச் சேவைக்கும் எதுவும் அனுப்பப்படாது.',
   'The evidence it was derived from': 'அது எந்த ஆதாரத்திலிருந்து வந்தது',
-  'A confidence level, not a false-precision percentage': 'நம்பகத்தன்மையின் நிலை; பொய்த் துல்லியச் சதவீதம் அல்ல',
   'The affected area': 'பாதிக்கப்படும் பகுதி',
   'Assumptions the model made': 'மாதிரி கொண்ட அனுமானங்கள்',
   'Data freshness and source status': 'தரவின் புதுமையும் மூலத்தின் நிலையும்',
@@ -2206,7 +2170,6 @@ export default {
   Decide: 'முடிவெடுத்தல்',
   Respond: 'செயல்படுதல்',
   Verify: 'சரிபார்த்தல்',
-  'Digital twin and what-if simulation': 'டிஜிட்டல் மாதிரியும் "என்ன ஆகும்" பாவனையும்',
   'See how a flood, cyclone, earthquake, fire, landslide or tsunami could spread through power, roads and hospitals.':
     'வெள்ளம், புயல், நிலநடுக்கம், தீ, நிலச்சரிவு, சுனாமி ஆகியவை மின்சாரம், சாலை, மருத்துவமனைகள் வழியாக எவ்வாறு பரவக்கூடும் எனப் பாருங்கள்.',
   'Citizen incident reporting': 'குடிமக்கள் சம்பவ அறிக்கை',
@@ -2347,8 +2310,6 @@ export default {
   'Available to staff in Cascading AI, on real terrain and mapped places':
     'உண்மையான நிலப்பரப்பிலும் வரைபட இடங்களிலும், தொடர் விளைவு AI பக்கத்தில் பணியாளர்களுக்கு உண்டு',
   'Not available for this hazard': 'இந்த இடருக்கு இல்லை',
-  'The landscape is a drawing. It shows no current event, and ResQNet predicts none of these hazards.':
-    'இந்த நிலக்காட்சி ஒரு சித்திரம். நடப்பு நிகழ்வு எதையும் காட்டாது; இந்த இடர்களில் எதையும் ResQNet முன்கூட்டிக் கணிப்பதில்லை.',
   Fires: 'தீ',
   Drought: 'வறட்சி',
   Floods: 'வெள்ளம்',
@@ -2400,8 +2361,6 @@ export default {
     'ஒருமுறை சேமித்தால் வரைபடம், முப்பரிமாணக் காட்சி, புகார் ஆகியவை இணையமின்றி இயங்கும்.',
   'English and Tamil throughout, with a keyboard and a screen reader in mind.':
     'முழுவதும் ஆங்கிலம், தமிழ்; விசைப்பலகை, திரைவாசிப்பான் பயனர்களையும் கருதி அமைக்கப்பட்டது.',
-  'An experiment tested machine learning for filling gaps in river readings. It is a study, not a forecast.':
-    'ஆற்று அளவீடுகளின் இடைவெளிகளை நிரப்ப இயந்திரக் கற்றல் சோதிக்கப்பட்டது. இது ஓர் ஆய்வு; முன்னறிவிப்பு அல்ல.',
   'Rooted in Tamil Nadu': 'தமிழ்நாட்டில் வேரூன்றியது',
   'Rooted in Chennai. Designed for Resilience.': 'சென்னையில் வேரூன்றியது. மீள்திறனுக்காக வடிவமைக்கப்பட்டது.',
   'South Chennai: what the map shows in a drill': 'தென் சென்னை: பயிற்சியில் வரைபடம் காட்டுவது',
@@ -2411,11 +2370,8 @@ export default {
   'State lines are generalised and unofficial.': 'மாநில எல்லைக் கோடுகள் பொதுமைப்படுத்தப்பட்டவை; அதிகாரப்பூர்வமற்றவை.',
   'Technology With a Purpose.': 'நோக்கம் கொண்ட தொழில்நுட்பம்.',
   'Resilience With a Human Focus.': 'மனிதரை மையமாகக் கொண்ட மீள்திறன்.',
-  'Explore how connected intelligence, scientific evidence and coordinated workflows can support a more informed approach to disaster preparedness.':
-    'இணைந்த தகவல், அறிவியல் ஆதாரம், ஒருங்கிணைந்த பணிமுறைகள் ஆகியவை பேரிடருக்குத் தெளிவுடன் தயாராக எப்படி உதவும் என்று பாருங்கள்.',
   'Enter ResQNet': 'ResQNet-க்குள் செல்',
   'Explore Platform Capabilities': 'தளத்தின் திறன்களைப் பாருங்கள்',
-  'Multi-Hazard Disaster Intelligence and Response Platform': 'பல்வகைப் பேரிடர் தகவல் மற்றும் நடவடிக்கைத் தளம்',
   'Data and terms': 'தரவும் விதிமுறைகளும்',
   'Data sources and coverage': 'தரவு மூலங்களும் பரப்பும்',
   'Contains modified Copernicus Sentinel data. Map data © OpenStreetMap contributors (ODbL). Natural Earth, public domain.':
@@ -2440,8 +2396,6 @@ export default {
   'Turn the real terrain of Chennai, drop a flood zone on it and see what lies inside.':
     'சென்னையின் உண்மையான நிலப்பரப்பைச் சுழற்றி, வெள்ளப் பகுதியை வைத்து, உள்ளே என்ன உள்ளது என்று பாருங்கள்.',
   'Satellite Intelligence': 'செயற்கைக்கோள் தகவல்',
-  'Radar images from late 2015 and reservoir photos from 2018 and 2019, each with its date.':
-    '2015 இறுதியின் ரேடார் படங்கள், 2018, 2019 ஏரிப் படங்கள்; ஒவ்வொன்றும் அதன் நாளுடன்.',
   'Think ahead': 'முன்கூட்டிச் சிந்தியுங்கள்',
   'Ask what would follow, and see how the answer was reached.':
     'அடுத்து என்ன நடக்கும் என்று கேட்டு, பதில் கிடைத்த விதத்தையும் பாருங்கள்.',
@@ -2488,15 +2442,12 @@ export default {
   'Six map layers of south Chennai floating above each other: terrain, roads, water, satellite, scenario and response':
     'ஒன்றன்மேல் ஒன்றாக மிதக்கும் ஆறு தென் சென்னை வரைபட அடுக்குகள்: நிலப்பரப்பு, சாலை, நீர், செயற்கைக்கோள், சூழல், நடவடிக்கை',
   'Intelligence in layers': 'அடுக்குகளாகத் தகவல்',
-  'See the Connections Others Miss.': 'பிறர் தவறவிடும் தொடர்புகளைக் காணுங்கள்.',
   'Heavy rain matters because of the ground it falls on, the roads it cuts and the hospitals those roads serve. ResQNet keeps these layers together, so one question can cross all of them.':
     'கனமழை விழும் நிலம், அது துண்டிக்கும் சாலைகள், அந்தச் சாலைகள் சென்றடையும் மருத்துவமனைகள் ஆகியவற்றால்தான் அது முக்கியமாகிறது. இந்த அடுக்குகளை ResQNet ஒன்றாக வைப்பதால் ஒரே கேள்வி அனைத்தையும் கடக்கும்.',
   'Resources and response': 'வளங்களும் நடவடிக்கையும்',
   'Hospitals, fire stations and substations as mapped, with the stock and beds staff enter.':
     'வரைபட மருத்துவமனைகள், தீயணைப்பு நிலையங்கள், துணை மின்நிலையங்கள்; பணியாளர்கள் பதிவிடும் இருப்பும் படுக்கைகளும்.',
   'Hazard and scenario analysis': 'இடர் மற்றும் சூழல் பகுப்பாய்வு',
-  'Water from one run of the Simulation Studio: 110 mm of rain an hour for three hours. An exercise.':
-    'உருவகப்படுத்தல் கூடத்தின் ஒரு இயக்கத்தில் தேங்கிய நீர்: மூன்று மணி நேரம், மணிக்கு 110 மிமீ மழை. இது ஒரு பயிற்சி.',
   'Satellite intelligence': 'செயற்கைக்கோள் தகவல்',
   'A Sentinel-2 photo of 20 November 2026. Radar images from 2015 show where water stood.':
     '20 நவம்பர் 2026 Sentinel-2 படம். 2015 ரேடார் படங்கள் நீர் நின்ற இடங்களைக் காட்டுகின்றன.',
@@ -2594,8 +2545,6 @@ export default {
     'தமிழ்நாட்டில் வரைபடத்தில் உள்ள எல்லாக் கட்டடங்களும். பெரும்பாலானவற்றுக்கு உயரம் குறிக்கப்படவில்லை; அவை 5 மீ உயரமாக வரையப்பட்டுள்ளன. நகர்த்த இழுக்கவும், திருப்ப வலது பொத்தான் அல்லது இரண்டு விரல்களைப் பயன்படுத்தவும், விவரம் அறிய எதையும் தேர்ந்தெடுக்கவும்.',
   Buildings: 'கட்டடங்கள்',
   'Names and places': 'பெயர்களும் இடங்களும்',
-  'This browser or server cannot draw the building view. The terrain view above still works.':
-    'இந்த உலாவி அல்லது சேவையகத்தால் கட்டடக் காட்சியை வரைய முடியவில்லை. மேலே உள்ள நிலப்பரப்புக் காட்சி வேலை செய்கிறது.',
   'Selected:': 'தேர்ந்தெடுத்தது:',
   'Lay the water model over the streets near Chennai. Run two amounts of rain and switch between them.':
     'சென்னை அருகே தெருக்களின் மேல் நீர் மாதிரியை இடுங்கள். இரண்டு மழை அளவுகளை இயக்கி மாற்றிப் பாருங்கள்.',
@@ -2646,10 +2595,6 @@ export default {
   'Strong wind stops all movement from': 'பலத்த காற்று எல்லாப் போக்குவரத்தையும் நிறுத்தும் நேரம்',
   For: 'நீடிக்கும் நேரம்',
   'What follows': 'விளைவுகள்',
-  '{0} people need help. Boats and vehicles can move {1} an hour.':
-    '{0} பேருக்கு உதவி தேவை. படகுகளும் வாகனங்களும் மணிக்கு {1} பேரை நகர்த்த முடியும்.',
-  'Not everyone is moved within {0} hours.': '{0} மணி நேரத்திற்குள் எல்லோரையும் நகர்த்த முடியவில்லை.',
-  'Everyone is moved after {0} hours.': '{0} மணி நேரத்திற்குப் பிறகு எல்லோரும் நகர்த்தப்படுகிறார்கள்.',
   'Up to {0} people arrive and find no place.': '{0} பேர் வரை வந்தும் இடம் கிடைக்காமல் போகிறார்கள்.',
   'There are enough places.': 'போதுமான இடங்கள் உள்ளன.',
   'People, hour by hour': 'மக்கள், மணிநேரம் வாரியாக',
@@ -2657,8 +2602,6 @@ export default {
   'In a relief centre': 'நிவாரண மையத்தில்',
   'Still waiting': 'இன்னும் காத்திருப்போர்',
   'Moved but no place': 'நகர்த்தப்பட்டும் இடமில்லாதோர்',
-  'Boats or vehicles short to move everyone in 24 hours':
-    '24 மணி நேரத்தில் எல்லோரையும் நகர்த்த இன்னும் தேவையான படகுகள் அல்லது வாகனங்கள்',
   'Relief centres short': 'இன்னும் தேவையான நிவாரண மையங்கள்',
   'Water each day ({0} L a person)': 'ஒவ்வொரு நாளும் நீர் (ஒருவருக்கு {0} லி)',
   'Water in store lasts until': 'சேமிப்பில் உள்ள நீர் நீடிக்கும் வரை',
@@ -2697,8 +2640,6 @@ export default {
   'Hours of gale': 'சூறைக்காற்று மணிநேரங்கள்',
   Nearest: 'மிக அருகில்',
   'Which stock could go where': 'எந்த இருப்பு எங்கே செல்லலாம்',
-  'Each open incident, most urgent first, gets the nearest free stock of the kind it needs. Critical ones get two. This is arithmetic for staff to check: nothing is reserved, moved or sent.':
-    'திறந்துள்ள ஒவ்வொரு சம்பவத்திற்கும், மிக அவசரமானதிலிருந்து தொடங்கி, தேவையான வகையில் அருகிலுள்ள இருப்பு பொருத்தப்படுகிறது. மிக நெருக்கடியானவற்றுக்கு இரண்டு. இது பணியாளர்கள் சரிபார்க்க வேண்டிய கணக்கு மட்டுமே: எதுவும் ஒதுக்கப்படவில்லை, நகர்த்தப்படவில்லை, அனுப்பப்படவில்லை.',
   'Stock and incidents': 'இருப்பும் சம்பவங்களும்',
   '{0} open incidents, {1} kinds of free stock, {2} matches, {3} needs without stock.':
     '{0} திறந்த சம்பவங்கள், {1} வகை இருப்பு, {2} பொருத்தங்கள், இருப்பு இல்லாத {3} தேவைகள்.',
@@ -2761,8 +2702,6 @@ export default {
   'Map of water that appeared and went between the two dates':
     'இரண்டு தேதிகளுக்கு இடையே தோன்றிய, மறைந்த நீரின் வரைபடம்',
   'Water, {0} to {1}': 'நீர், {0} முதல் {1} வரை',
-  'New water {0} km², water gone {1} km², water on both dates {2} km².':
-    'புதிய நீர் {0} கிமீ², மறைந்த நீர் {1} கிமீ², இரண்டு தேதிகளிலும் இருந்த நீர் {2} கிமீ².',
   'Only {0}% of the area was clear on both dates and could be compared.':
     'இந்தப் பகுதியில் {0}% மட்டுமே இரண்டு தேதிகளிலும் தெளிவாக இருந்து ஒப்பிட முடிந்தது.',
   'New water can be a filled lake, a wet field or a flood. This map does not say which, and water between buildings is missed.':
@@ -2808,7 +2747,6 @@ export default {
   'What is not certain:': 'உறுதியாகத் தெரியாதது:',
   'Storm track': 'புயல் பாதை',
   'Track and wind: NOAA IBTrACS v04r01.': 'பாதையும் காற்றும்: NOAA IBTrACS v04r01.',
-  'came within {0} km of Chennai': 'சென்னைக்கு {0} கிமீ அருகே வந்தது',
   'Full record at USGS': 'USGS-இல் முழுப் பதிவு',
   'Place of the earthquake': 'நிலநடுக்கம் ஏற்பட்ட இடம்',
   'Mixed weather': 'கலவையான வானிலை',
@@ -2858,14 +2796,10 @@ export default {
   Highest: 'அதிகபட்சம்',
   Lowest: 'குறைந்தபட்சம்',
   'River flow': 'ஆற்று நீரோட்டம்',
-  'Flow that a global model works out from rain and terrain. It does not include water let out of reservoirs, and it is not a gauge or a flood warning.':
-    'மழை, நிலப்பரப்பிலிருந்து ஓர் உலகளாவிய மாதிரி கணக்கிடும் நீரோட்டம். நீர்த்தேக்கங்களிலிருந்து திறக்கும் நீர் இதில் இல்லை; இது அளவீடோ வெள்ள எச்சரிக்கையோ அல்ல.',
   'Modelled flow': 'மாதிரி நீரோட்டம்',
   'Sea off Chennai: modelled waves {0} m, water {1}°C ({2}).':
     'சென்னை அருகே கடல்: மாதிரி அலைகள் {0} மீ, நீர் {1}°C ({2}).',
   'Weather now and next': 'இப்போதும் அடுத்தும் வானிலை',
-  'ResQNet does not issue warnings. For decisions about your safety use these official pages.':
-    'ResQNet எச்சரிக்கைகளை வெளியிடுவதில்லை. உங்கள் பாதுகாப்பு முடிவுகளுக்கு இந்த அதிகாரப்பூர்வப் பக்கங்களைப் பயன்படுத்துங்கள்.',
   'Weather across Tamil Nadu': 'தமிழ்நாடு முழுவதும் வானிலை',
   'Past weather at this place': 'இந்த இடத்தின் கடந்த வானிலை',
   'Rivers and sea': 'ஆறுகளும் கடலும்',
@@ -3135,8 +3069,6 @@ export default {
   'No current weather could be read.': 'இப்போதைய வானிலையைப் படிக்க முடியவில்லை.',
   'Last 30 days to {0}: {1} mm of rain. Of {2} earlier years, {3}% were drier in the same days.':
     '{0} வரையிலான 30 நாட்கள்: {1} மிமீ மழை. {2} முந்தைய ஆண்டுகளில் {3}% இதே நாட்களில் வறண்டவை.',
-  'Modelled flow of the {0} river: {1} m³/s today, up to {2} m³/s in the next week.':
-    '{0} ஆற்றின் மாதிரி நீரோட்டம்: இன்று {1} மீ³/வி, அடுத்த வாரத்தில் {2} மீ³/வி வரை.',
   'An international system lists a current event for India: {0} ({1}).':
     'ஒரு சர்வதேச அமைப்பு இந்தியாவுக்கு நடப்பு நிகழ்வு ஒன்றைப் பட்டியலிடுகிறது: {0} ({1}).',
   'river gauge records': 'ஆற்று அளவீட்டுப் பதிவுகள்',
@@ -3211,8 +3143,6 @@ export default {
     '{0} திறந்த அறிக்கைகள் நீரைப் பற்றிச் சொல்கின்றன, ஆனால் மாதிரி குறைந்த மழையையே எதிர்பார்க்கிறது. அறிக்கைகள் பழையதாக இருக்கலாம், அல்லது நீருக்கு வேறு காரணம் இருக்கலாம். தொலைபேசியில் சரிபாருங்கள்.',
   'The past month was drier than usual, but heavy rain is expected. Dry ground does not rule out waterlogging in streets.':
     'கடந்த மாதம் வழக்கத்தைவிட வறண்டது, ஆனால் கனமழை எதிர்பார்க்கப்படுகிறது. வறண்ட நிலம் தெருக்களில் நீர் தேங்காது என்று உறுதி அளிக்காது.',
-  'River flow is modelled to rise while little rain is expected here. Rain upstream or a model error can explain this.':
-    'இங்கு குறைந்த மழை எதிர்பார்க்கும்போதும் ஆற்று நீரோட்டம் உயரும் என மாதிரி காட்டுகிறது. மேல்பகுதி மழை அல்லது மாதிரிப் பிழை காரணமாக இருக்கலாம்.',
   'The volunteer map shows {0} hospitals nearby, but none is on the checked list. Phone before you travel.':
     'தன்னார்வலர் வரைபடம் அருகில் {0} மருத்துவமனைகளைக் காட்டுகிறது, ஆனால் எதுவும் சரிபார்த்த பட்டியலில் இல்லை. செல்லும் முன் தொலைபேசியில் கேளுங்கள்.',
   'An international system lists {0}, but the local model is calm. The event may be in another state.':
@@ -3482,13 +3412,6 @@ export default {
     'இந்தியாவைப் பாதிக்கும் புயல் எதையும் GDACS இப்போது குறிப்பிடவில்லை. இங்கு புயல் பாதையை IMD மட்டுமே கணிக்கிறது.',
   'The international cyclone list did not answer. Check IMD.':
     'பன்னாட்டுப் புயல் பட்டியல் பதிலளிக்கவில்லை. IMD-ஐப் பாருங்கள்.',
-  'No river we follow is within 60 km. The risk cannot be assessed here.':
-    'நாங்கள் கவனிக்கும் ஆறு எதுவும் 60 கி.மீ.க்குள் இல்லை. இங்கு ஆபத்தை மதிப்பிட முடியாது.',
-  '{0} at {1}: modelled flow peaks at {2} m³/s on {3}. {4}':
-    '{1} அருகே {0}: மாதிரி நீரோட்டம் {3} அன்று {2} மீ³/வி. உச்சத்தை அடைகிறது. {4}',
-  'That is high for this model.': 'இந்த மாதிரிக்கு அது அதிகம்.',
-  'Do not rely on this. In our test the model showed {0} of {1} real floods, and {2} of its {3} rises were false alarms. It does not know when dams are opened. Ask the Central Water Commission.':
-    'இதை நம்பியிருக்க வேண்டாம். எங்கள் சோதனையில் இந்த மாதிரி {1} உண்மையான வெள்ளங்களில் {0} மட்டுமே காட்டியது; அதன் {3} உயர்வுகளில் {2} தவறான எச்சரிக்கைகள். அணைகள் எப்போது திறக்கப்படும் என்பது அதற்குத் தெரியாது. மத்திய நீர் ஆணையத்திடம் கேளுங்கள்.',
   'Thunderstorms and lightning': 'இடியுடன் கூடிய மழையும் மின்னலும்',
   'Thunderstorms are possible from {0}.': '{0} முதல் இடியுடன் கூடிய மழை பெய்யலாம்.',
   'The model shows no thunderstorm in the next 7 days.':
@@ -3525,12 +3448,6 @@ export default {
   'Forecast for this place': 'இந்த இடத்துக்கான கணிப்பு',
   'The risk cannot be assessed now. This does not mean that there is no danger.':
     'இப்போது ஆபத்தை மதிப்பிட முடியாது. ஆபத்து இல்லை என்று இதற்குப் பொருள் இல்லை.',
-  'Next 7 days, take note of: {0}.': 'அடுத்த 7 நாட்களில் கவனிக்க வேண்டியவை: {0}.',
-  'This is a computer forecast, not an official warning.': 'இது கணினிக் கணிப்பு; அதிகாரப்பூர்வ எச்சரிக்கை அல்ல.',
-  'An official alert is active. Read it on the map page.':
-    'அதிகாரப்பூர்வ எச்சரிக்கை ஒன்று நடப்பில் உள்ளது. அதை வரைபடப் பக்கத்தில் படியுங்கள்.',
-  'No official warning feed is connected to ResQNet, so always check IMD and TNSDMA.':
-    'அதிகாரப்பூர்வ எச்சரிக்கை ஓடை எதுவும் ResQNet-உடன் இணைக்கப்படவில்லை. எனவே எப்போதும் IMD, TNSDMA பக்கங்களைப் பாருங்கள்.',
   'Not rated': 'மதிப்பிடப்படவில்லை',
   'All ten hazards and the evidence': 'பத்து ஆபத்துகளும் ஆதாரங்களும்',
   'Get ready: household checklist': 'தயாராகுங்கள்: வீட்டுச் சரிபார்ப்புப் பட்டியல்',
@@ -3541,8 +3458,6 @@ export default {
     '{1} முதல் {0} நிலையக் கணிப்புகள் சேமிக்கப்பட்டுள்ளன; இதுவரை {2} ஒப்பிடலாம். நிலைய அளவீடுகள் சில நாட்கள் தாமதமாக வருகின்றன.',
   'No forecast has been stored yet. One is stored each day the server runs.':
     'இன்னும் எந்தக் கணிப்பும் சேமிக்கப்படவில்லை. சேவையகம் இயங்கும் ஒவ்வொரு நாளும் ஒன்று சேமிக்கப்படும்.',
-  '{0}, {1}: forecast {2} mm, measured {3} mm; forecast {4}°C, measured {5}°C':
-    '{0}, {1}: கணிப்பு {2} மி.மீ., அளந்தது {3} மி.மீ.; கணிப்பு {4}°C, அளந்தது {5}°C',
   'Route planner': 'வழித் திட்டமிடல்',
   'What may happen here in the next 7 days': 'அடுத்த 7 நாட்களில் இங்கு என்ன நடக்கலாம்',
   'Check my place': 'என் இடத்தைப் பாருங்கள்',
@@ -3553,11 +3468,7 @@ export default {
   'Very high': 'மிக அதிகம்',
   'Rain gauges and thermometers, published some days late and with gaps. Used only to check forecasts.':
     'மழைமானிகளும் வெப்பமானிகளும்; சில நாட்கள் தாமதமாகவும் இடைவெளிகளுடனும் வெளியிடப்படுகின்றன. கணிப்புகளைச் சரிபார்க்க மட்டுமே பயன்படுகின்றன.',
-  'Highest chance of 64.5 mm or more around {0} in the next 3 days: {1}, on {2}.':
-    'அடுத்த 3 நாட்களில் {0} சுற்றிலும் 64.5 மிமீ அல்லது அதற்கு மேல் மழை பெய்யும் அதிகபட்ச வாய்ப்பு: {1}, {2} அன்று.',
   'Last 2 days: {0} mm, next 3 days: {1} mm.': 'கடந்த 2 நாட்கள்: {0} மிமீ, அடுத்த 3 நாட்கள்: {1} மிமீ.',
-  'One day ahead, our test caught {0} of {1} such cases. Which streets will flood cannot be forecast.':
-    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நிகழ்வுகளில் {0} நிகழ்வுகளைக் கண்டறிந்தது. எந்தத் தெருக்களில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
   'With the humidity it can feel like {0}°C.': 'ஈரப்பதத்துடன் {0}°C போல உணரலாம்.',
   'Corrected with past readings at {0}; 9 of 10 days are within {1}°C.':
     '{0} இல் எடுத்த பழைய அளவீடுகளால் திருத்தப்பட்டது; 10 இல் 9 நாட்கள் {1}°C க்குள் இருக்கும்.',
@@ -3605,7 +3516,6 @@ export default {
   'Amount needed': 'தேவையான அளவு',
   'Unit, for example litres or blankets': 'அலகு, எ.கா. லிட்டர் அல்லது போர்வைகள்',
   'Incident (optional)': 'சம்பவம் (விருப்பம்)',
-  'Tested: better than the season average': 'சோதிக்கப்பட்டது: பருவச் சராசரியை விடச் சிறந்தது',
   'Experimental: tested on few events': 'சோதனை நிலை: சில நிகழ்வுகளில் மட்டுமே சோதிக்கப்பட்டது',
   done: 'முடிந்தது',
   water: 'குடிநீர்',
@@ -3626,8 +3536,6 @@ export default {
     'இவை பணியாளர்கள் எழுதிய பதிவுகள். ResQNet மீட்சியை அளவிடுவதில்லை, எதையும் ஆணையிடுவதில்லை.',
   'One world weather model on squares of about 28 km. The midnight (UTC) run is read once a day.':
     'சுமார் 28 கிமீ சதுரங்களில் ஒரு உலக வானிலை மாதிரி. நள்ளிரவு (UTC) கணிப்பு நாளுக்கு ஒருமுறை படிக்கப்படுகிறது.',
-  'Chennai, Coimbatore, Madurai and Tiruchirappalli only. Temperature in whole degrees, no rain amount.':
-    'சென்னை, கோயம்புத்தூர், மதுரை, திருச்சிராப்பள்ளி மட்டும். வெப்பநிலை முழு எண்களில்; மழை அளவு இல்லை.',
   'Rain gauges averaged over squares of about 50 km. A cloudburst over one town looks smaller here.':
     'சுமார் 50 கிமீ சதுரங்களில் சராசரியாக்கப்பட்ட மழைமானி அளவுகள். ஒரு ஊரில் மட்டும் பெய்த மேகவெடிப்பு இங்கே சிறியதாகத் தெரியும்.',
   'What was forecast': 'எது கணிக்கப்பட்டது',
@@ -3649,12 +3557,6 @@ export default {
   'Kolli Hills': 'கொல்லிமலை',
   'The forecast shows less than 1 mm of rain on every one of the next 7 days.':
     'அடுத்த 7 நாட்களில் ஒவ்வொரு நாளும் 1 மி.மீ-க்கும் குறைவான மழையையே முன்னறிவிப்பு காட்டுகிறது.',
-  'The model shows no high flow, which proves nothing about the river.':
-    'மாதிரி அதிக நீரோட்டத்தைக் காட்டவில்லை; இது ஆற்றைப் பற்றி எதையும் நிரூபிக்காது.',
-  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} cases of heavy rain.':
-    'இந்த 7 நாள் முன்னறிவிப்பில் எந்த ஆபத்தும் எங்கள் கவனிப்பு அளவை எட்டவில்லை. இது ஆபத்து இல்லை என்று பொருளல்ல: ஒரு நாள் முன்பு, {1} கனமழை நிகழ்வுகளில் {0} நிகழ்வுகளை எங்கள் சோதனை தவறவிட்டது.',
-  'Place: {0}. Forecast loaded {1}. Reliability is written on every card.':
-    'இடம்: {0}. முன்னறிவிப்பு பெறப்பட்டது {1}. ஒவ்வொரு அட்டையிலும் நம்பகத்தன்மை எழுதப்பட்டுள்ளது.',
   'Example place. Choose yours below.': 'எடுத்துக்காட்டு இடம். உங்கள் இடத்தைக் கீழே தேர்ந்தெடுக்கவும்.',
   'Search a town, village, street or PIN code in Tamil Nadu':
     'தமிழ்நாட்டில் ஊர், கிராமம், தெரு அல்லது அஞ்சல் குறியீட்டைத் தேடவும்',
@@ -3732,13 +3634,8 @@ export default {
   'Cyclone scenario': 'புயல் கற்பனைச் சூழல்',
   'Wind along a past or invented cyclone path': 'கடந்த அல்லது கற்பனைப் புயல் பாதையில் காற்று',
   'Past events matched with a scenario by open rules': 'திறந்த விதிகளின்படி ஒரு சூழலுடன் ஒப்பிட்ட கடந்த நிகழ்வுகள்',
-  'A flood-mapping model, tested and explained': 'வெள்ள வரைபட மாதிரி, சோதிக்கப்பட்டு விளக்கப்பட்டது',
   'Data sources': 'தரவு ஆதாரங்கள்',
-  'Which sources work now, which hold past records and which are missing':
-    'எந்த ஆதாரங்கள் இப்போது இயங்குகின்றன, எவை கடந்த பதிவுகள் கொண்டவை, எவை இல்லை',
   'Datasets and evidence': 'தரவுத் தொகுப்புகளும் சான்றுகளும்',
-  'Every dataset found, how far it got and what limits it':
-    'கண்டறிந்த ஒவ்வொரு தரவுத் தொகுப்பும், அது எட்டிய நிலையும், அதன் வரம்பும்',
   'Sensors and services': 'உணரிகளும் சேவைகளும்',
   'What is measured, what is only designed, and which services run':
     'எது அளவிடப்படுகிறது, எது வடிவமைப்பு மட்டுமே, எந்தச் சேவைகள் இயங்குகின்றன',
@@ -3782,11 +3679,6 @@ export default {
     'சோதனை நிலை. வரைபட இடங்களுக்கிடையே அனுமானித்த இணைப்புகளால் ஒரு பாதிப்பு அடுத்ததற்கு எப்படி வழிவகுக்கலாம்.',
   'Run it again': 'மீண்டும் இயக்கவும்',
   'In short': 'சுருக்கமாக',
-  '{0} sources deliver data now or on request.': '{0} ஆதாரங்கள் இப்போது அல்லது கேட்கும்போது தரவு தருகின்றன.',
-  '{0} did not answer when last asked.': '{0} கடைசியாகக் கேட்டபோது பதிலளிக்கவில்லை.',
-  'None of them failed when last asked.': 'கடைசியாகக் கேட்டபோது எதுவும் தோல்வியடையவில்லை.',
-  '{0} more hold past files only, {1} need permission or a key, {2} refuse automatic access and {3} offer no data feed we could find. No official warning, river gauge or dam feed is connected.':
-    'மேலும் {0} கடந்த கோப்புகள் மட்டுமே கொண்டவை, {1}-க்கு அனுமதி அல்லது சாவி தேவை, {2} தானியங்கி அணுகலை மறுக்கின்றன, {3}-இல் தரவு ஊட்டம் எதுவும் காணப்படவில்லை. அதிகாரப்பூர்வ எச்சரிக்கை, ஆற்று அளவி அல்லது அணை ஊட்டம் எதுவும் இணைக்கப்படவில்லை.',
   'ResQNet server': 'ResQNet சேவையகம்',
   'last answer {0}': 'கடைசி பதில் {0}',
   Provider: 'வழங்குநர்',
@@ -3812,10 +3704,7 @@ export default {
   'from {0} of {1} records': '{1} பதிவுகளில் {0}-இலிருந்து',
   'Records low on supply': 'இருப்பு குறைந்த பதிவுகள்',
   'Edit details': 'விவரங்களைத் திருத்தவும்',
-  'Some hazards can be forecast, some can only be watched, and some cannot be known in advance by anybody. Nothing here replaces an official warning.':
-    'சில ஆபத்துகளை முன்னறிவிக்கலாம், சிலவற்றைக் கவனிக்க மட்டுமே முடியும், சிலவற்றை யாராலும் முன்கூட்டியே அறிய முடியாது. இங்குள்ள எதுவும் அதிகாரப்பூர்வ எச்சரிக்கைக்கு மாற்றல்ல.',
   'See the outlook for your place': 'உங்கள் இடத்துக்கான முன்னோட்டத்தைப் பார்க்கவும்',
-  'Records, limits and who is responsible': 'பதிவுகள், வரம்புகள், பொறுப்பானவர்',
   'None yet': 'இன்னும் இல்லை',
   'No report has been checked by a person': 'எந்த அறிக்கையும் ஒருவரால் சரிபார்க்கப்படவில்லை',
   'None in the connected feed': 'இணைக்கப்பட்ட ஊட்டத்தில் எதுவும் இல்லை',
@@ -3827,20 +3716,15 @@ export default {
     'உங்களுக்கு அருகில் வரைபடத்திலுள்ள மருத்துவமனைகள். காலிப் படுக்கைகள் தெரியாது.',
   OpenStreetMap: 'OpenStreetMap',
   'All hazards': 'எல்லா ஆபத்துகளும்',
-  'No official alert is active in the connected feed.':
-    'இணைக்கப்பட்ட ஊட்டத்தில் அதிகாரப்பூர்வ எச்சரிக்கை எதுவும் நடப்பில் இல்லை.',
   '{0}, {1}°C now': '{0}, இப்போது {1}°C',
   'The tables below are about past records only. Forecasts are listed above.':
     'கீழுள்ள அட்டவணைகள் கடந்த பதிவுகளைப் பற்றியவை மட்டுமே. முன்னறிவிப்புகள் மேலே உள்ளன.',
   'Practice areas shown: {0}. Their outlines are made up and are not district borders.':
     'காட்டப்படும் பயிற்சிப் பகுதிகள்: {0}. அவற்றின் எல்லைகள் கற்பனையானவை; மாவட்ட எல்லைகள் அல்ல.',
-  'Each day the forecasts for the next days are stored before the days come, and compared by themselves when measurements are published. Nothing is removed, misses included.':
-    'ஒவ்வொரு நாளும் அடுத்த நாட்களுக்கான முன்னறிவிப்புகள் அந்நாட்கள் வருமுன் சேமிக்கப்படுகின்றன; அளவீடுகள் வெளியானதும் தானாக ஒப்பிடப்படுகின்றன. தவறியவை உட்பட எதுவும் நீக்கப்படுவதில்லை.',
   'Forecasts stored': 'சேமித்த முன்னறிவிப்புகள்',
   'Already compared': 'ஏற்கெனவே ஒப்பிட்டவை',
   'Highest temperature, average error': 'அதிகபட்ச வெப்பநிலை, சராசரிப் பிழை',
   'Not assessed': 'மதிப்பிடப்படவில்லை',
-  'Days with 64.5 mm of rain or more': '64.5 மி.மீ அல்லது அதற்கு மேல் மழை பெய்த நாட்கள்',
   '{0} caught, {1} missed, {2} false': '{0} பிடிபட்டன, {1} தவறின, {2} பொய்யானவை',
   'No forecast day has a published measurement yet. The first stored day is {0}; measurements usually follow within a few days. Until then nothing can be said about how good this record is.':
     'முன்னறிவித்த எந்த நாளுக்கும் இன்னும் அளவீடு வெளியாகவில்லை. சேமித்த முதல் நாள் {0}; அளவீடுகள் வழக்கமாகச் சில நாட்களில் வரும். அதுவரை இந்தப் பதிவு எவ்வளவு சரியானது என்று எதுவும் சொல்ல முடியாது.',
@@ -3879,9 +3763,6 @@ export default {
   'Tested on few events. It misses many of them.':
     'சில நிகழ்வுகளில் மட்டுமே சோதிக்கப்பட்டது. அவற்றில் பலவற்றைத் தவறவிடுகிறது.',
   'Taken from a world weather model as it is.': 'உலக வானிலை மாதிரியிலிருந்து அப்படியே எடுக்கப்பட்டது.',
-  'Too weak to rely on': 'நம்ப முடியாத அளவு பலவீனமானது',
-  'Shown for research. It failed too often in our test.':
-    'ஆய்வுக்காகக் காட்டப்படுகிறது. எங்கள் சோதனையில் அடிக்கடி தவறியது.',
   'Watched only': 'கவனிக்கப்படுகிறது மட்டும்',
   'What has already happened is shown. Nothing is forecast.':
     'ஏற்கெனவே நடந்தது காட்டப்படுகிறது. எதுவும் முன்னறிவிக்கப்படுவதில்லை.',
@@ -3901,8 +3782,6 @@ export default {
   'Wind from a world model and the international list of active cyclones. Tracks are forecast by IMD only.':
     'உலக மாதிரியின் காற்றும், நடப்பிலுள்ள புயல்களின் சர்வதேசப் பட்டியலும். பாதைகளை IMD மட்டுமே முன்னறிவிக்கும்.',
   weak: 'பலவீனமானது',
-  'Modelled flow of 7 rivers. In our test it showed 16 of 62 real floods. Dam releases are unknown.':
-    '7 ஆறுகளின் மாதிரி நீரோட்டம். எங்கள் சோதனையில் உண்மையான 62 வெள்ளங்களில் 16-ஐக் காட்டியது. அணைத் திறப்புகள் தெரியாது.',
   'Which street will flood cannot be forecast. Heavy rain is the only early sign shown. Past floods can be studied.':
     'எந்தத் தெரு வெள்ளத்தில் மூழ்கும் என்று முன்னறிவிக்க முடியாது. காட்டப்படும் ஒரே முன்னறிகுறி கனமழை. கடந்த வெள்ளங்களை ஆராயலாம்.',
   'Modelled sea level with tides and waves. No tide gauge near Chennai is connected.':
@@ -3916,8 +3795,6 @@ export default {
     'சமீபத்திய வலுவான நிலநடுக்கங்கள் பட்டியலிடப்படுகின்றன, சுனாமிகள் அல்ல. INCOIS மட்டுமே எச்சரிக்க முடியும். கடலருகே நீண்ட அதிர்வு: உயரமான இடத்துக்குச் செல்லவும்.',
   'Listed after they happen. Nobody can predict an earthquake.':
     'நடந்த பின் பட்டியலிடப்படும். நிலநடுக்கத்தை யாராலும் கணிக்க முடியாது.',
-  'No dated landslide list is held, so the simple rain-and-slope rule could not be tested.':
-    'தேதியிட்ட நிலச்சரிவுப் பட்டியல் இல்லை; எனவே மழை-சரிவு எளிய விதியைச் சோதிக்க முடியவில்லை.',
   'Only reports by citizens. No official records are connected.':
     'குடிமக்களின் அறிக்கைகள் மட்டுமே. அதிகாரப்பூர்வப் பதிவுகள் எதுவும் இணைக்கப்படவில்லை.',
   'Only reports by citizens. No register of dangerous sites is held.':
@@ -3941,8 +3818,6 @@ export default {
   special: 'சிறப்பு',
   'Eye, dental, cancer, children and similar. Probably not for an emergency.':
     'கண், பல், புற்றுநோய், குழந்தைகள் போன்றவை. அவசரத்துக்கு ஏற்றவை அல்லாதிருக்கலாம்.',
-  'Answered recently. Pages show its data with the time.':
-    'சமீபத்தில் பதிலளித்தது. பக்கங்கள் அதன் தரவை நேரத்துடன் காட்டுகின்றன.',
   'Older copy': 'பழைய நகல்',
   'The last answer is older than usual. It is asked again when a page needs it.':
     'கடைசி பதில் வழக்கத்தைவிடப் பழையது. ஒரு பக்கத்துக்குத் தேவைப்படும்போது மீண்டும் கேட்கப்படும்.',
@@ -3963,9 +3838,6 @@ export default {
   'Only a website was found. No file or service that a computer can read.':
     'ஓர் இணையதளம் மட்டுமே காணப்பட்டது. கணினி வாசிக்கக்கூடிய கோப்போ சேவையோ இல்லை.',
   'Weather now, the 7-day outlook and the state map': 'இப்போதைய வானிலை, 7 நாள் முன்னோட்டம், மாநில வரைபடம்',
-  'Our own rain, heat and thunder forecasts': 'எங்கள் சொந்த மழை, வெப்பம், இடி முன்னறிவிப்புகள்',
-  'Checking temperature and thunder forecasts at four airports':
-    'நான்கு விமான நிலையங்களில் வெப்பநிலை, இடி முன்னறிவிப்புகளைச் சரிபார்த்தல்',
   'Checking rain forecasts': 'மழை முன்னறிவிப்புகளைச் சரிபார்த்தல்',
   'Checking temperature forecasts': 'வெப்பநிலை முன்னறிவிப்புகளைச் சரிபார்த்தல்',
   'Past weather, drought and forest fire chance': 'கடந்த வானிலை, வறட்சி, காட்டுத் தீ வாய்ப்பு',
@@ -3994,7 +3866,6 @@ export default {
   'Landslide list and geology': 'நிலச்சரிவுப் பட்டியலும் நிலவியலும்',
   'Past tsunami heights': 'கடந்த சுனாமி உயரங்கள்',
   'Past cyclone tracks': 'கடந்த புயல் பாதைகள்',
-  'Modelled past climate of five cities': 'ஐந்து நகரங்களின் மாதிரிக் கடந்த காலநிலை',
   'Ground heights, land cover and past surface water around Chennai':
     'சென்னையைச் சுற்றியுள்ள தரை உயரங்கள், நிலப்பரப்பு வகை, கடந்த நீர்ப்பரப்பு',
   'Streets, places and hospitals drawn by volunteers': 'தன்னார்வலர்கள் வரைந்த தெருக்கள், இடங்கள், மருத்துவமனைகள்',
@@ -4061,9 +3932,6 @@ export default {
   'Hazard register': 'இடர் பதிவேடு',
   'No (disabled)': 'இல்லை (முடக்கப்பட்டுள்ளது)',
   'Verified reports around Chennai': 'சென்னையைச் சுற்றி சரிபார்க்கப்பட்ட அறிக்கைகள்',
-  'What ResQNet knows, hazard by hazard': 'ஒவ்வொரு இடர் பற்றியும் ResQNet அறிந்தது',
-  'No live weather, river-level, satellite or hazard layers are shown, because no official live source is connected. An empty map does not mean there is no hazard.':
-    'அதிகாரப்பூர்வ நேரலை மூலம் எதுவும் இணைக்கப்படாததால், வானிலை, ஆற்று மட்டம், செயற்கைக்கோள் அல்லது இடர் அடுக்குகள் நேரலையாகக் காட்டப்படவில்லை. வெற்று வரைபடம் ஆபத்து இல்லை என்று பொருள்படாது.',
   'Apollo, or 13.05, 80.21': 'Apollo, அல்லது 13.05, 80.21',
   'The 3D view cannot run in this browser ({0}).{1}': 'இந்த உலாவியில் முப்பரிமாணக் காட்சி இயங்காது ({0}).{1}',
   'Past records held': 'கடந்தகாலப் பதிவுகள் உள்ளன',
@@ -4078,27 +3946,15 @@ export default {
   'Medical directory': 'மருத்துவ விவரப் பட்டியல்',
   'Relief infrastructure': 'நிவாரண உள்கட்டமைப்பு',
   'Relief centres directory': 'நிவாரண மையங்களின் பட்டியல்',
-  'Beds, intensive care and trauma units, as staff last entered them. Call ahead.':
-    'படுக்கைகள், தீவிர சிகிச்சை, விபத்துச் சிகிச்சைப் பிரிவுகள்; பணியாளர்கள் கடைசியாகப் பதிந்தபடி. செல்லும் முன் அழைக்கவும்.',
   'Hospitals on the volunteer map ({0})': 'தன்னார்வலர் வரைபடத்தில் உள்ள மருத்துவமனைகள் ({0})',
   'Evacuation route engine': 'வெளியேறும் வழி இயந்திரம்',
   'Units on record': 'பதிவில் உள்ள அலகுகள்',
   'Edit crew and equipment': 'குழுவையும் கருவிகளையும் திருத்து',
   'No feed is connected': 'எந்த ஊட்டமும் இணைக்கப்படவில்லை',
-  'NASA VIIRS records. No current feed.': 'NASA VIIRS பதிவுகள். நடப்பு ஊட்டம் இல்லை.',
   'Data feeds': 'தரவு ஊட்டங்கள்',
-  'Operational intelligence · urban disaster response': 'செயல்பாட்டு அறிவு · நகர்ப்புறப் பேரிடர் மீட்பு',
   'Authority command console': 'அதிகாரி கட்டளை மையம்',
-  'No route on the stored main roads joins these two places outside the areas you closed.':
-    'நீங்கள் தவிர்த்த பகுதிகளுக்கு வெளியே இந்த இரண்டு இடங்களையும் இணைக்கும் வழி சேமித்த முக்கியச் சாலைகளில் இல்லை.',
-  'Every report, decision and assignment, kept with its history':
-    'ஒவ்வொரு புகாரும் முடிவும் ஒதுக்கீடும் அதன் வரலாற்றுடன்',
-  'Boats, pumps, supplies and centres, as staff last entered them':
-    'படகுகள், பம்புகள், பொருட்கள், மையங்கள்: பணியாளர்கள் கடைசியாகப் பதிவிட்டபடி',
   'Real terrain and mapped places in three dimensions': 'உண்மையான நிலப்பரப்பும் வரைபட இடங்களும் முப்பரிமாணத்தில்',
   'What is connected, what is on record and what is not': 'எது இணைந்துள்ளது, எது பதிவில் உள்ளது, எது இல்லை',
-  'Runs 7 checks on every plan and removes any action that fails.':
-    'ஒவ்வொரு திட்டத்திலும் 7 சோதனைகளை நடத்தி, தோல்வியுறும் நடவடிக்கையை நீக்கும்.',
   'Discover the Intelligence': 'அறிவுத்திறனை அறியுங்கள்',
   'District town': 'மாவட்டத் தலைநகரம்',
   'Did not answer': 'பதில் வரவில்லை',
@@ -4115,30 +3971,9 @@ export default {
     'கடந்த 2 நாட்கள்: {0} மி.மீ., அடுத்த 3 நாட்கள்: {1} மி.மீ. ஒரு நாள் முன்னதாக இந்தக் கணிப்பு {3} கனமழை நாட்களில் {2} நாட்களைத் தவறவிட்டது. எனவே வானத்தையும் IMD-ஐயும் அதிகம் நம்புங்கள். எந்தத் தெருவில் வெள்ளம் வரும் என்பதைக் கணிக்க முடியாது.',
   'With the humidity it can feel like {0}°C. The forecast is usually wrong by {1}°C. Only IMD declares a heat wave.':
     'ஈரப்பதத்துடன் {0}°C போல் உணரப்படலாம். இந்தக் கணிப்பு வழக்கமாக {1}°C வரை தவறும். வெப்ப அலையை IMD மட்டுமே அறிவிக்கும்.',
-  'That is ordinary for this model.': 'இந்த மாதிரிக்கு அது வழக்கமானது.',
-  'Storm surge is not calculated. INCOIS publishes the official surge and wave warnings.':
-    'புயல் அலை ஏற்றம் கணக்கிடப்படவில்லை. அதிகாரப்பூர்வ அலை எச்சரிக்கைகளை INCOIS வெளியிடுகிறது.',
   'Days ahead': 'எத்தனை நாள் முன்',
-  'Our chance model beats the season average by': 'பருவச் சராசரியை விட எங்கள் வாய்ப்பு மாதிரி எவ்வளவு மேல்',
   'Highest temperature, usual error': 'அதிகபட்ச வெப்பநிலை, வழக்கமான பிழை',
-  'Error if you just repeat the last reading': 'கடைசி அளவீட்டையே திரும்பச் சொன்னால் வரும் பிழை',
   'Loading the 3D view…': 'முப்பரிமாணக் காட்சி ஏற்றப்படுகிறது…',
-  'Candidate official sources and what was actually verified. "Website loads" is not dataset availability.':
-    'பரிசீலனையில் உள்ள அதிகாரப்பூர்வ மூலங்களும், உண்மையில் சரிபார்க்கப்பட்டதும். "இணையதளம் திறக்கிறது" என்றால் தரவு கிடைக்கிறது என்று பொருள் அல்ல.',
-  'Open incidents and verified reports': 'திறந்த சம்பவங்களும் சரிபார்க்கப்பட்ட அறிக்கைகளும்',
-  'Past records only. Nothing here is live and nothing is predicted.':
-    'கடந்தகாலப் பதிவுகள் மட்டும். இங்கு எதுவும் நேரலை அல்ல; எதுவும் முன்கணிக்கப்படவில்லை.',
-  'Offline map: local layers loaded (Natural Earth, public domain; context only, not government boundaries). No network request is made for the map.':
-    'இணையமில்லா வரைபடம்: உள்ளூர் அடுக்குகள் ஏற்றப்பட்டன (Natural Earth, பொதுச் சொத்து; பின்னணிக்கு மட்டும், அரசு எல்லைகள் அல்ல). வரைபடத்திற்காக இணையக் கோரிக்கை எதுவும் அனுப்பப்படவில்லை.',
-  'It holds no live data and makes no predictions for any of them.':
-    'எதற்கும் நேரலைத் தரவு இல்லை; எதையும் முன்கணிப்பதில்லை.',
-  'Find a hospital, station, gauge or coordinates': 'மருத்துவமனை, நிலையம், அளவி அல்லது ஆயங்களைத் தேடு',
-  'Nothing found in the stored layers.': 'சேமித்த அடுக்குகளில் எதுவும் கிடைக்கவில்லை.',
-  'Nothing here is available to your account.': 'இங்கு உங்கள் கணக்கிற்கு எதுவும் கிடைக்காது.',
-  'Official alert relayed verbatim from the issuing authority. ResQNet has not independently verified it and is not the issuer. Follow instructions from official channels; in an emergency call 112.':
-    'வெளியிட்ட அமைப்பின் அதிகாரப்பூர்வ எச்சரிக்கை சொல்லுக்குச் சொல் தெரிவிக்கப்படுகிறது. ResQNet அதைத் தனியாகச் சரிபார்க்கவில்லை; வெளியிட்டதும் ResQNet அல்ல. அதிகாரப்பூர்வ வழிகளின் அறிவுறுத்தல்களைப் பின்பற்றவும்; அவசரநிலையில் 112 ஐ அழைக்கவும்.',
-  'A verified boundary says only that the district can be located. It says nothing about hazard data, facilities or alert coverage; see per-dataset figures.':
-    'சரிபார்க்கப்பட்ட எல்லை என்பது மாவட்டத்தின் இடத்தைக் கண்டறிய முடியும் என்று மட்டுமே சொல்கிறது. இடர் தரவு, வசதிகள் அல்லது எச்சரிக்கை பற்றி எதுவும் சொல்லாது; ஒவ்வொரு தரவுத்தொகுப்பின் எண்ணிக்கையைப் பார்க்கவும்.',
   'Surface heights: roofs and tree tops are included. Typical height error is a few metres. Cells are about 110 m wide.':
     'மேற்பரப்பு உயரங்கள்: கூரைகளும் மர உச்சிகளும் அடங்கும். வழக்கமான உயரப் பிழை சில மீட்டர். ஒவ்வொரு கட்டமும் சுமார் 110 மீ அகலம்.',
   'Model output for a grid cell about 50 km wide, not measurements. Not the IMD definition of a heatwave or drought.':
@@ -4147,85 +3982,30 @@ export default {
     'வழக்கத்திற்கு மாறான வெப்ப நாள் என்பது, ஆண்டின் அதே 15 நாட்களுக்கான 1991-2020 அதிகபட்ச வெப்பநிலைகளின் 95வது சதமானத்திற்கு மேல் உள்ள நாள். மழை 1991-2020 ஆண்டுச் சராசரியுடன் ஒப்பிடப்படுகிறது.',
   'The map shows roads and buildings of 2026, not 2015. Bridges count as crossing water. Radar misses water between buildings, so a place that is not listed may still have been flooded.':
     'வரைபடம் 2026 ஆம் ஆண்டின் சாலைகளையும் கட்டிடங்களையும் காட்டுகிறது; 2015 அல்ல. பாலங்கள் நீரைக் கடப்பதாகக் கணக்கிடப்படுகின்றன. கட்டிடங்களுக்கு இடையிலான நீரை ரேடார் தவறவிடுகிறது; எனவே பட்டியலில் இல்லாத இடத்திலும் வெள்ளம் இருந்திருக்கலாம்.',
-  'Only practice accounts work here. Do not enter a password you use elsewhere.':
-    'இங்கு பயிற்சிக் கணக்குகள் மட்டுமே செயல்படும். வேறு இடத்தில் பயன்படுத்தும் கடவுச்சொல்லை உள்ளிட வேண்டாம்.',
   'AI Emergency Command': 'AI அவசரகாலக் கட்டளை',
   'Evidence records ({0})': 'ஆதாரப் பதிவுகள் ({0})',
   'Emergency hospitals directory': 'அவசர மருத்துவமனைகளின் பட்டியல்',
-  'How one failure leads to the next, and which response saves the most.':
-    'ஒரு செயலிழப்பு எவ்வாறு அடுத்ததற்கு இட்டுச் செல்கிறது, எந்த நடவடிக்கை அதிகம் காக்கிறது.',
-  'Units, crews and supplies in your area, as staff last entered them. Units are not tracked.':
-    'உங்கள் பகுதியின் அலகுகள், குழுக்கள், பொருட்கள்; பணியாளர்கள் கடைசியாகப் பதிந்தபடி. அலகுகளின் இருப்பிடம் பின்தொடரப்படுவதில்லை.',
   'Low supply units': 'பொருள் குறைந்த அலகுகள்',
   'Fuel and supplies level': 'எரிபொருள், பொருள் அளவு',
-  'Nearest dry fire station: {0}, {1} km.': 'அருகில் நீர் சூழாத தீயணைப்பு நிலையம்: {0}, {1} கிமீ.',
-  'Nearest dry hospital: {0}, {1} km.': 'அருகில் நீர் சூழாத மருத்துவமனை: {0}, {1} கிமீ.',
-  'Assumed: one exchange serves the area. Its position is not mapped.':
-    'அனுமானம்: ஒரே நிலையம் பகுதி முழுவதற்கும் சேவை செய்கிறது. அதன் இடம் வரைபடத்தில் இல்லை.',
-  'Assumed: one pumping station serves the area. Its position is not mapped.':
-    'அனுமானம்: ஒரே ஏற்று நிலையம் பகுதி முழுவதற்கும் சேவை செய்கிறது. அதன் இடம் வரைபடத்தில் இல்லை.',
-  'Situation, stock and analysis for the areas you may see':
-    'நீங்கள் பார்க்கக்கூடிய பகுதிகளின் நிலைமை, இருப்பு, பகுப்பாய்வு',
-  'Layers, routes and records on one map of Chennai': 'அடுக்குகள், வழிகள், பதிவுகள் ஒரே சென்னை வரைபடத்தில்',
-  'Relief centres, free places and the way there': 'நிவாரண மையங்கள், காலி இடங்கள், செல்லும் வழி',
-  'Beds as reported, mapped hospitals and the way there':
-    'தெரிவிக்கப்பட்ட படுக்கைகள், வரைபட மருத்துவமனைகள், செல்லும் வழி',
-  'Past events, gauges, hazard records and climate': 'கடந்த நிகழ்வுகள், அளவிகள், இடர் பதிவுகள், காலநிலை',
-  'Dated radar and optical images of Chennai': 'நாள் குறிப்பிட்ட சென்னை ரேடார் மற்றும் ஒளிப் படங்கள்',
-  'Answers and summaries that cite stored records': 'சேமித்த பதிவுகளைச் சான்றாகக் காட்டும் பதில்களும் சுருக்கங்களும்',
-  'Sources, quality, people and audit history': 'மூலங்கள், தரம், பயனர்கள், தணிக்கை வரலாறு',
-  'ResQNet brings geospatial intelligence, multi-agent AI, disaster simulation and coordinated response workflows into one integrated platform designed to support disaster preparedness and resilience.':
-    'புவியியல் தகவல், பல முகவர் AI, பேரிடர் உருவகப்படுத்தல், ஒருங்கிணைந்த நடவடிக்கை ஆகியவற்றை ResQNet ஒரே தளத்தில் சேர்க்கிறது. பேரிடருக்குத் தயாராகவும் மீளவும் உதவுவதே இதன் நோக்கம்.',
-  'Or search for a street, area or village': 'அல்லது ஒரு தெரு, பகுதி அல்லது ஊரைத் தேடுங்கள்',
-  'Older copy, refreshed when used': 'பழைய நகல், பயன்படுத்தும்போது புதுப்பிக்கப்படும்',
-  'Layers, routes and records on one map of Tamil Nadu':
-    'அடுக்குகள், வழிகள், பதிவுகள் அனைத்தும் ஒரே தமிழ்நாட்டு வரைபடத்தில்',
-  'The map does not say which hospitals take emergencies. Phone 108 or 112 first.':
-    'எந்த மருத்துவமனைகள் அவசர சிகிச்சை அளிக்கின்றன என்று வரைபடம் கூறாது. முதலில் 108 அல்லது 112 ஐ அழைக்கவும்.',
-  'Recorded earthquakes within 300 km since {0}: {1}. The strongest was magnitude {2} on {3}. Small ones are missing from the lists.':
-    '{0} முதல் 300 கி.மீ. சுற்றளவில் பதிவான நிலநடுக்கங்கள்: {1}. மிக வலுவானது {3} அன்று {2} அளவில் ஏற்பட்டது. சிறிய நிலநடுக்கங்கள் பட்டியல்களில் இல்லை.',
-  'A public demonstration holds only made-up and openly licensed records. Nothing can be imported here.':
-    'பொது மாதிரிக் காட்சியில் கற்பனையான மற்றும் திறந்த உரிமமுள்ள பதிவுகள் மட்டுமே உள்ளன. இங்கே எதையும் இறக்குமதி செய்ய முடியாது.',
-  'No rain worth mentioning is forecast for the next 7 days.':
-    'அடுத்த 7 நாட்களுக்குக் குறிப்பிடத்தக்க மழை கணிக்கப்படவில்லை.',
-  'The 7-day forecast shows nothing unusual here. It can still miss heavy rain.':
-    '7 நாள் கணிப்பு இங்கு வழக்கத்துக்கு மாறாக எதையும் காட்டவில்லை. ஆனாலும் கனமழையை அது தவறவிடலாம்.',
-  'We compared old forecasts with what {0} weather stations in Tamil Nadu and Karaikal measured afterwards, in 2024 to 2026. Rain readings exist for about one day in six.':
-    '2024 முதல் 2026 வரை, பழைய கணிப்புகளைத் தமிழ்நாடு, காரைக்காலில் உள்ள {0} வானிலை நிலையங்கள் பின்னர் அளந்தவற்றுடன் ஒப்பிட்டோம். மழை அளவீடுகள் சுமார் ஆறு நாட்களில் ஒரு நாளுக்கு மட்டுமே உள்ளன.',
   'Heavy-rain days warned': 'எச்சரித்த கனமழை நாட்கள்',
   'Heavy-rain days missed': 'தவறவிட்ட கனமழை நாட்கள்',
-  'Heavy means 64.5 mm or more at the gauge. A day counts as warned when the forecast was 35 mm or more. We also tried to calculate a chance of heavy rain, but it was hardly better than the season average, so no chance is shown.':
-    'கனமழை என்பது மழைமானியில் 64.5 மி.மீ. அல்லது அதற்கு மேல். கணிப்பு 35 மி.மீ. அல்லது அதற்கு மேல் இருந்தால் அந்த நாள் எச்சரிக்கப்பட்டதாகக் கணக்கிடப்படுகிறது. கனமழைக்கான வாய்ப்பையும் கணக்கிட முயன்றோம்; அது பருவச் சராசரியை விடச் சற்றும் மேம்படவில்லை என்றே சொல்லலாம், எனவே வாய்ப்பு காட்டப்படவில்லை.',
   'Forecast, error measured': 'கணிப்பு, பிழை அளக்கப்பட்டது',
   'Below the warning mark': 'எச்சரிக்கை அளவுக்குக் கீழே',
   '{0} km from your place in a straight line': 'உங்கள் இடத்திலிருந்து நேர்கோட்டில் {0} கிமீ',
   'Government source': 'அரசு ஆதாரம்',
-  'Not an Indian government source': 'இந்திய அரசு ஆதாரம் அல்ல',
   'Chennai with all streets': 'எல்லாத் தெருக்களுடன் சென்னை',
   'Tamil Nadu, towns and main roads': 'தமிழ்நாடு, ஊர்களும் முதன்மைச் சாலைகளும்',
   'Three weather models together give 64.5 mm or more a highest chance of {0}, on {1}.':
     'மூன்று வானிலை மாதிரிகள் சேர்ந்து 64.5 மி.மீ. அல்லது அதற்கு மேல் மழைக்குத் தரும் அதிகபட்ச வாய்ப்பு {0}, {1} அன்று.',
   'The three-model chance could not be calculated now.': 'மூன்று மாதிரிகளின் வாய்ப்பை இப்போது கணக்கிட முடியவில்லை.',
-  'One day ahead, our test caught {0} of {1} such cases, with {2} false alarms. Which streets will flood cannot be forecast.':
-    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நிகழ்வுகளில் {0} ஐக் கண்டது; {2} தவறான எச்சரிக்கைகள். எந்தத் தெருவில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
   'Assessment for this place': 'இந்த இடத்திற்கான மதிப்பீடு',
   'An official warning is active. Read it first.':
     'அதிகாரப்பூர்வ எச்சரிக்கை நடைமுறையில் உள்ளது. முதலில் அதைப் படியுங்கள்.',
   'Next 7 days, the models point to: {0}.': 'அடுத்த 7 நாட்களில் மாதிரிகள் சுட்டுவது: {0}.',
-  'Heavy rain cannot be ruled out in the next 5 days. The models show no strong sign of it.':
-    'அடுத்த 5 நாட்களில் கனமழை வராது என்று சொல்ல முடியாது. மாதிரிகளில் அதற்கான வலுவான அறிகுறி இல்லை.',
-  'The models show no strong sign of a hazard here. They cannot tell you that it is safe.':
-    'இங்கு ஆபத்திற்கான வலுவான அறிகுறி மாதிரிகளில் இல்லை. பாதுகாப்பானது என்று அவற்றால் சொல்ல முடியாது.',
-  'What cannot be known here': 'இங்கு அறிய முடியாதவை',
-  'Which streets will flood, and: {0}.': 'எந்தத் தெருக்களில் வெள்ளம் வரும் என்பதும், இவையும்: {0}.',
   'How reliable': 'எவ்வளவு நம்பலாம்',
   'Heavy rain one day ahead: {0} of {1} cases caught, {2} false alarms. Three days ahead only {3} were caught.':
     'ஒரு நாள் முன்னதாகக் கனமழை: {1} இல் {0} கண்டறியப்பட்டன, {2} தவறான எச்சரிக்கைகள். மூன்று நாட்கள் முன்னதாக {3} மட்டுமே.',
-  'Not connected to ResQNet. Check IMD and TNSDMA yourself.':
-    'ResQNet உடன் இணைக்கப்படவில்லை. IMD, TNSDMA பக்கங்களை நீங்களே பாருங்கள்.',
   'Local measurements': 'உள்ளூர் அளவீடுகள்',
-  'No live rain gauge, river gauge or dam report is connected.':
-    'நேரடி மழைமானி, ஆற்று அளவி, அணை அறிக்கை எதுவும் இணைக்கப்படவில்லை.',
   'What to do now': 'இப்போது செய்ய வேண்டியது',
   'Read the official warning, avoid low ground and moving water, and keep phones charged.':
     'அதிகாரப்பூர்வ எச்சரிக்கையைப் படியுங்கள், தாழ்வான இடங்களையும் ஓடும் நீரையும் தவிருங்கள், கைபேசிகளை மின்னேற்றி வையுங்கள்.',
@@ -4243,7 +4023,6 @@ export default {
   'Only for looking.': 'பார்ப்பதற்கு மட்டும்.',
   'In this demonstration nobody can change roles, accounts, areas or imported data, so those controls are left out.':
     'இந்தச் செயல்விளக்கத்தில் பொறுப்புகள், கணக்குகள், பகுதிகள், இறக்குமதித் தரவு ஆகியவற்றை யாரும் மாற்ற முடியாது. எனவே அந்தப் பொத்தான்கள் காட்டப்படவில்லை.',
-  'What is known or expected': 'தெரிந்ததும் எதிர்பார்க்கப்படுவதும்',
   'What this means here': 'இங்கு இதன் பொருள்',
   'What you can do': 'நீங்கள் செய்யக்கூடியது',
   'a temporary account': 'தற்காலிகக் கணக்கு',
@@ -4253,17 +4032,12 @@ export default {
   'The source gave an error: {0}': 'ஆதாரம் பிழையைத் தந்தது: {0}',
   'Answered, {0}': 'பதிலளித்தது, {0}',
   'Not asked since the server started': 'சேவையகம் தொடங்கியதிலிருந்து கேட்கப்படவில்லை',
-  'Each request is judged by itself: a page can miss one answer while the source works for others. The page then says so.':
-    'ஒவ்வொரு கோரிக்கையும் தனியாக மதிப்பிடப்படுகிறது: ஆதாரம் மற்றவற்றுக்கு வேலை செய்தாலும் ஒரு பக்கத்திற்கு ஒரு பதில் கிடைக்காமல் போகலாம். அப்போது அந்தப் பக்கம் அதைச் சொல்லும்.',
   'Newest request': 'கடைசிக் கோரிக்கை',
   'Area and time covered': 'உள்ளடங்கும் பகுதியும் காலமும்',
   'How complete': 'எவ்வளவு முழுமை',
   'Used for': 'பயன்படுவது',
   'Practice records': 'பயிற்சிப் பதிவுகள்',
   'Records of your area': 'உங்கள் பகுதியின் பதிவுகள்',
-  'These figures belong to the area of your role. They do not change with the place chosen above.':
-    'இந்த எண்கள் உங்கள் பொறுப்புக்குரிய பகுதியைச் சேர்ந்தவை. மேலே தேர்ந்த இடத்துடன் இவை மாறாது.',
-  'All of them are made up for practice.': 'இவை அனைத்தும் பயிற்சிக்காக உருவாக்கப்பட்டவை.',
   '{0} open in your area': 'உங்கள் பகுதியில் {0} திறந்துள்ளன',
   Compared: 'ஒப்பிடப்பட்டது',
   'Waiting for the day or its measurement': 'அந்த நாளுக்கோ அதன் அளவீட்டுக்கோ காத்திருக்கிறது',
@@ -4283,7 +4057,6 @@ export default {
   'The most urgent incidents are served first. Among equally urgent ones, as many needs as possible are covered with the least total distance. Stock without crew or with less than 15% fuel is left out. Critical incidents get two units, because the number of people is not recorded. Distances are straight lines. Staff decide: nothing is reserved, moved or sent.':
     'மிக அவசரமான நிகழ்வுகளுக்கு முதலில் ஒதுக்கப்படுகிறது. சம அவசரமுள்ளவற்றில், குறைந்த மொத்தத் தூரத்தில் முடிந்த அளவு தேவைகள் நிறைவேற்றப்படுகின்றன. பணியாளர் இல்லாத அல்லது 15% க்கும் குறைவான எரிபொருள் உள்ளவை சேர்க்கப்படவில்லை. மக்கள் எண்ணிக்கை பதிவாகாததால் மிக அவசர நிகழ்வுகளுக்கு இரண்டு அலகுகள். தூரங்கள் நேர்கோட்டில். பணியாளர்களே முடிவு செய்வர்: எதுவும் ஒதுக்கப்படவோ, நகர்த்தப்படவோ, அனுப்பப்படவோ இல்லை.',
   'Check first': 'முதலில் சரிபார்க்க',
-  'there is some, but without crew or fuel': 'உள்ளது, ஆனால் பணியாளரோ எரிபொருளோ இல்லை',
   'Shown first because of the 7-day forecast for {0}.':
     '{0} இன் 7 நாள் முன்னறிவிப்பின் காரணமாக இது முதலில் காட்டப்படுகிறது.',
   'Who lives with you?': 'உங்களுடன் யார் வசிக்கிறார்கள்?',
@@ -4299,8 +4072,6 @@ export default {
   'What was learned': 'கற்றுக்கொண்டவை',
   'No note was written yet. Notes added to a need or repair are collected here.':
     'இன்னும் குறிப்பு எழுதப்படவில்லை. தேவை அல்லது பழுதுபார்ப்பில் சேர்க்கும் குறிப்புகள் இங்கே தொகுக்கப்படும்.',
-  'The source has one height every 30 m. It was thinned to cells of about 110 m so that phones can load it, so single streets, walls and drains cannot be seen. This is a picture of the ground, not a tested model of the city.':
-    'மூலத் தரவில் 30 மீட்டருக்கு ஓர் உயரம் உள்ளது. கைபேசிகள் ஏற்றும்படி இது சுமார் 110 மீ கட்டங்களாகக் குறைக்கப்பட்டது; எனவே தனித் தெருக்கள், சுவர்கள், வடிகால்கள் தெரியாது. இது நிலத்தின் படம்; நகரத்தின் சோதிக்கப்பட்ட மாதிரி அல்ல.',
   'Save this scenario': 'இந்தச் சூழ்நிலையைச் சேமி',
   'ResQNet in short': 'ResQNet சுருக்கமாக',
   'No measured rain or river levels in real time, and no usable flood forecast. Weather and outlook come from computer models.':
@@ -4325,8 +4096,6 @@ export default {
   'Our rain chances from three models': 'மூன்று மாதிரிகளிலிருந்து எங்கள் மழை வாய்ப்புகள்',
   'Chance of 64.5 mm or more up to 5 days ahead, from three weather models. In our test it caught 19 of 27 such cases one day ahead, with 53 false alarms.':
     'மூன்று வானிலை மாதிரிகளிலிருந்து, 5 நாட்கள் வரை 64.5 மி.மீ. அல்லது அதற்கு மேல் மழைக்கான வாய்ப்பு. எங்கள் சோதனையில் ஒரு நாள் முன்னதாக 27 இல் 19 ஐக் கண்டது; 53 தவறான எச்சரிக்கைகள்.',
-  'A simple rule for places above 500 m: rain expected in 3 days. No dated landslide list is held, so it could not be tested.':
-    '500 மீட்டருக்கு மேலுள்ள இடங்களுக்கான எளிய விதி: 3 நாட்களில் எதிர்பார்க்கும் மழை. தேதியுள்ள நிலச்சரிவுப் பட்டியல் இல்லாததால் இதைச் சோதிக்க முடியவில்லை.',
   'Satellite pictures of any coast on two dates can be compared by eye. No shoreline is measured.':
     'எந்தக் கடற்கரையின் இரு தேதிச் செயற்கைக்கோள் படங்களையும் கண்ணால் ஒப்பிடலாம். கரைக்கோடு அளக்கப்படவில்லை.',
   'No forecast of events that strike together. The outlook shows each hazard side by side; chains of failures can only be tried as an exercise.':
@@ -4382,10 +4151,8 @@ export default {
   'We agreed with an upstairs neighbour where to go': 'எங்கே செல்வது என்று மேல்தள அண்டை வீட்டாருடன் பேசிவைத்துள்ளோம்',
   'All of Tamil Nadu, 7 days ahead': 'தமிழ்நாடு முழுவதும், 7 நாட்கள் முன்',
   'Complete for each place asked': 'கேட்ட ஒவ்வோர் இடத்திற்கும் முழுமை',
-  '12 weather stations, 7 days ahead': '12 வானிலை நிலையங்கள், 7 நாட்கள் முன்',
   'One run a day; a missed day is not filled in': 'நாளுக்கு ஒரு முறை; தவறிய நாள் நிரப்பப்படாது',
   'Four airports, last days': 'நான்கு விமான நிலையங்கள், கடந்த சில நாட்கள்',
-  'Hours without a report are missing': 'அறிக்கை இல்லாத மணிநேரங்கள் விடுபட்டுள்ளன',
   'All of India in squares of about 50 km': 'இந்தியா முழுவதும், சுமார் 50 கி.மீ. கட்டங்களில்',
   'One map a day, 1 to 2 days late': 'நாளுக்கு ஒரு வரைபடம், 1 முதல் 2 நாட்கள் தாமதம்',
   '12 stations in and near Tamil Nadu': 'தமிழ்நாட்டிலும் அருகிலும் 12 நிலையங்கள்',
@@ -4415,10 +4182,6 @@ export default {
   'rain of three models': 'மூன்று மாதிரிகளின் மழை',
   'Three weather models together give {0}% as the highest chance of 64.5 mm or more in the next 5 days, on {1}.':
     'மூன்று வானிலை மாதிரிகள் சேர்ந்து அடுத்த 5 நாட்களில் 64.5 மி.மீ. அல்லது அதற்கு மேல் மழைக்கு அதிகபட்சமாக {0}% வாய்ப்பைத் தருகின்றன, {1} அன்று.',
-  'Heavy rain on {0} is above our warning line. In the test about one such call in four came true, so prepare, but do not take it as certain.':
-    '{0} அன்று கனமழை வாய்ப்பு எங்கள் எச்சரிக்கைக் கோட்டுக்கு மேல் உள்ளது. சோதனையில் இத்தகைய நான்கில் ஒன்று உண்மையானது; தயாராகுங்கள், ஆனால் உறுதி என்று கொள்ள வேண்டாம்.',
-  'Heavy rain cannot be ruled out in the next 5 days, but the models show no strong sign of it.':
-    'அடுத்த 5 நாட்களில் கனமழை வராது என்று சொல்ல முடியாது; ஆனால் மாதிரிகளில் வலுவான அறிகுறி இல்லை.',
   'The models give little chance of heavy rain. In the test {0} of {1} heavy days still came after such a reading.':
     'கனமழைக்கு மாதிரிகள் குறைந்த வாய்ப்பையே தருகின்றன. சோதனையில் {1} கனமழை நாட்களில் {0} இத்தகைய கணிப்புக்குப் பிறகும் வந்தது.',
   'This point lies lower than most ground around it, so water can collect here first. Whether this street floods is not known.':
@@ -4427,8 +4190,6 @@ export default {
     'இந்த இடம் சுற்றியுள்ள நிலத்தைவிடத் தாழ்வானது. நீண்ட மழையில் இங்கே நீர் தேங்கலாம்.',
   'Gusts near {0} km/h can break branches and lift loose roofing.':
     'மணிக்கு சுமார் {0} கி.மீ. வேகக் காற்று கிளைகளை முறிக்கவும் தளர்ந்த கூரையைத் தூக்கவும் கூடும்.',
-  'The river model shows a rise, but it missed {0} of {1} real floods in our test. Do not judge the river by it.':
-    'ஆற்று மாதிரி உயர்வைக் காட்டுகிறது; ஆனால் எங்கள் சோதனையில் {1} உண்மை வெள்ளங்களில் {0} ஐத் தவறவிட்டது. இதை வைத்து ஆற்றை மதிப்பிட வேண்டாம்.',
   'Call 112 now if anyone is in danger, or 108 for an ambulance.':
     'யாராவது ஆபத்தில் இருந்தால் இப்போதே 112 ஐ அழையுங்கள்; ஆம்புலன்ஸுக்கு 108.',
   'Read the IMD warning for your district today.': 'உங்கள் மாவட்டத்திற்கான IMD எச்சரிக்கையை இன்று படியுங்கள்.',
@@ -4442,7 +4203,6 @@ export default {
     'நாளுக்கு ஒருமுறை அதிகாரப்பூர்வ முன்னறிவிப்பைப் பாருங்கள்; இந்தப் பதில் சில மணி நேரத்தில் பழையதாகிவிடும்.',
   'Phone 1077 to ask which relief centre is open and which roads are closed.':
     'எந்த நிவாரண மையம் திறந்துள்ளது, எந்தச் சாலைகள் மூடப்பட்டுள்ளன என்று 1077 இல் கேளுங்கள்.',
-  'Rain of 64.5 mm or more, warning line': '64.5 மி.மீ. அல்லது அதற்கு மேல் மழை, எச்சரிக்கைக் கோடு',
   'Rain of 64.5 mm or more, low line': '64.5 மி.மீ. அல்லது அதற்கு மேல் மழை, குறைந்த கோடு',
   'Earlier rain method, one model': 'முந்தைய மழை முறை, ஒரு மாதிரி',
   'River floods, flow and rain together (tried, not used)':
@@ -4531,19 +4291,15 @@ export default {
   '{0}: {1} of {2} {3} available to send': '{0}: {2} {3}-இல் {1} அனுப்பக் கிடைக்கிறது',
   Available: 'கிடைக்கிறது',
   'Free places not reported': 'காலி இடங்கள் தெரிவிக்கப்படவில்லை',
-  'Place: {0}. The source is not answering; this is the saved forecast of {1}.':
-    'இடம்: {0}. தரவு மூலம் பதிலளிக்கவில்லை; இது {1} அன்று சேமித்த முன்னறிவிப்பு.',
   'Rain and flood': 'மழை மற்றும் வெள்ளம்',
   'Wind and cyclone': 'காற்று மற்றும் புயல்',
   Fire: 'தீ',
   'Air quality': 'காற்றுத் தரம்',
   'If it does not answer': 'பதில் வராவிட்டால்',
-  'Only sources in use are listed by hazard.': 'பயன்பாட்டில் உள்ள மூலங்கள் மட்டுமே பேரிடர் வகைப்படி காட்டப்படுகின்றன.',
   'Your browser asks Open-Meteo itself. A saved copy stands in for at most 6 hours.':
     'உங்கள் உலாவி Open-Meteo-வை நேரடியாகக் கேட்கும். சேமித்த நகல் அதிகபட்சம் 6 மணி நேரம் பயன்படும்.',
   'No other source. The chance of rain, heat and thunder is left out.':
     'வேறு மூலம் இல்லை. மழை, வெப்பம், இடி வாய்ப்புகள் காட்டப்படாது.',
-  'No other source. The check waits.': 'வேறு மூலம் இல்லை. சரிபார்ப்பு காத்திருக்கும்.',
   'No other source. The forecast stays pending.': 'வேறு மூலம் இல்லை. முன்னறிவிப்பு நிலுவையில் இருக்கும்.',
   'No other source. The drought and forest fire figures are left out.':
     'வேறு மூலம் இல்லை. வறட்சி, காட்டுத்தீ எண்கள் காட்டப்படாது.',
@@ -4565,8 +4321,6 @@ export default {
   'Measured gusts by place and time': 'இடம், நேரம் வாரியாக அளந்த காற்று வீச்சுகள்',
   'No measured wind records held.': 'அளந்த காற்றுப் பதிவுகள் இல்லை.',
   rule: 'விதி',
-  'Each day the forecasts for the next days are stored and compared by themselves when measurements are published. Nothing is removed, misses included. A rain forecast saved after its rain day had begun is not counted in the rain score.':
-    'ஒவ்வொரு நாளும் அடுத்த நாட்களுக்கான முன்னறிவிப்புகள் சேமிக்கப்பட்டு, அளவீடுகள் வெளியானதும் தானாக ஒப்பிடப்படுகின்றன. தவறியவை உட்பட எதுவும் நீக்கப்படுவதில்லை. மழை நாள் தொடங்கிய பிறகு சேமிக்கப்பட்ட மழை முன்னறிவிப்பு மழை மதிப்பெண்ணில் சேர்க்கப்படாது.',
   'Maps of places and hazards': 'இடங்கள், ஆபத்துகளின் வரைபடங்கள்',
   'Streets and places for all of Tamil Nadu. Around Chennai also terrain, water seen by radar in 2015 and mapped services.':
     'தமிழ்நாடு முழுவதற்கும் தெருக்கள், இடங்கள். சென்னையைச் சுற்றி நில உயரம், 2015 ரேடாரில் தெரிந்த நீர், வரைபடச் சேவைகளும் உண்டு.',
@@ -4603,11 +4357,6 @@ export default {
   'The street map is not available on this server right now.':
     'தெரு வரைபடம் இந்தச் சேவையகத்தில் இப்போது கிடைக்கவில்லை.',
   'On this website': 'இந்த இணையதளத்தில்',
-  'No. Nothing from it is held or shown.': 'இல்லை. இதிலிருந்து எதுவும் வைக்கப்படவோ காட்டப்படவோ இல்லை.',
-  'Yes, as part of the maps and the terrain.': 'ஆம், வரைபடங்கள், நில உயரத்தின் பகுதியாக.',
-  'Loaded on this server for study.': 'ஆய்வுக்காக இந்தச் சேவையகத்தில் ஏற்றப்பட்டுள்ளது.',
-  'No. The files are kept on the computer of the developer only.':
-    'இல்லை. கோப்புகள் உருவாக்கியவரின் கணினியில் மட்டும் உள்ளன.',
   'Different days measured': 'அளவிடப்பட்ட வெவ்வேறு நாட்கள்',
   '{0} °C on {1} forecasts': '{1} முன்கணிப்புகளில் {0} °C',
   'The same if the last reading were repeated': 'கடைசி அளவீட்டையே திரும்பச் சொன்னால் அதே பிழை',
@@ -4623,10 +4372,6 @@ export default {
   'In brackets: how many forecasts the figure rests on. All forecast methods together.':
     'அடைப்புக்குறிக்குள்: எத்தனை முன்கணிப்புகளின் அடிப்படை. எல்லா முறைகளும் சேர்த்து.',
   'stored NOAA forecast': 'சேமித்த NOAA முன்கணிப்பு',
-  'By the stored NOAA model run of {0}, for {1}, {2} km away: up to {3} mm of rain in the 24 hours to 08:30 on {4}, the wettest of the {5} days still ahead. This is a forecast, not the present weather.':
-    '{0} தேதியின் சேமித்த NOAA மாதிரிப்படி, {2} கி.மீ. தொலைவிலுள்ள {1}: {4} காலை 8:30 வரையிலான 24 மணி நேரத்தில் {3} மி.மீ. வரை மழை; இனி வரும் {5} நாட்களில் அதுவே அதிகம். இது முன்கணிப்பு; இப்போதைய வானிலை அல்ல.',
-  'By the same stored run the highest temperature there is {0}°C in these days.':
-    'அதே சேமித்த மாதிரிப்படி இந்த நாட்களில் அங்கு அதிகபட்ச வெப்பநிலை {0}°C.',
   'Forecasts compared': 'ஒப்பிடப்பட்ட முன்கணிப்புகள்',
   'Rain, average error': 'மழை, சராசரிப் பிழை',
   'With 64.5 mm or more measured': '64.5 மி.மீ. அல்லது அதற்கு மேல் அளவிடப்பட்டவை',
@@ -4662,8 +4407,6 @@ export default {
   'Show all {0}': 'அனைத்தையும் காட்டு ({0})',
   'No official warning, river gauge or dam report is connected.':
     'அதிகாரப்பூர்வ எச்சரிக்கை, ஆற்று அளவீடு, அணை அறிக்கை எதுவும் இணைக்கப்படவில்லை.',
-  'Data this website holds, with the number of records counted on this server.':
-    'இந்த இணையதளத்தில் உள்ள தரவுகள்; பதிவுகளின் எண்ணிக்கை இந்தச் சேவையகத்தில் எண்ணப்பட்டது.',
   'Search the datasets': 'தரவுத் தொகுப்புகளில் தேடு',
   'Record counts': 'பதிவு எண்ணிக்கை',
   'No dataset fits this choice.': 'இந்தத் தேர்வுக்கு எந்தத் தரவும் இல்லை.',
@@ -4704,8 +4447,6 @@ export default {
   'The highest temperature was wrong by {0}°C on average.': 'அதிகபட்ச வெப்பநிலையின் சராசரிப் பிழை {0}°C.',
   'Repeating the last reading would have been wrong by {0}°C on the same {1} forecasts.':
     'அதே {1} முன்னறிவிப்புகளில் கடைசி அளவீட்டைத் திரும்பச் சொன்னால் பிழை {0}°C.',
-  'Every forecast is stored before its day and never changed. Misses stay in the list.':
-    'ஒவ்வொரு முன்னறிவிப்பும் அந்த நாளுக்கு முன்பே சேமிக்கப்படுகிறது; பின்னர் மாற்றப்படுவதில்லை. தவறியவையும் பட்டியலில் இருக்கும்.',
   'Tests on past days': 'கடந்த நாட்களில் செய்த சோதனைகள்',
   'Method by method': 'முறைவாரியாக',
   'By place': 'இடவாரியாக',
@@ -4875,8 +4616,8 @@ export default {
   'Tamil Nadu, districts not named': 'தமிழ்நாடு, மாவட்டங்கள் குறிப்பிடப்படவில்லை',
   'nearest named area {0} km away': 'குறிப்பிட்ட அருகிலுள்ள பகுதி {0} கி.மீ. தூரத்தில்',
   '{0} km away': '{0} கி.மீ. தூரத்தில்',
-  'Within {0} km of {1}': '{1} இலிருந்து {0} கி.மீ.க்குள்',
-  'came within {0} km of {1}': '{1} இலிருந்து {0} கி.மீ. வரை நெருங்கியது',
+  'Within {0} km of {1}': '{1} நகரிலிருந்து {0} கி.மீ.க்குள்',
+  'came within {0} km of {1}': '{1} நகரிலிருந்து {0} கி.மீ. வரை நெருங்கியது',
   'Alerts, boundaries, reports and facilities on record': 'பதிவில் உள்ள எச்சரிக்கைகள், எல்லைகள், அறிக்கைகள், வசதிகள்',
   'Ground heights of the Chennai area only, stretched {0} times. It shows no current conditions.':
     'சென்னைப் பகுதியின் நில உயரங்கள் மட்டும், {0} மடங்கு உயர்த்திக் காட்டப்படுகின்றன. தற்போதைய நிலையைக் காட்டாது.',
@@ -4894,7 +4635,7 @@ export default {
   'Answered recently': 'அண்மையில் பதிலளித்தது',
   'It answered this server on time. Pages show its data with the time.':
     'இந்தச் சேவையகத்துக்கு உரிய நேரத்தில் பதிலளித்தது. பக்கங்கள் அதன் தரவை நேரத்துடன் காட்டும்.',
-  'Stored copy': 'சேமித்த நகல்',
+  'Stored copy, in date': 'சேமித்த நகல், காலாவதி ஆகவில்லை',
   'Not asked since the server last started. Pages show the stored answer with its time until it is due again.':
     'சேவையகம் கடைசியாகத் தொடங்கிய பின் கேட்கப்படவில்லை. மீண்டும் கேட்கும் நேரம் வரை சேமித்த பதிலைப் பக்கங்கள் நேரத்துடன் காட்டும்.',
   'No answer yet': 'இன்னும் பதில் இல்லை',
@@ -4949,4 +4690,331 @@ export default {
   'Mental health helpline, free, day and night': 'மனநல உதவி எண், இலவசம், இரவும் பகலும்',
   'Thinking of ending your life, or afraid that someone will? Talk to Tele MANAS, free, day and night:':
     'உயிரை முடித்துக்கொள்ள நினைக்கிறீர்களா, அல்லது வேறு யாராவது அப்படிச் செய்வார் என்று பயமா? டெலி மானஸிடம் பேசுங்கள், இலவசம், இரவும் பகலும்:',
+  'Having a hard time, or worried about someone? Tele MANAS listens, free, day and night:':
+    'மனம் கஷ்டமாக இருக்கிறதா, அல்லது யாரையாவது நினைத்துக் கவலையா? டெலி மனாஸ் இலவசமாக, இரவும் பகலும் கேட்கும்:',
+  'If a life is at risk, call 112.': 'உயிருக்கு ஆபத்து என்றால் 112-ஐ அழைக்கவும்.',
+  'Heavy rain in the next 5 days: low chance by the models, but it cannot be ruled out.':
+    'அடுத்த 5 நாட்களில் கனமழை: மாதிரிகளின்படி வாய்ப்பு குறைவு; ஆனால் வராது என்று சொல்ல முடியாது.',
+  'Heavy rain, heat and strong wind: low chance here this week by the models.':
+    'கனமழை, கடும் வெப்பம், பலத்த காற்று: மாதிரிகளின்படி இந்த வாரம் இங்கே வாய்ப்பு குறைவு.',
+  'Not assessed here: street and river floods, dam releases, landslides, storm surge, earthquakes, tsunamis. This is not an all-clear.':
+    'இங்கே மதிப்பிடப்படாதவை: தெரு மற்றும் ஆற்று வெள்ளம், அணை நீர் திறப்பு, நிலச்சரிவு, புயல் அலை, நிலநடுக்கம், சுனாமி. ஆபத்து இல்லை என்று இதற்குப் பொருள் அல்ல.',
+  'New forecasts come several times a day.': 'புதிய முன்னறிவிப்புகள் ஒரு நாளில் பல முறை வரும்.',
+  'in or near {0}': '{0} அல்லது அதன் அருகில்',
+  '{0} km from {1}': '{1} நகரிலிருந்து {0} கி.மீ.',
+  'Newest day held': 'இருப்பில் உள்ள மிகப் புதிய நாள்',
+  'The landscape is a drawing and shows no current event. Earthquakes, tsunamis, landslides and street floods cannot be forecast here.':
+    'இந்த நிலக்காட்சி ஒரு வரைபடம்; தற்போதைய நிகழ்வு எதையும் காட்டவில்லை. நிலநடுக்கம், சுனாமி, நிலச்சரிவு, தெரு வெள்ளம் ஆகியவற்றை இங்கே முன்கூட்டியே சொல்ல முடியாது.',
+  'What you can do with it': 'இதைக் கொண்டு நீங்கள் செய்யக்கூடியவை',
+  'How a response is practised': 'மீட்புப் பணி எப்படிப் பயிற்சி செய்யப்படுகிறது',
+  'Every answer says where it comes from, how old it is and how sure it is.':
+    'ஒவ்வொரு பதிலும் அது எங்கிருந்து வந்தது, எவ்வளவு பழையது, எவ்வளவு உறுதியானது என்பதைச் சொல்லும்.',
+  'Suggestions are never treated as certain, and a person decides.':
+    'பரிந்துரைகள் உறுதியானவையாகக் கருதப்படுவதில்லை; முடிவை ஒரு மனிதரே எடுக்கிறார்.',
+  'Look up your place, see what this week may bring, and get your household ready before the next storm.':
+    'உங்கள் இடத்தைத் தேடுங்கள், இந்த வாரம் என்ன வரலாம் என்று பாருங்கள், அடுத்த புயலுக்கு முன் வீட்டைத் தயார்ப்படுத்துங்கள்.',
+  'Where would you like to start?': 'எங்கிருந்து தொடங்க விரும்புகிறீர்கள்?',
+  'Disaster information, preparedness and research for Tamil Nadu':
+    'தமிழ்நாட்டுக்கான பேரிடர் தகவல், முன்னேற்பாடு, ஆய்வு',
+  'See How One Thing Affects Another.': 'ஒன்று மற்றொன்றை எப்படிப் பாதிக்கிறது என்று பாருங்கள்.',
+  'How sure it is, in plain words': 'எவ்வளவு உறுதி என்பது எளிய சொற்களில்',
+  'What was assumed': 'எவை ஊகிக்கப்பட்டன',
+  'The weather model shows thunder here on {0}. When lightning is near, stay inside and away from trees and open water.':
+    '{0} அன்று இங்கே இடி வரலாம் என்று வானிலை மாதிரி காட்டுகிறது. மின்னல் அருகில் இருக்கும்போது வீட்டுக்குள் இருங்கள்; மரங்களையும் திறந்த நீரையும் தவிர்க்கவும்.',
+  'The weather model shows no thunder here up to {0}. A single storm can still form without being seen by the model.':
+    '{0} வரை இங்கே இடி இல்லை என்று வானிலை மாதிரி காட்டுகிறது. மாதிரி காணாமலே ஒரு இடிமழை உருவாகலாம்.',
+  'Waves at sea near here, by the model: {0} m at {1}, at most {2} m on {3}. Before going to sea, read the INCOIS warnings.':
+    'அருகில் உள்ள கடலில் அலை உயரம், மாதிரியின்படி: {1} மணிக்கு {0} மீ, அதிகபட்சம் {3} அன்று {2} மீ. கடலுக்குச் செல்லும் முன் INCOIS எச்சரிக்கைகளைப் படியுங்கள்.',
+  'This place is not by the sea, so there are no wave figures for it.':
+    'இந்த இடம் கடலோரத்தில் இல்லை; எனவே இதற்கு அலை அளவுகள் இல்லை.',
+  'Satellites saw heat at {0} points within 25 km in the last 7 days, the newest on {1}. It can be a fire, crop burning or a factory.':
+    'கடந்த 7 நாட்களில் 25 கி.மீ.க்குள் {0} இடங்களில் செயற்கைக்கோள்கள் வெப்பத்தைக் கண்டன; மிகப் புதியது {1} அன்று. அது தீயாகவோ, பயிர் எரிப்பாகவோ, தொழிற்சாலையாகவோ இருக்கலாம்.',
+  'Satellites saw no heat within 25 km in the last 7 days. Small fires and fires under cloud are missed.':
+    'கடந்த 7 நாட்களில் 25 கி.மீ.க்குள் செயற்கைக்கோள்கள் வெப்பம் எதையும் காணவில்லை. சிறிய தீயும் மேகத்துக்கு அடியில் உள்ள தீயும் தெரியாமல் போகலாம்.',
+  'The ground here is about {0} m above the sea. How steep it is around has not been worked out for this place.':
+    'இங்கே தரை கடல் மட்டத்திலிருந்து சுமார் {0} மீ உயரத்தில் உள்ளது. சுற்றிலும் எவ்வளவு சரிவு என்பது இந்த இடத்துக்குக் கணக்கிடப்படவில்லை.',
+  'How high this place is above the sea could not be read just now.':
+    'இந்த இடம் கடல் மட்டத்திலிருந்து எவ்வளவு உயரம் என்பதை இப்போது பெற முடியவில்லை.',
+  'River {0} at {1}, {2} km away: about {3} m³ of water a second today, by a flood model. It is not a gauge reading and does not know what dams release.':
+    '{2} கி.மீ. தொலைவில் {1} அருகே {0} ஆறு: வெள்ள மாதிரியின்படி இன்று நொடிக்குச் சுமார் {3} கன மீட்டர் நீர். இது அளவுகோல் அளவீடு அல்ல; அணைகள் திறந்துவிடும் நீரை இது அறியாது.',
+  'No river point of the flood model lies within 40 km of here.':
+    'வெள்ள மாதிரியின் ஆற்றுப் புள்ளி எதுவும் இங்கிருந்து 40 கி.மீ.க்குள் இல்லை.',
+  'Road closures and blocks now: not known. No live list reaches ResQNet. Phone 1077, the district control room, or the police on 100.':
+    'இப்போது மூடப்பட்ட அல்லது அடைபட்ட சாலைகள்: தெரியவில்லை. நேரடிப் பட்டியல் எதுவும் ResQNet-க்கு வருவதில்லை. மாவட்டக் கட்டுப்பாட்டு அறை 1077 அல்லது காவல்துறை 100-ஐ அழைக்கவும்.',
+  'wave model': 'அலை மாதிரி',
+  'fires seen by satellite': 'செயற்கைக்கோள் கண்ட தீ',
+  'ground height': 'தரை உயரம்',
+  'Water from one exercise: 110 mm of rain an hour for three hours. Not a forecast.':
+    'ஒரு பயிற்சியில் வந்த நீர்: மணிக்கு 110 மி.மீ. மழை, மூன்று மணி நேரம். இது முன்னறிவிப்பு அல்ல.',
+  'PIN code': 'அஞ்சல் குறியீடு',
+  city: 'நகரம்',
+  town: 'ஊர்',
+  suburb: 'நகர்ப் பகுதி',
+  hamlet: 'சிற்றூர்',
+  neighbourhood: 'குடியிருப்புப் பகுதி',
+  quarter: 'நகர்ப் பகுதி',
+  locality: 'ஊர்',
+  'Try an exercise': 'ஒரு பயிற்சியை முயலுங்கள்',
+  'Dated pictures of any place since 2015, daily wide views, and radar images of the 2015 floods.':
+    '2015 முதல் எந்த இடத்தின் தேதியிட்ட படங்களும், தினசரி விரிந்த காட்சிகளும், 2015 வெள்ளத்தின் ரேடார் படங்களும்.',
+  'No dataset definitions are registered, so no verified records exist. This is a gap, not an all-clear.':
+    'தரவுத்தொகுப்பு வரையறைகள் எதுவும் பதிவு செய்யப்படவில்லை; எனவே சரிபார்க்கப்பட்ட பதிவுகள் இல்லை. இது ஒரு குறைபாடு; ஆபத்து இல்லை என்று பொருள் அல்ல.',
+  'The alert list could not be loaded.': 'எச்சரிக்கைப் பட்டியலை ஏற்ற முடியவில்லை.',
+  'Staff see incidents, resources and analysis after':
+    'பணியாளர்கள் சம்பவங்கள், வளங்கள், பகுப்பாய்வு ஆகியவற்றைக் காண வேண்டியது:',
+  '{0}: {1} of {2} {3} free': '{0}: {2} {3} இல் {1} காலி',
+  'lat and lng are required and must be within India': 'இந்தியாவிற்குள் உள்ள அட்சரேகையும் தீர்க்கரேகையும் தேவை',
+  'no active official alerts in ingested sources': 'பெறப்பட்ட மூலங்களில் செயலில் உள்ள அதிகாரப்பூர்வ எச்சரிக்கை இல்லை',
+  '{0} open with nobody assigned': '{0} சம்பவங்கள் யாருக்கும் ஒதுக்கப்படாமல் திறந்துள்ளன',
+  'Beds and services are not known.': 'படுக்கைகளும் சேவைகளும் தெரியவில்லை.',
+  'Citizen emergency and evacuation portal': 'குடிமக்கள் அவசர, வெளியேற்றத் தளம்',
+  'Evacuation routes and incident reporting': 'வெளியேறும் வழிகளும் சம்பவம் தெரிவித்தலும்',
+  'Find a way to a relief centre or hospital, and report stranded people, flooding or damage.':
+    'நிவாரண மையத்திற்கோ மருத்துவமனைக்கோ வழி தேடுங்கள்; சிக்கியவர்கள், வெள்ளம், சேதம் பற்றித் தெரிவியுங்கள்.',
+  '{0} set aside or deployed': '{0} ஒதுக்கப்பட்டவை அல்லது பணியில்',
+  'from {0} of {1} units': '{1} அலகுகளில் {0} தந்த தகவல்',
+  '{0} of {1} {2} free': '{1} {2} இல் {0} காலி',
+  'Simulation and decision knowledge base studio': 'பாவனை, முடிவு அறிவுத் தளக் கூடம்',
+  'Disaster simulation and scenario matching engine': 'பேரிடர் பாவனை, சூழல் பொருத்த இயந்திரம்',
+  'Operational intelligence for urban disaster response': 'நகர்ப்புறப் பேரிடர் மீட்புக்கான செயல்பாட்டு அறிவு',
+  'Digital twin map, coordination, simulation, decision support':
+    'டிஜிட்டல் மாதிரி வரைபடம், ஒருங்கிணைப்பு, பாவனை, முடிவு உதவி',
+  'Report an incident, plan a route, find a relief centre':
+    'சம்பவத்தைத் தெரிவிக்க, வழித்தடம் திட்டமிட, நிவாரண மையம் தேட',
+  'Built on the system’s own architecture, not a feature checklist.':
+    'அமைப்பின் சொந்தக் கட்டமைப்பில் உருவானது; வெறும் அம்சப் பட்டியல் அல்ல.',
+  'AI recommendations are not treated as certainty.': 'AI பரிந்துரைகள் உறுதியானவையாகக் கருதப்படுவதில்லை.',
+  'Emergency response software should never imply more confidence than the underlying data supports. ResQNet AI is built to show its work.':
+    'அடிப்படைத் தரவு தாங்கும் அளவைவிட அதிக நம்பிக்கையை அவசர மீட்பு மென்பொருள் காட்டக் கூடாது. ResQNet AI தன் வேலையைக் காட்டும் வகையில் உருவாக்கப்பட்டுள்ளது.',
+  'No current weather, river levels or satellite images, and no flood forecasts.':
+    'தற்போதைய வானிலை, ஆற்று மட்டம், செயற்கைக்கோள் படங்கள் இல்லை; வெள்ள முன்னறிவிப்புகளும் இல்லை.',
+  'Choose a view to explore the current build.': 'தற்போதைய பதிப்பைப் பார்க்க ஒரு காட்சியைத் தேர்ந்தெடுக்கவும்.',
+  'Both views run on the same records. The authority console adds coordination, simulation and decision support for verified staff.':
+    'இரண்டு காட்சிகளும் ஒரே பதிவுகளைப் பயன்படுத்துகின்றன. அதிகாரி மையம் சரிபார்க்கப்பட்ட பணியாளர்களுக்கு ஒருங்கிணைப்பு, பாவனை, முடிவு உதவி ஆகியவற்றைச் சேர்க்கிறது.',
+  'Pilot scope · South Chennai flood response': 'முன்னோட்டப் பகுதி · தென் சென்னை வெள்ள மீட்பு',
+  'A confidence level, not a false-precision percentage': 'நம்பகத்தன்மையின் நிலை; பொய்த் துல்லியச் சதவீதம் அல்ல',
+  'Digital twin and what-if simulation': 'டிஜிட்டல் மாதிரியும் "என்ன ஆகும்" பாவனையும்',
+  'The landscape is a drawing. It shows no current event, and ResQNet predicts none of these hazards.':
+    'இந்த நிலக்காட்சி ஒரு சித்திரம். நடப்பு நிகழ்வு எதையும் காட்டாது; இந்த இடர்களில் எதையும் ResQNet முன்கூட்டிக் கணிப்பதில்லை.',
+  'An experiment tested machine learning for filling gaps in river readings. It is a study, not a forecast.':
+    'ஆற்று அளவீடுகளின் இடைவெளிகளை நிரப்ப இயந்திரக் கற்றல் சோதிக்கப்பட்டது. இது ஓர் ஆய்வு; முன்னறிவிப்பு அல்ல.',
+  'Explore how connected intelligence, scientific evidence and coordinated workflows can support a more informed approach to disaster preparedness.':
+    'இணைந்த தகவல், அறிவியல் ஆதாரம், ஒருங்கிணைந்த பணிமுறைகள் ஆகியவை பேரிடருக்குத் தெளிவுடன் தயாராக எப்படி உதவும் என்று பாருங்கள்.',
+  'Multi-Hazard Disaster Intelligence and Response Platform': 'பல்வகைப் பேரிடர் தகவல் மற்றும் நடவடிக்கைத் தளம்',
+  'Radar images from late 2015 and reservoir photos from 2018 and 2019, each with its date.':
+    '2015 இறுதியின் ரேடார் படங்கள், 2018, 2019 ஏரிப் படங்கள்; ஒவ்வொன்றும் அதன் நாளுடன்.',
+  'See the Connections Others Miss.': 'பிறர் தவறவிடும் தொடர்புகளைக் காணுங்கள்.',
+  'Water from one run of the Simulation Studio: 110 mm of rain an hour for three hours. An exercise.':
+    'உருவகப்படுத்தல் கூடத்தின் ஒரு இயக்கத்தில் தேங்கிய நீர்: மூன்று மணி நேரம், மணிக்கு 110 மிமீ மழை. இது ஒரு பயிற்சி.',
+  'This browser or server cannot draw the building view. The terrain view above still works.':
+    'இந்த உலாவி அல்லது சேவையகத்தால் கட்டடக் காட்சியை வரைய முடியவில்லை. மேலே உள்ள நிலப்பரப்புக் காட்சி வேலை செய்கிறது.',
+  '{0} people need help. Boats and vehicles can move {1} an hour.':
+    '{0} பேருக்கு உதவி தேவை. படகுகளும் வாகனங்களும் மணிக்கு {1} பேரை நகர்த்த முடியும்.',
+  'Not everyone is moved within {0} hours.': '{0} மணி நேரத்திற்குள் எல்லோரையும் நகர்த்த முடியவில்லை.',
+  'Everyone is moved after {0} hours.': '{0} மணி நேரத்திற்குப் பிறகு எல்லோரும் நகர்த்தப்படுகிறார்கள்.',
+  'Boats or vehicles short to move everyone in 24 hours':
+    '24 மணி நேரத்தில் எல்லோரையும் நகர்த்த இன்னும் தேவையான படகுகள் அல்லது வாகனங்கள்',
+  'Each open incident, most urgent first, gets the nearest free stock of the kind it needs. Critical ones get two. This is arithmetic for staff to check: nothing is reserved, moved or sent.':
+    'திறந்துள்ள ஒவ்வொரு சம்பவத்திற்கும், மிக அவசரமானதிலிருந்து தொடங்கி, தேவையான வகையில் அருகிலுள்ள இருப்பு பொருத்தப்படுகிறது. மிக நெருக்கடியானவற்றுக்கு இரண்டு. இது பணியாளர்கள் சரிபார்க்க வேண்டிய கணக்கு மட்டுமே: எதுவும் ஒதுக்கப்படவில்லை, நகர்த்தப்படவில்லை, அனுப்பப்படவில்லை.',
+  'New water {0} km², water gone {1} km², water on both dates {2} km².':
+    'புதிய நீர் {0} கிமீ², மறைந்த நீர் {1} கிமீ², இரண்டு தேதிகளிலும் இருந்த நீர் {2} கிமீ².',
+  'came within {0} km of Chennai': 'சென்னைக்கு {0} கிமீ அருகே வந்தது',
+  'Flow that a global model works out from rain and terrain. It does not include water let out of reservoirs, and it is not a gauge or a flood warning.':
+    'மழை, நிலப்பரப்பிலிருந்து ஓர் உலகளாவிய மாதிரி கணக்கிடும் நீரோட்டம். நீர்த்தேக்கங்களிலிருந்து திறக்கும் நீர் இதில் இல்லை; இது அளவீடோ வெள்ள எச்சரிக்கையோ அல்ல.',
+  'ResQNet does not issue warnings. For decisions about your safety use these official pages.':
+    'ResQNet எச்சரிக்கைகளை வெளியிடுவதில்லை. உங்கள் பாதுகாப்பு முடிவுகளுக்கு இந்த அதிகாரப்பூர்வப் பக்கங்களைப் பயன்படுத்துங்கள்.',
+  'Modelled flow of the {0} river: {1} m³/s today, up to {2} m³/s in the next week.':
+    '{0} ஆற்றின் மாதிரி நீரோட்டம்: இன்று {1} மீ³/வி, அடுத்த வாரத்தில் {2} மீ³/வி வரை.',
+  'River flow is modelled to rise while little rain is expected here. Rain upstream or a model error can explain this.':
+    'இங்கு குறைந்த மழை எதிர்பார்க்கும்போதும் ஆற்று நீரோட்டம் உயரும் என மாதிரி காட்டுகிறது. மேல்பகுதி மழை அல்லது மாதிரிப் பிழை காரணமாக இருக்கலாம்.',
+  'No river we follow is within 60 km. The risk cannot be assessed here.':
+    'நாங்கள் கவனிக்கும் ஆறு எதுவும் 60 கி.மீ.க்குள் இல்லை. இங்கு ஆபத்தை மதிப்பிட முடியாது.',
+  '{0} at {1}: modelled flow peaks at {2} m³/s on {3}. {4}':
+    '{1} அருகே {0}: மாதிரி நீரோட்டம் {3} அன்று {2} மீ³/வி. உச்சத்தை அடைகிறது. {4}',
+  'That is high for this model.': 'இந்த மாதிரிக்கு அது அதிகம்.',
+  'Do not rely on this. In our test the model showed {0} of {1} real floods, and {2} of its {3} rises were false alarms. It does not know when dams are opened. Ask the Central Water Commission.':
+    'இதை நம்பியிருக்க வேண்டாம். எங்கள் சோதனையில் இந்த மாதிரி {1} உண்மையான வெள்ளங்களில் {0} மட்டுமே காட்டியது; அதன் {3} உயர்வுகளில் {2} தவறான எச்சரிக்கைகள். அணைகள் எப்போது திறக்கப்படும் என்பது அதற்குத் தெரியாது. மத்திய நீர் ஆணையத்திடம் கேளுங்கள்.',
+  'Next 7 days, take note of: {0}.': 'அடுத்த 7 நாட்களில் கவனிக்க வேண்டியவை: {0}.',
+  'This is a computer forecast, not an official warning.': 'இது கணினிக் கணிப்பு; அதிகாரப்பூர்வ எச்சரிக்கை அல்ல.',
+  'An official alert is active. Read it on the map page.':
+    'அதிகாரப்பூர்வ எச்சரிக்கை ஒன்று நடப்பில் உள்ளது. அதை வரைபடப் பக்கத்தில் படியுங்கள்.',
+  'No official warning feed is connected to ResQNet, so always check IMD and TNSDMA.':
+    'அதிகாரப்பூர்வ எச்சரிக்கை ஓடை எதுவும் ResQNet-உடன் இணைக்கப்படவில்லை. எனவே எப்போதும் IMD, TNSDMA பக்கங்களைப் பாருங்கள்.',
+  '{0}, {1}: forecast {2} mm, measured {3} mm; forecast {4}°C, measured {5}°C':
+    '{0}, {1}: கணிப்பு {2} மி.மீ., அளந்தது {3} மி.மீ.; கணிப்பு {4}°C, அளந்தது {5}°C',
+  'Highest chance of 64.5 mm or more around {0} in the next 3 days: {1}, on {2}.':
+    'அடுத்த 3 நாட்களில் {0} சுற்றிலும் 64.5 மிமீ அல்லது அதற்கு மேல் மழை பெய்யும் அதிகபட்ச வாய்ப்பு: {1}, {2} அன்று.',
+  'One day ahead, our test caught {0} of {1} such cases. Which streets will flood cannot be forecast.':
+    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நிகழ்வுகளில் {0} நிகழ்வுகளைக் கண்டறிந்தது. எந்தத் தெருக்களில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
+  'Tested: better than the season average': 'சோதிக்கப்பட்டது: பருவச் சராசரியை விடச் சிறந்தது',
+  'Chennai, Coimbatore, Madurai and Tiruchirappalli only. Temperature in whole degrees, no rain amount.':
+    'சென்னை, கோயம்புத்தூர், மதுரை, திருச்சிராப்பள்ளி மட்டும். வெப்பநிலை முழு எண்களில்; மழை அளவு இல்லை.',
+  'The model shows no high flow, which proves nothing about the river.':
+    'மாதிரி அதிக நீரோட்டத்தைக் காட்டவில்லை; இது ஆற்றைப் பற்றி எதையும் நிரூபிக்காது.',
+  'No hazard reaches our watch level in this 7-day forecast. That is not an all-clear: one day ahead, our test missed {0} of {1} cases of heavy rain.':
+    'இந்த 7 நாள் முன்னறிவிப்பில் எந்த ஆபத்தும் எங்கள் கவனிப்பு அளவை எட்டவில்லை. இது ஆபத்து இல்லை என்று பொருளல்ல: ஒரு நாள் முன்பு, {1} கனமழை நிகழ்வுகளில் {0} நிகழ்வுகளை எங்கள் சோதனை தவறவிட்டது.',
+  'Place: {0}. Forecast loaded {1}. Reliability is written on every card.':
+    'இடம்: {0}. முன்னறிவிப்பு பெறப்பட்டது {1}. ஒவ்வொரு அட்டையிலும் நம்பகத்தன்மை எழுதப்பட்டுள்ளது.',
+  'A flood-mapping model, tested and explained': 'வெள்ள வரைபட மாதிரி, சோதிக்கப்பட்டு விளக்கப்பட்டது',
+  'Which sources work now, which hold past records and which are missing':
+    'எந்த ஆதாரங்கள் இப்போது இயங்குகின்றன, எவை கடந்த பதிவுகள் கொண்டவை, எவை இல்லை',
+  'Every dataset found, how far it got and what limits it':
+    'கண்டறிந்த ஒவ்வொரு தரவுத் தொகுப்பும், அது எட்டிய நிலையும், அதன் வரம்பும்',
+  '{0} sources deliver data now or on request.': '{0} ஆதாரங்கள் இப்போது அல்லது கேட்கும்போது தரவு தருகின்றன.',
+  '{0} did not answer when last asked.': '{0} கடைசியாகக் கேட்டபோது பதிலளிக்கவில்லை.',
+  'None of them failed when last asked.': 'கடைசியாகக் கேட்டபோது எதுவும் தோல்வியடையவில்லை.',
+  '{0} more hold past files only, {1} need permission or a key, {2} refuse automatic access and {3} offer no data feed we could find. No official warning, river gauge or dam feed is connected.':
+    'மேலும் {0} கடந்த கோப்புகள் மட்டுமே கொண்டவை, {1}-க்கு அனுமதி அல்லது சாவி தேவை, {2} தானியங்கி அணுகலை மறுக்கின்றன, {3}-இல் தரவு ஊட்டம் எதுவும் காணப்படவில்லை. அதிகாரப்பூர்வ எச்சரிக்கை, ஆற்று அளவி அல்லது அணை ஊட்டம் எதுவும் இணைக்கப்படவில்லை.',
+  'Some hazards can be forecast, some can only be watched, and some cannot be known in advance by anybody. Nothing here replaces an official warning.':
+    'சில ஆபத்துகளை முன்னறிவிக்கலாம், சிலவற்றைக் கவனிக்க மட்டுமே முடியும், சிலவற்றை யாராலும் முன்கூட்டியே அறிய முடியாது. இங்குள்ள எதுவும் அதிகாரப்பூர்வ எச்சரிக்கைக்கு மாற்றல்ல.',
+  'Records, limits and who is responsible': 'பதிவுகள், வரம்புகள், பொறுப்பானவர்',
+  'No official alert is active in the connected feed.':
+    'இணைக்கப்பட்ட ஊட்டத்தில் அதிகாரப்பூர்வ எச்சரிக்கை எதுவும் நடப்பில் இல்லை.',
+  'Each day the forecasts for the next days are stored before the days come, and compared by themselves when measurements are published. Nothing is removed, misses included.':
+    'ஒவ்வொரு நாளும் அடுத்த நாட்களுக்கான முன்னறிவிப்புகள் அந்நாட்கள் வருமுன் சேமிக்கப்படுகின்றன; அளவீடுகள் வெளியானதும் தானாக ஒப்பிடப்படுகின்றன. தவறியவை உட்பட எதுவும் நீக்கப்படுவதில்லை.',
+  'Days with 64.5 mm of rain or more': '64.5 மி.மீ அல்லது அதற்கு மேல் மழை பெய்த நாட்கள்',
+  'Too weak to rely on': 'நம்ப முடியாத அளவு பலவீனமானது',
+  'Shown for research. It failed too often in our test.':
+    'ஆய்வுக்காகக் காட்டப்படுகிறது. எங்கள் சோதனையில் அடிக்கடி தவறியது.',
+  'Modelled flow of 7 rivers. In our test it showed 16 of 62 real floods. Dam releases are unknown.':
+    '7 ஆறுகளின் மாதிரி நீரோட்டம். எங்கள் சோதனையில் உண்மையான 62 வெள்ளங்களில் 16-ஐக் காட்டியது. அணைத் திறப்புகள் தெரியாது.',
+  'No dated landslide list is held, so the simple rain-and-slope rule could not be tested.':
+    'தேதியிட்ட நிலச்சரிவுப் பட்டியல் இல்லை; எனவே மழை-சரிவு எளிய விதியைச் சோதிக்க முடியவில்லை.',
+  'Answered recently. Pages show its data with the time.':
+    'சமீபத்தில் பதிலளித்தது. பக்கங்கள் அதன் தரவை நேரத்துடன் காட்டுகின்றன.',
+  'Our own rain, heat and thunder forecasts': 'எங்கள் சொந்த மழை, வெப்பம், இடி முன்னறிவிப்புகள்',
+  'Checking temperature and thunder forecasts at four airports':
+    'நான்கு விமான நிலையங்களில் வெப்பநிலை, இடி முன்னறிவிப்புகளைச் சரிபார்த்தல்',
+  'Modelled past climate of five cities': 'ஐந்து நகரங்களின் மாதிரிக் கடந்த காலநிலை',
+  'What ResQNet knows, hazard by hazard': 'ஒவ்வொரு இடர் பற்றியும் ResQNet அறிந்தது',
+  'No live weather, river-level, satellite or hazard layers are shown, because no official live source is connected. An empty map does not mean there is no hazard.':
+    'அதிகாரப்பூர்வ நேரலை மூலம் எதுவும் இணைக்கப்படாததால், வானிலை, ஆற்று மட்டம், செயற்கைக்கோள் அல்லது இடர் அடுக்குகள் நேரலையாகக் காட்டப்படவில்லை. வெற்று வரைபடம் ஆபத்து இல்லை என்று பொருள்படாது.',
+  'Beds, intensive care and trauma units, as staff last entered them. Call ahead.':
+    'படுக்கைகள், தீவிர சிகிச்சை, விபத்துச் சிகிச்சைப் பிரிவுகள்; பணியாளர்கள் கடைசியாகப் பதிந்தபடி. செல்லும் முன் அழைக்கவும்.',
+  'NASA VIIRS records. No current feed.': 'NASA VIIRS பதிவுகள். நடப்பு ஊட்டம் இல்லை.',
+  'Operational intelligence · urban disaster response': 'செயல்பாட்டு அறிவு · நகர்ப்புறப் பேரிடர் மீட்பு',
+  'No route on the stored main roads joins these two places outside the areas you closed.':
+    'நீங்கள் தவிர்த்த பகுதிகளுக்கு வெளியே இந்த இரண்டு இடங்களையும் இணைக்கும் வழி சேமித்த முக்கியச் சாலைகளில் இல்லை.',
+  'Every report, decision and assignment, kept with its history':
+    'ஒவ்வொரு புகாரும் முடிவும் ஒதுக்கீடும் அதன் வரலாற்றுடன்',
+  'Boats, pumps, supplies and centres, as staff last entered them':
+    'படகுகள், பம்புகள், பொருட்கள், மையங்கள்: பணியாளர்கள் கடைசியாகப் பதிவிட்டபடி',
+  'Runs 7 checks on every plan and removes any action that fails.':
+    'ஒவ்வொரு திட்டத்திலும் 7 சோதனைகளை நடத்தி, தோல்வியுறும் நடவடிக்கையை நீக்கும்.',
+  'That is ordinary for this model.': 'இந்த மாதிரிக்கு அது வழக்கமானது.',
+  'Storm surge is not calculated. INCOIS publishes the official surge and wave warnings.':
+    'புயல் அலை ஏற்றம் கணக்கிடப்படவில்லை. அதிகாரப்பூர்வ அலை எச்சரிக்கைகளை INCOIS வெளியிடுகிறது.',
+  'Our chance model beats the season average by': 'பருவச் சராசரியை விட எங்கள் வாய்ப்பு மாதிரி எவ்வளவு மேல்',
+  'Error if you just repeat the last reading': 'கடைசி அளவீட்டையே திரும்பச் சொன்னால் வரும் பிழை',
+  'Candidate official sources and what was actually verified. "Website loads" is not dataset availability.':
+    'பரிசீலனையில் உள்ள அதிகாரப்பூர்வ மூலங்களும், உண்மையில் சரிபார்க்கப்பட்டதும். "இணையதளம் திறக்கிறது" என்றால் தரவு கிடைக்கிறது என்று பொருள் அல்ல.',
+  'Open incidents and verified reports': 'திறந்த சம்பவங்களும் சரிபார்க்கப்பட்ட அறிக்கைகளும்',
+  'Past records only. Nothing here is live and nothing is predicted.':
+    'கடந்தகாலப் பதிவுகள் மட்டும். இங்கு எதுவும் நேரலை அல்ல; எதுவும் முன்கணிக்கப்படவில்லை.',
+  'Offline map: local layers loaded (Natural Earth, public domain; context only, not government boundaries). No network request is made for the map.':
+    'இணையமில்லா வரைபடம்: உள்ளூர் அடுக்குகள் ஏற்றப்பட்டன (Natural Earth, பொதுச் சொத்து; பின்னணிக்கு மட்டும், அரசு எல்லைகள் அல்ல). வரைபடத்திற்காக இணையக் கோரிக்கை எதுவும் அனுப்பப்படவில்லை.',
+  'It holds no live data and makes no predictions for any of them.':
+    'எதற்கும் நேரலைத் தரவு இல்லை; எதையும் முன்கணிப்பதில்லை.',
+  'Find a hospital, station, gauge or coordinates': 'மருத்துவமனை, நிலையம், அளவி அல்லது ஆயங்களைத் தேடு',
+  'Nothing found in the stored layers.': 'சேமித்த அடுக்குகளில் எதுவும் கிடைக்கவில்லை.',
+  'Nothing here is available to your account.': 'இங்கு உங்கள் கணக்கிற்கு எதுவும் கிடைக்காது.',
+  'Official alert relayed verbatim from the issuing authority. ResQNet has not independently verified it and is not the issuer. Follow instructions from official channels; in an emergency call 112.':
+    'வெளியிட்ட அமைப்பின் அதிகாரப்பூர்வ எச்சரிக்கை சொல்லுக்குச் சொல் தெரிவிக்கப்படுகிறது. ResQNet அதைத் தனியாகச் சரிபார்க்கவில்லை; வெளியிட்டதும் ResQNet அல்ல. அதிகாரப்பூர்வ வழிகளின் அறிவுறுத்தல்களைப் பின்பற்றவும்; அவசரநிலையில் 112 ஐ அழைக்கவும்.',
+  'A verified boundary says only that the district can be located. It says nothing about hazard data, facilities or alert coverage; see per-dataset figures.':
+    'சரிபார்க்கப்பட்ட எல்லை என்பது மாவட்டத்தின் இடத்தைக் கண்டறிய முடியும் என்று மட்டுமே சொல்கிறது. இடர் தரவு, வசதிகள் அல்லது எச்சரிக்கை பற்றி எதுவும் சொல்லாது; ஒவ்வொரு தரவுத்தொகுப்பின் எண்ணிக்கையைப் பார்க்கவும்.',
+  'Only practice accounts work here. Do not enter a password you use elsewhere.':
+    'இங்கு பயிற்சிக் கணக்குகள் மட்டுமே செயல்படும். வேறு இடத்தில் பயன்படுத்தும் கடவுச்சொல்லை உள்ளிட வேண்டாம்.',
+  'How one failure leads to the next, and which response saves the most.':
+    'ஒரு செயலிழப்பு எவ்வாறு அடுத்ததற்கு இட்டுச் செல்கிறது, எந்த நடவடிக்கை அதிகம் காக்கிறது.',
+  'Units, crews and supplies in your area, as staff last entered them. Units are not tracked.':
+    'உங்கள் பகுதியின் அலகுகள், குழுக்கள், பொருட்கள்; பணியாளர்கள் கடைசியாகப் பதிந்தபடி. அலகுகளின் இருப்பிடம் பின்தொடரப்படுவதில்லை.',
+  'Nearest dry fire station: {0}, {1} km.': 'அருகில் நீர் சூழாத தீயணைப்பு நிலையம்: {0}, {1} கிமீ.',
+  'Nearest dry hospital: {0}, {1} km.': 'அருகில் நீர் சூழாத மருத்துவமனை: {0}, {1} கிமீ.',
+  'Assumed: one exchange serves the area. Its position is not mapped.':
+    'அனுமானம்: ஒரே நிலையம் பகுதி முழுவதற்கும் சேவை செய்கிறது. அதன் இடம் வரைபடத்தில் இல்லை.',
+  'Assumed: one pumping station serves the area. Its position is not mapped.':
+    'அனுமானம்: ஒரே ஏற்று நிலையம் பகுதி முழுவதற்கும் சேவை செய்கிறது. அதன் இடம் வரைபடத்தில் இல்லை.',
+  'Situation, stock and analysis for the areas you may see':
+    'நீங்கள் பார்க்கக்கூடிய பகுதிகளின் நிலைமை, இருப்பு, பகுப்பாய்வு',
+  'Layers, routes and records on one map of Chennai': 'அடுக்குகள், வழிகள், பதிவுகள் ஒரே சென்னை வரைபடத்தில்',
+  'Relief centres, free places and the way there': 'நிவாரண மையங்கள், காலி இடங்கள், செல்லும் வழி',
+  'Beds as reported, mapped hospitals and the way there':
+    'தெரிவிக்கப்பட்ட படுக்கைகள், வரைபட மருத்துவமனைகள், செல்லும் வழி',
+  'Past events, gauges, hazard records and climate': 'கடந்த நிகழ்வுகள், அளவிகள், இடர் பதிவுகள், காலநிலை',
+  'Dated radar and optical images of Chennai': 'நாள் குறிப்பிட்ட சென்னை ரேடார் மற்றும் ஒளிப் படங்கள்',
+  'Answers and summaries that cite stored records': 'சேமித்த பதிவுகளைச் சான்றாகக் காட்டும் பதில்களும் சுருக்கங்களும்',
+  'Sources, quality, people and audit history': 'மூலங்கள், தரம், பயனர்கள், தணிக்கை வரலாறு',
+  'ResQNet brings geospatial intelligence, multi-agent AI, disaster simulation and coordinated response workflows into one integrated platform designed to support disaster preparedness and resilience.':
+    'புவியியல் தகவல், பல முகவர் AI, பேரிடர் உருவகப்படுத்தல், ஒருங்கிணைந்த நடவடிக்கை ஆகியவற்றை ResQNet ஒரே தளத்தில் சேர்க்கிறது. பேரிடருக்குத் தயாராகவும் மீளவும் உதவுவதே இதன் நோக்கம்.',
+  'Or search for a street, area or village': 'அல்லது ஒரு தெரு, பகுதி அல்லது ஊரைத் தேடுங்கள்',
+  'Older copy, refreshed when used': 'பழைய நகல், பயன்படுத்தும்போது புதுப்பிக்கப்படும்',
+  'Layers, routes and records on one map of Tamil Nadu':
+    'அடுக்குகள், வழிகள், பதிவுகள் அனைத்தும் ஒரே தமிழ்நாட்டு வரைபடத்தில்',
+  'The map does not say which hospitals take emergencies. Phone 108 or 112 first.':
+    'எந்த மருத்துவமனைகள் அவசர சிகிச்சை அளிக்கின்றன என்று வரைபடம் கூறாது. முதலில் 108 அல்லது 112 ஐ அழைக்கவும்.',
+  'Recorded earthquakes within 300 km since {0}: {1}. The strongest was magnitude {2} on {3}. Small ones are missing from the lists.':
+    '{0} முதல் 300 கி.மீ. சுற்றளவில் பதிவான நிலநடுக்கங்கள்: {1}. மிக வலுவானது {3} அன்று {2} அளவில் ஏற்பட்டது. சிறிய நிலநடுக்கங்கள் பட்டியல்களில் இல்லை.',
+  'A public demonstration holds only made-up and openly licensed records. Nothing can be imported here.':
+    'பொது மாதிரிக் காட்சியில் கற்பனையான மற்றும் திறந்த உரிமமுள்ள பதிவுகள் மட்டுமே உள்ளன. இங்கே எதையும் இறக்குமதி செய்ய முடியாது.',
+  'No rain worth mentioning is forecast for the next 7 days.':
+    'அடுத்த 7 நாட்களுக்குக் குறிப்பிடத்தக்க மழை கணிக்கப்படவில்லை.',
+  'The 7-day forecast shows nothing unusual here. It can still miss heavy rain.':
+    '7 நாள் கணிப்பு இங்கு வழக்கத்துக்கு மாறாக எதையும் காட்டவில்லை. ஆனாலும் கனமழையை அது தவறவிடலாம்.',
+  'We compared old forecasts with what {0} weather stations in Tamil Nadu and Karaikal measured afterwards, in 2024 to 2026. Rain readings exist for about one day in six.':
+    '2024 முதல் 2026 வரை, பழைய கணிப்புகளைத் தமிழ்நாடு, காரைக்காலில் உள்ள {0} வானிலை நிலையங்கள் பின்னர் அளந்தவற்றுடன் ஒப்பிட்டோம். மழை அளவீடுகள் சுமார் ஆறு நாட்களில் ஒரு நாளுக்கு மட்டுமே உள்ளன.',
+  'Heavy means 64.5 mm or more at the gauge. A day counts as warned when the forecast was 35 mm or more. We also tried to calculate a chance of heavy rain, but it was hardly better than the season average, so no chance is shown.':
+    'கனமழை என்பது மழைமானியில் 64.5 மி.மீ. அல்லது அதற்கு மேல். கணிப்பு 35 மி.மீ. அல்லது அதற்கு மேல் இருந்தால் அந்த நாள் எச்சரிக்கப்பட்டதாகக் கணக்கிடப்படுகிறது. கனமழைக்கான வாய்ப்பையும் கணக்கிட முயன்றோம்; அது பருவச் சராசரியை விடச் சற்றும் மேம்படவில்லை என்றே சொல்லலாம், எனவே வாய்ப்பு காட்டப்படவில்லை.',
+  'Not an Indian government source': 'இந்திய அரசு ஆதாரம் அல்ல',
+  'One day ahead, our test caught {0} of {1} such cases, with {2} false alarms. Which streets will flood cannot be forecast.':
+    'ஒரு நாள் முன்னதாக, எங்கள் சோதனை இத்தகைய {1} நிகழ்வுகளில் {0} ஐக் கண்டது; {2} தவறான எச்சரிக்கைகள். எந்தத் தெருவில் வெள்ளம் வரும் என்று கணிக்க முடியாது.',
+  'Heavy rain cannot be ruled out in the next 5 days. The models show no strong sign of it.':
+    'அடுத்த 5 நாட்களில் கனமழை வராது என்று சொல்ல முடியாது. மாதிரிகளில் அதற்கான வலுவான அறிகுறி இல்லை.',
+  'The models show no strong sign of a hazard here. They cannot tell you that it is safe.':
+    'இங்கு ஆபத்திற்கான வலுவான அறிகுறி மாதிரிகளில் இல்லை. பாதுகாப்பானது என்று அவற்றால் சொல்ல முடியாது.',
+  'What cannot be known here': 'இங்கு அறிய முடியாதவை',
+  'Which streets will flood, and: {0}.': 'எந்தத் தெருக்களில் வெள்ளம் வரும் என்பதும், இவையும்: {0}.',
+  'Not connected to ResQNet. Check IMD and TNSDMA yourself.':
+    'ResQNet உடன் இணைக்கப்படவில்லை. IMD, TNSDMA பக்கங்களை நீங்களே பாருங்கள்.',
+  'No live rain gauge, river gauge or dam report is connected.':
+    'நேரடி மழைமானி, ஆற்று அளவி, அணை அறிக்கை எதுவும் இணைக்கப்படவில்லை.',
+  'What is known or expected': 'தெரிந்ததும் எதிர்பார்க்கப்படுவதும்',
+  'Each request is judged by itself: a page can miss one answer while the source works for others. The page then says so.':
+    'ஒவ்வொரு கோரிக்கையும் தனியாக மதிப்பிடப்படுகிறது: ஆதாரம் மற்றவற்றுக்கு வேலை செய்தாலும் ஒரு பக்கத்திற்கு ஒரு பதில் கிடைக்காமல் போகலாம். அப்போது அந்தப் பக்கம் அதைச் சொல்லும்.',
+  'These figures belong to the area of your role. They do not change with the place chosen above.':
+    'இந்த எண்கள் உங்கள் பொறுப்புக்குரிய பகுதியைச் சேர்ந்தவை. மேலே தேர்ந்த இடத்துடன் இவை மாறாது.',
+  'All of them are made up for practice.': 'இவை அனைத்தும் பயிற்சிக்காக உருவாக்கப்பட்டவை.',
+  'there is some, but without crew or fuel': 'உள்ளது, ஆனால் பணியாளரோ எரிபொருளோ இல்லை',
+  'The source has one height every 30 m. It was thinned to cells of about 110 m so that phones can load it, so single streets, walls and drains cannot be seen. This is a picture of the ground, not a tested model of the city.':
+    'மூலத் தரவில் 30 மீட்டருக்கு ஓர் உயரம் உள்ளது. கைபேசிகள் ஏற்றும்படி இது சுமார் 110 மீ கட்டங்களாகக் குறைக்கப்பட்டது; எனவே தனித் தெருக்கள், சுவர்கள், வடிகால்கள் தெரியாது. இது நிலத்தின் படம்; நகரத்தின் சோதிக்கப்பட்ட மாதிரி அல்ல.',
+  'A simple rule for places above 500 m: rain expected in 3 days. No dated landslide list is held, so it could not be tested.':
+    '500 மீட்டருக்கு மேலுள்ள இடங்களுக்கான எளிய விதி: 3 நாட்களில் எதிர்பார்க்கும் மழை. தேதியுள்ள நிலச்சரிவுப் பட்டியல் இல்லாததால் இதைச் சோதிக்க முடியவில்லை.',
+  '12 weather stations, 7 days ahead': '12 வானிலை நிலையங்கள், 7 நாட்கள் முன்',
+  'Hours without a report are missing': 'அறிக்கை இல்லாத மணிநேரங்கள் விடுபட்டுள்ளன',
+  'Heavy rain on {0} is above our warning line. In the test about one such call in four came true, so prepare, but do not take it as certain.':
+    '{0} அன்று கனமழை வாய்ப்பு எங்கள் எச்சரிக்கைக் கோட்டுக்கு மேல் உள்ளது. சோதனையில் இத்தகைய நான்கில் ஒன்று உண்மையானது; தயாராகுங்கள், ஆனால் உறுதி என்று கொள்ள வேண்டாம்.',
+  'Heavy rain cannot be ruled out in the next 5 days, but the models show no strong sign of it.':
+    'அடுத்த 5 நாட்களில் கனமழை வராது என்று சொல்ல முடியாது; ஆனால் மாதிரிகளில் வலுவான அறிகுறி இல்லை.',
+  'The river model shows a rise, but it missed {0} of {1} real floods in our test. Do not judge the river by it.':
+    'ஆற்று மாதிரி உயர்வைக் காட்டுகிறது; ஆனால் எங்கள் சோதனையில் {1} உண்மை வெள்ளங்களில் {0} ஐத் தவறவிட்டது. இதை வைத்து ஆற்றை மதிப்பிட வேண்டாம்.',
+  'Rain of 64.5 mm or more, warning line': '64.5 மி.மீ. அல்லது அதற்கு மேல் மழை, எச்சரிக்கைக் கோடு',
+  'Place: {0}. The source is not answering; this is the saved forecast of {1}.':
+    'இடம்: {0}. தரவு மூலம் பதிலளிக்கவில்லை; இது {1} அன்று சேமித்த முன்னறிவிப்பு.',
+  'Only sources in use are listed by hazard.': 'பயன்பாட்டில் உள்ள மூலங்கள் மட்டுமே பேரிடர் வகைப்படி காட்டப்படுகின்றன.',
+  'No other source. The check waits.': 'வேறு மூலம் இல்லை. சரிபார்ப்பு காத்திருக்கும்.',
+  'Each day the forecasts for the next days are stored and compared by themselves when measurements are published. Nothing is removed, misses included. A rain forecast saved after its rain day had begun is not counted in the rain score.':
+    'ஒவ்வொரு நாளும் அடுத்த நாட்களுக்கான முன்னறிவிப்புகள் சேமிக்கப்பட்டு, அளவீடுகள் வெளியானதும் தானாக ஒப்பிடப்படுகின்றன. தவறியவை உட்பட எதுவும் நீக்கப்படுவதில்லை. மழை நாள் தொடங்கிய பிறகு சேமிக்கப்பட்ட மழை முன்னறிவிப்பு மழை மதிப்பெண்ணில் சேர்க்கப்படாது.',
+  'No. Nothing from it is held or shown.': 'இல்லை. இதிலிருந்து எதுவும் வைக்கப்படவோ காட்டப்படவோ இல்லை.',
+  'Yes, as part of the maps and the terrain.': 'ஆம், வரைபடங்கள், நில உயரத்தின் பகுதியாக.',
+  'Loaded on this server for study.': 'ஆய்வுக்காக இந்தச் சேவையகத்தில் ஏற்றப்பட்டுள்ளது.',
+  'No. The files are kept on the computer of the developer only.':
+    'இல்லை. கோப்புகள் உருவாக்கியவரின் கணினியில் மட்டும் உள்ளன.',
+  'By the stored NOAA model run of {0}, for {1}, {2} km away: up to {3} mm of rain in the 24 hours to 08:30 on {4}, the wettest of the {5} days still ahead. This is a forecast, not the present weather.':
+    '{0} தேதியின் சேமித்த NOAA மாதிரிப்படி, {2} கி.மீ. தொலைவிலுள்ள {1}: {4} காலை 8:30 வரையிலான 24 மணி நேரத்தில் {3} மி.மீ. வரை மழை; இனி வரும் {5} நாட்களில் அதுவே அதிகம். இது முன்கணிப்பு; இப்போதைய வானிலை அல்ல.',
+  'By the same stored run the highest temperature there is {0}°C in these days.':
+    'அதே சேமித்த மாதிரிப்படி இந்த நாட்களில் அங்கு அதிகபட்ச வெப்பநிலை {0}°C.',
+  'Data this website holds, with the number of records counted on this server.':
+    'இந்த இணையதளத்தில் உள்ள தரவுகள்; பதிவுகளின் எண்ணிக்கை இந்தச் சேவையகத்தில் எண்ணப்பட்டது.',
+  'Every forecast is stored before its day and never changed. Misses stay in the list.':
+    'ஒவ்வொரு முன்னறிவிப்பும் அந்த நாளுக்கு முன்பே சேமிக்கப்படுகிறது; பின்னர் மாற்றப்படுவதில்லை. தவறியவையும் பட்டியலில் இருக்கும்.',
+  'Stored copy': 'சேமித்த நகல்',
 } as Record<string, string>;
