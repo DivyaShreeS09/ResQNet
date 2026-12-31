@@ -50,20 +50,51 @@ export interface Look {
   photo: { wide: Photo; detail: Photo } | null;
 }
 export interface Streets {
+  remove(): void;
   redo(l: Look): void;
   pick(at: L.LatLng): Picked | null;
   labels(): string[];
 }
 
-/** Adds the street map under the records of a Leaflet map. Throws when this browser cannot draw it. */
-export async function addStreets(m: L.Map, look: Look): Promise<Streets> {
+/** Maplibre never asks again for a map piece that failed, so its square would stay empty. It has to be named: a general refresh only waits for the request that already failed. Returns a function that stops it. */
+export function retryPieces(g: gl.Map) {
+  let again = 0,
+    tries = 0;
+  const failed = new Map<string, { x: number; y: number; z: number }>();
+  g.on('error', e => {
+    const { sourceId: id, tile } = e as {
+      sourceId?: string;
+      tile?: { tileID: { canonical: { x: number; y: number; z: number } } };
+    };
+    if (!id || !tile) return;
+    const { x, y, z } = tile.tileID.canonical;
+    failed.set(`${z}/${x}/${y}`, { x, y, z });
+    if (again || tries >= 6) return;
+    again = window.setTimeout(
+      () => {
+        again = 0;
+        const ask = [...failed.values()];
+        failed.clear();
+        if (g.getSource(id)) g.refreshTiles(id, ask);
+      },
+      1500 * 2 ** tries++,
+    );
+  });
+  g.on('idle', () => {
+    if (!failed.size) tries = 0;
+  });
+  return () => clearTimeout(again);
+}
+
+/** Adds the street map under the records of a Leaflet map. Throws when this browser cannot draw it. `lost` is called when the browser took the graphics context away and did not give it back within two seconds. */
+export async function addStreets(m: L.Map, look: Look, lost: () => void): Promise<Streets> {
   await fontsReady();
   if ((m as unknown as { _animatingZoom?: boolean })._animatingZoom)
     await new Promise(r => {
       m.once('zoomend unload', r);
     }); // a layer added during a zoom stays in the wrong place
   const style = (l: Look) => streetStyle({ ...l, origin: location.origin });
-  m.createPane('streets').style.zIndex = '345';
+  (m.getPane('streets') ?? m.createPane('streets')).style.zIndex = '345';
   const layer = new MaplibreGL({
     style: style(look),
     pane: 'streets',
@@ -77,8 +108,25 @@ export async function addStreets(m: L.Map, look: Look): Promise<Streets> {
   const g = (layer as unknown as { getMaplibreMap(): gl.Map }).getMaplibreMap();
   g.getCanvas().setAttribute('aria-hidden', 'true');
   g.getCanvas().tabIndex = -1;
+  let gone = 0;
+  const forget = () => {
+    clearTimeout(gone);
+    stop();
+  };
+  m.on('unload', forget);
+  g.on('webglcontextlost', () => {
+    clearTimeout(gone);
+    gone = window.setTimeout(lost, 2000);
+  });
+  g.on('webglcontextrestored', () => clearTimeout(gone));
+  const stop = retryPieces(g);
   let key = JSON.stringify(look);
   return {
+    remove() {
+      forget();
+      m.off('unload', forget);
+      layer.remove();
+    },
     redo(l) {
       const k = JSON.stringify(l);
       if (k === key) return;

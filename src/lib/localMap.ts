@@ -75,15 +75,20 @@ export interface StreetInfo {
   attribution: string;
 }
 let info: Promise<StreetInfo | null> | null = null;
-/** The street map this server holds, or null. Asked once for each visit. */
-export const streetInfo = () =>
-  (info ??= api<{ data: StreetInfo | null }>('/basemap/tiles/info', { auth: false }).then(
+const askInfo = (left: number): Promise<StreetInfo | null> =>
+  api<{ data: StreetInfo | null }>('/basemap/tiles/info', { auth: false }).then(
     r => r.data,
-    () => {
-      info = null;
-      return null;
+    async () => {
+      if (!left) {
+        info = null;
+        return null;
+      }
+      await new Promise(r => setTimeout(r, 2000)); // the free server may be waking up
+      return askInfo(left - 1);
     },
-  ));
+  );
+/** The street map this server holds, or null. Asked once for each visit. */
+export const streetInfo = () => (info ??= askInfo(2));
 const canDraw = () => {
   try {
     const c = document.createElement('canvas').getContext('webgl2');
@@ -99,7 +104,11 @@ export interface LocalLayers {
   streets: Streets | null;
 }
 /** Streets, buildings, shops and names for all of Tamil Nadu. Null when the file is not installed or this browser cannot draw it; the older layers are used then. */
-async function addStreetLayers(m: L.Map, chennai: boolean): Promise<LocalLayers | null> {
+async function addStreetLayers(
+  m: L.Map,
+  chennai: boolean,
+  plain: () => Promise<LocalLayers | null>,
+): Promise<LocalLayers | null> {
   const x = await streetInfo();
   if (!x || !canDraw()) return null;
   const photo = chennai ? await loadPhoto() : null,
@@ -121,9 +130,25 @@ async function addStreetLayers(m: L.Map, chennai: boolean): Promise<LocalLayers 
     lang: document.documentElement.lang as Lang,
     photo: shown ? pic : null,
   });
-  let s: Streets;
+  let s: Streets | null = null,
+    simple: LocalLayers | null = null,
+    rebuilt = 0;
+  // A browser takes graphics contexts back when a tab sleeps or too many are open. Without this the map stayed white for good.
+  const lost = async () => {
+    s?.remove();
+    s = null;
+    if (!m.getPane('mapPane')?.isConnected) return;
+    try {
+      if (rebuilt++ >= 2) throw new Error('graphics context lost again');
+      s = await lib.addStreets(m, look(), () => void lost());
+    } catch {
+      delete m.getContainer().dataset.streets;
+      simple = await plain().catch(() => null);
+      simple?.show(shown);
+    }
+  };
   try {
-    s = await lib.addStreets(m, look());
+    s = await lib.addStreets(m, look(), () => void lost());
   } catch {
     return null;
   }
@@ -132,7 +157,7 @@ async function addStreetLayers(m: L.Map, chennai: boolean): Promise<LocalLayers 
   if (credit) m.attributionControl.addAttribution(credit);
   const redo = () => {
       m.getContainer().classList.toggle('map-dark', isDark());
-      s.redo(look());
+      s?.redo(look());
     },
     off = [onTheme(redo), onLang(redo)];
   restyle.add(redo);
@@ -144,10 +169,13 @@ async function addStreetLayers(m: L.Map, chennai: boolean): Promise<LocalLayers 
   redo();
   return {
     date: photo?.date ?? null,
-    streets: s,
+    get streets() {
+      return s;
+    },
     show: on => {
       if (credit && on !== shown) m.attributionControl[on ? 'addAttribution' : 'removeAttribution'](credit);
       shown = on && Boolean(pic);
+      simple?.show(on);
       redo();
     },
   };
@@ -158,8 +186,11 @@ export async function addLocalLayers(m: L.Map, chennai = false): Promise<LocalLa
   const size = new ResizeObserver(() => m.invalidateSize({ animate: false }));
   size.observe(m.getContainer());
   m.on('unload', () => size.disconnect());
-  const detailed = await addStreetLayers(m, chennai);
-  if (detailed) return detailed;
+  const plain = () => addSimpleLayers(m, chennai);
+  return (await addStreetLayers(m, chennai, plain)) ?? plain();
+}
+/** The older, simpler layers: outlines, rivers, main roads and town names. They need no graphics card. */
+async function addSimpleLayers(m: L.Map, chennai: boolean): Promise<LocalLayers | null> {
   if (!m.getPane('mapPane')?.isConnected) return null;
   const pane = (name: string, z: string) => {
     const p = m.createPane(name);

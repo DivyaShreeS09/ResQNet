@@ -388,6 +388,7 @@ export async function createTwin(
       water.geometry.dispose();
       (water.material as THREE.Material).dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // else each visit keeps one of the browser's 16 or so contexts, and the oldest map goes blank
       renderer.domElement.remove();
     },
   };

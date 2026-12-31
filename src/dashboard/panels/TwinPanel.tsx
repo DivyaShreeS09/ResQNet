@@ -70,6 +70,7 @@ export default function TwinPanel() {
     t('The 3D view cannot run in this browser, so the same ground is shown as a flat map.{0}', [
       drills ? ` ${t('The scenario tools below still work.')}` : '',
     ]);
+  const lost = useRef(0);
   useEffect(() => {
     let live = true;
     setErr(null);
@@ -86,7 +87,9 @@ export default function TwinPanel() {
               twin.current?.dispose();
               twin.current = null;
               setReady(false);
-              setErr(flat());
+              // sleeping tabs lose their graphics context: draw it again twice before giving up
+              if (lost.current++ < 2) setRound(r => r + 1);
+              else setErr(flat());
             },
           });
           if (!live) {
@@ -166,7 +169,13 @@ export default function TwinPanel() {
       {err && (
         <p role="alert" className="mx-4 border border-warning/40 p-3 text-sm lg:mx-6">
           {err}{' '}
-          <button className={btn} onClick={() => setRound(round + 1)}>
+          <button
+            className={btn}
+            onClick={() => {
+              lost.current = 0;
+              setRound(round + 1);
+            }}
+          >
             {t('Try again')}
           </button>
         </p>

@@ -7,7 +7,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useDark } from '../../lib/prefs';
 import { streetInfo } from '../../lib/localMap';
-import { fontsReady, FONTS } from '../../lib/streetMap';
+import { fontsReady, FONTS, retryPieces } from '../../lib/streetMap';
 import { streetStyle } from '../../lib/streetStyle';
 import { PlaceSearch } from '../../components/PlaceFinder';
 import { btn, Head, Hypothetical, Range, useAction } from '../../components/ui';
@@ -58,6 +58,7 @@ export default function City3D() {
     [solid, setSolid] = useState(true),
     [names, setNames] = useState(true),
     [why, setWhy] = useState(''),
+    [round, setRound] = useState(0),
     [sel, setSel] = useState<string>(''),
     [rain, setRain] = useState(110),
     [runs, setRuns] = useState<Water[]>([]),
@@ -122,6 +123,7 @@ export default function City3D() {
           }, 5000);
         });
         g.on('webglcontextrestored', () => clearTimeout(gone));
+        g.on('remove', retryPieces(g));
         g.addControl(new gl.NavigationControl({ visualizePitch: true }), 'bottom-right');
         g.on('styledata', water);
         g.on('idle', water);
@@ -151,7 +153,7 @@ export default function City3D() {
       m.current?.remove();
       m.current = null;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [round]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     m.current?.setStyle(style(), { diff: false });
   }, [dark, lang, solid, names]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -192,7 +194,17 @@ export default function City3D() {
       </div>
       {ok === false && (
         <p role="alert" className="border border-warning/50 bg-warning/10 p-3 text-sm">
-          {why || t('This browser cannot draw buildings in 3D, so the same place is shown as a flat map.')}
+          {why || t('This browser cannot draw buildings in 3D, so the same place is shown as a flat map.')}{' '}
+          <button
+            className={btn}
+            onClick={() => {
+              setWhy('');
+              setOk(null);
+              setRound(round + 1);
+            }}
+          >
+            {t('Try again')}
+          </button>
         </p>
       )}
       {ok === false && (
