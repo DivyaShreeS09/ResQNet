@@ -108,7 +108,7 @@ The page *Data sources* keeps three lists apart: 15 connected sources with the t
 
 | Hazard | Result | Standing |
 |---|---|---|
-| Highest temperature | Usual error 1.25 °C one day ahead, 1.41 °C seven days ahead; better than repeating the last reading or using the season average. At three hill stations 1.5 to 2.1 °C; one day ahead, repeating the last reading did slightly better | Tested on past days |
+| Highest temperature | Usual error 1.25 °C one day ahead, 1.41 °C seven days ahead; better than repeating the last reading or using the season average. Taking off each station's recent error brought 1.23 down to 1.10 °C on days from May 2026 on; the live site starts with it in January 2027. At three hill stations 1.5 to 2.1 °C; one day ahead, repeating the last reading did slightly better | Tested on past days |
 | Heavy rain, one day ahead, 27 cases | Higher warning line: 8 caught, 19 missed, 7 false alarms. Lower line: 18, 9, 40 | Experimental |
 | Thunderstorms, one day ahead, four airports | 198 caught, 100 missed, 285 false alarms | Experimental |
 | Forest fires, same day | 193 caught, 104 missed, 188 false alarms | Experimental |
@@ -117,19 +117,19 @@ The page *Data sources* keeps three lists apart: 15 connected sources with the t
 
 **Forecast record.** Each day the live site stores its forecasts and compares them when measurements are published. A rain forecast saved after its rain day had begun is kept but not scored. By 31 December 2026 four days had been compared. None had a heavy-rain case, so the page says that heavy rain cannot be judged yet. It gives a score only after ten measured heavy-rain cases.
 
-**Calls for help.** The last test used 124 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once on the final detector: all 58 emergencies caught, and 15 of 66 other messages also warned, 7 of them about low mood. Precision 79.5%, F1 88.5%. The test before it caught 57 of 60 and missed 3 about suicide, so **a call can still be missed**; the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
+**Calls for help.** The last test used 108 new made-up messages in English, Tamil, Tamil in Latin letters and mixed, run once: 45 of 47 emergencies caught, 18 with a red alarm and 27 with the question whether someone is in danger. Of 61 other messages none raised the red alarm and 17 got the question. Precision 72.6%, F1 82.6%. Both misses were about suicide, so **a call can still be missed**; the mental health line 14416 is shown with every warning and behind the emergency button on every page. The developer wrote these messages; earlier sets by separate writers gave F1 89% to 93%. No other person reviewed the labels, and this does not show how it performs in a real emergency.
 
 Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
 ## Software tests
 
-| Check, 31 December 2026 | Result |
+| Check, 1 January 2027 | Result |
 |---|---|
-| Unit | 261 passed |
-| Integration and database security, real PostgreSQL | 288 passed, 1 needs local government files |
-| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 121 passed, 6 skipped, 2 failed; the 2 pass since the correction below |
+| Unit | 269 passed |
+| Integration and database security, real PostgreSQL | 289 passed, 1 needs local government files |
+| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 127 passed, 6 skipped |
 
-The two failures were one test on two screen sizes: two sentences had no Tamil. They were translated and both public-page suites were run again: 36 passed, 2 skipped. An earlier version once stayed on "Loading…" in WebKit; the cause is not proven. GitHub skips the tests that need the local AI model.
+Three tests failed on the first run and pass now: a new test asked for map pieces that the test folder does not hold, on two screen sizes, and the local AI model had not been started. An earlier version once stayed on "Loading…" in WebKit; the cause is not proven. GitHub skips the tests that need the local AI model.
 
 ```bash
 npm run typecheck && npm run test:unit && npm run test:integration

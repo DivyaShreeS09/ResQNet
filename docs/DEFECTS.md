@@ -4,6 +4,21 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 
 **Fixed**: the fault is gone and a test or a live check shows it. **Improved**: better, but a limit remains and is named. **Open**: needs data, a permission or a person that this project does not have.
 
+## Fourth audit, 1 January 2027
+
+| Finding | Cause and change | Proof | State |
+|---|---|---|---|
+| The map behind a Kodaikanal route was blank again | Two more causes were found and caused on purpose. A browser without WebGL 2 got no street map at all outside Chennai, and a map whose description did not arrive in time gave up. The same map pieces are now drawn on ordinary canvases when there is no WebGL, and drawing starts after five seconds without the description | `workspace.spec.ts`; the real statewide map drawn with WebGL switched off | Fixed for these causes. Which of them the auditor's browser had is not known |
+| 3D view without WebGL fell back to a flat map | The hills are drawn in 3D by the processor and can be turned and zoomed; the flat map stands below | `workspace.spec.ts` | Improved: ground only, no buildings |
+| Every page stayed on "Loading…" for up to a minute while the free server woke up | All pages waited for one answer. They now open after 2.5 seconds, the browser asks Open-Meteo itself for the weather, and a line says that the server is starting | `workspace.spec.ts`; a server asleep for 45 seconds | Fixed; maps and places still wait for the server |
+| Pages jumped while loading | Parts appeared without space kept for them. Layout shift was up to 1.0 on a phone and 0.5 on a desktop | Below 0.1 on every citizen page | Fixed |
+| Sources stood as "No answer yet" after each restart | Only small answers were kept, so the time of the last large one was lost. The time is now kept, and soil and satellite sources are asked at the start | `open.test.ts` | Fixed |
+| Ordinary questions brought a red alarm | A message that only the scorer finds suspicious is now met with a question and the numbers | [Set K](EVALUATION.md#calls-for-help-typed-by-a-person): no red alarm on 61 ordinary messages | Improved: 17 of the 61 still got the question, and 2 of 47 calls were missed |
+| Own temperature forecast too warm | The usual recent error of each station is taken off | [Evaluation](EVALUATION.md#taking-off-the-usual-recent-error), `open.test.ts` | Improved on past days; not yet seen on the live record |
+| A place in Chennai was shown with a PIN code of another region | Wrong entries of the volunteer map. A PIN code that does not fit those around it is left out | `acceptance.test.ts` | Fixed on the pages; the volunteer map is unchanged |
+| A far village came before a quarter of a town with the same name | Quarters of towns come first | `acceptance.test.ts` | Fixed |
+| Five pages explained in long text what a picture shows faster | What can be forecast is a table with bars for each day, past tests are bars, missing sources are counted by reason, the overview answers five questions in order, and the report form comes first | Looked at on desktop, phone, dark and Tamil | Improved: not tested with real users |
+
 ## Third audit, 31 December 2026
 
 | Finding | Cause and change | Proof | State |

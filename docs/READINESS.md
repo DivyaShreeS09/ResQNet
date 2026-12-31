@@ -352,6 +352,20 @@ Tests on this version: 237 unit; 282 integration, 1 skipped; browsers 110 passed
 
 The first run of the 40 agent questions used a database without places by mistake and was set aside; the figures above are from the right one.
 
+## 16. Acceptance version, 1 January 2027
+
+| Requirement | State | What is missing or blocking |
+|---|---|---|
+| What is happening, what could happen, what to do, where to find help, how sure | Done | The overview answers these five in order. No test with real citizens |
+| Maps in every supported browser | Done for the causes that could be reproduced | With and without WebGL, with a slow or failing server. The auditor's own browser was not available |
+| 3D | Partly | Full 3D with WebGL; without it, ground only |
+| Sources | Partly | 15 open sources are asked and show when they last answered. No official Indian feed: that needs permission |
+| Better forecasts | Partly | Highest temperature improved on past days. Heavy rain three days ahead was studied again and not changed, because the gain was too small to trust |
+| Calls for help | Partly | Set K: 45 of 47 caught, no red alarm on 61 ordinary messages, but a question on 17. The numbers are on every page whatever the detector says |
+| Validated forecasts, relief centres, hospital beds, dispatch | Externally blocked | Official data and an authority that adopts the platform |
+
+Tests on this version, on the developer's computer: 269 unit; 289 integration, 1 skipped; browsers 127 passed, 6 skipped. Three browser tests failed first: two because the new test itself asked for map pieces that the test folder does not hold, and one because the local AI model had not been started. All three pass now.
+
 ## 15. Citizen-first version, 31 December 2026
 
 | Requirement | State | What is missing or blocking |

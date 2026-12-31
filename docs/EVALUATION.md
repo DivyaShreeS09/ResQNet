@@ -71,6 +71,8 @@ Then six other versions were tried: the spread of the models, neighbouring place
 
 The program is [10_rain_features.py](../scripts/science/forecast/10_rain_features.py), the full result [rain-features.json](evaluation/rain-features.json).
 
+**A closer look at three days ahead, 1 January 2027: again not changed.** The version with neighbouring places was fitted again and again, each time leaving out one month and one station, over 12,576 station-days with 51 heavy ones. Average precision rose from 0.325 to 0.349 (gain 0.003 to 0.057). At the 5% line on the test months it caught the same 15 heavy days with 62 false alarms instead of 67. That is too little, and it was the fifth version tried on the same heavy days. Pressure, wind and humidity added nothing, and 1, 2 and 5 days ahead showed no sure gain. A version that also knew the place scored higher but may not be used in hills that have no station. A first run of this study was thrown away: it had let the day after come from a later forecast run, which is knowledge that nobody has on the day. Made by [11_three_days.py](../scripts/science/forecast/11_three_days.py), result in [rain-day3.json](evaluation/rain-day3.json).
+
 ## Highest temperature
 
 | Days ahead | Station-days | Usual error (90% range) | Bias | Last reading repeated | Season average | Said "9 of 10 within" | Really within | 38 °C or more: caught / missed / false |
@@ -82,6 +84,20 @@ The program is [10_rain_features.py](../scripts/science/forecast/10_rain_feature
 | 7 | 4111 | 1.41 °C (1.32 to 1.51) | +0.5 °C | 1.68 °C | 1.53 °C | 2.7 °C | 87% | 261 / 78 / 172 |
 
 It reads about half a degree too warm, and its range is slightly too narrow. **Not proven:** the live site reads NOAA's regional files, corrected by nine December runs, while the test used the Open-Meteo archive of the same model.
+
+### Taking off the usual recent error
+
+The forecast is a little too warm, by a different amount at each station. Since 1 January 2027 the site compares its forecasts with what was measured afterwards and takes a third to three quarters of the average error of the last 30 known days off the next forecast. Measurements arrive late, so the last three days are never used. How many days to use, and how carefully, was chosen on days before 1 May 2026. The result was then read once on the days after it:
+
+| Days ahead | Station-days | Usual error before | After | Likely range of the gain (90%) | Bias before | After |
+|---|---|---|---|---|---|---|
+| 1 | 2067 | 1.23 °C | 1.10 °C | 0.07 to 0.18 °C | +0.45 °C | +0.12 °C |
+| 2 | 2066 | 1.28 °C | 1.16 °C | 0.06 to 0.18 °C | +0.36 °C | +0.08 °C |
+| 3 | 2066 | 1.34 °C | 1.22 °C | 0.05 to 0.19 °C | +0.31 °C | +0.07 °C |
+| 5 | 2066 | 1.39 °C | 1.28 °C | 0.05 to 0.17 °C | +0.23 °C | +0.05 °C |
+| 7 | 2066 | 1.42 °C | 1.33 °C | 0.03 to 0.16 °C | +0.22 °C | +0.06 °C |
+
+It starts at a station only when at least five of its errors are known, so the live site shows it from about 8 January 2027. Both versions are stored every day under separate names (`resqnet-gfs-1` and `resqnet-gfs-2`), so *Forecast and outcome* will show whether the gain is real. The summer and monsoon of 2026 are the only period behind this table. Made by [12_recent_error.mjs](../scripts/science/forecast/12_recent_error.mjs), result in [temperature-recent-error.json](evaluation/temperature-recent-error.json).
 
 ### Hill towns
 
@@ -171,7 +187,7 @@ Precision 82.6%, F1 0.88. All three misses are about suicide: "i wrote a letter 
 
 **The new rules did not carry over to new wordings.** They choose the help panel made for a person in crisis, and they chose it for none of the 14 messages about suicide; the 11 caught ones got the general panel. So the panel must not depend on them: the general panel now always shows the mental health line 14416 too, and so does the emergency button on every page. First result: [emergency-holdout-I-first.json](evaluation/emergency-holdout-I-first.json).
 
-**Set J, 31 December 2026: the present detector.** After set I, word rules were added for goodbyes, being a burden, jumping, cutting and swallowed tablets, and everyday figures of speech are taken out first. The fitted scorer is unchanged. Then 124 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+**Set J, 31 December 2026.** After set I, word rules were added for goodbyes, being a burden, jumping, cutting and swallowed tablets, and everyday figures of speech are taken out first. The fitted scorer is unchanged. Then 124 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
 
 | Set J | Calls caught | False alarms |
 |---|---|---|
@@ -185,6 +201,18 @@ Precision 82.6%, F1 0.88. All three misses are about suicide: "i wrote a letter 
 | Other questions, past events, figures of speech, drills | | 8 of 55 |
 
 Precision 79.5%, F1 0.89. Nothing was missed, but 58 messages by the author of the rules cannot show that nothing will be. **The panel made for a person in crisis opened for only 5 of the 22 messages about suicide;** the other 17 got the general panel, which also names the mental health line 14416. Nearly half of the false alarms are messages of low mood. A milder message that raises no alarm now brings one quiet line with 14416: it appeared for 3 of the 4 such messages in this set. "I am drowning in homework" from set I still raises the alarm. First result: [emergency-holdout-J-first.json](evaluation/emergency-holdout-J-first.json).
+
+**Set K, 1 January 2027: the present detector.** After set J, more word rules were added for a plan, a goodbye or things being put in order, and the answer was changed: only the word rules raise the red alarm; a message that only the fitted scorer finds suspicious is asked "Is someone in danger now?" with the numbers beside it. Then 108 new messages were written, fixed by their SHA-256 and run once. The detector was not changed afterwards.
+
+| Set K | Calls caught | Ordinary messages that got something | Of these, a red alarm |
+|---|---|---|---|
+| All | 45 of 47 | 17 of 61 (28%) | 0 |
+| English | 20 of 22 | 8 of 32 | 0 |
+| Tamil | 11 of 11 | 4 of 13 | 0 |
+| Tamil in Latin letters | 9 of 9 | 5 of 11 | 0 |
+| Mixed | 5 of 5 | 0 of 5 | 0 |
+
+Precision 72.6%, F1 0.83. **Of the 45 caught calls only 18 got the red alarm; 27 got the question.** Both name 112, 108 and 14416. Both misses are about suicide: "tonight i will finish it" and "i keep looking at the train tracks" (shortened here). The panel for a person in crisis again did not open for 10 of the messages it is meant for. Older sets still hold a few ordinary messages that raise the red alarm, such as a question whether one's house will be under water tomorrow. First result: [emergency-holdout-K-first.json](evaluation/emergency-holdout-K-first.json).
 
 The targets set for E were every plain call and 98% of all calls. It reached 97.8% and 97.9%, so both were missed narrowly.
 

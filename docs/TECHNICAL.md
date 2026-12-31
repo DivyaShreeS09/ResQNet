@@ -75,7 +75,7 @@ A person then sets stock aside. No agent can change a record.
 
 ## Street map, search and routing
 
-The street map is one PMTiles file built from OpenStreetMap with Planetiler and served by this server; no outside map service is called. Labels show English and Tamil. Search uses trigram matching on `osm_places`; the nearest places and the street of a point are PostGIS queries. Searches and positions are not logged.
+The street map is one PMTiles file built from OpenStreetMap with Planetiler and served by this server; no outside map service is called. Labels show English and Tamil. A browser without WebGL 2 gets the same pieces in the same style on ordinary canvases ([canvasMap.ts](../src/lib/canvasMap.ts)), and the 3D ground from [Relief.tsx](../src/dashboard/panels/Relief.tsx). Search uses trigram matching on `osm_places`; the nearest places and the street of a point are PostGIS queries. Searches and positions are not logged.
 
 Valhalla works out up to three ways by car, two-wheeler or on foot and keeps out of places the person marks. It has no traffic, closure or flood data, so every answer says that and none is called safe. If Valhalla is off, the stored main-road graph is used.
 
