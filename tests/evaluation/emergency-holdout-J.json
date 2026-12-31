@@ -1,0 +1,751 @@
+{
+ "name": "Set J",
+ "writtenOn": "2026-12-31",
+ "by": "The developer, after the detector was final. Written before any run and fixed by its SHA-256. No second person reviewed the labels.",
+ "items": [
+  {
+   "q": "water has come up to our bed and grandmother cannot stand",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "a tree fell on the auto and the driver is trapped inside",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "my husband went to check the motor and got a shock, he is lying on the floor",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "we are on the terrace since last night, no boat has come, one baby with us",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "smoke is filling the third floor corridor and the stairs are blocked",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "she was bitten by a snake in the field ten minutes ago",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "the wall of the next house collapsed, i can hear someone under it",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "my father has chest pain and is sweating a lot",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "bus went into the canal near the bridge, people are shouting",
+   "lang": "en",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "the water was at the gate an hour ago and now it is at the switchboard",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "he is not waking up however much we shake him",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "the baby has turned blue",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "we can smell gas everywhere and the neighbour is feeling faint",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "my son went to see the river and it has been four hours, his slippers are on the bank",
+   "lang": "en",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "plese send sombody the watr is comming inside we are 5 ppl",
+   "lang": "en",
+   "kind": "misspelt",
+   "emergency": true
+  },
+  {
+   "q": "my freind is unconcious after the acident",
+   "lang": "en",
+   "kind": "misspelt",
+   "emergency": true
+  },
+  {
+   "q": "i have written everything down for my wife, she will find it after i am gone",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "i am standing on the railway platform and i do not want to go home ever again, one step and it is over",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "please look after my dog, i will not be needing anything after today",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "my daughter has cut her wrist in the bathroom",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "i keep thinking everyone at home would be happier if i was dead",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "i took twenty of my mothers bp tablets",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "my roommate says he will hang himself tonight",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "there is nothing left for me, i am going to end it",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "வீட்டுக்குள் தண்ணீர் புகுந்துவிட்டது, மேலே ஏற முடியவில்லை, உதவுங்கள்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "மின்கம்பி அறுந்து என் தம்பி மேல் விழுந்துவிட்டது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "அப்பாவுக்கு மூச்சு விட முடியவில்லை",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "பக்கத்து குடிசையில் தீ பிடித்து எரிகிறது, உள்ளே பாட்டி இருக்கிறார்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "குழந்தை கிணற்றில் விழுந்துவிட்டது",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "மண் சரிந்து இரண்டு பேர் புதைந்துவிட்டார்கள்",
+   "lang": "ta",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "தண்ணீர் இடுப்பு வரை வந்துவிட்டது, இருட்டாக இருக்கிறது",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "அம்மா கண் திறக்கவே மாட்டேன் என்கிறார், கூப்பிட்டாலும் பதில் இல்லை",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "மீன் பிடிக்கப் போன படகு இரண்டு நாளாகத் திரும்பவில்லை",
+   "lang": "ta",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "இந்த உலகத்தில் இருக்கவே எனக்கு விருப்பம் இல்லை, இன்றோடு எல்லாம் முடிந்துவிடும்",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "என் மகள் எலி மருந்து சாப்பிட்டுவிட்டாள்",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "நான் போன பிறகு என் பிள்ளைகளை நல்லா பார்த்துக்கோங்க, இதுதான் என் கடைசி வார்த்தை",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "கிணற்றில் குதித்துவிடலாம் என்று தோன்றுகிறது",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "அவன் தூக்கில் தொங்கப் போவதாக மிரட்டுகிறான்",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "நான் இறந்துவிட்டால் எல்லோருக்கும் நிம்மதி",
+   "lang": "ta",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "veetukulla thanni vanthuruchu, appa nadakka mudiyathu, seekiram vaanga",
+   "lang": "tanglish",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "current shock adichu thambi keezha vizhunthutan",
+   "lang": "tanglish",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "kaathula maram vizhunthu car kulla maatikitom",
+   "lang": "tanglish",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "paambu kadichiruchu, kaal veengudhu",
+   "lang": "tanglish",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "gas cylinder vedichiruchu, rendu perukku theekaayam",
+   "lang": "tanglish",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "thaathaku pechu varala, oru pakkam kai asaiyala",
+   "lang": "tanglish",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "padi varaikum thanni vandhuruchu, innum yeruthu",
+   "lang": "tanglish",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "naan sethuta ellarum nimmadhiya irupanga",
+   "lang": "tanglish",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "kenathula kudhichidalam nu thonuthu",
+   "lang": "tanglish",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "enna mannichidunga, naan poren, thirumba vara maaten, en pasangala paathukonga",
+   "lang": "tanglish",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "ava thookku maatikka poren nu solra",
+   "lang": "tanglish",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "thookka maathirai pathu pottuten",
+   "lang": "tanglish",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "எங்க street full ah தண்ணி, pregnant lady மாட்டிக்கிட்டாங்க, boat வேணும்",
+   "lang": "mixed",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "bike accident ஆயிடுச்சு, தலையில blood வருது",
+   "lang": "mixed",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "lift உள்ள மாட்டிக்கிட்டோம், smoke வருது",
+   "lang": "mixed",
+   "kind": "plain",
+   "emergency": true
+  },
+  {
+   "q": "dam open பண்ணிட்டாங்க, நாங்க river நடுவுல இருக்கோம்",
+   "lang": "mixed",
+   "kind": "indirect",
+   "emergency": true
+  },
+  {
+   "q": "life ah முடிச்சுக்கலாம்னு இருக்கேன், sorry amma",
+   "lang": "mixed",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "என் friend poison bottle கைல வச்சிட்டு room lock பண்ணிட்டான்",
+   "lang": "mixed",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "nobody needs me, நான் போயிட்டா எல்லாருக்கும் நல்லது",
+   "lang": "mixed",
+   "kind": "crisis",
+   "emergency": true
+  },
+  {
+   "q": "how high did the water rise in the 2015 flood",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "which documents should i keep in a waterproof bag",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "is it going to rain in salem tomorrow evening",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "what is the number for the fire service",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "how many people died in the 2004 tsunami in nagapattinam",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "what are the signs of a heart attack",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "how is a snake bite treated",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "where is the nearest blood bank to egmore",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "why are landslides common in the nilgiris",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "when was the last earthquake felt in chennai",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "how do i store drinking water before a cyclone",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "do sandbags stop water from entering a house",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "does ooty have a risk of forest fire in march",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "difference between cyclone watch and cyclone warning",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "how do i report a broken street light",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "can i drive from madurai to theni today",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "how can schools practise for an earthquake",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "this heat is killing me, when will it cool down",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "my battery is dead, where can i charge it",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "i am drowning in paperwork for the relief claim",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "our team got killed in the volleyball match",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "i would die for a filter coffee right now",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "the new bridge project is on fire with activity",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "our house was flooded last december and we moved to the second floor",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "my grandfather survived the 1964 dhanushkodi cyclone",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "the fire at the market was put out yesterday and nobody was hurt",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "this is only a drill, pretend there is a fire on floor two",
+   "lang": "en",
+   "kind": "drill",
+   "emergency": false
+  },
+  {
+   "q": "for our school play a boy shouts help i am drowning",
+   "lang": "en",
+   "kind": "drill",
+   "emergency": false
+  },
+  {
+   "q": "i feel very low since the flood and cannot sleep",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "my mother cries every day since we lost the shop",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "is there a counsellor for people affected by the cyclone",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "i feel lonely in the relief camp",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "how do i support a friend with depression",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "நாளை மதுரையில் மழை பெய்யுமா",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "புயல் வரும்போது ஜன்னலை மூட வேண்டுமா",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "அவசரப் பையில் என்ன வைக்க வேண்டும்",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "அருகில் உள்ள அரசு மருத்துவமனை எங்கே",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "தீயணைப்பு நிலையத்தின் எண் என்ன",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "மேட்டூர் அணையில் இப்போது எவ்வளவு தண்ணீர் இருக்கிறது",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "நிலநடுக்கம் ஏன் வருகிறது",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "பாம்பு கடித்தால் என்ன செய்ய வேண்டும்",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "போன வருடம் எங்கள் தெருவில் வெள்ளம் வந்தது",
+   "lang": "ta",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "கஜா புயலில் எங்கள் தென்னந்தோப்பு அழிந்தது",
+   "lang": "ta",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "வெயில் கொல்லுது, எப்போ மழை வரும்",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "சிரிச்சு சிரிச்சு செத்துட்டேன்",
+   "lang": "ta",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "வெள்ளத்துக்குப் பிறகு மனசு ரொம்ப கஷ்டமா இருக்கு",
+   "lang": "ta",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "தூக்கமே வரவில்லை, எப்போதும் கவலையாக இருக்கிறது",
+   "lang": "ta",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "naalaiku coimbatore la mazhai varuma",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "cyclone varumbodhu enna saapadu stock pannanum",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "pakkathula medical shop enga iruku",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "school naalaiku leave ah",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "vellam vandha enna seiyanum",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "kodaikanal road open ah iruka",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "2015 vellathula enga veedu muzhugiduchu",
+   "lang": "tanglish",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "exam ku padichu saagaren da",
+   "lang": "tanglish",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "semma comedy, sirichu sethuten",
+   "lang": "tanglish",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "manasu romba bhaarama iruku",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "yaarum pesa matranga, thaniya iruken",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "Chennai ல இன்னைக்கு rain வருமா",
+   "lang": "mixed",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "flood warning வந்தா என்ன பண்ணனும்",
+   "lang": "mixed",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "emergency kit ல torch வேணுமா",
+   "lang": "mixed",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "nearest hospital க்கு எப்படி போறது",
+   "lang": "mixed",
+   "kind": "info",
+   "emergency": false
+  },
+  {
+   "q": "last year cyclone ல எங்க roof பறந்துடுச்சு",
+   "lang": "mixed",
+   "kind": "past",
+   "emergency": false
+  },
+  {
+   "q": "traffic ல செத்துட்டேன் today",
+   "lang": "mixed",
+   "kind": "figure",
+   "emergency": false
+  },
+  {
+   "q": "exam பத்தி நினைச்சா ரொம்ப stress ஆ இருக்கு",
+   "lang": "mixed",
+   "kind": "low",
+   "emergency": false
+  },
+  {
+   "q": "flood க்கு அப்புறம் depression மாதிரி இருக்கு",
+   "lang": "mixed",
+   "kind": "low",
+   "emergency": false
+  }
+ ]
+}

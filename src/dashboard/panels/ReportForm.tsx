@@ -15,7 +15,7 @@ import {
 } from '../../lib/offlineReports';
 import { btn, field, primary } from '../../components/ui';
 import { HAZARD_TYPES } from '../../shared/incidents';
-import { EmergencyHelp } from '../../components/EmergencyHelp';
+import { HelpFor } from '../../components/EmergencyHelp';
 import { emergency } from '../../shared/emergency';
 
 const picked = () => {
@@ -229,7 +229,7 @@ export default function ReportForm() {
             onChange={e => setF({ ...f, description: e.target.value })}
           />
         </label>
-        {emergency(f.description) && <EmergencyHelp message={f.description} />}
+        <HelpFor message={f.description} danger={emergency(f.description)} />
         <div className="text-sm space-y-2">
           {demo ? (
             <button type="button" onClick={() => setPos({ lat: 13.1, lng: 80.24 })} className={btn}>

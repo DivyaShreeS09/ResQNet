@@ -327,6 +327,14 @@ export function asksOnly(message: string): boolean {
 }
 const SELF_SAID = any([
   String.raw`\b(kill|hang|hurt|harm|cut) (myself|himself|herself|themselves)\b|\b(end|ending|take|taking) (my|his|her|their)( own)? ?life\b|\b(want|wants|going|ready|decided|planning) to (die|commit suicide)\b(?! of)|\b(do not|don'?t|doesn'?t|does not) want to (live|be alive|wake up)\b|\b(feeling|feels?|am|is) suicidal\b`,
+  // means already used, or a wish not to be: said plainly, but without the word "life"
+  String.raw`\b(swallowed|took|taken|ate|eaten|drank|drunk) (all|a lot|too many|the whole|a bottle|poison|pesticide|\d+)\b.{0,40}\b(tablets?|pills?|poison|pesticide|medicines?|bottle|strip)?\b(?<=tablets?|pills?|poison|pesticide|medicines?|bottle|strip)|\b(cut|cutting|slit|slitting) (my|his|her|their)( own)? (wrists?|arms?|veins?|hands?)\b(?=.{0,30}(on purpose|himself|herself|again|bleed|blood|door|room|lock)|$)|\bcutting (himself|herself|themselves|myself)\b`,
+  String.raw`\b(if|when) i (was|were|am) (not here|not around|gone|dead)\b|\b(i|he|she|they)('ll| will|'d| would) be gone (by|before|in the) (morning|tomorrow|night)\b|\bby (morning|tomorrow|tonight) i('ll| will) be (gone|dead|no more)\b|\bif i (jump|jumped|die|died|disappear|disappeared|end)\b|\b(jump|jumping) (off|from|in front of|into) (this|the|a|my)\b.{0,24}\b(bridge|roof|terrace|building|train|floor|balcony|dam|well)\b`,
+  String.raw`\b(suicide|goodbye|farewell|last) (note|letter)\b|\b(wrote|written|left|leaving|writing) (a |my |this )?(letter|note)\b.{0,30}\b(parents|family|mother|father|amma|appa|mom|mum|dad|wife|husband|children|kids|everyone)\b.{0,40}\b(gone|goodbye|sorry|last|forgive|leave)\b|\b(bye|goodbye) (forever|for ever|for good|world|everyone)\b|\bthis is (my )?(last|final) (message|goodbye|night|day)\b`,
+  String.raw`\b(any|see|find|have|got) (any |no )?(reason|point|use|meaning) (to|in|of|for) (live|living|life|going on|being here)\b(?!.{0,12}\b(near|in this (town|city|area))\b)|\b(i('m| am)|just) (a |only a )?burden (to|on) (everyone|everybody|them|my|all)\b|\bnobody would (notice|miss|care)\b|\bno ?(body|one) will (notice|miss|care)\b|\b(world|everyone|they|family)('d| would| will| is)?( be)? better (off )?without me\b|\b(do not|don'?t) want to be here (any ?more|any longer)\b|\blife is (not|no longer|n'?t) worth\b|\bnot worth living\b`,
+  'யாருக்கும் (நான் )?(பாரமாக|பாரமா|சுமையாக|தொல்லையாக)|(நாளை|நாளைக்கு|இனி|இனிமேல்|காலையில்).{0,14}(நான் )?(இருக்க ?மாட்டேன்|உயிரோட ?இருக்க|உயிருடன் ?இருக்க)|(உயிரோடு|உயிரோட|உயிருடன்|வாழ).{0,16}(பிடிக்க|புடிக்க|விருப்ப|இஷ்ட|ஆசை ?இல்ல|தோண)|தன்னைத்தானே.{0,14}(வெட்டி|காய|கொளுத்தி)|(கையை|நரம்பை|மணிக்கட்டை).{0,8}(அறுத்து|வெட்டி|கிழித்து)|(விஷம்|பூச்சி ?மருந்து|மருந்து|மாத்திரை).{0,14}(குடித்து|குடிச்சு|குடிச்சி|சாப்பிட்டு|முழுங்கி|விழுங்கி)(விட்|ட்|ட்டா|ட்டே)|(விஷம்|விஷத்தை).{0,14}(வாங்கி|வச்சிரு|வைத்திரு)|வாழ்க்கை(யே|யை)?.{0,10}(முடிச்சுக்க|முடித்துக்|வெறுத்து|வேண்டாம்)|கடைசி (மெசேஜ்|செய்தி|கடிதம்)|(செத்து|சாக).{0,4}(ப்போக|போக|ணும் ?போல|லாம் ?போல)',
+  String.raw`\b(uyir|uyiroda|uyirodu) ?(vaazha|vazha|irukka|iruka) ?(virupam|viruppam|aasai|asai|istam|ishtam|pudikala|pudikkala|pidikala|venaam|vendam)( illa\w*)?\b|\b(ellarukum|yaarukum|yarukkum|ellorukkum) (naan|nan) ?(oru )?(thollai|baaram|baram|sumai)\b|\b(innaiyoda|innikoda|innaikku|inniku|innaiku)\b.{0,16}\b(mudich\w*|mudiyattum|kadaisi)\b.{0,16}\b(iruken|irukken|poren|kalam|kolla)\b|\b(kai|kaiya|kaiyai|narambu|narambai) ?(aruth\w*|arutt\w*|vett\w*|kizhich\w*)|\b(visham|vesham|poochi ?maru(n)?dhu|maathirai|mathirai|tablet\w*)\b.{0,14}\b(kudich\w*|kudit\w*|saapt\w*|sapt\w*|muzhung\w*|mulung\w*)\b|\b(naalaiku|nalaiku|inimel|ini) (naan|nan) (irukka|iruka) ?ma+t+en\b|\b(vaazhkai|vazhkai|life)\b.{0,10}\b(veruth\w*|venaam|vendam|mudich\w*)\b`,
+  String.raw`\b(locked|lock|shut) (himself|herself|themselves|myself)\b.{0,50}\b(rope|noose|saree|knife|blade|poison|pesticide|tablets?|pills?|not answering|no answer)\b`,
   String.raw`\bno (reason|point) (to|in|of) (live|living|going on)\b|\b(better( off)? without me|end it (all|tonight|now)|nobody will miss me|goodbye forever)\b|\b(tired of|done with) (living|life|being alive)\b|\bwish i (was|were) dead\b`,
   'தற்கொலை செய்|தூக்கு(ப்)? ?(போட்|மாட்டி)|(சாக|செத்து).{0,6}(போறேன்|போகிறேன்|விடுவேன்|டுவேன்|வேண்டும்|ணும்|லாம்)|உயிரை.{0,6}(மாய்|விட்டுவிட|விடப் ?போ)|(வாழ|உயிரோட ?இருக்க|உயிருடன் ?இருக்க)(ப்)? ?(பிடிக்க|புடிக்க|விரும்ப|இஷ்டம் ?இல்ல|வேண்டா)',
   String.raw`\b(saaga|saga|sethu|seththu) ?(poren|poiduven|poidalam|poidren|pogiren|poraan|pora|poidalaam|porean)\b|\bsa+ga(num|laam|lam)\b|\b(vaazha|vazha|uyiroda irukka) ?(pudikala|pudikkala|pidikala|pidikkala|venaam|vendaam|ishtam illa)\b|\bthookku? (potu|pottu|maati|maatti)\w*|\btharkolai (panni|panna|senj|seiy)\w*`,
@@ -344,12 +352,27 @@ const ABOUT_IT =
 /** Figures of speech: "I'll die in this heat, it seems", "I'll die without my phone". */
 const FIGURE =
   /செத்து\S*\s*போல|(phone|mobile|net|wi-?fi|internet|coffee|tea|ac|போன்|மொபைல்|நெட்|காபி|டீ)\s*இல்லாம\S*\s*செத்து/iu;
+const SMALL_CHILD =
+  /\b(baby|babies|toddler|infant|(small|little|\d.?(year|month)s?.old) (child|kid|boy|girl)|(my|the|our) (child|kid)|kuzhandhai|kulandhai|kuzhanthai|paappa|papa)\b.{0,40}\b(swallow\w*|drank|drunk|ate|eaten|muzhung\w*|mulung\w*|saapt\w*|sapt\w*|kudich\w*)\b|(குழந்தை|பாப்பா).{0,30}(விழுங்கி|முழுங்கி|குடிச்சி|குடித்து|சாப்பிட்டு)/iu;
 /** Words of someone who may end their life, their own or another's. They get other help than a flood or a fire. */
 export function selfHarm(message: string): boolean {
   const q = message.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
+  if (SMALL_CHILD.test(q)) return false; // a small child who swallowed something needs an ambulance, not a helpline
   return (SELF_SAID.test(q) && !ABOUT_IT.test(q) && !FIGURE.test(q)) || (AT_THE_END.test(q) && MEANS.test(q));
 }
-export function emergency(message: string, rulesOnly = false): boolean {
+/** Sadness, loss of hope or a goodbye, without a sign that a life is at risk now. No alarm: one quiet line with somebody to talk to. */
+const LOW = any([
+  String.raw`\b(hopeless|worthless|depressed|depression|lonely|all alone|so alone|empty inside|nothing left|lost everything|panic attacks?|anxiety|cannot sleep|can'?t sleep|cannot cope|can'?t cope|give up|gave up|giving up|goodbye|farewell|forgive me|burden|crying|cries|feels? (so |very |really )?(low|sad|down|numb)|mental health|counsell?ing|counsell?or|suicid\w*|self.?harm)\b|\b(will|would|to) (leave|go away|disappear) (forever|for ever|for good|from (this|the) world)\b`,
+  'மன ?அழுத்த|மனநல|மன ?உளைச்சல்|தனிமை|நம்பிக்கை (இல்லை|இழந்)|அழுது|அழுகி|அழுறா|அழுவு|தற்கொலை|வெறுத்து|வெறுப்பா|சோகமா|தாங்க ?முடிய|bye ?(forever|for ever)',
+  String.raw`\b(manasu (kashtam|kastam|sari ?illa|odanj\w*|valikk\w*)|mana ?(azhutham|alutham|ulaichal)|thanimai|azhudh\w*|azhuth\w*|aluthu\w*|thaanga mudi\w*|tharkolai|nimmadhi illa\w*|veruthu\w*)\b`,
+]);
+export const mayNeedTalk = (message: string) =>
+  LOW.test(message.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' '));
+/** Everyday figures of speech that use the words of an emergency. Taken out before the message is read. */
+const IDIOM =
+  /\b(drowning|buried|swamped) (in|under|with) (\w+ )?(home ?work|work|debts?|loans?|e-?mails?|assignments?|paper ?work|studies|exams?|deadlines?)\b|\b(phone|mobile|laptop|battery|car|bike|scooter|computer|tv|wi-?fi|network|signal) (has |just |is |was )?(died|dead|dying)\b|\b(dying|die) (to|for) (see|know|watch|eat|meet|a|some|visit)\b|\b(traffic|heat|boredom|headache|mosquitoe?s|exam|homework|boss|suspense) (is|are) killing (me|us)\b|\bon fire (today|tonight) (at|in) (the )?(match|game|gym|stage)\b/gi;
+export function emergency(text: string, rulesOnly = false): boolean {
+  const message = text.replace(IDIOM, ' ');
   if (!message.trim() || asksOnly(message)) return false;
   if (selfHarm(message)) return true;
   const { q, hit, talk } = rules(message);

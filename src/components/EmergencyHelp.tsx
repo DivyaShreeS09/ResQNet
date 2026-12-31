@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Phone } from 'lucide-react';
 import { t } from '../lib/i18n';
-import { selfHarm } from '../shared/emergency';
+import { mayNeedTalk, selfHarm } from '../shared/emergency';
 
 const other = 'inline-flex min-h-11 items-center rounded-lg border border-critical px-4 font-semibold';
 /** For someone who may end their life: a person to talk to first, then what to do in the next minutes. */
@@ -40,6 +40,21 @@ function CrisisHelp({ message }: { message: string }) {
         {t('ResQNet cannot send help and has not told anyone. Please make the call.')}
       </p>
     </>
+  );
+}
+
+/** What a typed message calls for: the alarm, one quiet line with somebody to talk to, or nothing. */
+export function HelpFor({ message, danger }: { message: string; danger: boolean }) {
+  if (danger) return <EmergencyHelp message={message} />;
+  if (!mayNeedTalk(message)) return null;
+  return (
+    <p role="status" data-testid="talk" className="rounded-lg border border-op-border p-3 text-sm">
+      {t('Having a hard time, or worried about someone? Tele MANAS listens, free, day and night:')}{' '}
+      <a className="font-bold underline" href="tel:14416">
+        14416
+      </a>
+      . {t('If a life is at risk, call 112.')}
+    </p>
   );
 }
 

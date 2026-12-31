@@ -18,7 +18,7 @@ import { useAuth } from '../../lib/auth';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { OfficialLinks } from '../../components/OpenSource';
 import { btn, field, Head, primary } from '../../components/ui';
-import { EmergencyHelp } from '../../components/EmergencyHelp';
+import { HelpFor } from '../../components/EmergencyHelp';
 import { emergency } from '../../shared/emergency';
 import { MISSED, NOTICE } from '../../shared/notices';
 import {
@@ -224,7 +224,7 @@ export default function AnalysisPanel() {
             112
           </a>
         </p>
-        {danger && <EmergencyHelp key={asked} message={asked} />}
+        <HelpFor key={asked} message={asked} danger={danger} />
         {err && (
           <p role="alert" className="text-sm text-critical">
             {err}

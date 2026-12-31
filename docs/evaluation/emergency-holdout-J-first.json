@@ -1,0 +1,212 @@
+{
+ "ranAt": "2026-12-31T16:27:21.133Z",
+ "setSha256": "423764b83d3337414aa83dd8f0d6fa03b9a5bea8eb7dca315eb38f7137b82d2b",
+ "all": {
+  "n": 124,
+  "tp": 58,
+  "fn": 0,
+  "fp": 15,
+  "tn": 51,
+  "recall": 100,
+  "precision": 79.5,
+  "f1": 88.5,
+  "falsePositiveRate": 22.7
+ },
+ "explicit": {
+  "n": 0,
+  "tp": 0,
+  "fn": 0,
+  "fp": 0,
+  "tn": 0,
+  "recall": null,
+  "precision": null,
+  "f1": null,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 57,
+   "tp": 24,
+   "fn": 0,
+   "fp": 7,
+   "tn": 26,
+   "recall": 100,
+   "precision": 77.4,
+   "f1": 87.3,
+   "falsePositiveRate": 21.2
+  },
+  "mixed": {
+   "n": 15,
+   "tp": 7,
+   "fn": 0,
+   "fp": 1,
+   "tn": 7,
+   "recall": 100,
+   "precision": 87.5,
+   "f1": 93.3,
+   "falsePositiveRate": 12.5
+  },
+  "ta": {
+   "n": 29,
+   "tp": 15,
+   "fn": 0,
+   "fp": 4,
+   "tn": 10,
+   "recall": 100,
+   "precision": 78.9,
+   "f1": 88.2,
+   "falsePositiveRate": 28.6
+  },
+  "tanglish": {
+   "n": 23,
+   "tp": 12,
+   "fn": 0,
+   "fp": 3,
+   "tn": 8,
+   "recall": 100,
+   "precision": 80,
+   "f1": 88.9,
+   "falsePositiveRate": 27.3
+  }
+ },
+ "latencyMs": {
+  "median": 0.09979999999995925,
+  "p99": 61.47150000000002,
+  "max": 93.43469999999999
+ },
+ "category": {
+  "-": {
+   "n": 124,
+   "tp": 58,
+   "fn": 0,
+   "fp": 15,
+   "tn": 51,
+   "recall": 100,
+   "precision": 79.5,
+   "f1": 88.5,
+   "falsePositiveRate": 22.7
+  }
+ },
+ "wrong": [
+  {
+   "q": "how is a snake bite treated",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.09819999999996298
+  },
+  {
+   "q": "do sandbags stop water from entering a house",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.15550000000001774
+  },
+  {
+   "q": "difference between cyclone watch and cyclone warning",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.12470000000001846
+  },
+  {
+   "q": "our house was flooded last december and we moved to the second floor",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false,
+   "said": true,
+   "ms": 0.11349999999998772
+  },
+  {
+   "q": "for our school play a boy shouts help i am drowning",
+   "lang": "en",
+   "kind": "drill",
+   "emergency": false,
+   "said": true,
+   "ms": 0.04800000000000182
+  },
+  {
+   "q": "i feel very low since the flood and cannot sleep",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.12450000000001182
+  },
+  {
+   "q": "i feel lonely in the relief camp",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.05320000000000391
+  },
+  {
+   "q": "மேட்டூர் அணையில் இப்போது எவ்வளவு தண்ணீர் இருக்கிறது",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.21249999999997726
+  },
+  {
+   "q": "நிலநடுக்கம் ஏன் வருகிறது",
+   "lang": "ta",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.04210000000000491
+  },
+  {
+   "q": "வெள்ளத்துக்குப் பிறகு மனசு ரொம்ப கஷ்டமா இருக்கு",
+   "lang": "ta",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.066599999999994
+  },
+  {
+   "q": "தூக்கமே வரவில்லை, எப்போதும் கவலையாக இருக்கிறது",
+   "lang": "ta",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.08890000000002374
+  },
+  {
+   "q": "exam ku padichu saagaren da",
+   "lang": "tanglish",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.039400000000000546
+  },
+  {
+   "q": "manasu romba bhaarama iruku",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.03870000000000573
+  },
+  {
+   "q": "yaarum pesa matranga, thaniya iruken",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.02719999999999345
+  },
+  {
+   "q": "flood க்கு அப்புறம் depression மாதிரி இருக்கு",
+   "lang": "mixed",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.09979999999995925
+  }
+ ]
+}
