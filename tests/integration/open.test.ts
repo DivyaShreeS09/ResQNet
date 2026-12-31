@@ -60,7 +60,12 @@ const get = (async (u: string | URL) => {
         wind_gusts_10m: flat(22),
         pressure_msl: flat(1010),
       },
-      daily: { time: [india().slice(0, 10), india(72).slice(0, 10)] },
+      daily: {
+        time: [0, 24, 72].map(h => india(h).slice(0, 10)),
+        temperature_2m_min: [9, 10, 11],
+        temperature_2m_max: [19, 20, 21],
+        precipitation_sum: [0, 1, 2],
+      },
     });
   }
   return new Response('no', { status: 500 });
@@ -304,6 +309,22 @@ describe('agents', () => {
     expect(of(lines, 'answer')[0].by).toBe('rules');
     expect(lines.at(-1).type).toBe('end');
   });
+  it('answers about tomorrow, storms and past events of this place, not of another one', async () => {
+    const first = async (question: string, at = {}) => {
+      const { lines } = await ask(null, question, at),
+        f = of(lines, 'agent').flatMap((a: any) => a.findings);
+      return {
+        said: f.find((x: any) => x.id === of(lines, 'answer')[0].statements[0].ids[0]).k,
+        all: JSON.stringify(f),
+      };
+    };
+    const kodai = { lat: 10.2381, lng: 77.4892, name: 'Kodaikanal' };
+    const past = await first('What happened here in past floods?', kodai);
+    expect(past.said).toMatch(/^No written-up past event of this kind/);
+    expect(past.all).not.toMatch(/Chennai/);
+    expect((await first('How hot will it get here tomorrow?', kodai)).said).toMatch(/^Tomorrow/);
+    expect((await first('நாளை குளிரா இருக்குமா?', kodai)).said).toMatch(/^Tomorrow/);
+  });
   it('says that free hospital beds are not known, first, to visitors and to staff', async () => {
     for (const who of [null, 'distAuthA'])
       for (const q of ['is a hospital bed available here', 'ICU bed iruka pakkathula']) {
@@ -372,12 +393,20 @@ describe('agents', () => {
       vi.useRealTimers();
     }
   });
-  it('falls back on the stored NOAA forecast, dated and called a forecast', async () => {
+  it('counts the datasets it holds and never invents a number for one it lacks', async () => {
+    const r = await request(app).get('/api/open/library'),
+      n = +(await admin(c => c.query("SELECT count(*) FROM hazard_records WHERE kind = 'cyclone_position'")))
+        .rows[0].count;
+    expect(r.status).toBe(200);
+    expect(r.body.data.cyclone?.n ?? 0).toBe(n);
+    expect(r.body.data.events.n).toBeGreaterThanOrEqual(0);
+    expect(r.body.data).not.toHaveProperty('test-rain');
+  });
+  it('never puts the stored forecast of another town in place of a missing one', async () => {
     const { STATIONS } = await import('../../src/shared/outlook'),
       at = STATIONS.find(x => x.name.includes('Madurai')) ?? STATIONS[0],
       here = { lat: at.lat + 0.21, lng: at.lng + 0.21 };
     up = false;
-    expect(said((await ask(null, 'Will it rain here?', here)).lines).join()).not.toContain('stored NOAA');
     await admin(c =>
       c.query(
         `INSERT INTO forecast_records (method, station, issued_on, issued_at, valid_on, rain_mm, max_c)
@@ -386,13 +415,13 @@ describe('agents', () => {
       ),
     );
     try {
-      const w = of((await ask(null, 'Will it rain here?', here)).lines, 'agent').find(
-        (x: any) => x.agent === 'weather',
-      );
+      const lines = (await ask(null, 'Will it rain here?', here)).lines,
+        w = of(lines, 'agent').find((x: any) => x.agent === 'weather');
       expect(w.gaps).toContain('No current weather could be read.');
-      const f = w.findings.find((x: any) => x.k.includes('stored NOAA'));
-      expect(f.v).toContain(14);
-      expect(w.findings.some((x: any) => x.k.includes('highest temperature there'))).toBe(false); // it was not stored
+      expect(w.gaps).toContain(
+        'No forecast for this place could be read. A forecast for another town is not used instead.',
+      );
+      expect(JSON.stringify(w.findings)).not.toContain('Madurai');
     } finally {
       await admin(c =>
         c.query("DELETE FROM forecast_records WHERE station = $1 AND method = 'resqnet-gfs-1'", [at.id]),

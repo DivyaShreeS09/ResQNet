@@ -12,7 +12,7 @@ import type { Analyst } from '../../shared/agents.js';
 type Working = Exclude<Analyst, 'check'>;
 export const WANT: Record<Working, RegExp> = {
   weather:
-    /rain|\btemp\b|breez|sunshine|umbrella|drizzl|shower|sunny|cloud|weather|wind|storm|cyclone|\bhot\b|heat|cold|temperature|forecast|flood|river|\bwater\b|\blake\b|\bdam\b|humid|\bwet|\bdry|drier|drought|tomorrow|today|monsoon|gust|lightning|thunder|\bfog|\bair\b|pollut|smog|breath|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|மழை|வானிலை|காற்ற|வெப்ப|வெயி|வெள்ள|புயல|ஆறு|ஆற்ற|நீர்|தண்ணீர்|அணை|ஏரி|mazhai|malai varu|vellam|kaath?u|veyil|puyal|thanni|बारिश|बारीश|वर्षा|मौसम|तूफ़?ान|बाढ़|गर्मी|హవామాన|వర్ష|వాన|వరద|తుఫాను|മഴ|കാറ്റ്|വെള്ളപ്പൊക്ക|ಮಳೆ|ಪ್ರವಾಹ|ಗಾಳಿ/i,
+    /rain|\btemp\b|breez|sunshine|umbrella|drizzl|shower|sunny|cloud|weather|wind|storm|cyclone|\bhot\b|heat|cold|chill|temperature|forecast|flood|river|\bwater\b|\blake\b|\bdam\b|humid|\bwet|\bdry|drier|drought|tomorrow|today|monsoon|gust|lightning|thunder|\bfog|\bair\b|pollut|smog|breath|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|மழை|வானிலை|காற்ற|வெப்ப|வெயி|குளிர|சூடு|நாளை|வெள்ள|புயல|ஆறு|ஆற்ற|நீர்|தண்ணீர்|அணை|ஏரி|mazhai|malai varu|vellam|kaath?u|veyil|puyal|kulir|soodu|naa?lai|thanni|बारिश|बारीश|वर्षा|मौसम|तूफ़?ान|बाढ़|गर्मी|ठंड|सर्दी|హవామాన|వర్ష|వాన|వరద|తుఫాను|മഴ|കാറ്റ്|വെള്ളപ്പൊക്ക|ಮಳೆ|ಪ್ರವಾಹ|ಗಾಳಿ/i,
   place:
     /where|trauma|insulin|\bGH\b|casualty|\bnear|closest|hospital|clinic|doctor|pharmac|medicine|medical|chemist|police|\bfire\b|school|shop|street|address|height|elevation|above (the )?sea|\blow\b|low-?lying|ground|slope|flood|ambulance|injur|hurt|bite|அருகில்|பக்கத்தில்|மருத்துவ|மருந்த|எங்கே|காவல்|தீயணைப்பு|தெரு|வெள்ள|உயரம்|pakkath|kitta|enga\b|engey|aaspath?iri|marun(th|dh|t|d)u|अस्पताल|नज़?दीक|पास में|कहा[ँं]|दवा|पुलिस|ఆసుపత్రి|దగ్గర|ఎక్కడ|మందుల|పోలీసు|ആശുപത്രി|അടുത്ത|എവിടെ|ಆಸ್ಪತ್ರೆ|ಹತ್ತಿರ|ಎಲ್ಲಿ/i,
   network:
@@ -25,7 +25,7 @@ export const WANT: Record<Working, RegExp> = {
     /report|incident|people say|citizen|complain|waterlog|\bnow\b|happening|current situation|அறிக்கை|புகார்|இப்போது|ippo|abhi|अभी|ఇప్పుడు|ഇപ്പോൾ|ಈಗ/i,
 };
 /** Talk of what already happened is a question for the records, not a call for help or a forecast. */
-const PAST =
+export const PAST =
     /\b(19|20)\d\d\b|\bpast\b|histor|\b(last|previous|earlier) (flood|cyclone|storm|tsunami|time|year|disaster)|how many (people|persons|lives|houses|families)|\bdid\b|\bwere\b|நடந்த|முன்பு/i,
   ME = /\b(i|my|me|we|our|us|he|she|help)\b/i;
 const FLOOD =
@@ -311,8 +311,8 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
   ],
   [/river|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|ponnaiyar|\bdam\b|ஆறு|ஆற்ற|அணை|நீர்மட்ட/i, /river/],
   [/\bair\b|pollut|smog|breath|dust/i, /Fine dust/],
-  [/storm|cyclone|புயல்|puyal/i, /storms? passed|storm centre|Cyclone/],
-  [/\bhot\b|heat|temperature|cold|வெப்ப|வெயில்|veyil|गर्मी/i, /heat index|°C/],
+  [/storm|cyclone|புயல்|puyal/i, /storms? passed|storm centre|[Cc]yclone/],
+  [/\bhot\b|heat|temperature|cold|chill|வெப்ப|வெயில்|குளிர|சூடு|veyil|kulir|soodu|गर्मी|ठंड/i, /heat index|°C/],
   [
     /shelter|relief|\bcamp|\bstay\b|\bhalls?\b|முகாம்|நிவாரண|தங்க|mugaam|mukaam|शिविर/i,
     /Relief centres|schools and halls/,

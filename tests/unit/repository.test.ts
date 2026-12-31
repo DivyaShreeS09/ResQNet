@@ -36,15 +36,16 @@ describe('what may enter the repository', () => {
     expect(bad).toEqual([]);
   });
   it('git and Docker both ignore data files wherever they are', () => {
-    for (const f of [
+    const files = [
       'x/y.csv',
       'z.dump',
       'public/map.pmtiles',
       'a/training-accounts.txt',
       '.env',
       'ResQNet-data/raw/a.html',
-    ])
-      expect(() => execFileSync('git', ['check-ignore', '-q', f]), f).not.toThrow();
+    ];
+    const ignored = execFileSync('git', ['check-ignore', ...files], { encoding: 'utf8' });
+    expect(ignored.trim().split(/\r?\n/)).toEqual(files);
     const d = fs.readFileSync('.dockerignore', 'utf8');
     for (const x of ['**/*.csv', '**/*.dump', '**/*.pmtiles', '.env*']) expect(d).toContain(x);
   });

@@ -164,3 +164,19 @@ export interface PlaceHit {
   area?: string | null;
   care?: Care | null;
 }
+/** Names in the event records that are not head towns, or are spelt another way. */
+const ALSO: typeof TOWNS = [
+  ['Kanyakumari', 8.0883, 77.5385],
+  ['Kalpakkam', 12.5238, 80.1568],
+  ['Puducherry', 11.9416, 79.8083],
+  ['Villupuram', 11.9401, 79.4861],
+];
+/** Kilometres to the nearest area an event record names; null when it names none we can place, such as "12 districts". */
+export function areaKm(areas: string[], lat: number, lng: number) {
+  const km = [...TOWNS, ...ALSO]
+    .filter(x => areas.includes(x[0]))
+    .map(x => metres(lat, lng, x[1], x[2]) / 1000);
+  return km.length ? Math.min(...km) : null;
+}
+export const nearArea = (areas: string[], lat: number, lng: number) =>
+  (areaKm(areas, lat, lng) ?? Infinity) < 60;

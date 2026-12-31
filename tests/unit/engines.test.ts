@@ -5,6 +5,7 @@ import { fillLevel, pond } from '../../src/simulation/water';
 import { runCascade } from '../../src/simulation/cascade';
 import { runStudio, virtualSensors } from '../../src/simulation/studio';
 import { matchEvents, matchStorms } from '../../src/backend/services/match';
+import { nearArea } from '../../src/shared/places';
 import { DRILLS } from '../../src/simulation/drills';
 import { cascadeSchema, CONTROLS, DISASTERS, FRAMES, type CascadeInput } from '../../src/shared/cascade';
 import { STUDIO_START, type PastEvent, type TwinData } from '../../src/shared/simulation';
@@ -230,6 +231,16 @@ describe('matching with past events', () => {
       { sid: '2', name: 'B', startsOn: '1990-12-01', windKt: 54, nearestKm: 0 },
     ]);
     expect(s.map(x => x.parts.wind)).toEqual([1, null]);
+  });
+});
+describe('place of a past event', () => {
+  it('counts only when an area the record names is near', () => {
+    const floods = ['Chennai', 'Kancheepuram', 'Tiruvallur'];
+    expect(nearArea(floods, 13.0827, 80.2707)).toBe(true);
+    expect(nearArea(floods, 10.2381, 77.4892)).toBe(false); // Kodaikanal
+    expect(nearArea(floods, 11.6643, 78.146)).toBe(false); // Salem
+    expect(nearArea(['Kanyakumari'], 8.1833, 77.4119)).toBe(true); // Nagercoil
+    expect(nearArea(['Tamil Nadu (districts not stated in the source)'], 13.0827, 80.2707)).toBe(false);
   });
 });
 describe('three-agent pipeline', () => {

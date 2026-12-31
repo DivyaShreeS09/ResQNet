@@ -68,6 +68,8 @@ async function main() {
     const o = deps.open?.src;
     if (!o) return;
     for (const f of [
+      () => o.local(13.0827, 80.2707), // reads the whole state once, so that every other place is answered from the kept copy
+      () => o.observed(13.0827, 80.2707),
       o.state,
       () => o.weather(13.0827, 80.2707),
       o.rivers,

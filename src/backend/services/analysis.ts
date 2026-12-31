@@ -1,5 +1,4 @@
 import type { OpenSources } from '../open/sources.js';
-import { latestChances } from '../open/record.js';
 import type { Queryable } from '../db.js';
 import type { RoutingProvider } from './routing.js';
 import {
@@ -10,11 +9,11 @@ import {
   selectFacts,
   type Fact,
 } from './evidence.js';
-import { indiaHour, SKILL, STATIONS } from '../../shared/outlook.js';
+import { indiaHour, SKILL } from '../../shared/outlook.js';
 import type { RainDay } from '../../shared/chances.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
-import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, metres } from '../../shared/places.js';
+import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, nearArea } from '../../shared/places.js';
 import {
   BEDS,
   betweenTowns,
@@ -23,6 +22,7 @@ import {
   notices,
   placeNamed,
   read,
+  PAST,
   relevance,
   tidy,
   together,
@@ -149,6 +149,8 @@ const STORM_TA: Record<string, string> = {
   ஃபெங்கல்: 'fengal',
   தானே: 'thane',
 };
+const STORM = /cyclone|storm|புயல்|puyal|तूफ़?ान/,
+  TOMORROW = /tomorrow|நாளை|\bnaa?lai|कल\b/;
 type Work = (b: Bench, a: Ask, d: AnalysisDeps, m: Memo) => Promise<void>;
 export interface Memo {
   /** Heavy rain from three models: the strongest signal of the next five days. */
@@ -167,6 +169,7 @@ export interface Memo {
 }
 const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
   async weather(b, a, d, m) {
+    const q = tidy(a.question.toLowerCase());
     if (!d.open) {
       b.gaps.push('Open weather sources are switched off on this server.');
       return;
@@ -178,7 +181,8 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       b.use('international alerts', () => o.alerts()),
       b.use('rain of three models', () => o.rain(a.lat, a.lng)),
     ]);
-    const wet = three?.data.reduce<RainDay | null>((x, y) => (!x || y.chance > x.chance ? y : x), null);
+    const seenNow = b.use('airport measurement', () => o.observed(a.lat, a.lng)),
+      wet = three?.data.reduce<RainDay | null>((x, y) => (!x || y.chance > x.chance ? y : x), null);
     if (wet && three) {
       b.say(
         'Three weather models together give {0}% as the highest chance of 64.5 mm or more in the next 5 days, on {1}.',
@@ -221,6 +225,24 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         { at: w.fetchedAt, weight: 3 },
       );
       m.rain24 = { mm: sum(24), id: b.findings.at(-1)!.id };
+      const ahead = TOMORROW.test(q),
+        dd = w.data.daily,
+        k = dd.time.indexOf(
+          new Date(Date.now() + (ahead ? 29.5 : 5.5) * 3_600_000).toISOString().slice(0, 10),
+        ),
+        lo = dd.temperature_2m_min?.[k],
+        hi = dd.temperature_2m_max?.[k],
+        mm = dd.precipitation_sum?.[k];
+      if (lo != null && hi != null && mm != null)
+        b.say(
+          ahead
+            ? 'Tomorrow, {0}, by the model: {1} to {2}°C and {3} mm of rain.'
+            : 'Today, {0}, by the model: {1} to {2}°C and {3} mm of rain.',
+          [dd.time[k], Math.round(lo), Math.round(hi), r1(mm)],
+          S,
+          'model',
+          { at: w.fetchedAt, weight: ahead || /weather|வானிலை|vaanilai|मौसम|mausam/.test(q) ? 7 : 3 },
+        );
       const g = Math.max(...(h.wind_gusts_10m as (number | null)[]).slice(i, i + 48).map(x => x ?? 0));
       b.say('Strongest gust expected in 48 hours: {0} km/h.', [Math.round(g)], S, 'model', {
         at: w.fetchedAt,
@@ -239,35 +261,54 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       }
     } else {
       b.gaps.push('No current weather could be read.');
-      // NOAA's model is read from its own server once a day and stored, so it still answers when Open-Meteo refuses this one.
-      const near = STATIONS.map(item => ({
-          item,
-          km: Math.round(metres(a.lat, a.lng, item.lat, item.lng) / 1000),
-        })).sort((x, y) => x.km - y.km)[0]!,
-        kept =
-          near.km <= 100
-            ? await b.use('stored NOAA forecast', () => latestChances(d.service, d.now()))
-            : null,
-        days = kept?.days.filter(x => x.station === near.item.id && x.rainMm !== null).slice(0, 3) ?? [];
-      if (kept?.issuedOn && days.length) {
-        const wettest = days.reduce((x, y) => (y.rainMm! > x.rainMm! ? y : x));
+      // NOAA's model is read from its own server, for the square that holds the place itself. Another town never stands in.
+      const own = await b.use('NOAA forecast for this place', () => o.local(a.lat, a.lng)),
+        days = own?.data.days.slice(0, 3) ?? [];
+      if (own && days.length) {
+        const f = own.data,
+          wettest = days.reduce((x, y) => (y.rainMm > x.rainMm ? y : x)),
+          warm = days.flatMap(x => x.maxC ?? []);
         b.say(
-          'By the stored NOAA model run of {0}, for {1}, {2} km away: up to {3} mm of rain in the 24 hours to 08:30 on {4}, the wettest of the {5} days still ahead. This is a forecast, not the present weather.',
-          [kept.issuedOn, near.item.name, near.km, wettest.rainMm!, wettest.day, days.length],
-          'NOAA GFS model, stored by ResQNet',
+          'By the NOAA model run of {0}, for the square of about 28 km around this place: up to {1} mm of rain in the 24 hours to 08:30 on {2}, the wettest of the {3} days still ahead. This is a forecast, not the present weather.',
+          [f.runOn, wettest.rainMm, wettest.day, days.length],
+          'NOAA GFS model',
           'model',
-          { at: kept.issuedAt, weight: 3 },
+          { at: own.fetchedAt, weight: 3 },
         );
-        const warm = days.flatMap(x => x.maxC ?? []);
         if (warm.length)
           b.say(
-            'By the same stored run the highest temperature there is {0}°C in these days.',
-            [Math.max(...warm)],
-            'NOAA GFS model, stored by ResQNet',
-            'model',
-            { at: kept.issuedAt, weight: 2 },
+            f.corrected
+              ? 'Highest temperature in these days: about {0}°C, corrected for the height of this place, {1} m. In our test at three hill stations this was usually wrong by 1.5 to 2°C.'
+              : 'Highest temperature in these days: about {0}°C.',
+            f.corrected ? [Math.round(Math.max(...warm)), f.groundM!] : [Math.round(Math.max(...warm))],
+            'NOAA GFS model',
+            f.corrected ? 'computed' : 'model',
+            { at: own.fetchedAt, weight: 3 },
           );
-      }
+      } else
+        b.gaps.push(
+          'No forecast for this place could be read. A forecast for another town is not used instead.',
+        );
+    }
+    const seen = await seenNow;
+    if (seen?.data)
+      b.say(
+        'Measured at {0} airport, {1} km away: {2}°C.',
+        [seen.data.station, seen.data.km, seen.data.tempC],
+        'Airport weather report, passed on by NOAA',
+        'record',
+        { at: seen.data.at, weight: 3 },
+      );
+    if (/drought|dry|soil|crop|farm|வறட்சி|பயிர்|varatchi|payir/i.test(a.question)) {
+      const g = await b.use('soil moisture', () => o.soil(a.lat, a.lng));
+      if (g)
+        b.say(
+          'Soil in the week to {0}: wetter than in {1}% of the same weeks of {2} earlier years, by a NASA model. It does not see wells, reservoirs or irrigation.',
+          [g.data.to, g.data.percentile, g.data.years],
+          'NASA POWER soil moisture',
+          'model',
+          { at: g.data.to, weight: 4 },
+        );
     }
     if (n?.data.last30Mm != null && n.data.percentile != null) {
       b.say(
@@ -291,13 +332,21 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         );
     }
     const cur = al?.data.filter(x => x.current) ?? [];
+    if (al && STORM.test(q) && !PAST.test(q) && !cur.some(x => x.kind === 'TC'))
+      b.say(
+        'No cyclone near India is on the international list now. New ones can form within days: IMD gives the official cyclone warnings.',
+        [],
+        'GDACS',
+        'record',
+        { at: al.fetchedAt, weight: 8 },
+      );
     if (cur.length) {
       b.say(
         'An international system lists a current event for India: {0} ({1}).',
         [cur[0].name, cur[0].level],
         'GDACS',
         'record',
-        { at: cur[0].from, url: cur[0].url, weight: 3 },
+        { at: cur[0].from, url: cur[0].url, weight: STORM.test(q) ? 18 : 3 },
       );
       m.gdacs = { id: b.findings.at(-1)!.id, name: cur[0].name };
     }
@@ -313,7 +362,8 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
             ).rows[0],
         ),
       );
-      if (g)
+      // a gauge farther away measures another river
+      if (g && g.km <= 30)
         b.say(
           'Nearest river gauge on record: {0}, {1} km away. Its newest held reading is {2} m on {3}. It is unapproved and has no danger level.',
           [g.name, g.km, g.value, String(g.t).slice(0, 10)],
@@ -550,9 +600,9 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           ).rows as PastEvent[],
       ),
     );
-    const q = a.question.toLowerCase(),
+    const q = tidy(a.question.toLowerCase()),
       hazards = [
-        /cyclone|storm|wind|புயல்/.test(q) && 'cyclone',
+        (STORM.test(q) || /wind/.test(q)) && 'cyclone',
         /flood|water|வெள்ள/.test(q) && 'urban_flood',
         /flood|rain|மழை|வெள்ள/.test(q) && 'heavy_rain',
         /tsunami|சுனாமி/.test(q) && 'tsunami',
@@ -570,15 +620,14 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       ].map(w => (w === 'okhi' ? 'ockhi' : w)),
       byName = (ev ?? []).filter(x => stormOf(x) && words.includes(stormOf(x)));
     if (ev) {
-      const near = metres(a.lat, a.lng, 13.08, 80.27) < 60_000 ? 'Chennai' : a.name || 'Tamil Nadu',
-        ms = matchEvents(
+      const ms = matchEvents(
           {
             hazards: hazards.length ? hazards : ['urban_flood', 'heavy_rain', 'cyclone'],
             month: d.now().getMonth() + 1,
             windKmh: null,
-            area: near,
+            area: '',
           },
-          ev,
+          ev.filter(x => nearArea(x.areas, a.lat, a.lng)),
         ),
         list = year
           ? ev.filter(x => x.startsOn.startsWith(year) || x.endsOn.startsWith(year)).slice(0, 2)
@@ -600,7 +649,16 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
               weight: 3,
             });
       }
-      if (!list.length) b.gaps.push('No written-up past event matches this question.');
+      if (!list.length)
+        b.say(
+          year || byName.length
+            ? 'No written-up past event matches this question.'
+            : 'No written-up past event of this kind names a place within 60 km of here.',
+          [],
+          'ResQNet event records',
+          'record',
+          { weight: PAST.test(q) || /happen/.test(q) ? 12 : 1 },
+        );
     }
     const own = words.filter(w => !NOT_STORM.has(w)).map(w => w.toUpperCase()),
       tr = own.length
@@ -671,6 +729,14 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           'NOAA tsunami database',
           'record',
           { at: '2004-12-26', weight: 5 },
+        );
+      else if (w)
+        b.say(
+          'Tsunami of 26 December 2004: the NOAA list holds no water height measured within about 30 km of here. That does not mean the wave did not reach it.',
+          [],
+          'NOAA tsunami database',
+          'record',
+          { at: '2004-12-26', weight: 7 },
         );
     }
     if (/quake|tremor|நிலநடு|nilanadu|भूकंप|భూకంప|ഭൂകമ്പ|ಭೂಕಂಪ/i.test(q)) {

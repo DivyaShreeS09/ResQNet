@@ -254,6 +254,9 @@ describe('agents', () => {
     expect(choose('How windy will it be?')).toContain('weather');
     expect(choose('அருகில் மருத்துவமனை எங்கே')).toContain('place');
     expect(choose('hello there')).toHaveLength(6);
+    for (const q of ['நாளை குளிரா இருக்குமா?', 'is a cylone comming?', 'naalai kulir irukkuma'])
+      expect(choose(q), q).toContain('weather');
+    expect(choose('நாளை குளிரா இருக்குமா?')).not.toContain('place');
   });
   it('says what it may not answer', () => {
     for (const q of [

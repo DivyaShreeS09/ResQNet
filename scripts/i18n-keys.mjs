@@ -69,7 +69,7 @@ const TABLES = {
   'src/dashboard/panels/WeatherPanel.tsx': ['SKY', 'DIR', 'HEAT'],
   'src/dashboard/panels/AnalysisPanel.tsx': ['STATE', 'EX'],
   'src/dashboard/panels/ReadyPanel.tsx': ['CALL', 'GUIDE:all', 'KIT:all', 'HOME:all'],
-  'src/dashboard/panels/PlanningPanels.tsx': ['PRE:all'],
+  'src/dashboard/panels/PlanningPanels.tsx': ['PRE:all', 'CHECK'],
   'src/dashboard/panels/City3D.tsx': ['VIEW:all'],
   'src/shared/sources.ts': [
     'STATES:all',
@@ -81,6 +81,10 @@ const TABLES = {
     'REQUEST',
   ],
   'src/dashboard/panels/AfterPanel.tsx': ['STEPS:all'],
+  'src/dashboard/panels/DataHealth.tsx': ['PARTS'],
+  'src/dashboard/panels/OutcomePanel.tsx': ['TESTED:all'],
+  'src/shared/library.ts': ['KINDS'],
+  'src/components/Sos.tsx': ['NUMBERS', 'LINKS'],
   'src/shared/resources.ts': ['RESOURCE_CLASSES'],
 };
 export function keys() {
@@ -165,6 +169,10 @@ export function keys() {
   for (const [f, names] of [
     ['src/backend/open/cache.ts', ['limits']],
     ['src/shared/satellite.ts', ['name']],
+    [
+      'src/shared/library.ts',
+      ['name', 'covers', 'fields', 'licence', 'limits', 'use', 'unit', 'gap', 'gives', 'found', 'needs'],
+    ],
   ])
     (function v(n) {
       if (ts.isPropertyAssignment(n) && names.includes(n.name.getText())) put(text(n.initializer));

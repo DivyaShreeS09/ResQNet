@@ -49,9 +49,9 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     licence: 'Public domain (US NOAA)',
     attribution: 'Reports of Indian airports, passed on by NOAA Aviation Weather Center',
     url: 'https://aviationweather.gov/data/api/',
-    everyMin: 720,
-    limits:
-      'Chennai, Coimbatore, Madurai and Tiruchirappalli only. Temperature in whole degrees, no rain amount.',
+    everyMin: 30,
+    maxAgeH: 72,
+    limits: 'Six airports in or near Tamil Nadu. Temperature in whole degrees, no rain amount.',
   },
   gauge: {
     key: 'gauge',
@@ -88,6 +88,18 @@ export const OPEN_SOURCES: Record<string, SourceInfo> = {
     everyMin: 1440,
     limits:
       'A reanalysis: past weather rebuilt by a model. It smooths out local cloudbursts and usually shows less rain than a gauge in one.',
+  },
+  soil: {
+    key: 'soil',
+    name: 'NASA POWER soil moisture',
+    kind: 'model',
+    hosts: ['power.larc.nasa.gov'],
+    licence: 'Open, credit requested',
+    attribution: 'NASA Langley Research Center, POWER project',
+    url: 'https://power.larc.nasa.gov/',
+    everyMin: 1440,
+    limits:
+      'Water in the top metre of soil, worked out by a model on squares of about 55 km, one to two months late. It does not see irrigation, wells or reservoirs.',
   },
   air: {
     key: 'air',
@@ -212,7 +224,7 @@ export interface AnswerStore {
   get(key: string): Promise<{ at: number; body: Buffer } | null>;
   put(key: string, v: { at: number; body: Buffer }): Promise<void>;
 }
-const LASTING = ['weather', 'river', 'station', 'fire', 'archive'];
+const LASTING = ['weather', 'river', 'station', 'fire', 'archive', 'gfs', 'soil'];
 
 /** When a source that refused for "too many requests" may be asked again. Open-Meteo names the limit that was reached; a daily one ends at midnight UTC. */
 export function restUntil(now: number, retryAfterS: number, said: string): number {

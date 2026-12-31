@@ -3,6 +3,7 @@ import type { Queryable } from '../db.js';
 import { runStructured, sanitizeUntrusted, SYSTEM_GUARD, type AiProvider } from './ai.js';
 import { groundStatements } from './evidence.js';
 import { matchEvents } from './match.js';
+import { nearArea } from '../../shared/places.js';
 import type { PastEvent } from '../../shared/simulation.js';
 import type { Check, CommandPlan, Evidence, PlanAction, Ranked } from '../../shared/agents.js';
 
@@ -122,11 +123,13 @@ const LIKE: Record<string, string[]> = {
   trapped_persons: ['urban_flood', 'river_flood', 'heavy_rain'],
   storm_damage: ['cyclone', 'heavy_rain'],
 };
-/** Agent 2, first step: the two past events most like the target, by the same open arithmetic as the scenario matcher. */
+/** Agent 2, first step: the two past events near the target and most like it, by the same open arithmetic as the scenario matcher. */
 function recall(target: Evidence, past: PastEvent[], now: Date): { ev: Evidence; score: number }[] {
   const hazards = LIKE[target.hazard ?? ''];
   if (!hazards) return [];
-  return matchEvents({ hazards, month: now.getMonth() + 1, windKmh: null, area: 'Chennai' }, past)
+  const { lat, lng } = target,
+    local = lat == null || lng == null ? past : past.filter(e => nearArea(e.areas, lat, lng));
+  return matchEvents({ hazards, month: now.getMonth() + 1, windKmh: null, area: '' }, local)
     .slice(0, 2)
     .map((m, i) => ({
       score: m.score,

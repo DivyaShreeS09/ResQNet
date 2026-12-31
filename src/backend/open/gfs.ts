@@ -176,3 +176,17 @@ export async function gfsDays(
   }
   return days;
 }
+
+/** The height the model itself gives the ground in each square. A hill town can lie more than 1,000 m above it. */
+export const groundUrl = (run: string) =>
+  `${NOMADS}?file=gfs.t00z.pgrb2.0p25.f003&lev_surface=on&var_HGT=on&subregion=&leftlon=76&rightlon=81&toplat=14&bottomlat=7.5&dir=%2Fgfs.${run.replaceAll('-', '')}%2F00%2Fatmos`;
+export async function gfsGround(
+  run: string,
+  lat: number,
+  lng: number,
+  get: (url: string) => Promise<Buffer>,
+) {
+  const f = readGrib(await get(groundUrl(run))).find(x => x.category === 3 && x.number === 5);
+  if (!f) throw new Error('unexpected_format');
+  return Math.round(f.at(lat, lng));
+}

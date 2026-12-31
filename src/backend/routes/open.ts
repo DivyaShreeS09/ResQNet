@@ -6,6 +6,7 @@ import { openSources } from '../open/sources.js';
 import { forecastRecord, lastStored, latestChances } from '../open/record.js';
 import { SCENE_ID, sentinel } from '../open/sentinel.js';
 import { DAILY, VIEWS, type DailyKey, type ViewKey } from '../../shared/satellite.js';
+import type { LibraryCount } from '../../shared/library.js';
 import type { Deps } from './shared.js';
 
 const at = z.object({ lat: z.coerce.number().min(6).max(37.5), lng: z.coerce.number().min(68).max(97.5) });
@@ -36,7 +37,7 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
           await q.query(`DELETE FROM kept_answers WHERE fetched_at < now() - interval '4 days'`);
         }),
     }),
-    src = openSources(cache, d.now),
+    src = openSources(cache, d.now, d.openFetch && (async () => null)), // a test never reads real ground heights
     s2 = sentinel(cache);
   d.open = on ? { src, cache } : null;
   r.use((_q, res, next) =>
@@ -99,6 +100,40 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
       });
     }),
   );
+  /** What this server's own database holds, counted, with how many records lack their main value. */
+  let counted: { at: number; data: Record<string, LibraryCount> } | null = null;
+  r.get(
+    '/library',
+    wrap(async (_q, res) => {
+      if (!counted || Date.now() - counted.at > 600_000) {
+        const rows = await d.db.withContext(
+          service,
+          async q =>
+            (
+              await q.query<LibraryCount & { key: string }>(
+                `SELECT CASE h.kind WHEN 'earthquake' THEN CASE WHEN s.name ILIKE 'NCS%' THEN 'quake-ncs' ELSE 'quake-usgs' END
+                          WHEN 'cyclone_position' THEN 'cyclone' WHEN 'fire_detection' THEN 'fire' ELSE 'tsunami' END AS key,
+                        count(*)::int AS n, min(h.observed_on)::text AS "from", max(h.observed_on)::text AS "to",
+                        count(*) FILTER (WHERE CASE h.kind WHEN 'earthquake' THEN h.properties->>'magnitude' WHEN 'cyclone_position' THEN coalesce(h.properties->>'windNewDelhiKt', h.properties->>'windUsaKt')
+                          WHEN 'fire_detection' THEN h.properties->>'frpMw' ELSE h.properties->>'heightM' END IS NULL)::int AS missing
+                 FROM hazard_records h JOIN data_sources s ON s.id = h.source_id WHERE h.kind IN ('earthquake','cyclone_position','fire_detection','tsunami_observation') GROUP BY 1
+                 UNION ALL SELECT 'events', count(*)::int, min(starts_on)::text, max(ends_on)::text, NULL FROM hazard_events
+                 UNION ALL SELECT 'places', count(*)::int, NULL, NULL, count(*) FILTER (WHERE name_ta IS NULL)::int FROM osm_places
+                 UNION ALL SELECT 'hospitals', count(*)::int, NULL, NULL, count(*) FILTER (WHERE address IS NULL)::int FROM osm_places WHERE kind = 'hospital'
+                 UNION ALL SELECT 'forecasts', count(*)::int, min(valid_on)::text, max(valid_on)::text,
+                        count(*) FILTER (WHERE coalesce(seen_area_rain_mm, seen_rain_mm, seen_max_c) IS NULL)::int FROM forecast_records`,
+              )
+            ).rows,
+        );
+        counted = { at: Date.now(), data: Object.fromEntries(rows.map(({ key, ...x }) => [key, x])) };
+      }
+      res.set('Cache-Control', 'public, max-age=600').json({
+        success: true,
+        countedAt: new Date(counted.at).toISOString(),
+        data: counted.data,
+      });
+    }),
+  );
   r.get(
     '/weather',
     wrap(async (q, res) => {
@@ -112,6 +147,29 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
     wrap(async (q, res) => {
       const p = at.parse(q.query);
       await send(res, 'weather', src.rain(p.lat, p.lng));
+    }),
+  );
+  /** NOAA's forecast for the place itself. Used when Open-Meteo does not answer, and by the agents. */
+  r.get(
+    '/local',
+    wrap(async (q, res) => {
+      const p = at.parse(q.query);
+      await send(res, 'gfs', src.local(p.lat, p.lng));
+    }),
+  );
+  /** The newest measurement of a nearby airport, or null when none is near enough to speak for the place. */
+  r.get(
+    '/observed',
+    wrap(async (q, res) => {
+      const p = at.parse(q.query);
+      await send(res, 'airport', src.observed(p.lat, p.lng));
+    }),
+  );
+  r.get(
+    '/soil',
+    wrap(async (q, res) => {
+      const p = at.parse(q.query);
+      await send(res, 'soil', src.soil(p.lat, p.lng));
     }),
   );
   r.get(
@@ -294,10 +352,12 @@ export function openRoutes(d: Deps, compute: import('express').RequestHandler): 
   const svc = (fn: (c: any) => Promise<any>): Promise<any> => d.db.withContext({ kind: 'service' }, fn);
   r.get(
     '/history/cyclones',
-    wrap(async (_q, res) => {
+    wrap(async (q, res) => {
+      const p = q.query.lat ? at.parse(q.query) : { lat: 13.0827, lng: 80.2707 };
       const rows = await svc(c =>
         c.query(
-          `SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(observed_on)::text AS "endsOn", max(coalesce((properties->>'windNewDelhiKt')::float,(properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(80.27,13.08),4326)::geography))/1000)::int AS "nearestKm" FROM hazard_records WHERE kind='cyclone_position' GROUP BY 1 HAVING min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(79.5,11),4326)::geography)) < 900000 ORDER BY 3 DESC`,
+          `SELECT properties->>'sid' AS sid, max(properties->>'name') AS name, min(observed_on)::text AS "startsOn", max(observed_on)::text AS "endsOn", max(coalesce((properties->>'windNewDelhiKt')::float,(properties->>'windUsaKt')::float)) AS "windKt", round(min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint($2,$1),4326)::geography))/1000)::int AS "nearestKm" FROM hazard_records WHERE kind='cyclone_position' GROUP BY 1 HAVING min(ST_Distance(location::geography, ST_SetSRID(ST_MakePoint(79.5,11),4326)::geography)) < 900000 ORDER BY 3 DESC`,
+          [snap(p.lat), snap(p.lng)],
         ),
       );
       res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400').json({

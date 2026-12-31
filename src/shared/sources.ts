@@ -46,14 +46,19 @@ export const twinOf = (name: string): string | undefined =>
       ? 'fire'
       : /Sentinel-1 and Sentinel-2/i.test(name)
         ? 'sentinel'
-        : undefined;
+        : /POWER/i.test(name)
+          ? 'soil'
+          : undefined;
+/** Registered files that the dataset library already lists with their counts. */
+export const IN_LIBRARY = /IBTrACS|Tsunami Database|NCS earthquake|ComCat|FIRMS|OpenStreetMap/i;
 /** Registered files that are built into the maps every visitor sees. */
 export const IN_MAPS = /OpenStreetMap|GLO-30/i;
 /** Where each live source is used. */
 export const LIVE_USE: Record<string, string> = {
   weather: 'Weather now, the 7-day outlook and the state map',
-  gfs: 'Our own rain, heat and thunder forecasts',
-  airport: 'Checking temperature and thunder forecasts at four airports',
+  gfs: 'Forecast for the place itself, also in the hills, and our own rain, heat and thunder forecasts',
+  airport: 'Measured temperature near an airport, and checking our forecasts',
+  soil: 'How dry the soil was, beside earlier years',
   gauge: 'Checking rain forecasts',
   station: 'Checking temperature forecasts',
   archive: 'Past weather, drought and forest fire chance',
@@ -69,8 +74,9 @@ export const LIVE_USE: Record<string, string> = {
 /** Where each live source reaches, and what its answers leave out. */
 export const LIVE_COVER: Record<string, readonly [string, string]> = {
   weather: ['All of Tamil Nadu, 7 days ahead', 'Complete for each place asked'],
-  gfs: ['12 weather stations, 7 days ahead', 'One run a day; a missed day is not filled in'],
-  airport: ['Four airports, last days', 'Hours without a report are missing'],
+  gfs: ['All of Tamil Nadu, 7 days ahead', 'One run a day; a missed day is not filled in'],
+  airport: ['Six airports, and places within 30 km at a like height', 'No airport speaks for the hills'],
+  soil: ['All of Tamil Nadu since 1991', 'Complete, but calculated and one to two months late'],
   gauge: ['All of India in squares of about 50 km', 'One map a day, 1 to 2 days late'],
   station: ['12 stations in and near Tamil Nadu', 'Days are missing, most often dry ones'],
   archive: ['All of Tamil Nadu since 1940', 'Complete, but calculated and about 5 days late'],
@@ -88,6 +94,7 @@ export const LIVE_HAZARD: Record<string, readonly string[]> = {
   weather: ['Rain and flood', 'Heat', 'Wind and cyclone', 'Fire', 'Drought'],
   gfs: ['Rain and flood', 'Heat', 'Thunderstorm'],
   airport: ['Heat', 'Thunderstorm'],
+  soil: ['Drought'],
   gauge: ['Rain and flood'],
   station: ['Heat', 'Rain and flood'],
   archive: ['Drought', 'Fire'],
@@ -104,7 +111,8 @@ export const LIVE_HAZARD: Record<string, readonly string[]> = {
 export const LIVE_FALLBACK: Record<string, string> = {
   weather: 'Your browser asks Open-Meteo itself. A saved copy stands in for at most 6 hours.',
   gfs: 'No other source. The chance of rain, heat and thunder is left out.',
-  airport: 'No other source. The check waits.',
+  airport: 'No other source. The measured temperature is left out.',
+  soil: 'No other source. The soil sentence is left out.',
   gauge: 'No other source. The forecast stays pending.',
   station: 'No other source. The forecast stays pending.',
   archive: 'No other source. The drought and forest fire figures are left out.',
@@ -144,7 +152,6 @@ export const WOULD_GIVE: [RegExp, string][] = [
   [/Geological/i, 'Landslide list and geology'],
   [/Tsunami/i, 'Past tsunami heights'],
   [/IBTrACS/i, 'Past cyclone tracks'],
-  [/POWER/i, 'Modelled past climate of five cities'],
   [/GLO-30|elevation/i, 'Ground heights, land cover and past surface water around Chennai'],
   [/OpenStreetMap/i, 'Streets, places and hospitals drawn by volunteers'],
   [/Fire and Rescue/i, 'Fire stations and fire records'],

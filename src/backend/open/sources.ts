@@ -1,7 +1,19 @@
 import { OpenDataError, type Held, type OpenCache } from './cache.js';
 import { RIVERS } from '../../shared/places.js';
 import { percentileOf } from '../../shared/weather.js';
-import { gfsDays } from './gfs.js';
+import { gfsDays, gfsGround } from './gfs.js';
+import { groundHeight } from './ground.js';
+import { metres } from '../../shared/places.js';
+import {
+  AIRPORTS,
+  atHeight,
+  HEIGHT_NOTE_M,
+  settledUntil,
+  speaksFor,
+  type LocalForecast,
+  type Observed,
+  type Soil,
+} from '../../shared/local.js';
 import { FOREST_HALF_DEG, FORESTS, fireChance, plusDays, threeModelRain } from '../../shared/chances.js';
 import {
   FORECAST,
@@ -25,7 +37,11 @@ interface Series {
   [k: string]: (number | null)[] | string[];
 }
 
-export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
+export function openSources(
+  c: OpenCache,
+  now: () => Date = () => new Date(),
+  ground: typeof groundHeight = groundHeight,
+) {
   const s = {
     async weather(lat: number, lng: number) {
       const h = await c.json('weather', placeUrl(lat, lng), 30, readPlace);
@@ -90,6 +106,137 @@ export function openSources(c: OpenCache, now: () => Date = () => new Date()) {
     /** NOAA's own files, read directly: rain, highest temperature and storm energy at each station for seven days. */
     gfsForecast: async (run: string) =>
       gfsDays(run, STATIONS, async u => (await c.raw('gfs', u, 43_200)).body),
+    /** NOAA's forecast for the square of about 28 km that holds the place itself, with the temperature corrected for its height. */
+    async local(lat: number, lng: number): Promise<Held<LocalForecast>> {
+      const newest = new Date(now().getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
+      let last: unknown;
+      for (const run of [newest, plusDays(newest, -1)])
+        try {
+          let at = '';
+          const get = async (u: string) => {
+              const r = await c.raw('gfs', u, 43_200);
+              at = r.fetchedAt;
+              return r.body;
+            },
+            [modelM, groundM] = await Promise.all([gfsGround(run, lat, lng, get), ground(lat, lng)]);
+          if (!Number.isFinite(modelM)) throw new OpenDataError('not_found_outside');
+          const days = await gfsDays(run, [{ id: 'here', lat, lng }], get);
+          return {
+            data: {
+              runOn: run,
+              groundM,
+              modelM,
+              corrected: groundM !== null && Math.abs(groundM - modelM) > HEIGHT_NOTE_M,
+              // The rain of a day is counted to 08:30 in the morning; once that has passed it is no forecast.
+              days: days
+                .filter(d => Date.parse(`${d.day}T03:00:00Z`) > now().getTime())
+                .map(d => ({
+                  day: d.day,
+                  rainMm: d.rainMm,
+                  maxC: groundM === null ? null : atHeight(d.maxC, modelM, groundM),
+                })),
+            },
+            fetchedAt: at,
+            stale: run !== newest,
+          };
+        } catch (e) {
+          last = e;
+          if (e instanceof OpenDataError && e.reason === 'not_found_outside') break;
+        }
+      throw last instanceof OpenDataError ? last : new OpenDataError('unexpected_format');
+    },
+    /** The newest measurement of an airport that lies close to the place and at a similar height. None is an answer too. */
+    async observed(lat: number, lng: number): Promise<Held<Observed | null>> {
+      const [r, groundM] = await Promise.all([
+        c.json(
+          'airport',
+          `https://aviationweather.gov/api/data/metar?ids=${Object.keys(AIRPORTS).join(',')}&format=json&hours=3`,
+          20,
+          x =>
+            x as {
+              icaoId: string;
+              obsTime: number;
+              temp: number | null;
+              wspd: number | null;
+              wxString?: string | null;
+              lat: number;
+              lon: number;
+              elev: number;
+            }[],
+        ),
+        ground(lat, lng),
+      ]);
+      const near = r.data
+        .filter(m => typeof m.temp === 'number' && now().getTime() - m.obsTime * 1000 < 2 * 3_600_000)
+        .map(m => ({ m, km: metres(lat, lng, m.lat, m.lon) / 1000 }))
+        .filter(x => speaksFor(x.km, x.m.elev, groundM))
+        .sort((a, b) => a.km - b.km || b.m.obsTime - a.m.obsTime)[0];
+      if (!near) return { ...r, data: null };
+      const wx = near.m.wxString ?? '';
+      return {
+        ...r,
+        data: {
+          station: AIRPORTS[near.m.icaoId],
+          at: new Date(near.m.obsTime * 1000).toISOString(),
+          km: Math.round(near.km),
+          tempC: Math.round(near.m.temp!),
+          windKmh: near.m.wspd == null ? null : Math.round(near.m.wspd * 1.852),
+          sky: /TS/.test(wx)
+            ? 'thunder'
+            : /RA|DZ|SH/.test(wx)
+              ? 'rain'
+              : /BR|FG/.test(wx)
+                ? 'mist'
+                : /HZ|FU|DU/.test(wx)
+                  ? 'haze'
+                  : null,
+        },
+      };
+    },
+    /** How wet the soil is, against the same week of every year since 1991. */
+    soil: (lat: number, lng: number): Promise<Held<Soil>> => {
+      const to = settledUntil(day(now()));
+      return c.json(
+        'soil',
+        `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=GWETROOT&community=AG&longitude=${near(lng)}&latitude=${near(lat)}&start=19910101&end=${to.replaceAll('-', '')}&format=JSON`,
+        1440,
+        x => {
+          const v = x.properties.parameter.GWETROOT as Record<string, number>,
+            key = (d: string) => d.replaceAll('-', ''),
+            last = Object.keys(v)
+              .filter(k => v[k] >= 0)
+              .sort()
+              .at(-1);
+          if (!last) throw new OpenDataError('not_found_empty');
+          const end = `${last.slice(0, 4)}-${last.slice(4, 6)}-${last.slice(6)}`,
+            week = (e: string) => {
+              const w = Array.from({ length: 7 }, (_, i) => v[key(plusDays(e, -i))]).filter(n => n >= 0);
+              return w.length >= 4 ? w.reduce((a, b) => a + b, 0) / w.length : null;
+            },
+            year = +last.slice(0, 4),
+            // 29 February has no partner in most years; the day before stands in for it.
+            same = end.endsWith('02-29') ? '02-28' : end.slice(5),
+            wetness = week(end)!,
+            past = Array.from({ length: year - 1991 }, (_, i) => ({
+              year: 1991 + i,
+              v: week(`${1991 + i}-${same}`),
+            })).flatMap(p => (p.v === null ? [] : [{ year: p.year, v: Math.round(p.v * 100) / 100 }]));
+          if (wetness === null || past.length < 20) throw new OpenDataError('not_found_empty');
+          return {
+            to: end,
+            wetness: Math.round(wetness * 100) / 100,
+            percentile: percentileOf(
+              wetness,
+              past.map(p => p.v),
+            ),
+            years: past.length,
+            past,
+          };
+        },
+        undefined,
+        8000,
+      );
+    },
     /** Highest temperature and thunder at four airports, per day in India. Days with too few reports are left out. */
     airportDays: () =>
       c.json(
