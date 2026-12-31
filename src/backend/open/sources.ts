@@ -427,6 +427,8 @@ export function openSources(
             high: (r.daily.river_discharge_max ?? []) as (number | null)[],
           })),
       ),
+    /** Metres above the sea, or null when it cannot be read. */
+    height: (lat: number, lng: number) => ground(lat, lng),
     sea: (lat = 13.1, lng = 80.5) =>
       c.json(
         'marine',

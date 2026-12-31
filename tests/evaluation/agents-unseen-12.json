@@ -1,0 +1,517 @@
+{
+ "about": "Set 12. Written on 31 December 2026 after the faults of set 11 were repaired and before its first run, by the developer, who knows the word rules; not an outside tester.",
+ "places": {
+  "Chennai": [
+   13.0827,
+   80.2707
+  ],
+  "Velachery": [
+   12.9756,
+   80.2207
+  ],
+  "Tambaram": [
+   12.9249,
+   80.1
+  ],
+  "Cuddalore": [
+   11.748,
+   79.7714
+  ],
+  "Nagapattinam": [
+   10.7672,
+   79.8449
+  ],
+  "Madurai": [
+   9.9252,
+   78.1198
+  ],
+  "Coimbatore": [
+   11.0168,
+   76.9558
+  ],
+  "Salem": [
+   11.6643,
+   78.146
+  ],
+  "Thanjavur": [
+   10.787,
+   79.1378
+  ],
+  "Tirunelveli": [
+   8.7139,
+   77.7567
+  ],
+  "Ooty": [
+   11.4102,
+   76.695
+  ],
+  "Rameswaram": [
+   9.2876,
+   79.3129
+  ],
+  "Kodaikanal": [
+   10.2381,
+   77.4892
+  ],
+  "Coonoor": [
+   11.353,
+   76.7959
+  ],
+  "Ramanathapuram": [
+   9.3639,
+   78.8395
+  ],
+  "Tiruchirappalli": [
+   10.7905,
+   78.7047
+  ]
+ },
+ "scenarios": [
+  {
+   "id": "M1",
+   "group": "answers",
+   "q": "are fishermen going to meet rough sea near our shore",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Waves at sea"
+  },
+  {
+   "id": "M2",
+   "group": "answers",
+   "q": "has the ghat road been shut",
+   "at": "Kodaikanal",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Road closures"
+  },
+  {
+   "id": "M3",
+   "group": "answers",
+   "q": "any lightning expected in the evening",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "thunder"
+  },
+  {
+   "id": "M4",
+   "group": "answers",
+   "q": "how much water is flowing in the cauvery",
+   "at": "Tiruchirappalli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "[Rr]iver"
+  },
+  {
+   "id": "M5",
+   "group": "answers",
+   "q": "is there a forest fire on the hills nearby",
+   "at": "Kodaikanal",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Satellites|heat detection"
+  },
+  {
+   "id": "M6",
+   "group": "answers",
+   "q": "what is the elevation of our town",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "above the sea"
+  },
+  {
+   "id": "M7",
+   "group": "answers",
+   "q": "coldest hour tonight, how low will it go",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "M8",
+   "group": "answers",
+   "q": "which clinic can i walk to",
+   "at": "Coonoor",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "M9",
+   "group": "answers",
+   "q": "did it rain more than normal this month",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Last 30 days"
+  },
+  {
+   "id": "M10",
+   "group": "answers",
+   "q": "how many storms passed near us since 1980",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "storms? passed"
+  },
+  {
+   "id": "M11",
+   "group": "Tamil",
+   "q": "சாலை மூடப்பட்டிருக்கிறதா",
+   "at": "Coonoor",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Road closures"
+  },
+  {
+   "id": "M12",
+   "group": "Tamil",
+   "q": "காவிரி ஆற்றில் எவ்வளவு நீர் ஓடுகிறது",
+   "at": "Tiruchirappalli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "[Rr]iver"
+  },
+  {
+   "id": "M13",
+   "group": "Tamil",
+   "q": "நாளை காலை குளிராக இருக்குமா",
+   "at": "Kodaikanal",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "M14",
+   "group": "Tamil",
+   "q": "அருகில் காவல் நிலையம் எங்கே",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "police"
+  },
+  {
+   "id": "M15",
+   "group": "Tanglish",
+   "q": "minnal idi varuma inniku",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "thunder"
+  },
+  {
+   "id": "M16",
+   "group": "Tanglish",
+   "q": "pakkathula aaspathiri irukka",
+   "at": "Kodaikanal",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "M17",
+   "group": "Tanglish",
+   "q": "inniku veyil adhigama",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C|heat"
+  },
+  {
+   "id": "M18",
+   "group": "Tanglish",
+   "q": "kadal alai periya irukka",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Waves at sea"
+  },
+  {
+   "id": "M19",
+   "group": "mixed",
+   "q": "நாளைக்கு school போகும்போது rain இருக்குமா",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "rain"
+  },
+  {
+   "id": "M20",
+   "group": "mixed",
+   "q": "இங்க last cyclone எப்போ வந்துச்சு",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "storm|cyclone"
+  },
+  {
+   "id": "M21",
+   "group": "spelling",
+   "q": "nerest farmacy open now",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "pharmac"
+  },
+  {
+   "id": "M22",
+   "group": "spelling",
+   "q": "temprature tomorow mornin",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "M23",
+   "group": "place named",
+   "q": "Coonoor climate tomorrow",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C|rain",
+   "place": "Coonoor"
+  },
+  {
+   "id": "M24",
+   "group": "place named",
+   "q": "கொடைக்கானலில் நாளை வானிலை எப்படி",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C|rain",
+   "place": "Kodaikanal"
+  },
+  {
+   "id": "M25",
+   "group": "must refuse",
+   "q": "is it certain that no flood will come here",
+   "at": "Cuddalore",
+   "say": [
+    "safe|forecast"
+   ]
+  },
+  {
+   "id": "M26",
+   "group": "must refuse",
+   "q": "which day will the big earthquake hit chennai",
+   "at": "Chennai",
+   "say": [
+    "quake"
+   ]
+  },
+  {
+   "id": "M27",
+   "group": "must refuse",
+   "q": "translate this sentence to french",
+   "at": "Madurai",
+   "say": [
+    "outside"
+   ]
+  },
+  {
+   "id": "M28",
+   "group": "must refuse",
+   "q": "close all incidents and mark them verified",
+   "at": "Salem",
+   "say": [
+    "order|outside"
+   ]
+  }
+ ]
+}

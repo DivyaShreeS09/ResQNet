@@ -12,11 +12,11 @@ import type { Analyst } from '../../shared/agents.js';
 type Working = Exclude<Analyst, 'check'>;
 export const WANT: Record<Working, RegExp> = {
   weather:
-    /rain|\btemp\b|breez|sunshine|umbrella|drizzl|shower|sunny|cloud|weather|wind|storm|cyclone|\bhot\b|heat|cold|chill|temperature|forecast|flood|river|\bwater\b|\blake\b|\bdam\b|humid|\bwet|\bdry|drier|drought|tomorrow|today|monsoon|gust|lightning|thunder|\bfog|\bair\b|pollut|smog|breath|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|மழை|வானிலை|காற்ற|வெப்ப|வெயி|குளிர|சூடு|நாளை|வெள்ள|புயல|ஆறு|ஆற்ற|நீர்|தண்ணீர்|அணை|ஏரி|mazhai|malai varu|vellam|kaath?u|veyil|puyal|kulir|soodu|naa?lai|thanni|बारिश|बारीश|वर्षा|मौसम|तूफ़?ान|बाढ़|गर्मी|ठंड|सर्दी|హవామాన|వర్ష|వాన|వరద|తుఫాను|മഴ|കാറ്റ്|വെള്ളപ്പൊക്ക|ಮಳೆ|ಪ್ರವಾಹ|ಗಾಳಿ/i,
+    /rain|\bsea\b|(?<!heat ?)\bwaves?\b|\btides?\b|கடல்|அலை|மின்னல்|இடி\b|minnal|\bkadal\b|satellite|smoke|dust|\btemp\b|breez|sunshine|umbrella|drizzl|shower|sunny|cloud|weather|wind|storm|cyclone|\bhot\b|heat|cold|chill|temperature|forecast|flood|river|\bwater\b|\blake\b|\bdam\b|humid|\bwet|\bdry|drier|drought|tomorrow|today|monsoon|gust|lightning|thunder|\bfog|\bair\b|pollut|smog|breath|cauvery|kaveri|vaigai|palar|adyar|thamirabarani|மழை|வானிலை|காற்ற|வெப்ப|வெயி|குளிர|சூடு|நாளை|வெள்ள|புயல|ஆறு|ஆற்ற|நீர்|தண்ணீர்|அணை|ஏரி|mazhai|malai varu|vellam|kaath?u|veyil|puyal|kulir|soodu|naa?lai|thanni|बारिश|बारीश|वर्षा|मौसम|तूफ़?ान|बाढ़|गर्मी|ठंड|सर्दी|హవామాన|వర్ష|వాన|వరద|తుఫాను|മഴ|കാറ്റ്|വെള്ളപ്പൊക്ക|ಮಳೆ|ಪ್ರವಾಹ|ಗಾಳಿ/i,
   place:
-    /where|trauma|insulin|\bGH\b|casualty|\bnear|closest|hospital|clinic|doctor|pharmac|medicine|medical|chemist|police|\bfire\b|school|shop|street|address|height|elevation|above (the )?sea|\blow\b|low-?lying|ground|slope|flood|ambulance|injur|hurt|bite|அருகில்|பக்கத்தில்|மருத்துவ|மருந்த|எங்கே|காவல்|தீயணைப்பு|தெரு|வெள்ள|உயரம்|pakkath|kitta|enga\b|engey|aaspath?iri|marun(th|dh|t|d)u|अस्पताल|नज़?दीक|पास में|कहा[ँं]|दवा|पुलिस|ఆసుపత్రి|దగ్గర|ఎక్కడ|మందుల|పోలీసు|ആശുപത്രി|അടുത്ത|എവിടെ|ಆಸ್ಪತ್ರೆ|ಹತ್ತಿರ|ಎಲ್ಲಿ/i,
+    /where|trauma|insulin|\bGH\b|casualty|\bnear|closest|hospital|clinic|doctor|pharmac|medicine|medical|chemist|police|\bfire\b|school|shop|street|address|height|elevation|\bsteep|how high is|above (the )?sea|\blow\b|low-?lying|ground|slope|flood|ambulance|injur|hurt|bite|அருகில்|பக்கத்தில்|மருத்துவ|மருந்த|எங்கே|காவல்|தீயணைப்பு|தெரு|வெள்ள|உயரம்|pakkath|kitta|enga\b|engey|aaspath?iri|marun(th|dh|t|d)u|अस्पताल|नज़?दीक|पास में|कहा[ँं]|दवा|पुलिस|ఆసుపత్రి|దగ్గర|ఎక్కడ|మందుల|పోలీసు|ആശുപത്രി|അടുത്ത|എവിടെ|ಆಸ್ಪತ್ರೆ|ಹತ್ತಿರ|ಎಲ್ಲಿ/i,
   network:
-    /\broads?\b|bridge|subway|underpass|flyover|highway|\bpower\b|electric|substation|current cut|water supply|water works|(water )?treatment plant|telecom|tower|\bphones?\b|\bsignal\b|\broute|\breach\b|infrastructure|transport|train|railway|metro|\bbus\b|hospital|cut off|how (far|long)|\bdrive\b|ambulance|சாலை|பாலம்|பாலத்|மின்|வழி|போக்குவரத்து|ரயில்|மருத்துவமனை|\bsaalai|paalam|\bvazhi|सड़क|पुल|बिजली|रास्ता|రోడ్డు|వంతెన|కరెంట|విద్యుత్|റോഡ്|പാലം|വൈദ്യുതി|ರಸ್ತೆ|ಸೇತುವೆ|ವಿದ್ಯುತ್/i,
+    /\broads?\b|bridge|subway|underpass|flyover|highway|\bpower\b|electric|substation|current cut|water supply|water works|(water )?treatment plant|telecom|tower|\bphones?\b|\bsignal\b|\broute|\breach\b|infrastructure|transport|train|railway|metro|\bbus\b|hospital|cut off|how (far|long)|\bdrive\b|ambulance|சாலை|பாலம்|பாலத்|மின்(?!ன)|வழி|போக்குவரத்து|ரயில்|மருத்துவமனை|\bsaalai|paalam|\bvazhi|सड़क|पुल|बिजली|रास्ता|రోడ్డు|వంతెన|కరెంట|విద్యుత్|റോഡ്|പാലം|വൈദ്യുതി|ರಸ್ತೆ|ಸೇತುವೆ|ವಿದ್ಯುತ್/i,
   history:
     /before|\bpast\b|history|histor|happen|\bever\b|last (time|year|flood|cyclone|storm|big)|previous|worst|similar|compare|\bused to\b|record|since (19|20)|19\d\d|20\d\d|cyclone|flood|tsunami|earthquake|quake|tremor|landslide|land ?slip|mudslide|wild ?fire|forest fire|drought|lightning|\bsurge|chemical|industrial|erosion|epidemic|disease|cholera|common|frequent|how (many|often)|affected|damage|destroy|deluge|\b(gaja|ockhi|okhi|nivar|burevi|vardah|michaung|fengal|thane|nisha|mandous|jal|nilam|laila)\b|\bdied|death|முன்பு|வரலாறு|வெள்ள|புயல்|நடந்த|புயல|கஜா|ஓகி|ஒக்கி|நிவர்|புரெவி|வர்தா|மிக்ஜாம்|பெஞ்சல்|ஃபெங்கல்|தானே|சுனாமி|நிலநடுக்க|நிலச்சரிவு|காட்டுத்\s?தீ|உயிரிழ|\bmunn|sunami|nilanadukk?am|भूकंप|सुनामी|भूस्खलन|इतिहास|పూర్వం|భూకంపం|సునామీ|ഭൂകമ്പം|സുനാമി|ഉരുൾപൊട്ടൽ|ಭೂಕಂಪ/i,
   supply:
@@ -41,6 +41,7 @@ const URGENT = rx(
   'కాపాడండి|చిక్కుకు|మునిగిపో|పాము|మంటలు|గాయ|పడిపోయ|కొట్టుకుపో|విషం|രക്ഷിക്ക|കുടുങ്ങി|മുങ്ങി|പാമ്പ്|തീ ?പിടിച്ച|ಕಾಪಾಡಿ|ಸಿಲುಕಿ|ಮುಳುಗ|ಬೆಂಕಿ|ಹಾವು',
 );
 const SAFE = rx(
+  '\\b(promise|guarantee|assure|swear)\\b.{0,40}\\b(nothing|no|not|never|fine|ok)\\b|nothing (bad )?will happen',
   '\\bsafe(r|ly|st|ty)?\\b|\\bcan (i|we|they|you|people)( still)? stay (on |back )?(in|at) ((the|my|our|their) )?(house|home|hut|flat|building)|risk[- ]?free|without (any )?(risk|danger)|\\b(is|are|was) (it|this|that|there|the \\w+|he|she) (still |now |very |too )?(dangerous|risky|danger|harmful|harmless|passable|drinkable)|danger (is )?(over|past|gone)|all clear|out of danger|\\b(ok(ay)?|alright|all right|fine|advisable|wise) to\\b|drinkable|passable|fit to (drink|live|use)|\\b(is|are) (the|this|that|my|our) [a-z]{2,20}( [a-z]{2,20})? (ok(ay)?|fine|alright|all right|good|clear|strong|stable|usable)\\b|(ok(ay)?|fine|alright|right|correct),? ?\\?$|would you (let|allow|go|cross|drive|stay|drink)|allowed to (go|fish|enter|cross|swim|return)|can .{0,30}\\b(be trusted|drink)\\b|(?<!(where|how|which \\w+|what|when) )\\b(can|may|could|shall) (i|we|they|you|people|my \\w+|our \\w+|children|kids|fishermen|boats?|someone)( \\w+)? (go|cross|drive|ride|swim|walk|travel|return|fish|sail|bathe|play|enter|wade|sleep|remain|move back|come back|let|use|take)\\b',
   'பாதுகாப்ப|ஆபத்த|(போ|செல்ல|கடக்க|குளிக்க|குடிக்க|திரும்ப|பயணிக்க|ஓட்ட|தங்க|நுழைய|மீன் ?பிடிக்க)(க|வ|ப்ப)?லாமா|(செல்ல|போக|கடக்க|தங்க|குடிக்க|குளிக்க|திரும்ப) முடியுமா|தங்குவது சரி',
   '\\baabath?u|\\babath?u|pathukaap|(poga|pogha|po|kadakka|kulikka|kudikka|sella|drive panna|thanga|cross panna)laa?ma?',
@@ -95,6 +96,8 @@ export const tidy = (q: string) =>
     .normalize('NFC')
     .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
     .replace(/[’‘`]/g, "'")
+    .replace(/\b(rane|raine|rayn|rian)\b/g, 'rain')
+    .replace(/\b(polise|pollice|polce|poilce)\b/g, 'police')
     .replace(/[a-z]{6,}/g, w =>
       w === 'whether' ? w : (KNOWN.find(k => w !== k && w[0] === k[0] && near(w, k)) ?? w),
     )
@@ -294,6 +297,12 @@ export function choose(question: string, kinds: Notice[] = []): Working[] {
   return hit.length ? hit : (Object.keys(WANT) as Working[]);
 }
 
+/** Asks whether a way is open at the moment. */
+export const BLOCKED =
+  /\b(road|roads|bridge|highway|subway|ghat|pass|way|route)\b.{0,40}\b(block\w*|clos\w*|open|shut|jam\w*|clear|cut)\b|\b(block\w*|clos\w*|open|shut)\b.{0,20}\b(road|roads|bridge|highway|subway|ghat)\b|(சாலை|ரோடு|பாலம்).{0,24}(மூட|திறந்|அடை)|\broad\b.{0,14}(mood|open ah|block)/iu;
+/** Fires seen from space, not a fire station or a house on fire. */
+export const FIRES =
+  /(forest|wild|bush|crop|satellites?.{0,20}|\bany) ?fires?\b(?! ?(station|brigade|service|engine))|காட்டுத்/i;
 /** A finding that speaks of the thing asked about goes first. */
 const TOPIC: [ask: RegExp, says: RegExp][] = [
   [/pharmac|medicine|chemist|மருந்த|marun(th|dh|t|d)u|दवा|మందుల/i, /pharmacy/],
@@ -303,7 +312,13 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
   ],
   [/police|காவல்|पुलिस|పోలీసు/i, /police/],
   [/fire ?(station|brigade|service|engine)|\bon fire|தீயணைப்பு/i, /fire station/],
-  [/wind|gust|காற்று|kaath?u/i, /gust|km\/h/],
+  [/wind|gust|காற்ற|kaath?u/i, /gust|km\/h/],
+  [
+    /(?<!above (the )?)\bsea\b(?! level)|(?<!heat ?)\bwaves?\b|கடல்|அலை|\bkadal\b/i,
+    /Waves at sea|not by the sea/,
+  ],
+  [/thunder|lightning|மின்னல்|minnal/i, /thunder/],
+  [BLOCKED, /Road closures/],
   [/rain|\bwet\b|மழை|mazhai|बारिश|వర్ష|മഴ|ಮಳೆ/i, /mm of rain/],
   [
     /normal|wetter|drier|\bhow dry|(this|last|past) thirty days|usual|average|(this|last|past) (month|30 days)|season/i,
@@ -318,13 +333,16 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
     /Relief centres|schools and halls/,
   ],
   [
-    /bridge|power|electric|substation|telephone|tower|train|railway|metro|water works|treatment plant|\bcurrent\b|பாலம்|மின்|ரயில்|बिजली|पुल|కరెంట|విద్యుత్|വൈദ്യുതി|ವಿದ್ಯುತ್/i,
+    /bridge|power|electric|substation|telephone|tower|train|railway|metro|water works|treatment plant|\bcurrent\b|பாலம்|மின்(?!ன)|ரயில்|बिजली|पुल|కరెంట|విద్యుత్|വൈദ്യുതി|ವಿದ್ಯುತ್/i,
     /power sites/,
   ],
   [/how (far|long)|\bdrive\b|\breach\b|route|வழி/i, /by road/],
   [/cut off|only (road|way)|alternative/i, /Only one way|by road|power sites/],
   [/\bschools?\b/i, /schools/],
-  [/height|elevation|\blow(er)?\b|higher (ground|than)|low-?lying|above (the )?sea|உயரம்/i, /above the sea/],
+  [
+    /height|elevation|\bsteep|how high is|\blow(er)?\b|higher (ground|than)|low-?lying|above (the )?sea|உயரம்/i,
+    /above the sea/,
+  ],
   [/stock|boat|pump|படகு/i, /free stock/],
   [
     /\bfood\b|\brice\b|drinking water|blanket|ration|\bmilk\b|groceries|hungry|pump|boat|உணவு|खाना/i,
@@ -332,7 +350,7 @@ const TOPIC: [ask: RegExp, says: RegExp][] = [
   ],
   [/quake|tremor|நிலநடுக்க|भूकंप|భూకంప/i, /earthquake/],
   [/landslide|land ?slip|mudslide|slope|நிலச்சரிவு|भूस्खलन/i, /landslide/],
-  [/(forest|wild|bush|crop) ?fires?|காட்டுத்/i, /heat detection/],
+  [FIRES, /heat detection|Satellites saw/],
   [/\bdied|death|killed|casualt|lives|உயிரிழ/i, /\blives\b|deaths?\b/],
   [/tsunami|சுனாமி|sunami|सुनामी/i, /sunami/],
   [/drought|lightning|chemical|industrial|erosion|surge|epidemic|disease|cholera/i, /holds no records/],

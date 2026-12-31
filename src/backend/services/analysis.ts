@@ -13,7 +13,7 @@ import { indiaHour, SKILL } from '../../shared/outlook.js';
 import type { RainDay } from '../../shared/chances.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
 import { matchEvents } from './match.js';
-import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, nearArea } from '../../shared/places.js';
+import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, metres, nearArea } from '../../shared/places.js';
 import {
   BEDS,
   betweenTowns,
@@ -28,6 +28,8 @@ import {
   together,
   unanswered,
   WANT,
+  BLOCKED,
+  FIRES,
 } from './question.js';
 import { MISSED } from '../../shared/notices.js';
 import type { TwinData, PastEvent } from '../../shared/simulation.js';
@@ -243,6 +245,18 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           'model',
           { at: w.fetchedAt, weight: ahead || /weather|வானிலை|vaanilai|मौसम|mausam/.test(q) ? 7 : 3 },
         );
+      if (/thunder|lightning|மின்னல்|minnal/i.test(q) && dd.weather_code) {
+        const on = dd.time.find((x, j) => j >= Math.max(0, k) && (dd.weather_code?.[j] ?? 0) >= 95);
+        b.say(
+          on
+            ? 'The weather model shows thunder here on {0}. When lightning is near, stay inside and away from trees and open water.'
+            : 'The weather model shows no thunder here up to {0}. A single storm can still form without being seen by the model.',
+          [on ?? dd.time.at(-1)!],
+          S,
+          'model',
+          { at: w.fetchedAt, weight: 5 },
+        );
+      }
       const g = Math.max(...(h.wind_gusts_10m as (number | null)[]).slice(i, i + 48).map(x => x ?? 0));
       b.say('Strongest gust expected in 48 hours: {0} km/h.', [Math.round(g)], S, 'model', {
         at: w.fetchedAt,
@@ -331,6 +345,43 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
           { at: q.data.time, weight: 3 },
         );
     }
+    if (/(?<!above (the )?)\bsea\b(?! level)|(?<!heat ?)\bwaves?\b|கடல்|அலை|\bkadal\b/i.test(q)) {
+      const s = await b.use('wave model', () => o.sea(a.lat, a.lng)),
+        top = s?.data.highM.reduce<number>((x, y, j, all) => ((y ?? -1) > (all[x] ?? -1) ? j : x), 0) ?? 0;
+      if (s?.data.waveM != null && s.data.highM[top] != null)
+        b.say(
+          'Waves at sea near here, by the model: {0} m at {1}, at most {2} m on {3}. Before going to sea, read the INCOIS warnings.',
+          [r1(s.data.waveM), s.data.time.replace('T', ' '), r1(s.data.highM[top]!), s.data.days[top]],
+          'Open-Meteo wave model',
+          'model',
+          { at: s.fetchedAt, weight: 6 },
+        );
+      else if (s)
+        b.say(
+          'This place is not by the sea, so there are no wave figures for it.',
+          [],
+          'Open-Meteo wave model',
+          'model',
+          {
+            at: s.fetchedAt,
+            weight: 6,
+          },
+        );
+    }
+    if (FIRES.test(q)) {
+      const f = await b.use('fires seen by satellite', () => o.fires()),
+        close = f?.data.filter(x => metres(a.lat, a.lng, x.lat, x.lng) <= 25_000);
+      if (f && close)
+        b.say(
+          close.length
+            ? 'Satellites saw heat at {0} points within 25 km in the last 7 days, the newest on {1}. It can be a fire, crop burning or a factory.'
+            : 'Satellites saw no heat within 25 km in the last 7 days. Small fires and fires under cloud are missed.',
+          close.length ? [close.length, close[0].at.slice(0, 10)] : [],
+          'NASA (VIIRS satellite sensor)',
+          'satellite',
+          { at: f.fetchedAt, weight: 6 },
+        );
+    }
     const cur = al?.data.filter(x => x.current) ?? [];
     if (al && STORM.test(q) && !PAST.test(q) && !cur.some(x => x.kind === 'TC'))
       b.say(
@@ -349,6 +400,33 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
         { at: cur[0].from, url: cur[0].url, weight: STORM.test(q) ? 18 : 3 },
       );
       m.gdacs = { id: b.findings.at(-1)!.id, name: cur[0].name };
+    }
+    if (
+      /\briver|flow|cauvery|kaveri|kaaveri|vaigai|palar|adyar|thamirabarani|ponnaiyar|ஆறு|ஆற்ற|காவிரி|aathula/i.test(
+        q,
+      )
+    ) {
+      const all = await b.use('river flow model', () => o.rivers()),
+        r = all?.data
+          .map(x => ({ ...x, km: Math.round(metres(a.lat, a.lng, x.lat, x.lng) / 1000) }))
+          .sort((x, y) => x.km - y.km)[0],
+        k = r?.time.indexOf(new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)) ?? -1;
+      if (all && r && r.km <= 40 && r.flow[k] != null)
+        b.say(
+          'River {0} at {1}, {2} km away: about {3} m³ of water a second today, by a flood model. It is not a gauge reading and does not know what dams release.',
+          [r.river, r.place, r.km, r.flow[k]!],
+          'GloFAS via Open-Meteo',
+          'model',
+          { at: all.fetchedAt, weight: 5 },
+        );
+      else if (all)
+        b.say(
+          'No river point of the flood model lies within 40 km of here.',
+          [],
+          'GloFAS via Open-Meteo',
+          'model',
+          { weight: 3 },
+        );
     }
     if (d.may.hydrology) {
       const g = await b.use('river gauge records', () =>
@@ -477,6 +555,31 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
     }
     const t = d.twin,
       c = t ? cellAt(t, a.lat, a.lng) : -1;
+    if (
+      !(t && c >= 0) &&
+      d.open &&
+      /height|elevation|\bsteep|high is|above (the )?sea|உயரம்/i.test(a.question)
+    ) {
+      const high = await b.use('ground height', () => d.open!.height(a.lat, a.lng));
+      if (high != null)
+        b.say(
+          'The ground here is about {0} m above the sea. How steep it is around has not been worked out for this place.',
+          [high],
+          'Copernicus GLO-90 elevation',
+          'computed',
+          { weight: 3 },
+        );
+      else
+        b.say(
+          'How high this place is above the sea could not be read just now.',
+          [],
+          'Copernicus GLO-90 elevation',
+          'computed',
+          {
+            weight: 3,
+          },
+        );
+    }
     if (t && c >= 0) {
       const R = Math.round(1000 / (t.stepDeg * 111_195));
       let lower = 0,
@@ -525,6 +628,14 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
     } else b.gaps.push('Ground heights are held only for the Chennai area.');
   },
   async network(b, a, d) {
+    if (BLOCKED.test(a.question))
+      b.say(
+        'Road closures and blocks now: not known. No live list reaches ResQNet. Phone 1077, the district control room, or the police on 100.',
+        [],
+        'ResQNet',
+        'staff',
+        { weight: 15 },
+      );
     const r = await b.use('street map', () =>
       d.service(
         async q =>
@@ -982,7 +1093,7 @@ export function interpret(m: Memo, urgent: boolean) {
     });
   else if (m.wet?.signal === 'possible')
     means.push({
-      k: 'Heavy rain cannot be ruled out in the next 5 days, but the models show no strong sign of it.',
+      k: 'Heavy rain in the next 5 days: low chance by the models, but it cannot be ruled out.',
       v: [],
       ids: [m.wet.id],
     });
