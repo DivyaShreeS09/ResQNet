@@ -6,6 +6,29 @@ import { MaplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import { streetStyle, type Photo } from './streetStyle';
 
 gl.setWorkerUrl(workerUrl);
+interface Layer {
+  _map: L.Map | null;
+  _glMap: gl.Map & { _actualCanvas: HTMLElement };
+  _resizeContainer(): void;
+  _zoomEnd(): void;
+}
+// The plugin finishes a zoom or resize one frame later and throws when the map was closed in between. Same steps, with that check.
+(MaplibreGL as unknown as { include(x: object): void }).include({
+  _transitionEnd(this: Layer) {
+    L.Util.requestAnimFrame(() => {
+      const m = this._map;
+      if (!m) return;
+      this._resizeContainer();
+      L.DomUtil.setTransform(
+        this._glMap._actualCanvas,
+        m.latLngToContainerPoint(m.getBounds().getNorthWest()),
+        1,
+      );
+      this._glMap.jumpTo({ center: m.getCenter(), zoom: m.getZoom() - 1 });
+      this._zoomEnd();
+    });
+  },
+});
 export const FONTS = "'Inter Variable','Noto Sans Tamil Variable','Nirmala UI',sans-serif";
 /** Labels are drawn by the browser's own text engine, so Tamil letters and their marks join correctly. The fonts have to be there first. */
 export const fontsReady = () =>

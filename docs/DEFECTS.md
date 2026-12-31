@@ -19,6 +19,8 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Maps kept their old size when the menu was narrowed | Every map now follows the size of its box | Checked by hand | Fixed |
 | An overview map was once drawn half empty | Seen once in the practice copy, not in seven more tries | None | Open: cause not known |
 | "The source code is in a private repository" on the first page, old pictures below it | Text corrected, all 22 pictures taken again | Checked by hand | Fixed |
+| Script error when a page was left while its street map was being resized or zoomed | The map plugin finishes one frame later without checking that the map still exists. It now checks | Leaving the page in that frame 20 times: 20 errors before, none after | Fixed |
+| Two new security notices for the `ws` package, published during the release | Updated to 8.23.4 | `npm audit`: 0 | Fixed |
 | "Is a cylone comming?" also brings the emergency warning | The detector is frozen after its last test and prefers a false alarm to a missed call | None | Open |
 
 ## Second audit
