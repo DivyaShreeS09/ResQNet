@@ -933,3 +933,39 @@ test('the words of the access bar do not lie over each other on a phone in Tamil
   });
   expect(over).toBe(false);
 });
+
+test('a small phone shows which town each place of one name is near, and a quiet line for low mood', async ({
+  browser,
+}) => {
+  const c = await browser.newContext({ viewport: { width: 320, height: 740 }, serviceWorkers: 'block' });
+  const page = await c.newPage();
+  const at = (id: string, detail: string, name: string, km: number) => ({
+    id,
+    kind: 'locality',
+    detail,
+    name: 'Ramanathapuram',
+    nameTa: null,
+    lat: 9.37,
+    lng: 78.83,
+    town: { name, km },
+  });
+  await page.route('**/api/places/search**', r =>
+    r.fulfill({
+      json: {
+        success: true,
+        availability: 'available',
+        data: [at('a', 'town', 'Ramanathapuram', 1), at('b', 'suburb', 'Coimbatore', 5)],
+      },
+    }),
+  );
+  await page.goto('/app');
+  const search = page.getByRole('search').first();
+  await search.locator('input').fill('Ramanathapuram');
+  const far = search.getByRole('button', { name: 'Ramanathapuram, 5 km from Coimbatore' });
+  await expect(far).toBeVisible();
+  expect(await far.evaluate(b => b.scrollWidth <= b.clientWidth + 1)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await search.locator('input').fill('i feel hopeless after the flood');
+  await expect(search.getByTestId('talk').getByRole('link')).toHaveAttribute('href', 'tel:14416');
+  await c.close();
+});

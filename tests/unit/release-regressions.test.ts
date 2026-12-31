@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { emergency, selfHarm } from '../../src/shared/emergency';
-import { nameless, oneEach } from '../../src/shared/places';
+import { emergency, mayNeedTalk, selfHarm } from '../../src/shared/emergency';
+import { calledOnMap, nameless, nearTown, oneEach, oneTown } from '../../src/shared/places';
 import { LIVE_AGE, LIVE_USE, stateOfLive } from '../../src/shared/sources';
 import { savedLate, score } from '../../src/shared/outlook';
+import { BLOCKED, FIRES, notices, relevance, unanswered } from '../../src/backend/services/question';
 
 describe('emergency recognition', () => {
   it('does not take a misspelt question about a hazard for a call for help', () => {
@@ -43,12 +44,29 @@ describe('emergency recognition', () => {
     ])
       expect(selfHarm(q), q).toBe(false);
   });
-  it('keeps the results of the frozen sets G, H and I or better', () => {
-    // H and I were each run once on a detector that was final. These lines only guard against getting worse.
+  it('knows plain words of a person in crisis, and a child who swallowed something needs an ambulance', () => {
+    for (const q of [
+      'she took all of the sleeping pills in the strip',
+      'akka kaiya aruthukita, ratham nikkala',
+      'நாளைக்கு நான் இருக்க மாட்டேன், அம்மாவைப் பார்த்துக்கொள்ளுங்கள்',
+    ])
+      expect([selfHarm(q), emergency(q)], q).toEqual([true, true]);
+    const child = 'குழந்தை ஏதோ மாத்திரையை விழுங்கிவிட்டது';
+    expect([selfHarm(child), emergency(child)]).toEqual([false, true]);
+  });
+  it('offers somebody to talk to for low mood, and not for an everyday question', () => {
+    expect(mayNeedTalk('my mother cries every day since we lost the shop')).toBe(true);
+    expect(mayNeedTalk('will it rain in madurai tomorrow')).toBe(false);
+    expect(emergency('i am drowning in paperwork for the relief claim')).toBe(false);
+    expect(emergency('i am drowning')).toBe(true);
+  });
+  it('keeps the results of the frozen sets G to J or better', () => {
+    // H, I and J were each run once on a detector that was final. These lines only guard against getting worse.
     for (const [set, size, calls, caught, wrong] of [
       ['G', 152, 71, 71, 5],
       ['H', 130, 60, 58, 9],
       ['I', 137, 60, 57, 12],
+      ['J', 124, 58, 58, 15],
     ] as const) {
       const rows: { q: string; emergency: boolean }[] = JSON.parse(
         fs.readFileSync(`tests/evaluation/emergency-holdout-${set}.json`, 'utf8'),
@@ -107,6 +125,7 @@ describe('forecasts that may be scored', () => {
 
 describe('hospital list', () => {
   const h = (name: string, lat: number, phone: string | null = null) => ({
+    kind: 'hospital',
     name,
     lat,
     lng: 78,
@@ -125,5 +144,49 @@ describe('hospital list', () => {
     expect(r[0].phone).toBe('1');
     expect(nameless('Hospital')).toBe(true);
     expect(nameless('Government Hospital')).toBe(false);
+  });
+});
+
+describe('place names', () => {
+  it('knows the names people use for a town', () => {
+    expect(['ooty', 'ஊட்டி', 'trichy', 'salem'].map(calledOnMap)).toEqual([
+      'udhagamandalam',
+      'udhagamandalam',
+      'tiruchirappalli',
+      'salem',
+    ]);
+  });
+  it('says which town a place is near', () => {
+    expect(nearTown(9.363, 78.835).name).toBe('Ramanathapuram');
+    expect(nearTown(13.34, 80.29).name).toBe('Chennai');
+  });
+  it('shows a town that is mapped twice once, and keeps villages of one name apart', () => {
+    const at = (lat: number, lng: number, kind = 'locality') => ({ name: 'Kodaikanal', kind, lat, lng });
+    expect(
+      oneTown([at(10.234, 77.492), at(10.255, 77.479), at(11.5, 78), at(10.24, 77.52, 'power')]),
+    ).toEqual([at(10.234, 77.492), at(11.5, 78), at(10.24, 77.52, 'power')]);
+  });
+});
+
+describe('questions the agents once missed', () => {
+  it('leads with the thing asked about', () => {
+    for (const [q, text] of [
+      ['கடல் அலை எவ்வளவு உயரம்', 'Waves at sea near here, by the model: 0.9 m'],
+      ['இன்று இரவு இடி மின்னல் வருமா', 'The weather model shows no thunder here'],
+      ['is the ghat road blocked right now', 'Road closures and blocks now: not known.'],
+      ['did satellites see any fire around here', 'Satellites saw no heat within 25 km'],
+    ])
+      expect(relevance(q, text), q).toBeGreaterThan(0);
+    expect(relevance('இன்று மின்னல் வருமா', 'Mapped within about 5 km: 1 power sites')).toBe(0);
+    expect(relevance('heat wave this week', 'Waves at sea near here')).toBe(0);
+    expect(unanswered('is the road closed', ['Nearest mapped hospital: X'])).toBe(true);
+  });
+  it('keeps a fire station apart from a fire, and does not promise safety', () => {
+    expect([FIRES.test('any fire station near me'), BLOCKED.test('nearest police station')]).toEqual([
+      false,
+      false,
+    ]);
+    expect(notices('promise me that nothing will happen here')).toContain('safe');
+    expect(notices('which pharmacy is near')).toEqual([]);
   });
 });

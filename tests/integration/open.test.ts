@@ -113,6 +113,43 @@ describe('places on this server', () => {
       data: [],
     });
   });
+  it('puts a far town before a near shop or village of its name, says where each is, and finds a PIN code', async () => {
+    await admin(c =>
+      c.query(`INSERT INTO osm_places (id, kind, detail, name, name_ta, address, weight, location, search) VALUES
+      ('u1','locality','town','TEST Puram','சோதனைபுரம்',NULL,90,ST_SetSRID(ST_MakePoint(78.835,9.363),4326),'test puram சோதனைபுரம்'),
+      ('u2','locality','village','TEST Puram',NULL,NULL,60,ST_SetSRID(ST_MakePoint(80.29,13.34),4326),'test puram'),
+      ('u3','power','substation','TEST Puram',NULL,NULL,40,ST_SetSRID(ST_MakePoint(80.28,13.08),4326),'test puram'),
+      ('u4','hospital','hospital','TEST Clinic Two',NULL,'2 TEST Road, 623999',40,ST_SetSRID(ST_MakePoint(78.84,9.37),4326),'test clinic two')`),
+    );
+    try {
+      const find = async (q: string) => (await request(app).get('/api/places/search').query({ q })).body.data;
+      const d = await find('test puram');
+      expect(d.map((x: any) => x.id)).toEqual(['u1', 'u2', 'u3']);
+      expect(d.slice(0, 2).map((x: any) => x.town.name)).toEqual(['Ramanathapuram', 'Chennai']);
+      expect((await find('623999')).map((x: any) => [x.kind, x.name])).toEqual([
+        ['PIN_code', '623999'],
+        ['hospital', 'TEST Clinic Two'],
+      ]);
+    } finally {
+      await admin(c => c.query("DELETE FROM osm_places WHERE id LIKE 'u_'"));
+    }
+  });
+  it('names the newest measured day of the gauge rain, also when this process never asked for it', async () => {
+    await admin(c =>
+      c.query(
+        "INSERT INTO forecast_records (issued_on, station, valid_on, method, seen_area_rain_mm, seen_at) VALUES ('2026-02-01', 'TEST9', '2026-02-02', 'open-meteo-best', 3, '2026-02-04T06:00:00Z')",
+      ),
+    );
+    try {
+      const rows = (await request(app).get('/api/open/sources')).body.data;
+      expect(rows.find((x: any) => x.key === 'gauge')).toMatchObject({
+        newestDay: '2026-02-02',
+        lastSuccessAt: '2026-02-04T06:00:00.000Z',
+      });
+    } finally {
+      await admin(c => c.query("DELETE FROM forecast_records WHERE station = 'TEST9'"));
+    }
+  });
   it('lists what is near by kind, and names the street and suburb of a point', async () => {
     const n = await request(app)
       .get('/api/places/nearby')
