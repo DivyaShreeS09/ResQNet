@@ -779,7 +779,10 @@ test('the street map fills in by itself after its pictures failed for some secon
   await c.close();
 });
 
-test('the street map is drawn again after the browser took its graphics away', async ({ page }) => {
+test('the street map is drawn again after the browser took its graphics away', async ({ browser }, info) => {
+  // the page's service worker would fetch past the stubs
+  const c = await browser.newContext({ baseURL: info.project.use.baseURL, serviceWorkers: 'block' }),
+    page = await c.newPage();
   await contexts(page);
   await page.route('**/api/basemap/tiles/**', r =>
     r.request().url().endsWith('/info')
@@ -797,6 +800,7 @@ test('the street map is drawn again after the browser took its graphics away', a
   expect(await alive(page)).toBe(0);
   await expect.poll(() => alive(page), { timeout: 20_000 }).toBeGreaterThan(0);
   await expect(page.locator('.maplibregl-canvas').first()).toBeVisible();
+  await c.close();
 });
 
 test('leaving the 3D page gives its graphics back', async ({ page }) => {
