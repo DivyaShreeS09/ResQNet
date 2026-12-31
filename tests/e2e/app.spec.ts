@@ -31,6 +31,7 @@ test.describe('public experience', () => {
 
   test('map tab shows explicit unavailable states, never fabricated layers', async ({ page }) => {
     await page.goto('/app/map');
+    await page.getByText('Alerts, boundaries, reports and facilities on record').click();
     await expect(page.getByRole('heading', { name: /Verified facilities/i })).toBeVisible();
     await expect(page.getByText(/No verified facilities are loaded/i)).toBeVisible();
     await expect(page.getByText(/No reports have been verified/i)).toBeVisible();
@@ -208,8 +209,8 @@ test.describe('public experience', () => {
     test.setTimeout(120_000); // twenty pages, each with a full check
     const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
     for (const mode of ['dark', 'light']) {
-      await page.goto('/app');
-      await page.getByLabel('Colours').selectOption(mode);
+      await page.goto('/app/settings');
+      await page.getByRole('main').getByLabel('Colours').selectOption(mode); // on a phone the choice is only here
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
       for (const p of [
@@ -298,6 +299,8 @@ test.describe('sign-in against real local GoTrue', () => {
 test.describe('data surfaces', () => {
   test('map states that no alerts or boundaries are loaded and does not imply safety', async ({ page }) => {
     await page.goto('/app/map');
+    await expect(page.getByText(/An empty map does not mean there is no hazard/).first()).toBeVisible(); // said without opening anything
+    await page.getByText('Alerts, boundaries, reports and facilities on record').click();
     await expect(page.getByRole('heading', { name: /Official alerts relayed/i })).toBeVisible();
     await expect(
       page.getByText(/No official alert feed is connected, so ResQNet cannot know/i).first(),
@@ -315,10 +318,13 @@ test.describe('data surfaces', () => {
     await page.goto('/app');
     await openPage(page, 'Data and system health', 'Data sources');
     await expect(page.getByTestId('health-short')).toContainText(
-      'No official warning, river gauge or dam feed',
+      'No official warning, river gauge or dam report is connected',
     );
-    await expect(page.getByTestId('source-health')).toContainText('Refuses automatic access');
-    await openPage(page, 'Data and system health', 'Datasets and evidence');
+    await page.getByRole('button', { name: /^Not connected yet/ }).click();
+    await expect(page.getByRole('main')).toContainText('Refuses automatic access');
+    await page.getByRole('button', { name: /^Dataset library/ }).click();
+    await expect(page.getByTestId('library')).toBeVisible();
+    await openPage(page, 'Data and system health', 'Government data checks');
     await expect(page.getByTestId('boundary-coverage')).toContainText(/\b0\b.*of 38 expected/);
     const body = page.getByRole('main');
     const ev = page.getByTestId('dataset-evidence');
@@ -460,7 +466,7 @@ test('the outlook asks the weather service from the browser when the server is r
   await expect(o.locator('[data-hazard=rain]')).toContainText('about 120 mm');
   await expect(o.locator('[data-hazard=rain]')).toContainText('Very high');
   expect(asked).toContain('latitude=13.1&longitude=80.25&');
-  await o.getByText('How good are these forecasts?').click();
+  await o.getByText('How sure is this?').click();
   await expect(o).toContainText('Your browser asked Open-Meteo itself');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

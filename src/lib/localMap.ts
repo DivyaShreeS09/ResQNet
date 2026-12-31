@@ -154,6 +154,10 @@ async function addStreetLayers(m: L.Map, chennai: boolean): Promise<LocalLayers 
 }
 /** Draws map layers stored on the ResQNet server. No tile server is contacted. Rejects when the layers are not installed. */
 export async function addLocalLayers(m: L.Map, chennai = false): Promise<LocalLayers | null> {
+  // the menu, a fold or a wider column changes the size without a window resize
+  const size = new ResizeObserver(() => m.invalidateSize({ animate: false }));
+  size.observe(m.getContainer());
+  m.on('unload', () => size.disconnect());
   const detailed = await addStreetLayers(m, chennai);
   if (detailed) return detailed;
   if (!m.getPane('mapPane')?.isConnected) return null;

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Equal, FlaskConical, OctagonAlert, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, Equal, FlaskConical, OctagonAlert, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { nice, t } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
@@ -47,6 +47,28 @@ export function Modal({
       </div>
       <div className="space-y-4 p-5">{children}</div>
     </dialog>
+  );
+}
+/** A section that is read on request. Its content is loaded when it is first opened. */
+export function Fold({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: typeof X;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [seen, setSeen] = useState(false);
+  return (
+    <details className="group panel" onToggle={e => e.currentTarget.open && setSeen(true)}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-5 py-3">
+        <Icon size={17} aria-hidden className="shrink-0 text-brand" />
+        <h2 className="grow text-[15px] font-semibold">{title}</h2>
+        <ChevronDown size={16} aria-hidden className="group-open:rotate-180" />
+      </summary>
+      {seen && <div className="border-t border-op-border p-5">{children}</div>}
+    </details>
   );
 }
 /** The square panel heading used across the command screens. */

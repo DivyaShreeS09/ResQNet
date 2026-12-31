@@ -295,8 +295,11 @@ test('every workspace and tab opens for each role without errors, broken calls o
     await page.goto('/app');
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav).toBeVisible();
-    await expect(page.getByTestId('stat-cards')).toBeVisible();
-    if (p && p !== admin) await expect(page.getByRole('heading', { name: 'Your area now' })).toBeVisible();
+    if (p && p !== admin) {
+      await expect(page.getByRole('heading', { name: 'Your area now' })).toBeVisible();
+      await page.getByText('More figures: centres, hazards and trend').click();
+      await expect(page.getByTestId('stat-cards')).toBeVisible();
+    } else await expect(page.getByTestId('outlook')).toBeVisible();
     await shot(page, `01-home-${who}`);
     seen[who] = [];
     for (const [i, name] of (await nav.locator('button > span:nth-of-type(1)').allTextContents()).entries()) {

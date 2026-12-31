@@ -2422,8 +2422,8 @@ export default {
     'மாற்றப்பட்ட Copernicus Sentinel தரவு அடங்கியது. வரைபடத் தரவு © OpenStreetMap பங்களிப்பாளர்கள் (ODbL). Natural Earth, பொதுக் களம்.',
   'Citizen reports are read only by authorised staff and are never published without a check by a person.':
     'மக்கள் புகார்களை அனுமதி பெற்ற பணியாளர்கள் மட்டுமே படிப்பார்கள்; மனிதர் சரிபார்க்காமல் அவை வெளியிடப்படாது.',
-  'The source code is in a private repository. All rights reserved.':
-    'மூலக் குறியீடு தனியார் களஞ்சியத்தில் உள்ளது. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+  'The source code can be read on GitHub. All rights reserved.':
+    'மூலக் குறியீட்டை GitHub-இல் படிக்கலாம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
   'Chembarambakkam reservoir': 'செம்பரம்பாக்கம் ஏரி',
   'Water area measured from space, 2018 and 2019': 'விண்வெளியிலிருந்து அளந்த நீர்ப்பரப்பு, 2018 மற்றும் 2019',
   'Red Hills reservoir': 'புழல் ஏரி',
@@ -4632,4 +4632,258 @@ export default {
   'With 64.5 mm or more measured': '64.5 மி.மீ. அல்லது அதற்கு மேல் அளவிடப்பட்டவை',
   'The agents found nothing on what you asked. Below is only what else is known about this place.':
     'நீங்கள் கேட்டதைப் பற்றி முகவர்கள் எதுவும் கண்டறியவில்லை. இந்த இடத்தைப் பற்றி வேறு தெரிந்தவை மட்டுமே கீழே உள்ளன.',
+  'Read the official warning': 'அதிகாரப்பூர்வ எச்சரிக்கையைப் படிக்கவும்',
+  'Official forecast (IMD)': 'அதிகாரப்பூர்வ முன்னறிவிப்பு (IMD)',
+  'Measured at {0} airport, {1} km away, {2}: {3}°C.':
+    '{1} கி.மீ. தொலைவில் உள்ள {0} விமான நிலையத்தில் அளந்தது, {2}: {3}°C.',
+  'Now about {0}°C by the weather model. No measurement near here is connected.':
+    'வானிலை மாதிரிப்படி இப்போது சுமார் {0}°C. அருகில் உள்ள எந்த அளவீடும் இணைக்கப்படவில்லை.',
+  'The source is not answering; this is the saved forecast of {0}.':
+    'தரவு மூலம் பதில் தரவில்லை; இது {0} அன்று சேமித்த முன்னறிவிப்பு.',
+  'Forecast loaded {0}.': 'முன்னறிவிப்பு பெற்ற நேரம்: {0}.',
+  'How sure is this?': 'இது எவ்வளவு உறுதி?',
+  'Which streets will flood cannot be forecast.': 'எந்தத் தெருக்களில் வெள்ளம் வரும் என்பதை முன்கூட்டியே சொல்ல முடியாது.',
+  'Official warnings, rain gauges, river gauges and dam reports are not connected.':
+    'அதிகாரப்பூர்வ எச்சரிக்கைகள், மழைமானிகள், ஆற்று அளவீடுகள், அணை அறிக்கைகள் இணைக்கப்படவில்லை.',
+  'The NOAA model answers for this place. Its run of {0} gives:':
+    'இந்த இடத்திற்கு NOAA மாதிரி பதில் தருகிறது. {0} அன்றைய கணிப்பு:',
+  'Hazards in the next 7 days': 'அடுத்த 7 நாட்களின் ஆபத்துகள்',
+  'No forecast here for: {0}': 'இவற்றுக்கு இங்கே முன்னறிவிப்பு இல்லை: {0}',
+  'The next days': 'வரும் நாட்கள்',
+  'Change place': 'இடத்தை மாற்று',
+  'Emergency 112': 'அவசரம் 112',
+  'In danger? Call now': 'ஆபத்தா? இப்போதே அழைக்கவும்',
+  'What works now, what is held and what is missing': 'இப்போது இயங்குபவை, கையில் உள்ளவை, இல்லாதவை',
+  'Government data checks': 'அரசுத் தரவு சரிபார்ப்பு',
+  'Every government dataset found, how far it got and what limits it':
+    'கண்டறிந்த ஒவ்வொரு அரசுத் தரவும், அதன் நிலையும் வரம்பும்',
+  'Added by volunteers, nearest first. Free beds are not known: call before you travel.':
+    'தன்னார்வலர்கள் சேர்த்தவை; அருகில் உள்ளவை முதலில். காலிப் படுக்கைகள் தெரியாது: செல்லும் முன் அழைக்கவும்.',
+  'Show all {0}': 'அனைத்தையும் காட்டு ({0})',
+  'No official warning, river gauge or dam report is connected.':
+    'அதிகாரப்பூர்வ எச்சரிக்கை, ஆற்று அளவீடு, அணை அறிக்கை எதுவும் இணைக்கப்படவில்லை.',
+  'Data this website holds, with the number of records counted on this server.':
+    'இந்த இணையதளத்தில் உள்ள தரவுகள்; பதிவுகளின் எண்ணிக்கை இந்தச் சேவையகத்தில் எண்ணப்பட்டது.',
+  'Search the datasets': 'தரவுத் தொகுப்புகளில் தேடு',
+  'Record counts': 'பதிவு எண்ணிக்கை',
+  'No dataset fits this choice.': 'இந்தத் தேர்வுக்கு எந்தத் தரவும் இல்லை.',
+  'Not held on this server': 'இந்தச் சேவையகத்தில் இல்லை',
+  'Not counted': 'எண்ணப்படவில்லை',
+  '{0} to {1}': '{0} முதல் {1} வரை',
+  'What it holds': 'இதில் உள்ளவை',
+  'Missing values': 'விடுபட்ட மதிப்புகள்',
+  'Open the page that uses it': 'இதைப் பயன்படுத்தும் பக்கத்தைத் திற',
+  'Nothing from these sources is shown as current data. Each says what stands in the way.':
+    'இவற்றிலிருந்து எதுவும் தற்போதைய தரவாகக் காட்டப்படுவதில்லை. தடை என்ன என்பது ஒவ்வொன்றிலும் உள்ளது.',
+  Reason: 'காரணம்',
+  'Could be added': 'சேர்க்கக்கூடியவை',
+  'What we found': 'நாங்கள் கண்டது',
+  'What is needed': 'தேவையானது',
+  'Why it is not in use': 'ஏன் பயன்பாட்டில் இல்லை',
+  Checked: 'சரிபார்த்த நாள்',
+  'Accounts and roles': 'கணக்குகளும் பொறுப்புகளும்',
+  'Dataset library': 'தரவு நூலகம்',
+  'In use now': 'இப்போது பயன்பாட்டில்',
+  'Not connected yet': 'இன்னும் இணைக்கப்படாதவை',
+  'Hospitals near you': 'உங்களுக்கு அருகில் உள்ள மருத்துவமனைகள்',
+  '{0} of {1} heavy days got a chance of 5% or more, with {2} false alarms. Only {3} got 20%.':
+    '{1} கனமழை நாட்களில் {0} நாட்களுக்கு 5% அல்லது அதற்கு மேல் வாய்ப்பு காட்டப்பட்டது; {2} தவறான எச்சரிக்கைகள். {3} நாட்களுக்கு மட்டுமே 20%.',
+  'Wrong by {0}°C on average. Repeating the last reading: {1}°C. The season average: {2}°C.':
+    'சராசரிப் பிழை {0}°C. கடைசி அளவீட்டைத் திரும்பச் சொன்னால்: {1}°C. பருவச் சராசரி: {2}°C.',
+  '{0} thunder days caught, {1} missed, {2} false alarms.':
+    '{0} இடி நாட்கள் சரியாகச் சொல்லப்பட்டன, {1} தவறவிடப்பட்டன, {2} தவறான எச்சரிக்கைகள்.',
+  '{0} fire days caught, {1} missed, {2} false alarms.':
+    '{0} தீ நாட்கள் சரியாகச் சொல்லப்பட்டன, {1} தவறவிடப்பட்டன, {2} தவறான எச்சரிக்கைகள்.',
+  'Only {0} of {1} real floods were shown. No river forecast is given.':
+    '{1} உண்மையான வெள்ளங்களில் {0} மட்டுமே காட்டப்பட்டன. ஆறுகளுக்கு முன்னறிவிப்பு தரப்படுவதில்லை.',
+  'No forecast day has a published measurement yet. The first stored day is {0}; measurements usually follow within a few days.':
+    'எந்த முன்னறிவிப்பு நாளுக்கும் இன்னும் அளவீடு வெளியாகவில்லை. முதல் நாள் {0}; அளவீடுகள் பொதுவாகச் சில நாட்களில் வரும்.',
+  'Heavy rain fell on {0} of the {1} days compared.': 'ஒப்பிட்ட {1} நாட்களில் {0} நாட்கள் கனமழை பெய்தது.',
+  'Too early to judge. Heavy rain fell on {0} of the {1} days compared; we need at least {2}.':
+    'இப்போதே மதிப்பிட முடியாது. ஒப்பிட்ட {1} நாட்களில் {0} நாட்களே கனமழை பெய்தது; குறைந்தது {2} தேவை.',
+  'The highest temperature was wrong by {0}°C on average.': 'அதிகபட்ச வெப்பநிலையின் சராசரிப் பிழை {0}°C.',
+  'Repeating the last reading would have been wrong by {0}°C on the same {1} forecasts.':
+    'அதே {1} முன்னறிவிப்புகளில் கடைசி அளவீட்டைத் திரும்பச் சொன்னால் பிழை {0}°C.',
+  'Every forecast is stored before its day and never changed. Misses stay in the list.':
+    'ஒவ்வொரு முன்னறிவிப்பும் அந்த நாளுக்கு முன்பே சேமிக்கப்படுகிறது; பின்னர் மாற்றப்படுவதில்லை. தவறியவையும் பட்டியலில் இருக்கும்.',
+  'Tests on past days': 'கடந்த நாட்களில் செய்த சோதனைகள்',
+  'Method by method': 'முறைவாரியாக',
+  'By place': 'இடவாரியாக',
+  'Every stored forecast': 'சேமித்த எல்லா முன்னறிவிப்புகளும்',
+  Waiting: 'காத்திருப்பவை',
+  'Never measured': 'அளவீடு வராதவை',
+  'Saved too late, not counted': 'தாமதமாகச் சேமித்தவை, கணக்கில் இல்லை',
+  'Highest temperature': 'அதிகபட்ச வெப்பநிலை',
+  'River floods': 'ஆற்று வெள்ளம்',
+  'More numbers': 'மேலும் எண்கள்',
+  'Hour by hour': 'மணிவாரியாக',
+  'Weather now': 'இப்போதைய வானிலை',
+  'Forecast for the place itself, also in the hills, and our own rain, heat and thunder forecasts':
+    'மலைப்பகுதி உட்பட அந்த இடத்திற்கான முன்னறிவிப்பு; எங்கள் மழை, வெப்ப, இடி முன்னறிவிப்புகள்',
+  'Measured temperature near an airport, and checking our forecasts':
+    'விமான நிலையம் அருகே அளந்த வெப்பநிலை; எங்கள் முன்னறிவிப்புகளைச் சரிபார்த்தல்',
+  'How dry the soil was, beside earlier years': 'முந்தைய ஆண்டுகளுடன் ஒப்பிட்டு மண் எவ்வளவு வறண்டிருந்தது',
+  'Six airports, and places within 30 km at a like height':
+    'ஆறு விமான நிலையங்கள்; 30 கி.மீ.க்குள் ஒத்த உயரத்தில் உள்ள இடங்கள்',
+  'No airport speaks for the hills': 'மலைப்பகுதிக்கு எந்த விமான நிலையமும் பொருந்தாது',
+  'All of Tamil Nadu since 1991': '1991 முதல் தமிழ்நாடு முழுவதும்',
+  'Complete, but calculated and one to two months late':
+    'முழுமையானது; ஆனால் கணக்கிடப்பட்டது, ஒன்று முதல் இரண்டு மாதம் தாமதம்',
+  'No other source. The measured temperature is left out.': 'வேறு மூலம் இல்லை. அளந்த வெப்பநிலை காட்டப்படாது.',
+  'No other source. The soil sentence is left out.': 'வேறு மூலம் இல்லை. மண் பற்றிய வரி காட்டப்படாது.',
+  'Our forecasts': 'எங்கள் முன்னறிவிப்புகள்',
+  'Tests of our methods': 'எங்கள் முறைகளின் சோதனைகள்',
+  'What to do in each danger': 'ஒவ்வொரு ஆபத்திலும் என்ன செய்வது',
+  'airport measurement': 'விமான நிலைய அளவீடு',
+  'NOAA forecast for this place': 'இந்த இடத்திற்கான NOAA முன்னறிவிப்பு',
+  'By the NOAA model run of {0}, for the square of about 28 km around this place: up to {1} mm of rain in the 24 hours to 08:30 on {2}, the wettest of the {3} days still ahead. This is a forecast, not the present weather.':
+    '{0} அன்றைய NOAA மாதிரிப்படி, இந்த இடத்தைச் சுற்றிய சுமார் 28 கி.மீ. சதுரத்தில்: {2} காலை 08:30 வரையான 24 மணி நேரத்தில் {1} மி.மீ. வரை மழை; வரும் {3} நாட்களில் இதுவே அதிகம். இது முன்னறிவிப்பு, இப்போதைய வானிலை அல்ல.',
+  'No forecast for this place could be read. A forecast for another town is not used instead.':
+    'இந்த இடத்திற்கான முன்னறிவிப்பைப் பெற முடியவில்லை. அதற்குப் பதிலாக வேறு ஊரின் முன்னறிவிப்பு காட்டப்படுவதில்லை.',
+  'Measured at {0} airport, {1} km away: {2}°C.': '{1} கி.மீ. தொலைவில் உள்ள {0} விமான நிலையத்தில் அளந்தது: {2}°C.',
+  'soil moisture': 'மண் ஈரம்',
+  'Soil in the week to {0}: wetter than in {1}% of the same weeks of {2} earlier years, by a NASA model. It does not see wells, reservoirs or irrigation.':
+    '{0} வரையான வாரத்தில் மண் ஈரம்: முந்தைய {2} ஆண்டுகளின் அதே வாரங்களில் {1}% வாரங்களை விட அதிகம் (NASA மாதிரி). கிணறு, நீர்த்தேக்கம், பாசனம் இதில் தெரியாது.',
+  'Six airports in or near Tamil Nadu. Temperature in whole degrees, no rain amount.':
+    'தமிழ்நாட்டிலும் அருகிலும் உள்ள ஆறு விமான நிலையங்கள். வெப்பநிலை முழு எண்களில்; மழை அளவு இல்லை.',
+  'Water in the top metre of soil, worked out by a model on squares of about 55 km, one to two months late. It does not see irrigation, wells or reservoirs.':
+    'மேல் ஒரு மீட்டர் மண்ணில் உள்ள நீர்; சுமார் 55 கி.மீ. சதுரங்களில் மாதிரி கணக்கிட்டது; ஒன்று முதல் இரண்டு மாதம் தாமதம். பாசனம், கிணறு, நீர்த்தேக்கம் இதில் தெரியாது.',
+  'Tamil Nadu': 'தமிழ்நாடு',
+  'Open files, listed under each provider. Our calculations are in the public repository.':
+    'திறந்த கோப்புகள்; வழங்குநர் பெயர் ஒவ்வொன்றிலும் உள்ளது. எங்கள் கணக்கீடுகள் பொதுக் களஞ்சியத்தில் உள்ளன.',
+  'Shows how far a forecast can be trusted': 'முன்னறிவிப்பை எவ்வளவு நம்பலாம் என்பதைக் காட்டுகிறது',
+  'forecast days': 'முன்னறிவிப்பு நாட்கள்',
+  'Cyclone tracks of the North Indian Ocean': 'வட இந்தியப் பெருங்கடல் புயல் பாதைகள்',
+  'Bay of Bengal, Arabian Sea and coasts': 'வங்காள விரிகுடா, அரபிக் கடல், கடற்கரைகள்',
+  'Position every 3 hours, name, wind in knots, pressure in hPa':
+    '3 மணிக்கு ஒரு முறை இருப்பிடம், பெயர், காற்று (நாட்), அழுத்தம் (hPa)',
+  'Open, with credit': 'திறந்த தரவு; பெயர் குறிப்பிட வேண்டும்',
+  'Storms before 1980 often have no measured wind, and some are missing.':
+    '1980-க்கு முந்தைய புயல்களுக்குப் பெரும்பாலும் காற்றின் அளவீடு இல்லை; சில புயல்கள் விடுபட்டுள்ளன.',
+  'Past disasters, agents, cyclone scenario': 'கடந்த பேரிடர்கள், முகவர்கள், புயல் ஒத்திகை',
+  positions: 'இருப்பிடங்கள்',
+  'without a wind value': 'காற்றின் அளவு இல்லாதவை',
+  'Heat seen by satellite': 'செயற்கைக்கோள் கண்ட வெப்பம்',
+  'Tamil Nadu and its borders': 'தமிழ்நாடும் அதன் எல்லைப் பகுதிகளும்',
+  'Point, day, radiative power in MW, confidence': 'இடம், நாள், வெப்பக் கதிர்வீச்சு (MW), நம்பகத்தன்மை',
+  'Many points are crop burning or factories, not forest fires. Clouds hide fires.':
+    'பல புள்ளிகள் பயிர்க்கழிவு எரிப்பு அல்லது தொழிற்சாலைகள்; காட்டுத்தீ அல்ல. மேகங்கள் தீயை மறைக்கும்.',
+  'Agents, forest fire chance': 'முகவர்கள், காட்டுத்தீ வாய்ப்பு',
+  'without a power value': 'வெப்ப அளவு இல்லாதவை',
+  'Earthquakes, US list': 'நிலநடுக்கங்கள், அமெரிக்கப் பட்டியல்',
+  'South India and the seas around it': 'தென்னிந்தியாவும் சுற்றியுள்ள கடல்களும்',
+  'Time, place, depth in km, magnitude': 'நேரம், இடம், ஆழம் (கி.மீ.), ரிக்டர் அளவு',
+  'Public domain': 'பொதுப் பயன்பாட்டில் உள்ளது',
+  'Small and old earthquakes are often missing.': 'சிறிய, பழைய நிலநடுக்கங்கள் பெரும்பாலும் விடுபட்டிருக்கும்.',
+  'Past disasters, agents': 'கடந்த பேரிடர்கள், முகவர்கள்',
+  earthquakes: 'நிலநடுக்கங்கள்',
+  'without a magnitude': 'ரிக்டர் அளவு இல்லாதவை',
+  'Earthquakes, Indian list': 'நிலநடுக்கங்கள், இந்தியப் பட்டியல்',
+  'Reuse is allowed with credit by the site policy': 'தளக் கொள்கைப்படி பெயர் குறிப்பிட்டுப் பயன்படுத்தலாம்',
+  'Starts in 2019 here. Not loaded on every server.': 'இங்கே 2019 முதல். எல்லாச் சேவையகங்களிலும் இல்லை.',
+  'Measured tsunami heights': 'அளந்த சுனாமி உயரங்கள்',
+  'Coast of Tamil Nadu and nearby': 'தமிழ்நாட்டுக் கடற்கரையும் அருகிலும்',
+  'Place, day, water height in m, distance inland': 'இடம், நாள், நீர் உயரம் (மீ.), உள்நோக்கி வந்த தூரம்',
+  'Heights were surveyed after the event by different methods.':
+    'உயரங்கள் நிகழ்வுக்குப் பிறகு வெவ்வேறு முறைகளில் அளக்கப்பட்டன.',
+  Agents: 'முகவர்கள்',
+  measurements: 'அளவீடுகள்',
+  'without a height': 'உயரம் இல்லாதவை',
+  'Past disasters of Tamil Nadu, written up': 'தமிழ்நாட்டின் கடந்த பேரிடர்கள், எழுத்து வடிவில்',
+  'Dates, places, facts with their source, what is uncertain': 'நாட்கள், இடங்கள், ஆதாரத்துடன் தகவல்கள், உறுதியற்றவை',
+  'Facts with their sources': 'ஆதாரங்களுடன் தகவல்கள்',
+  'A short choice of large events, not a full history.': 'பெரிய நிகழ்வுகளின் சிறு தேர்வு; முழு வரலாறு அல்ல.',
+  events: 'நிகழ்வுகள்',
+  'Places and streets of Tamil Nadu': 'தமிழ்நாட்டின் இடங்களும் தெருக்களும்',
+  'Name, Tamil name, kind, address, point': 'பெயர், தமிழ்ப் பெயர், வகை, முகவரி, இடம்',
+  'ODbL 1.0': 'ODbL 1.0',
+  'Added by volunteers. A place may have moved or closed.':
+    'தன்னார்வலர்கள் சேர்த்தவை. இடம் மாறியிருக்கலாம் அல்லது மூடப்பட்டிருக்கலாம்.',
+  'Search, map, hospitals, routes': 'தேடல், வரைபடம், மருத்துவமனைகள், வழிகள்',
+  places: 'இடங்கள்',
+  'without a Tamil name': 'தமிழ்ப் பெயர் இல்லாதவை',
+  'Hospitals of Tamil Nadu': 'தமிழ்நாட்டின் மருத்துவமனைகள்',
+  'Name, address, kind of care where written, point': 'பெயர், முகவரி, குறிப்பிட்டிருந்தால் சிகிச்சை வகை, இடம்',
+  'Free beds are not known for any of them.': 'எதிலும் காலிப் படுக்கைகள் தெரியாது.',
+  'Hospitals, map, routes': 'மருத்துவமனைகள், வரைபடம், வழிகள்',
+  hospitals: 'மருத்துவமனைகள்',
+  'without an address': 'முகவரி இல்லாதவை',
+  'Our stored forecasts': 'நாங்கள் சேமித்த முன்னறிவிப்புகள்',
+  '12 weather stations': '12 வானிலை நிலையங்கள்',
+  'Rain in mm, highest temperature in °C, chances, what was measured later':
+    'மழை (மி.மீ.), அதிகபட்ச வெப்பநிலை (°C), வாய்ப்புகள், பின்னர் அளந்தவை',
+  'Stored before the day and never changed. A day on which the server did not run is missing.':
+    'நாளுக்கு முன்பே சேமித்தவை; மாற்றப்படுவதில்லை. சேவையகம் இயங்காத நாள் விடுபட்டிருக்கும்.',
+  forecasts: 'முன்னறிவிப்புகள்',
+  'without a measurement so far': 'இதுவரை அளவீடு இல்லாதவை',
+  'Test of the heavy rain chance': 'கனமழை வாய்ப்பின் சோதனை',
+  'Chance and measured rain in mm, 1 to 5 days ahead, 12 stations':
+    'வாய்ப்பும் அளந்த மழையும் (மி.மீ.), 1 முதல் 5 நாட்கள் முன், 12 நிலையங்கள்',
+  'Only 27 heavy station-days, on 12 dates, one day ahead.':
+    'ஒரு நாள் முன் கணிப்பில் 12 தேதிகளில் 27 கனமழைப் பதிவுகள் மட்டுமே.',
+  'Test of the highest temperature': 'அதிகபட்ச வெப்பநிலையின் சோதனை',
+  'Forecast and measured °C, up to 7 days ahead, 10 stations':
+    'முன்னறிவிப்பும் அளவீடும் (°C), 7 நாட்கள் முன் வரை, 10 நிலையங்கள்',
+  'No hill station is among them.': 'இவற்றில் மலை நிலையம் எதுவும் இல்லை.',
+  'Test of the thunder chance': 'இடி வாய்ப்பின் சோதனை',
+  'Chance and thunder reported, 4 airports': 'வாய்ப்பும் பதிவான இடியும், 4 விமான நிலையங்கள்',
+  'Shows thunder at an airport, not lightning strikes.': 'விமான நிலையத்தில் கேட்ட இடி; மின்னல் தாக்கிய இடங்கள் அல்ல.',
+  'Test of the forest fire chance': 'காட்டுத்தீ வாய்ப்பின் சோதனை',
+  'Chance and whether 5 or more hot spots were seen, 8 forests':
+    'வாய்ப்பும், 5 அல்லது அதற்கு மேல் வெப்பப் புள்ளிகள் தெரிந்ததா என்பதும், 8 காடுகள்',
+  'Hot spots stand in for fires. Nobody checked them on the ground.':
+    'வெப்பப் புள்ளிகள் தீக்குப் பதிலாக எடுக்கப்பட்டன. நேரில் யாரும் சரிபார்க்கவில்லை.',
+  'Test of temperature in the hills': 'மலைப்பகுதி வெப்பநிலையின் சோதனை',
+  'Model, corrected and measured °C at Kodaikanal, Ooty and Coonoor':
+    'கொடைக்கானல், ஊட்டி, குன்னூரில் மாதிரி, திருத்திய, அளந்த °C',
+  'One day ahead, repeating the last reading was slightly better.':
+    'ஒரு நாள் முன் கணிப்பில், கடைசி அளவீட்டைத் திரும்பச் சொல்வதே சற்றுச் சிறந்தது.',
+  'MET Norway forecast': 'நார்வே வானிலை நிறுவன முன்னறிவிப்பு',
+  'A second forecast for each place, with its height': 'ஒவ்வொரு இடத்திற்கும் உயரத்துடன் இரண்டாவது முன்னறிவிப்பு',
+  'It answers. Its terms ask every program to name its owner and a contact.':
+    'பதில் தருகிறது. ஒவ்வொரு நிரலும் உரிமையாளர் பெயரையும் தொடர்பையும் தர வேண்டும் என்பது அதன் விதி.',
+  'A decision of the ResQNet owner on the contact to give.':
+    'எந்தத் தொடர்பைத் தருவது என்று ResQNet உரிமையாளர் முடிவு செய்ய வேண்டும்.',
+  'CHIRPS daily rain, version 3': 'CHIRPS தினசரி மழை, பதிப்பு 3',
+  'Rain since 1981 on squares of 5 km, for drought': 'வறட்சிக்காக, 1981 முதல் 5 கி.மீ. சதுரங்களில் மழை',
+  'The files can be reached. Each is a large map of the whole world.':
+    'கோப்புகளைப் பெற முடிகிறது. ஒவ்வொன்றும் உலகம் முழுவதற்குமான பெரிய வரைபடம்.',
+  'A server with more storage than the free one.': 'இலவசச் சேவையகத்தை விட அதிக சேமிப்பிடம் உள்ள சேவையகம்.',
+  'Global Landslide Catalog': 'உலக நிலச்சரிவுப் பட்டியல்',
+  'Past landslides, to test a landslide warning for the hills':
+    'மலைப்பகுதி நிலச்சரிவு எச்சரிக்கையைச் சோதிக்கக் கடந்த நிலச்சரிவுகள்',
+  'The public file address no longer answers (404).': 'பொதுக் கோப்பு முகவரி இப்போது பதில் தரவில்லை (404).',
+  'A working file, or the landslide list of the Geological Survey of India.':
+    'இயங்கும் கோப்பு, அல்லது இந்தியப் புவியியல் ஆய்வு மையத்தின் நிலச்சரிவுப் பட்டியல்.',
+  'Highest temperature in these days: about {0}°C, corrected for the height of this place, {1} m. In our test at three hill stations this was usually wrong by 1.5 to 2°C.':
+    'இந்த நாட்களின் அதிகபட்ச வெப்பநிலை: சுமார் {0}°C; இந்த இடத்தின் உயரத்திற்கு ({1} மீ.) ஏற்பத் திருத்தப்பட்டது. மூன்று மலை நிலையங்களில் செய்த சோதனையில் பிழை பொதுவாக 1.5 முதல் 2°C.',
+  'Highest temperature in these days: about {0}°C.': 'இந்த நாட்களின் அதிகபட்ச வெப்பநிலை: சுமார் {0}°C.',
+  Map: 'வரைபடம்',
+  'More findings ({0})': 'மேலும் கண்டவை ({0})',
+  'Now about {0}°C by the weather model.': 'வானிலை மாதிரிப்படி இப்போது சுமார் {0}°C.',
+  'No thermometer near here is connected.': 'அருகில் உள்ள எந்த வெப்பமானியும் இணைக்கப்படவில்லை.',
+  'Tomorrow, {0}, by the model: {1} to {2}°C and {3} mm of rain.':
+    'நாளை, {0}, மாதிரியின்படி: {1} முதல் {2}°C, மழை {3} மி.மீ.',
+  'Today, {0}, by the model: {1} to {2}°C and {3} mm of rain.':
+    'இன்று, {0}, மாதிரியின்படி: {1} முதல் {2}°C, மழை {3} மி.மீ.',
+  'No cyclone near India is on the international list now. New ones can form within days: IMD gives the official cyclone warnings.':
+    'இப்போது இந்தியா அருகே எந்தப் புயலும் சர்வதேசப் பட்டியலில் இல்லை. புதியது சில நாட்களில் உருவாகலாம்: அதிகாரப்பூர்வ புயல் எச்சரிக்கையை IMD தருகிறது.',
+  'No written-up past event of this kind names a place within 60 km of here.':
+    'இங்கிருந்து 60 கி.மீ.க்குள் உள்ள இடத்தைக் குறிப்பிடும் இவ்வகை கடந்த நிகழ்வு பதிவில் இல்லை.',
+  'Tsunami of 26 December 2004: the NOAA list holds no water height measured within about 30 km of here. That does not mean the wave did not reach it.':
+    '26 டிசம்பர் 2004 சுனாமி: இங்கிருந்து சுமார் 30 கி.மீ.க்குள் அளந்த நீர் உயரம் NOAA பட்டியலில் இல்லை. அலை இங்கு வரவில்லை என்று இதற்குப் பொருள் இல்லை.',
+  'Tamil Nadu, districts not named': 'தமிழ்நாடு, மாவட்டங்கள் குறிப்பிடப்படவில்லை',
+  'nearest named area {0} km away': 'குறிப்பிட்ட அருகிலுள்ள பகுதி {0} கி.மீ. தூரத்தில்',
+  '{0} km away': '{0} கி.மீ. தூரத்தில்',
+  'Within {0} km of {1}': '{1} இலிருந்து {0} கி.மீ.க்குள்',
+  'came within {0} km of {1}': '{1} இலிருந்து {0} கி.மீ. வரை நெருங்கியது',
+  'Alerts, boundaries, reports and facilities on record': 'பதிவில் உள்ள எச்சரிக்கைகள், எல்லைகள், அறிக்கைகள், வசதிகள்',
+  'Ground heights of the Chennai area only, stretched {0} times. It shows no current conditions.':
+    'சென்னைப் பகுதியின் நில உயரங்கள் மட்டும், {0} மடங்கு உயர்த்திக் காட்டப்படுகின்றன. தற்போதைய நிலையைக் காட்டாது.',
+  'More figures: centres, hazards and trend': 'மேலும் எண்கள்: மையங்கள், ஆபத்துகள், போக்கு',
+  'record older than a day': 'ஒரு நாளுக்கு மேல் பழைய பதிவு',
+  'belongs to another area': 'வேறு பகுதிக்குச் சொந்தமானது',
+  'crew not recorded': 'பணியாளர்கள் பதிவில் இல்லை',
+  'fuel not recorded': 'எரிபொருள் பதிவில் இல்லை',
+  'Nothing here replaces an official warning.': 'இங்குள்ள எதுவும் அதிகாரப்பூர்வ எச்சரிக்கைக்கு மாற்றாகாது.',
 } as Record<string, string>;

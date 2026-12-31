@@ -158,11 +158,8 @@ export default function TwinPanel() {
         <h2 className="sr-only">{t('Digital twin of the Chennai area')}</h2>
         <p className="text-sm text-text-muted">
           {t(
-            'Real terrain and mapped places. Heights are stretched {0} times so that flat land can be read. It shows no current conditions.',
+            'Ground heights of the Chennai area only, stretched {0} times. It shows no current conditions.',
             [scale],
-          )}{' '}
-          {t(
-            'The source has one height every 30 m. It was thinned to cells of about 110 m so that phones can load it, so single streets, walls and drains cannot be seen. This is a picture of the ground, not a tested model of the city.',
           )}
         </p>
       </header>

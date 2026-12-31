@@ -142,6 +142,32 @@ export default function AnalysisPanel() {
       </span>
     </>
   );
+  /** One sentence of the answer with where it comes from. The first one is the answer itself and stands large. */
+  const said = (s: NonNullable<typeof ans>['statements'][number], i: number, more: boolean) => (
+    <li key={i} className={`border-l-2 border-brand pl-3 ${i === 0 && !more ? 'text-lg font-semibold' : ''}`}>
+      {s.text ? (
+        <>
+          <p lang="en">{s.text}</p>
+          <ul className="mt-1 space-y-0.5 text-sm text-text-muted">
+            {s.ids.map(
+              x =>
+                all.get(x) && (
+                  <li key={x}>
+                    <Fact f={all.get(x)!} id />
+                  </li>
+                ),
+            )}
+          </ul>
+        </>
+      ) : (
+        all.get(s.ids[0]) && (
+          <p>
+            <Fact f={all.get(s.ids[0])!} />
+          </p>
+        )
+      )}
+    </li>
+  );
   return (
     <div className="space-y-5" data-testid="analysis">
       <PlaceBar />
@@ -267,34 +293,29 @@ export default function AnalysisPanel() {
                       {t(MISSED)}
                     </p>
                   )}
-                  <h3 className="font-semibold">{t('What is known or expected')}</h3>
-                  <ol className="space-y-3">
-                    {ans.statements.map((s, i) => (
-                      <li key={i} className="border-l-2 border-brand pl-3">
-                        {s.text ? (
-                          <>
-                            <p lang="en">{s.text}</p>
-                            <ul className="mt-1 space-y-0.5 text-sm text-text-muted">
-                              {s.ids.map(
-                                x =>
-                                  all.get(x) && (
-                                    <li key={x}>
-                                      <Fact f={all.get(x)!} id />
-                                    </li>
-                                  ),
-                              )}
-                            </ul>
-                          </>
-                        ) : (
-                          all.get(s.ids[0]) && (
-                            <p>
-                              <Fact f={all.get(s.ids[0])!} />
-                            </p>
-                          )
-                        )}
-                      </li>
-                    ))}
+                  <ol className="space-y-3" data-testid="known">
+                    {ans.statements.slice(0, 3).map((s, i) => said(s, i, false))}
                   </ol>
+                  {ans.statements.length > 3 && (
+                    <details className="text-sm">
+                      <summary className="cursor-pointer font-semibold">
+                        {t('More findings ({0})', [ans.statements.length - 3])}
+                      </summary>
+                      <ol className="mt-3 space-y-3">
+                        {ans.statements.slice(3).map((s, i) => said(s, i, true))}
+                      </ol>
+                    </details>
+                  )}
+                  {tells && (
+                    <>
+                      <h3 className="font-semibold">{t('What you can do')}</h3>
+                      <ul className="list-disc space-y-1.5 pl-5" data-testid="does">
+                        {tells.does.map(x => (
+                          <li key={x}>{t(x)}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                   {tells && tells.means.length > 0 && (
                     <>
                       <h3 className="font-semibold">{t('What this means here')}</h3>
@@ -309,24 +330,14 @@ export default function AnalysisPanel() {
                     </>
                   )}
                   {check && check.limits.length > 0 && (
-                    <>
-                      <h3 className="font-semibold">{t('What is not known')}</h3>
-                      <ul className="list-disc space-y-1 pl-5 text-sm">
-                        {check.limits.slice(0, 4).map(x => (
+                    <details className="text-sm">
+                      <summary className="cursor-pointer font-semibold">{t('What is not known')}</summary>
+                      <ul className="mt-2 list-disc space-y-1 pl-5">
+                        {check.limits.map(x => (
                           <li key={x}>{t(x)}</li>
                         ))}
                       </ul>
-                    </>
-                  )}
-                  {tells && (
-                    <>
-                      <h3 className="font-semibold">{t('What you can do')}</h3>
-                      <ul className="list-disc space-y-1.5 pl-5" data-testid="does">
-                        {tells.does.map(x => (
-                          <li key={x}>{t(x)}</li>
-                        ))}
-                      </ul>
-                    </>
+                    </details>
                   )}
                   <p className="text-xs text-text-muted">
                     {ans.by === 'rules'
@@ -445,12 +456,6 @@ export default function AnalysisPanel() {
                         {t(c.k)}
                         {c.n !== undefined && ` (${c.n})`}
                       </li>
-                    ))}
-                  </ul>
-                  <h3 className="font-semibold">{t('What is not known')}</h3>
-                  <ul className="list-disc space-y-1 pl-5 text-text-muted">
-                    {check.limits.map(x => (
-                      <li key={x}>{t(x)}</li>
                     ))}
                   </ul>
                 </div>

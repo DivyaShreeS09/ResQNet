@@ -67,7 +67,7 @@ export default function GlobalSearch({ pages, incidents }: { pages: Hit[]; incid
     <div
       ref={box}
       role="search"
-      className="relative w-full sm:w-72 xl:w-80"
+      className="relative min-w-0 grow sm:w-72 sm:grow-0 xl:w-80"
       onBlur={e => {
         if (!box.current?.contains(e.relatedTarget)) setOpen(false);
       }}

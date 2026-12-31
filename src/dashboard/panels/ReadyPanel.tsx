@@ -13,9 +13,9 @@ const CALL: [string, string][] = [
   ['112', 'Any emergency'],
   ['108', 'Ambulance'],
   ['101', 'Fire and rescue'],
+  ['1077', 'District disaster helpline'],
   ['100', 'Police'],
   ['1070', 'State disaster helpline'],
-  ['1077', 'District disaster helpline'],
   ['181', 'Women in distress'],
   ['1098', 'Children in distress'],
   ['104', 'Health advice'],
@@ -171,6 +171,7 @@ const KEY = 'resqnet-kit',
 export default function ReadyPanel() {
   const [place] = usePlace(),
     [picked, setG] = useState<string | null>(null),
+    [more, setMore] = useState(false),
     [have, setHave] = useState<string[]>(() => {
       try {
         return JSON.parse(localStorage.getItem(KEY) ?? '[]');
@@ -227,7 +228,7 @@ export default function ReadyPanel() {
       <section className="panel p-5">
         <Head icon={Phone} title={t('Who to call')} />
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {CALL.map(([n, l], i) => (
+          {CALL.slice(0, more ? CALL.length : 5).map(([n, l], i) => (
             <li key={n}>
               <a
                 href={`tel:${n.replace(/\s/g, '')}`}
@@ -239,6 +240,11 @@ export default function ReadyPanel() {
             </li>
           ))}
         </ul>
+        {!more && (
+          <button className={`${btn} mt-3`} onClick={() => setMore(true)}>
+            {t('More numbers')}
+          </button>
+        )}
         <p className="mt-3 text-xs text-text-muted">
           {t(
             'ResQNet does not call anyone for you. The numbers are listed on Tamil Nadu government pages and can change.',
@@ -325,10 +331,15 @@ export default function ReadyPanel() {
             {t('Drinking water to store for 3 days: {0} litres.', [home.people * 12])}
           </p>
         </fieldset>
-        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-          {kit.map(([h, xs]) => (
-            <fieldset key={h}>
-              <legend className="mb-1 font-semibold">{t(h)}</legend>
+        <div className="divide-y divide-op-border">
+          {kit.map(([h, xs], i) => (
+            <details key={h} open={i === 0} className="py-1">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+                <span className="grow">{t(h)}</span>
+                <span className="text-sm font-normal text-text-muted">
+                  {t('{0} of {1} ready', [xs.filter(x => have.includes(x)).length, xs.length])}
+                </span>
+              </summary>
               {xs.map(x => (
                 <label key={x} className="flex min-h-9 items-start gap-2 py-1 text-sm">
                   <input
@@ -340,7 +351,7 @@ export default function ReadyPanel() {
                   {t(x)}
                 </label>
               ))}
-            </fieldset>
+            </details>
           ))}
         </div>
         <label className="mt-4 block text-sm font-semibold">

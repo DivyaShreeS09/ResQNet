@@ -62,7 +62,12 @@ test('citizens find ways to a hospital on real roads, avoid a place, and are nev
     bad = watch(page);
   await chosen(page);
   await page.goto('/app/report');
-  await expect(page.getByRole('link', { name: 'Emergency: 112' })).toHaveAttribute('href', 'tel:112');
+  await page.getByRole('button', { name: 'Emergency 112' }).filter({ visible: true }).click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: /^112/ })).toHaveAttribute(
+    'href',
+    'tel:112',
+  );
+  await page.keyboard.press('Escape');
   const e = page.getByTestId('route-engine');
   await expect(e.getByLabel('2. Destination').locator('option')).not.toHaveCount(1);
   await e.getByLabel('2. Destination').selectOption({ index: 5 });
@@ -433,8 +438,10 @@ test('without an account: who to call, a kept checklist, and agents that refuse 
   await page.goto('/app/report/ready');
   await expect(page.getByRole('link', { name: /112/ }).first()).toHaveAttribute('href', 'tel:112');
   const kit = page.getByRole('checkbox', { name: /First aid kit/ });
+  await page.getByText('Health', { exact: true }).click();
   await kit.check();
   await page.reload();
+  await page.getByText('Health', { exact: true }).click();
   await expect(kit).toBeChecked();
   await noOverflow(page);
   await page.goto('/app/assistant/agents');
@@ -476,8 +483,8 @@ test('restored pages have no accessibility violations in dark or light, and Tami
     '/app/settings',
   ];
   for (const mode of ['dark', 'light']) {
-    await page.goto('/app');
-    await page.getByLabel('Colours').first().selectOption(mode);
+    await page.goto('/app/settings');
+    await page.getByRole('main').getByLabel('Colours').selectOption(mode); // on a phone the choice is only here
     for (const p of PAGES) {
       await page.goto(p);
       await expect(page.getByRole('main')).toBeVisible();
@@ -618,7 +625,7 @@ test('a dataset file is checked, stored as unverified, verified by a second pers
   );
   await signIn(page, officer);
   await page.goto('/app/data');
-  await expect(page.getByRole('button', { name: 'Datasets and evidence', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Government data checks', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Import data', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, first);

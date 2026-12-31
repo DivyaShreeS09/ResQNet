@@ -4,13 +4,13 @@ import { CloudRain, History, Tornado } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { useGet } from '../../lib/useApi';
 import { EDGE } from '../../lib/localMap';
+import { areaKm, metres } from '../../shared/places';
 import { useDark } from '../../lib/prefs';
 import LocalMap from '../../components/LocalMap';
 import Chart from '../../components/Chart';
 import { SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
 import { btn, field, Head } from '../../components/ui';
-import { placeName, usePlace } from '../../components/Place';
-import { PlaceSearch } from '../../components/PlaceFinder';
+import { PlaceBar, placeName, usePlace } from '../../components/Place';
 
 interface Event {
   slug: string;
@@ -61,35 +61,41 @@ interface Row {
   detail: string;
 }
 const cap = (n: string) => n[0] + n.slice(1).toLowerCase();
-const kmTo = (a: { lat: number; lng: number }, la = 11, ln = 79.5) =>
-  Math.hypot((a.lat - la) * 111, (a.lng - ln) * 109);
 /** Storm strength steps, one blue-to-purple family. Knots as recorded; IMD names are not assigned here. */
 const force = (k: number | null) =>
   k === null ? '#8a9aa8' : k < 34 ? '#5f9fd8' : k < 64 ? '#2f6fc0' : k < 96 ? '#8a4fb5' : '#a82a5a';
 
 export default function TimelinePanel() {
-  const e = useGet<{ data: Event[] }>('/open/history/events'),
-    s = useGet<{ data: Storm[] }>('/open/history/cyclones'),
+  const [p] = usePlace(),
+    here = placeName(p) || t('Chosen point'),
+    e = useGet<{ data: Event[] }>('/open/history/events'),
+    s = useGet<{ data: Storm[] }>(`/open/history/cyclones?lat=${p.lat}&lng=${p.lng}`),
     q = useGet<OpenReply<Quake[]>>('/open/quakes'),
     al = useGet<OpenReply<Alert[]>>('/open/alerts');
   const [kind, setKind] = useState<'all' | Row['kind']>('all'),
     [text, setText] = useState(''),
     [from, setFrom] = useState(1960),
-    [near, setNear] = useState(500),
+    [near, setNear] = useState(200),
     [pick, setPick] = useState(''),
     [more, setMore] = useState(40);
+  const far = text.trim() ? Infinity : near; // a search by name or year looks through the whole state
   const rows = useMemo<Row[]>(
     () =>
       [
-        ...(e.value?.data ?? []).map(x => ({
-          key: x.slug,
-          kind: 'event' as const,
-          at: x.startsOn,
-          title: x.name,
-          detail: x.hazards.map(nice).join(', '),
-        })),
+        ...(e.value?.data ?? []).flatMap(x => {
+          const km = areaKm(x.areas, p.lat, p.lng);
+          return km !== null && km > far
+            ? []
+            : {
+                key: x.slug,
+                kind: 'event' as const,
+                at: x.startsOn,
+                title: x.name,
+                detail: `${x.hazards.map(nice).join(', ')}, ${km === null ? t('Tamil Nadu, districts not named') : t('nearest named area {0} km away', [Math.round(km)])}`,
+              };
+        }),
         ...(s.value?.data ?? [])
-          .filter(x => x.nearestKm <= near)
+          .filter(x => x.nearestKm <= far)
           .map(x => ({
             key: x.sid,
             kind: 'storm' as const,
@@ -98,10 +104,10 @@ export default function TimelinePanel() {
               x.name && !/unnamed/i.test(x.name)
                 ? t('Cyclone {0}', [cap(x.name)])
                 : t('Storm without a name'),
-            detail: `${x.windKt !== null ? t('strongest wind {0} km/h', [Math.round(x.windKt * 1.852)]) : t('wind not recorded')}, ${t('{0} km from Chennai', [x.nearestKm])}`,
+            detail: `${x.windKt !== null ? t('strongest wind {0} km/h', [Math.round(x.windKt * 1.852)]) : t('wind not recorded')}, ${t('{0} km away', [x.nearestKm])}`,
           })),
         ...(q.value?.data ?? [])
-          .filter(x => kmTo(x) <= near)
+          .filter(x => metres(p.lat, p.lng, x.lat, x.lng) <= far * 1000)
           .map(x => ({
             key: x.id,
             kind: 'quake' as const,
@@ -110,7 +116,7 @@ export default function TimelinePanel() {
             detail: `${x.place ?? ''}, ${t('{0} km deep', [Math.round(x.depthKm)])}`,
           })),
       ].sort((a, b) => (a.at < b.at ? 1 : -1)),
-    [e.value, s.value, q.value, near],
+    [e.value, s.value, q.value, far, p.lat, p.lng],
   );
   const w = text.trim().toLowerCase(),
     shown = rows.filter(
@@ -124,39 +130,7 @@ export default function TimelinePanel() {
     count = (k: Row['kind']) => shown.filter(r => r.kind === k).length;
   return (
     <div className="space-y-5" data-testid="timeline">
-      {al.value && (
-        <section className="panel p-4 text-sm">
-          <p>
-            <b>
-              {now.length
-                ? t('International alert systems list {0} current events for India:', [now.length])
-                : t('International alert systems list no current event for India.')}
-            </b>{' '}
-            {now.map(a => a.name).join('; ')}
-          </p>
-          <details className="mt-1">
-            <summary className="cursor-pointer">
-              {t('Events listed in the past year ({0})', [al.value.data.length])}
-            </summary>
-            <ul className="mt-1 divide-y divide-op-border">
-              {al.value.data.map(a => (
-                <li key={a.id} className="py-1">
-                  {a.from.slice(0, 10)} ·{' '}
-                  {a.url ? (
-                    <a className="underline" href={a.url} target="_blank" rel="noreferrer">
-                      {a.name}
-                    </a>
-                  ) : (
-                    a.name
-                  )}{' '}
-                  {a.severity && <span className="text-text-muted">{a.severity}</span>}
-                </li>
-              ))}
-            </ul>
-          </details>
-          <SourceNote r={al.value} />
-        </section>
-      )}
+      <PlaceBar />
       <section className="panel p-5">
         <Head icon={History} title={t('Past disasters and hazards')} />
         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -201,12 +175,12 @@ export default function TimelinePanel() {
             />
           </label>
           <label>
-            {t('Within {0} km', [near])}
+            {t('Within {0} km of {1}', [near, here])}
             <input
               type="range"
-              min="200"
-              max="1500"
-              step="100"
+              min="50"
+              max="1000"
+              step="50"
               value={near}
               onChange={x => setNear(+x.target.value)}
               className="mt-3 w-full"
@@ -220,7 +194,6 @@ export default function TimelinePanel() {
             count('quake'),
           ])}
         </p>
-        <Years rows={shown} from={from} />
         <div className="mt-4 grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)]">
           <div>
             <ol
@@ -262,7 +235,43 @@ export default function TimelinePanel() {
             ) : null}
           </div>
         </div>
+        <div className="mt-6">
+          <Years rows={shown} from={from} />
+        </div>
       </section>
+      {al.value && (
+        <section className="panel p-4 text-sm">
+          <p>
+            <b>
+              {now.length
+                ? t('International alert systems list {0} current events for India:', [now.length])
+                : t('International alert systems list no current event for India.')}
+            </b>{' '}
+            {now.map(a => a.name).join('; ')}
+          </p>
+          <details className="mt-1">
+            <summary className="cursor-pointer">
+              {t('Events listed in the past year ({0})', [al.value.data.length])}
+            </summary>
+            <ul className="mt-1 divide-y divide-op-border">
+              {al.value.data.map(a => (
+                <li key={a.id} className="py-1">
+                  {a.from.slice(0, 10)} ·{' '}
+                  {a.url ? (
+                    <a className="underline" href={a.url} target="_blank" rel="noreferrer">
+                      {a.name}
+                    </a>
+                  ) : (
+                    a.name
+                  )}{' '}
+                  {a.severity && <span className="text-text-muted">{a.severity}</span>}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <SourceNote r={al.value} />
+        </section>
+      )}
     </div>
   );
 }
@@ -288,7 +297,7 @@ function Years({ rows, from }: { rows: Row[]; from: number }) {
 }
 function Around({ from, to }: { from: string; to: string }) {
   const dark = useDark(),
-    [p, setPlace] = usePlace(),
+    [p] = usePlace(),
     end = (() => {
       const x = new Date(Date.parse(to) + 5 * 864e5),
         y = new Date(Date.now() - 7 * 864e5);
@@ -319,11 +328,6 @@ function Around({ from, to }: { from: string; to: string }) {
         </h4>
         <b className="text-sm">{t('At {0}', [placeName(p) || t('Chosen point')])}</b>
       </div>
-      <PlaceSearch
-        near={p}
-        label={t('Another place')}
-        onPick={x => setPlace({ lat: x.lat, lng: x.lng, name: x.label })}
-      />
       {!d ? (
         <Waiting s={s} what={t('Past weather')} />
       ) : (
@@ -461,6 +465,7 @@ function Track({ sid }: { sid: string }) {
   );
 }
 function StormView({ s }: { s: Storm }) {
+  const [p] = usePlace();
   return (
     <article className="space-y-4" data-testid="storm-view">
       <header>
@@ -469,7 +474,8 @@ function StormView({ s }: { s: Storm }) {
           {s.name && !/unnamed/i.test(s.name) ? t('Cyclone {0}', [cap(s.name)]) : t('Storm without a name')}
         </h3>
         <p className="text-sm text-text-muted">
-          {s.startsOn} – {s.endsOn} · {t('came within {0} km of Chennai', [s.nearestKm])}
+          {s.startsOn} – {s.endsOn} ·{' '}
+          {t('came within {0} km of {1}', [s.nearestKm, placeName(p) || t('Chosen point')])}
         </p>
       </header>
       <Track sid={s.sid} />

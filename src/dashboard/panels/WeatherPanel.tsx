@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import L from 'leaflet';
 import {
+  Clock,
   CloudRain,
   Droplets,
   Gauge,
@@ -20,7 +21,7 @@ import Chart from '../../components/Chart';
 import Outlook from '../../components/Outlook';
 import { usePlace, type Spot } from '../../components/Place';
 import { OfficialLinks, SourceNote, Waiting, type OpenReply } from '../../components/OpenSource';
-import { btn, field, Head } from '../../components/ui';
+import { btn, field, Fold, Head } from '../../components/ui';
 import type { HeatBand } from '../../shared/weather';
 import { indiaHour } from '../../shared/outlook';
 
@@ -123,8 +124,7 @@ function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
     s = useGet<OpenReply<Forecast>>(`/open/weather?lat=${place.lat}&lng=${place.lng}${n ? `&v=${n}` : ''}`),
     air = useGet<OpenReply<{ pm25: number | null; pm10: number | null; time: string }>>(
       brief ? null : `/open/air?lat=${place.lat}&lng=${place.lng}`,
-    ),
-    lang = useLang();
+    );
   const v = s.value;
   if (!v)
     return (
@@ -133,13 +133,12 @@ function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
       </Waiting>
     );
   const c = v.data.current,
-    d = v.data.daily,
     h = v.data.hourly,
     hour = indiaHour(),
     i = h.time.findIndex(x => x >= hour),
     next = (k: number) =>
-      Math.round(h.precipitation.slice(i, i + k).reduce((a: number, b) => a + (b ?? 0), 0) * 10) / 10,
-    today = d.time.findIndex(x => x >= hour.slice(0, 10));
+      Math.round(h.precipitation.slice(i, i + k).reduce((a: number, b) => a + (b ?? 0), 0) * 10) / 10;
+
   const cell = (Icon: typeof Wind, k: string, val: string, sub?: string) => (
     <div className="relative border-t border-op-border py-2.5 pl-7">
       <dt className="text-xs text-text-muted">
@@ -193,31 +192,11 @@ function WeatherNow({ place, brief }: { place: Spot; brief?: boolean }) {
             cell(Waves, t('Fine dust (PM2.5)'), `${air.value.data.pm25 ?? '–'} µg/m³`, t('global model'))}
         </dl>
       </div>
-      <ol className="grid grid-cols-3 gap-2 sm:grid-cols-7" aria-label={t('Next seven days')}>
-        {d.time.slice(today < 0 ? d.time.length : today, today + 7).map((x, k) => {
-          const j = today + k;
-          return (
-            <li key={x} className="border border-op-border p-2 text-center text-sm">
-              <b className="block text-xs">{x === hour.slice(0, 10) ? t('Today') : dayName(x, lang)}</b>
-              <span className="font-mono">
-                {Math.round(d.temperature_2m_max[j] ?? 0)}°{' '}
-                <span className="text-text-muted">{Math.round(d.temperature_2m_min[j] ?? 0)}°</span>
-              </span>
-              <span
-                className={`block font-mono text-xs ${(d.precipitation_sum[j] ?? 0) >= 20 ? 'font-bold text-brand' : 'text-text-muted'}`}
-              >
-                {d.precipitation_sum[j] ?? '–'} mm
-              </span>
-              {d.precipitation_probability_max[j] !== null && (
-                <span className="block text-[11px] text-text-muted">
-                  {d.precipitation_probability_max[j]}%
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {!brief && <HourCharts f={v.data} at={i} />}
+      {!brief && (
+        <Fold icon={Clock} title={t('Hour by hour')}>
+          <HourCharts f={v.data} at={i} />
+        </Fold>
+      )}
       <SourceNote r={v} />
     </div>
   );
@@ -630,28 +609,22 @@ export default function WeatherPanel() {
       <h2 className="text-xl font-semibold tracking-tight">{t('What may happen here in the next 7 days')}</h2>
       <Outlook />
       <section className="panel p-5">
-        <Head icon={CloudRain} title={t('Weather now and next')} />
+        <Head icon={CloudRain} title={t('Weather now')} />
         <WeatherNow place={place} />
       </section>
       <section className="panel p-5">
         <Head icon={Megaphone} title={t('Official warnings')} />
-        <p className="mb-3 text-sm">
-          {t('ResQNet does not issue warnings. For decisions about your safety use these official pages.')}
-        </p>
         <OfficialLinks />
       </section>
-      <section className="panel p-5">
-        <Head icon={MapIcon} title={t('Weather across Tamil Nadu')} />
+      <Fold icon={MapIcon} title={t('Weather across Tamil Nadu')}>
         <StateWeather onPick={top} />
-      </section>
-      <section className="panel p-5">
-        <Head icon={History} title={t('Past weather at this place')} />
+      </Fold>
+      <Fold icon={History} title={t('Past weather at this place')}>
         <PastWeather place={place} />
-      </section>
-      <section className="panel p-5">
-        <Head icon={Waves} title={t('Rivers and sea')} />
+      </Fold>
+      <Fold icon={Waves} title={t('Rivers and sea')}>
         <Sea />
-      </section>
+      </Fold>
     </div>
   );
 }

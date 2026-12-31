@@ -17,6 +17,7 @@ import { useGet } from '../lib/useApi';
 import { go } from '../lib/router';
 import { metres } from '../shared/places';
 import {
+  indiaHour,
   METHOD,
   outlook,
   seenRain,
@@ -27,9 +28,10 @@ import {
   type PlaceForecast,
 } from '../shared/outlook';
 import { THREE_METHOD, type RainDay, type StationChances } from '../shared/chances';
+import type { LocalForecast, Observed } from '../shared/local';
 import { SourceNote, Waiting, type OpenReply } from './OpenSource';
-import { PlaceBar, placeName, usePlace } from './Place';
-import { btn } from './ui';
+import { PlaceBar, usePlace } from './Place';
+import { btn, primary } from './ui';
 
 /** How far a statement can be trusted. Shown on every card, so a tested forecast is never mistaken for an untested one. */
 const BASIS = {
@@ -169,7 +171,12 @@ export default function Outlook({ full = true }: { full?: boolean }) {
     sea = useGet<
       OpenReply<{ days: string[]; highM: (number | null)[]; level?: { at: string; m: number } | null }>
     >(`/open/sea?lat=${place.lat}&lng=${place.lng}`),
-    official = useGet<{ data: unknown[] }>('/alerts/active');
+    official = useGet<{ data: unknown[] }>('/alerts/active'),
+    observed = useGet<OpenReply<Observed | null>>(`/open/observed?lat=${place.lat}&lng=${place.lng}`),
+    // asked only when the usual forecast fails; it is made for the place itself, never for another town
+    local = useGet<OpenReply<LocalForecast>>(
+      w.error ? `/open/local?lat=${place.lat}&lng=${place.lng}` : null,
+    );
   const day = (d: string) =>
       new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', {
         weekday: 'long',
@@ -422,38 +429,38 @@ export default function Outlook({ full = true }: { full?: boolean }) {
       ),
     },
   ];
-  const evidence = (c: Card): keyof typeof EVIDENCE =>
-    c.seen
-      ? 'seen'
-      : c.level === null
-        ? 'unknown'
-        : c.level > 0
-          ? c.basis === 'tested'
-            ? 'model'
-            : 'early'
-          : ['early', 'weak'].includes(c.basis) && !c.says
-            ? 'early'
-            : 'none';
   const watch = cards.filter(c => (c.level ?? 0) > 0),
-    unknown = cards.filter(c => c.level === null && !c.seen && !(c.key === 'slide' && f && !hill)),
     alarm = official.value?.data.length ?? 0,
     order = [...cards].sort(
       (a, b) => (b.level ?? -1) - (a.level ?? -1) || cards.indexOf(a) - cards.indexOf(b),
-    ),
-    first = full ? order : order.slice(0, 4);
+    );
+  const asked = w.value ?? null,
+    from = f ? f.daily.time.findIndex(d => d >= indiaHour().slice(0, 10)) : -1,
+    strip: Day[] =
+      f && from >= 0
+        ? f.daily.time.slice(from, from + 7).map((d, i) => ({
+            day: d,
+            rainMm: f.daily.precipitation_sum[from + i],
+            maxC: f.daily.temperature_2m_max[from + i],
+            chance: days.find(x => x.day === d)?.chance ?? null,
+          }))
+        : (local.value?.data.days ?? []).map(d => ({ ...d, chance: null })),
+    rated = order.filter(c => c.level !== null || c.seen || (!f && ['rain', 'heat', 'wind'].includes(c.key))),
+    rest = order.filter(c => !rated.includes(c)),
+    seen = observed.value?.data;
   return (
     <div className="space-y-4" data-testid="outlook">
       <PlaceBar />
-      {!w.value ? (
+      {!asked ? (
         <Waiting s={w} what={t('Forecast for this place')} retry={() => again(n + 1)}>
           <p>{t('The risk cannot be assessed now. This does not mean that there is no danger.')}</p>
         </Waiting>
       ) : (
         <section
           aria-label={t('Assessment for this place')}
-          className={`border-l-4 p-4 ${alarm ? 'border-critical bg-critical/10' : watch.length ? 'border-warning bg-warning/10' : 'border-brand bg-brand/5'}`}
+          className={`panel space-y-3 border-l-4! p-5 ${alarm ? 'border-l-critical! bg-critical/8!' : watch.length ? 'border-l-warning!' : 'border-l-brand!'}`}
         >
-          <p role="status" className="text-lg font-semibold" data-testid="outlook-main">
+          <p role="status" className="text-xl font-semibold leading-snug" data-testid="outlook-main">
             {alarm
               ? t('An official warning is active. Read it first.')
               : watch.length
@@ -466,173 +473,262 @@ export default function Outlook({ full = true }: { full?: boolean }) {
                       'The models show no strong sign of a hazard here. They cannot tell you that it is safe.',
                     )}
           </p>
-          <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm md:grid-cols-2" data-testid="outlook-facts">
-            {(
-              [
-                [
-                  t('What cannot be known here'),
-                  t('Which streets will flood, and: {0}.', [unknown.map(c => c.name).join(', ')]),
-                ],
-                [
-                  t('How reliable'),
-                  t(
-                    'Heavy rain one day ahead: {0} of {1} cases reached 5% or more, with {2} false alarms, and only {3} reached 20%. Nothing here has been confirmed by live forecasts yet.',
-                    [rain1.possible.tp, rain1.events, rain1.possible.fp, rain1.likely.tp],
-                  ),
-                ],
-                [
-                  t('Official warnings'),
-                  alarm
-                    ? t('An official alert is active. Read it on the map page.')
-                    : t('Not connected to ResQNet. Check IMD and TNSDMA yourself.'),
-                ],
-                [t('Local measurements'), t('No live rain gauge, river gauge or dam report is connected.')],
-                [
-                  t('What to do now'),
-                  watch.length || alarm
-                    ? t(
-                        'Read the official warning, avoid low ground and moving water, and keep phones charged.',
-                      )
-                    : t('Look at the official forecast once a day and finish your household checklist.'),
-                ],
-                [
-                  t('Place and time'),
-                  t(
-                    w.value.stale
-                      ? 'Place: {0}. The source is not answering; this is the saved forecast of {1}.'
-                      : 'Place: {0}. Forecast loaded {1}. Reliability is written on every card.',
-                    [placeName(place) || t('Chosen point'), when(w.value.fetchedAt)],
-                  ),
-                ],
-              ] as const
-            ).map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-xs font-semibold text-text-muted">{k}</dt>
-                <dd data-testid={k === t('Place and time') ? 'outlook-age' : undefined}>{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="text-sm">
+            {watch.length || alarm
+              ? t('Read the official warning, avoid low ground and moving water, and keep phones charged.')
+              : t('Look at the official forecast once a day and finish your household checklist.')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button className={primary} onClick={() => open(alarm ? '/app/maps/map' : '/app/prepare/ready')}>
+              {alarm ? t('Read the official warning') : t('Get ready: household checklist')}
+            </button>
+            <a
+              className={`${btn} inline-flex min-h-10 items-center`}
+              href="https://mausam.imd.gov.in/chennai/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('Official forecast (IMD)')}
+            </a>
+          </div>
+          <p className="text-sm text-text-muted">
+            {seen
+              ? t('Measured at {0} airport, {1} km away, {2}: {3}°C.', [
+                  t(seen.station),
+                  seen.km,
+                  when(seen.at),
+                  seen.tempC,
+                ])
+              : `${t('Now about {0}°C by the weather model.', [Math.round(asked.data.current.temperatureC)])}${
+                  observed.value ? ` ${t('No thermometer near here is connected.')}` : ''
+                }`}{' '}
+            <span data-testid="outlook-age">
+              {t(
+                asked.stale
+                  ? 'The source is not answering; this is the saved forecast of {0}.'
+                  : 'Forecast loaded {0}.',
+                [when(asked.fetchedAt)],
+              )}
+            </span>
+          </p>
+          <details className="text-sm" data-testid="outlook-facts">
+            <summary className="cursor-pointer font-semibold">{t('How sure is this?')}</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                {t(
+                  'Heavy rain one day ahead: {0} of {1} cases reached 5% or more, with {2} false alarms, and only {3} reached 20%. Nothing here has been confirmed by live forecasts yet.',
+                  [rain1.possible.tp, rain1.events, rain1.possible.fp, rain1.likely.tp],
+                )}
+              </li>
+              <li>{t('Which streets will flood cannot be forecast.')}</li>
+              <li>{t('Official warnings, rain gauges, river gauges and dam reports are not connected.')}</li>
+            </ul>
+            {!full && <SourceNote r={asked} />}
+          </details>
         </section>
       )}
-      <ul className={`grid gap-3 sm:grid-cols-2 ${full ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
-        {first.map(c => (
-          <li key={c.key} className="panel flex flex-col gap-2 p-4 text-sm" data-hazard={c.key}>
-            <div className="flex items-start gap-2">
-              <c.icon size={18} aria-hidden className="mt-0.5 shrink-0 text-brand" />
-              <h3 className="grow text-[15px] font-semibold leading-snug">{c.name}</h3>
-            </div>
-            <span className={`self-start border px-1.5 py-0.5 text-xs font-semibold ${TONE[c.level ?? 0]}`}>
-              {c.level === null
-                ? t('Not rated')
-                : c.says
-                  ? t(c.says)
-                  : c.level === 0 && ['early', 'weak'].includes(c.basis)
-                    ? t(UNSURE)
-                    : t(LEVEL[c.level])}
-            </span>
-            <p>{c.main}</p>
-            {c.why && <p className="text-xs text-text-muted">{c.why}</p>}
-            <p
-              className={`mt-auto pt-1 text-xs font-semibold ${c.basis === 'weak' ? 'text-warning' : 'text-text-muted'}`}
-            >
-              {t(EVIDENCE[evidence(c)])} · {t(BASIS[c.basis])}
-            </p>
-          </li>
+      {!f && local.value && (
+        <p className="text-sm" data-testid="local-forecast">
+          {t('The NOAA model answers for this place. Its run of {0} gives:', [local.value.data.runOn])}
+        </p>
+      )}
+      {strip.length > 0 && <Week days={strip} />}
+      <ul className="panel divide-y divide-op-border px-4" aria-label={t('Hazards in the next 7 days')}>
+        {(full ? rated : rated.slice(0, 3)).map(c => (
+          <Hazard key={c.key} c={c} />
         ))}
       </ul>
-      <div className="flex flex-wrap gap-2">
-        {!full && (
-          <button className={btn} onClick={() => open('/app/hazards/weather')}>
-            {t('All ten hazards and the evidence')}
-          </button>
-        )}
-        <button className={btn} onClick={() => open('/app/prepare/ready')}>
-          {t('Get ready: household checklist')}
+      {full ? (
+        <>
+          <details className="group panel px-4 text-sm" open={rest.some(c => c.key === 'slide' && hill)}>
+            <summary className="flex cursor-pointer items-center gap-2 py-3 font-semibold">
+              <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
+              {t('No forecast here for: {0}', [rest.map(c => c.name).join(', ')])}
+            </summary>
+            <ul className="divide-y divide-op-border border-t border-op-border">
+              {rest.map(c => (
+                <Hazard key={c.key} c={c} />
+              ))}
+            </ul>
+          </details>
+          <Evidence asked={asked} rain={rain.value} />
+        </>
+      ) : (
+        <button className={`${btn} min-h-10`} onClick={() => open('/app/hazards/weather')}>
+          {t('All ten hazards and the evidence')}
         </button>
-        <button className={btn} onClick={() => open('/app/respond/report')}>
-          {t('Report an incident')}
-        </button>
-        <button className={btn} onClick={() => open('/app/prepare/shelters')}>
-          {t('Find a relief centre')}
-        </button>
-      </div>
-      <details className="group panel p-4 text-sm">
-        <summary className="flex cursor-pointer items-center gap-2 font-semibold">
-          <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
-          {t('How good are these forecasts?')}
+      )}
+    </div>
+  );
+}
+interface Day {
+  day: string;
+  rainMm: number | null;
+  maxC: number | null;
+  chance: number | null;
+}
+/** The week at a glance. The bar is the rain of the day beside the wettest one; the number stands under it. */
+function Week({ days }: { days: Day[] }) {
+  const lang = useLang(),
+    top = Math.max(20, ...days.map(d => d.rainMm ?? 0));
+  return (
+    <ol
+      className="panel grid divide-x divide-op-border text-center text-sm"
+      style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
+      aria-label={t('The next days')}
+      data-testid="week"
+    >
+      {days.map(d => (
+        <li key={d.day} className="flex flex-col items-center gap-0.5 px-1 py-3">
+          <span className="text-xs font-semibold">
+            {new Date(`${d.day}T12:00:00`).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', {
+              weekday: 'short',
+            })}
+          </span>
+          <b className="text-lg tabular-nums">{d.maxC === null ? '–' : `${Math.round(d.maxC)}°`}</b>
+          <span aria-hidden className="flex h-8 w-3 items-end">
+            <span
+              className="w-full rounded-t-sm bg-info"
+              style={{ height: `${Math.max(d.rainMm ? 6 : 0, (100 * (d.rainMm ?? 0)) / top)}%` }}
+            />
+          </span>
+          <span className="text-xs tabular-nums">
+            {d.rainMm === null ? '–' : `${d.rainMm < 1 ? 0 : Math.round(d.rainMm)} mm`}
+          </span>
+          {d.chance !== null && d.chance >= 0.05 && (
+            <span className="text-xs text-warning">{t('heavy rain {0}%', [Math.round(100 * d.chance)])}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+/** One hazard in one line. Why, and how far it can be trusted, is one tap away. */
+function Hazard({ c }: { c: Card }) {
+  return (
+    <li data-hazard={c.key} className="text-sm">
+      <details className="group py-3">
+        <summary className="grid cursor-pointer list-none grid-cols-[1.25rem_1fr_auto] items-start gap-x-3 gap-y-1">
+          <c.icon size={18} aria-hidden className="mt-0.5 text-brand" />
+          <h3 className="text-[15px] font-semibold leading-snug">{c.name}</h3>
+          <span className={`border px-1.5 py-0.5 text-xs font-semibold ${TONE[c.level ?? 0]}`}>
+            {c.level === null
+              ? t('Not rated')
+              : c.says
+                ? t(c.says)
+                : c.level === 0 && ['early', 'weak'].includes(c.basis)
+                  ? t(UNSURE)
+                  : t(LEVEL[c.level])}
+            <ChevronDown
+              size={13}
+              aria-hidden
+              className="ml-1 inline text-text-muted group-open:rotate-180"
+            />
+          </span>
+          <span className="col-span-2 col-start-2">{c.main}</span>
         </summary>
-        <div className="mt-3 space-y-3">
-          <p>
-            {t(
-              'Fitted on February 2024 to September 2025 and tested on October 2025 to December 2026 at {0} places; fires were fitted on 2019 to 2023 and tested on 2024 and 2025. Rain is judged by a daily map made from rain gauges, because single stations left out most dry days.',
-              [SKILL.stations.length],
-            )}
+        <div className="mt-2 space-y-1 pl-8 text-text-muted">
+          <p>{c.why}</p>
+          <p className="font-semibold">
+            {t(EVIDENCE[evidence(c)])} · {t(BASIS[c.basis])}
           </p>
-          <div
-            className="overflow-x-auto"
-            tabIndex={0}
-            role="group"
-            aria-label={t('Table, scrolls sideways or down')}
-          >
-            <table className="w-full text-left">
-              <thead>
-                <tr>
-                  {[
-                    'What was forecast',
-                    'Caught',
-                    'Missed',
-                    'False alarms',
-                    'Quiet days right',
-                    'Better than the season average by',
-                  ].map(h => (
-                    <th key={h} className="py-1 pr-3">
-                      {t(h)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
-                {TESTS.map(([name, days, c, skill]) => (
-                  <tr key={name + days} className="border-t border-op-border">
-                    <td className="py-1 pr-3">
-                      {t(name)}
-                      {days > 0 && `, ${days === 1 ? t('1 day ahead') : t('{0} days ahead', [days])}`}
-                    </td>
-                    <td className="pr-3">{c.tp}</td>
-                    <td className="pr-3">{c.fn}</td>
-                    <td className="pr-3">{c.fp}</td>
-                    <td className="pr-3">{'tn' in c ? c.tn : '–'}</td>
-                    <td>
-                      {skill
-                        ? t(
-                            '{0}% (likely {1} to {2}%)',
-                            [skill[0], skill[1], skill[2]].map(v => Math.round(v * 100)),
-                          )
-                        : '–'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>
-            {t(
-              'Highest temperature one day ahead: usually wrong by {0}°C. Repeating the last full day would be wrong by {1}°C, the season average by {2}°C. Heavy rain was tested on only {3} days, so its numbers may change.',
-              [SKILL.heat['1'].mae, SKILL.heat['1'].persistence, SKILL.heat['1'].climatology, rain1.events],
-            )}
-          </p>
-          <Record />
-          {w.value && <SourceNote r={w.value} />}
-          <p>
-            {t(
-              'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. From 20% on, about half of the calls were right; from 5% on, about one in five. The 20% line suits a person for whom a miss costs 5 times as much as a false alarm, the 5% line 20 times.',
-              [rain1.watch.fn, rain1.events],
-            )}
-          </p>
-          {rain.value && <SourceNote r={rain.value} />}
         </div>
       </details>
-    </div>
+    </li>
+  );
+}
+const evidence = (c: Card): keyof typeof EVIDENCE =>
+  c.seen
+    ? 'seen'
+    : c.level === null
+      ? 'unknown'
+      : c.level > 0
+        ? c.basis === 'tested'
+          ? 'model'
+          : 'early'
+        : ['early', 'weak'].includes(c.basis) && !c.says
+          ? 'early'
+          : 'none';
+/** The test behind the forecasts, for who wants to check it. */
+function Evidence({ asked, rain }: { asked: OpenReply<unknown> | null; rain: OpenReply<unknown> | null }) {
+  const rain1 = SKILL.three['1'];
+  return (
+    <details className="group panel p-4 text-sm">
+      <summary className="flex cursor-pointer items-center gap-2 font-semibold">
+        <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
+        {t('How good are these forecasts?')}
+      </summary>
+      <div className="mt-3 space-y-3">
+        <p>
+          {t(
+            'Fitted on February 2024 to September 2025 and tested on October 2025 to December 2026 at {0} places; fires were fitted on 2019 to 2023 and tested on 2024 and 2025. Rain is judged by a daily map made from rain gauges, because single stations left out most dry days.',
+            [SKILL.stations.length],
+          )}
+        </p>
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="group"
+          aria-label={t('Table, scrolls sideways or down')}
+        >
+          <table className="w-full text-left">
+            <thead>
+              <tr>
+                {[
+                  'What was forecast',
+                  'Caught',
+                  'Missed',
+                  'False alarms',
+                  'Quiet days right',
+                  'Better than the season average by',
+                ].map(h => (
+                  <th key={h} className="py-1 pr-3">
+                    {t(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {TESTS.map(([name, days, c, skill]) => (
+                <tr key={name + days} className="border-t border-op-border">
+                  <td className="py-1 pr-3">
+                    {t(name)}
+                    {days > 0 && `, ${days === 1 ? t('1 day ahead') : t('{0} days ahead', [days])}`}
+                  </td>
+                  <td className="pr-3">{c.tp}</td>
+                  <td className="pr-3">{c.fn}</td>
+                  <td className="pr-3">{c.fp}</td>
+                  <td className="pr-3">{'tn' in c ? c.tn : '–'}</td>
+                  <td>
+                    {skill
+                      ? t(
+                          '{0}% (likely {1} to {2}%)',
+                          [skill[0], skill[1], skill[2]].map(v => Math.round(v * 100)),
+                        )
+                      : '–'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          {t(
+            'Highest temperature one day ahead: usually wrong by {0}°C. Repeating the last full day would be wrong by {1}°C, the season average by {2}°C. Heavy rain was tested on only {3} days, so its numbers may change.',
+            [SKILL.heat['1'].mae, SKILL.heat['1'].persistence, SKILL.heat['1'].climatology, rain1.events],
+          )}
+        </p>
+        <Record />
+        {asked && <SourceNote r={asked} />}
+        <p>
+          {t(
+            'Heavy rain is called low only below a line that {0} of {1} heavy days fell under in the test, one day ahead. From 20% on, about half of the calls were right; from 5% on, about one in five. The 20% line suits a person for whom a miss costs 5 times as much as a false alarm, the 5% line 20 times.',
+            [rain1.watch.fn, rain1.events],
+          )}
+        </p>
+        {rain && <SourceNote r={rain} />}
+      </div>
+    </details>
   );
 }
 

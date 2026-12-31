@@ -36,7 +36,8 @@ import { go } from '../../lib/router';
 import { heightAt, loadTerrain, OFFLINE_LAYERS, type Terrain } from '../../lib/terrain';
 
 import { useDark } from '../../lib/prefs';
-import { btn, Hypothetical, useAction } from '../../components/ui';
+import { btn, Fold, Hypothetical, useAction } from '../../components/ui';
+import { placeState } from '../../components/Place';
 import { drawRoute, RouteCard, useRoutePlan, type Destination } from '../../components/RoutePlanner';
 import { STUDIO_START, type StudioResult } from '../../shared/simulation';
 import type { Incident } from './IncidentsPanel';
@@ -194,7 +195,9 @@ export default function MapPanel() {
     planRef = useRef(plan);
   planRef.current = plan;
   const routes = useRef<L.LayerGroup | null>(null);
-  const [here, setHere] = useState({ lat: 13.0827, lng: 80.2707 });
+  const mine = placeState(),
+    home: [number, number] = mine.chosen ? [mine.spot.lat, mine.spot.lng] : [13.0827, 80.2707];
+  const [here, setHere] = useState({ lat: home[0], lng: home[1] });
   const [ruler, setRuler] = useState<{ lat: number; lng: number }[] | null>(null),
     rulerRef = useRef(ruler);
   rulerRef.current = ruler;
@@ -226,7 +229,7 @@ export default function MapPanel() {
   useEffect(() => {
     if (!el.current || map.current) return;
     map.current = L.map(el.current, {
-      center: start ? [start.lat, start.lng] : [13.0827, 80.2707],
+      center: start ? [start.lat, start.lng] : home,
       zoom: start ? 16 : 11,
       maxZoom: 19,
       preferCanvas: true,
@@ -812,6 +815,58 @@ export default function MapPanel() {
     `min-h-8 rounded-md px-2.5 text-xs font-medium ${x ? 'bg-brand text-ink' : 'text-text-muted hover:text-text'}`;
   const length = ruler ? ruler.slice(1).reduce((a, p, i) => a + km(ruler[i], p), 0) : 0;
   const card = 'border border-op-border bg-surface/95 p-3 xl:shadow-xl';
+  const official = (
+    <section aria-labelledby="mp-a">
+      <h2 id="mp-a" className="mb-1 text-sm font-semibold">
+        {t('Official alerts relayed from ingested sources')}
+      </h2>
+      <DataGate label={t('Official alerts')} state={alerts}>
+        {rows => (
+          <>
+            <p className="mb-1 text-xs text-text-muted">
+              {t((alerts.value as unknown as { notice?: string })?.notice ?? '')}
+            </p>
+            <ul className="space-y-2 text-sm">
+              {rows.map(a => (
+                <li key={a.id} className="border border-warning/40 p-2">
+                  <b>{a.event ?? t('Alert')}</b>{' '}
+                  {a.severity ? <>{t('· severity {0}', [a.severity])}</> : null}{' '}
+                  {a.urgency ? <>{t('· urgency {0}', [a.urgency])}</> : null}{' '}
+                  {a.certainty ? <>{t('· certainty {0}', [a.certainty])}</> : null}
+                  <br />
+                  {a.headline && <span className="font-medium">{a.headline}</span>}
+                  {a.description && <p className="whitespace-pre-line">{a.description}</p>}
+                  {a.instruction && (
+                    <p className="whitespace-pre-line">
+                      <b>{t('Instruction as published:')}</b> {a.instruction}
+                    </p>
+                  )}
+                  <p className="text-xs text-text-muted">
+                    {t(
+                      'Area: {0} · language {1} (original text) · issued by {2} · sent {3} · valid until {4}',
+                      [
+                        a.areaDesc ?? t('not stated'),
+                        a.language ?? t('not stated'),
+                        a.sender,
+                        when(a.sentAt),
+                        a.expiresAt ? when(a.expiresAt) : t('not stated'),
+                      ],
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </DataGate>
+      <p className="mt-1 text-xs text-text-muted">
+        {t(
+          (alerts.value as unknown as { caveat?: string })?.caveat ??
+            'No alert source is enabled yet. Absence of alerts here does NOT mean there is no hazard; check official channels and call 112 in an emergency.',
+        )}
+      </p>
+    </section>
+  );
   return (
     <div className="space-y-6">
       <div ref={frame} className="map-frame border-b border-op-border bg-bg">
@@ -870,7 +925,7 @@ export default function MapPanel() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <button className={btn} onClick={() => map.current?.setView([12.988, 80.23], 13)}>
+            <button className={btn} onClick={() => map.current?.setView(home, 13)}>
               <Crosshair size={13} aria-hidden className="inline" /> {t('Centre')}
             </button>
             <button className={btn} onClick={() => map.current?.setView([10.9, 78.4], 7)}>
@@ -1141,147 +1196,103 @@ export default function MapPanel() {
             )}
           </p>
         </div>
-        <section aria-labelledby="mp-a">
-          <h2 id="mp-a" className="mb-1 text-sm font-semibold">
-            {t('Official alerts relayed from ingested sources')}
-          </h2>
-          <DataGate label={t('Official alerts')} state={alerts}>
-            {rows => (
-              <>
-                <p className="mb-1 text-xs text-text-muted">
-                  {t((alerts.value as unknown as { notice?: string })?.notice ?? '')}
+        {Boolean(alerts.value?.data.length) && official}
+        <Fold icon={Layers} title={t('Alerts, boundaries, reports and facilities on record')}>
+          <div className="space-y-6">
+            {!alerts.value?.data.length && official}
+            <section aria-labelledby="mp-b">
+              <h2 id="mp-b" className="mb-1 text-sm font-semibold">
+                {t('Administrative boundaries')}
+              </h2>
+              {bounds.loading ? (
+                <p role="status" className="text-sm text-text-muted">
+                  {t('Loading boundaries…')}
                 </p>
-                <ul className="space-y-2 text-sm">
-                  {rows.map(a => (
-                    <li key={a.id} className="border border-warning/40 p-2">
-                      <b>{a.event ?? t('Alert')}</b>{' '}
-                      {a.severity ? <>{t('· severity {0}', [a.severity])}</> : null}{' '}
-                      {a.urgency ? <>{t('· urgency {0}', [a.urgency])}</> : null}{' '}
-                      {a.certainty ? <>{t('· certainty {0}', [a.certainty])}</> : null}
-                      <br />
-                      {a.headline && <span className="font-medium">{a.headline}</span>}
-                      {a.description && <p className="whitespace-pre-line">{a.description}</p>}
-                      {a.instruction && (
-                        <p className="whitespace-pre-line">
-                          <b>{t('Instruction as published:')}</b> {a.instruction}
-                        </p>
-                      )}
-                      <p className="text-xs text-text-muted">
-                        {t(
-                          'Area: {0} · language {1} (original text) · issued by {2} · sent {3} · valid until {4}',
-                          [
-                            a.areaDesc ?? t('not stated'),
-                            a.language ?? t('not stated'),
-                            a.sender,
-                            when(a.sentAt),
-                            a.expiresAt ? when(a.expiresAt) : t('not stated'),
-                          ],
-                        )}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </DataGate>
-          <p className="mt-1 text-xs text-text-muted">
-            {t(
-              (alerts.value as unknown as { caveat?: string })?.caveat ??
-                'No alert source is enabled yet. Absence of alerts here does NOT mean there is no hazard; check official channels and call 112 in an emergency.',
-            )}
-          </p>
-        </section>
-        <section aria-labelledby="mp-b">
-          <h2 id="mp-b" className="mb-1 text-sm font-semibold">
-            {t('Administrative boundaries')}
-          </h2>
-          {bounds.loading ? (
-            <p role="status" className="text-sm text-text-muted">
-              {t('Loading boundaries…')}
-            </p>
-          ) : bounds.error || !bounds.value ? (
-            <p role="alert" className="text-sm">
-              <StateBadge state="unavailable" /> {t('Boundaries unavailable: {0}.', [bounds.error])}
-            </p>
-          ) : bounds.value.features.length === 0 ? (
-            <p className="text-sm">
-              <StateBadge state="none on record" />{' '}
-              {t(
-                'No verified official district boundaries are loaded, so none are drawn and no point can be assigned to a district. This is a coverage gap.',
+              ) : bounds.error || !bounds.value ? (
+                <p role="alert" className="text-sm">
+                  <StateBadge state="unavailable" /> {t('Boundaries unavailable: {0}.', [bounds.error])}
+                </p>
+              ) : bounds.value.features.length === 0 ? (
+                <p className="text-sm">
+                  <StateBadge state="none on record" />{' '}
+                  {t(
+                    'No verified official district boundaries are loaded, so none are drawn and no point can be assigned to a district. This is a coverage gap.',
+                  )}
+                </p>
+              ) : (
+                <p className="text-sm">
+                  {t(
+                    config?.demo || config?.training
+                      ? 'Practice areas shown: {0}. Their outlines are made up and are not district borders.'
+                      : "Verified district boundaries shown: {0}. Source and version are in each outline's popup. Outlines are simplified for display only.",
+                    [bounds.value.features.length],
+                  )}
+                </p>
               )}
-            </p>
-          ) : (
-            <p className="text-sm">
-              {t(
-                config?.demo || config?.training
-                  ? 'Practice areas shown: {0}. Their outlines are made up and are not district borders.'
-                  : "Verified district boundaries shown: {0}. Source and version are in each outline's popup. Outlines are simplified for display only.",
-                [bounds.value.features.length],
-              )}
-            </p>
-          )}
-        </section>
-        <div className="grid gap-3 md:grid-cols-2">
-          <section aria-labelledby="mp-r">
-            <h2 id="mp-r" className="mb-1 text-sm font-semibold">
-              {t('Human-verified reports')} <StateBadge state="verified" />
-            </h2>
-            <DataGate label={t('Verified reports')} state={reports}>
-              {rows => (
-                <ul className="space-y-1 text-sm">
-                  {rows.map(r => (
-                    <li key={r.id}>
-                      {nice(r.hazardType)}: {r.summary ?? t('no summary')}{' '}
-                      <SourceLine
-                        source={t('ResQNet citizen report, reviewed by an authorised person')}
-                        observedAt={r.createdAt}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </DataGate>
-          </section>
-          <section aria-labelledby="mp-f">
-            <h2 id="mp-f" className="mb-1 text-sm font-semibold">
-              {t('Verified facilities')}
-            </h2>
-            <p className="mb-1 text-xs text-text-muted">
-              {t(
-                'A listing means the facility is registered, not that it is open or has space. Call ahead; in an emergency call 112.',
-              )}
-            </p>
-            <DataGate label={t('Facilities')} state={facs}>
-              {rows => (
-                <ul className="space-y-1 text-sm">
-                  {rows.map(f => (
-                    <li key={f.id}>
-                      {f.name} ({nice(f.kind)}){' '}
-                      <StateBadge state={f.verification === 'verified' ? 'verified' : 'unverified'} />
-                      {f.capacityAvailable != null ? (
-                        <>
-                          {' '}
-                          {t('· reported capacity {0} as of {1}', [
-                            f.capacityAvailable,
-                            f.capacityAsOf ? when(f.capacityAsOf) : t('unknown time'),
-                          ])}
-                        </>
-                      ) : (
-                        <> {t('· availability unknown')}</>
-                      )}{' '}
-                      {t('· status {0}', [nice(f.operationalStatus ?? 'unknown')])}
-                      {f.lat != null && (
-                        <button className="ml-2 underline" onClick={() => direct(f)}>
-                          {t('Directions')}
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </DataGate>
-          </section>
-        </div>
+            </section>
+            <div className="grid gap-3 md:grid-cols-2">
+              <section aria-labelledby="mp-r">
+                <h2 id="mp-r" className="mb-1 text-sm font-semibold">
+                  {t('Human-verified reports')} <StateBadge state="verified" />
+                </h2>
+                <DataGate label={t('Verified reports')} state={reports}>
+                  {rows => (
+                    <ul className="space-y-1 text-sm">
+                      {rows.map(r => (
+                        <li key={r.id}>
+                          {nice(r.hazardType)}: {r.summary ?? t('no summary')}{' '}
+                          <SourceLine
+                            source={t('ResQNet citizen report, reviewed by an authorised person')}
+                            observedAt={r.createdAt}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </DataGate>
+              </section>
+              <section aria-labelledby="mp-f">
+                <h2 id="mp-f" className="mb-1 text-sm font-semibold">
+                  {t('Verified facilities')}
+                </h2>
+                <p className="mb-1 text-xs text-text-muted">
+                  {t(
+                    'A listing means the facility is registered, not that it is open or has space. Call ahead; in an emergency call 112.',
+                  )}
+                </p>
+                <DataGate label={t('Facilities')} state={facs}>
+                  {rows => (
+                    <ul className="space-y-1 text-sm">
+                      {rows.map(f => (
+                        <li key={f.id}>
+                          {f.name} ({nice(f.kind)}){' '}
+                          <StateBadge state={f.verification === 'verified' ? 'verified' : 'unverified'} />
+                          {f.capacityAvailable != null ? (
+                            <>
+                              {' '}
+                              {t('· reported capacity {0} as of {1}', [
+                                f.capacityAvailable,
+                                f.capacityAsOf ? when(f.capacityAsOf) : t('unknown time'),
+                              ])}
+                            </>
+                          ) : (
+                            <> {t('· availability unknown')}</>
+                          )}{' '}
+                          {t('· status {0}', [nice(f.operationalStatus ?? 'unknown')])}
+                          {f.lat != null && (
+                            <button className="ml-2 underline" onClick={() => direct(f)}>
+                              {t('Directions')}
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </DataGate>
+              </section>
+            </div>
+          </div>
+        </Fold>
       </div>
     </div>
   );

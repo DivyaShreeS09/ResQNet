@@ -143,67 +143,6 @@ function DailySatellite() {
             </button>
           </span>
         </div>
-        <label>
-          {t('Data on top')}
-          <select className={field} value={on} onChange={e => setOn(e.target.value as DailyKey | '')}>
-            <option value="">{t('Nothing')}</option>
-            {over.map(k => (
-              <option key={k} value={k}>
-                {t(DAILY[k].name)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t('Strength of the top layer: {0}%', [op])}
-          <input
-            type="range"
-            min="10"
-            max="100"
-            step="5"
-            value={op}
-            disabled={!on}
-            onChange={e => setOp(+e.target.value)}
-            className="mt-3 w-full"
-          />
-        </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <label className="flex min-h-9 items-center gap-2">
-          <input type="checkbox" checked={cmp} onChange={e => setCmp(e.target.checked)} />
-          {t('Compare with an earlier day')}
-        </label>
-        {cmp && (
-          <>
-            <label className="flex items-center gap-2">
-              {t('Earlier day')}
-              <input
-                type="date"
-                min={DAILY[pic].from}
-                max={max}
-                value={before}
-                onChange={e => e.target.value && setBefore(e.target.value)}
-              />
-            </label>
-            <label className="flex grow items-center gap-2">
-              {t('Divide')}
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={cut}
-                onChange={e => setCut(+e.target.value)}
-                className="grow"
-                aria-label={t('Move the line between the two days')}
-              />
-            </label>
-          </>
-        )}
-        <label className="flex min-h-9 items-center gap-2">
-          <input type="checkbox" checked={fires} onChange={e => setFires(e.target.checked)} />
-          <Flame size={14} aria-hidden />
-          {t('Heat seen from space, last 7 days')}
-        </label>
       </div>
       {config && off && (
         <Waiting
@@ -263,6 +202,70 @@ function DailySatellite() {
             });
         }}
       />
+      <div className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+        <label>
+          {t('Data on top')}
+          <select className={field} value={on} onChange={e => setOn(e.target.value as DailyKey | '')}>
+            <option value="">{t('Nothing')}</option>
+            {over.map(k => (
+              <option key={k} value={k}>
+                {t(DAILY[k].name)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {on && (
+          <label>
+            {t('Strength of the top layer: {0}%', [op])}
+            <input
+              type="range"
+              min="10"
+              max="100"
+              step="5"
+              value={op}
+              onChange={e => setOp(+e.target.value)}
+              className="mt-3 w-full"
+            />
+          </label>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <label className="flex min-h-9 items-center gap-2">
+          <input type="checkbox" checked={cmp} onChange={e => setCmp(e.target.checked)} />
+          {t('Compare with an earlier day')}
+        </label>
+        {cmp && (
+          <>
+            <label className="flex items-center gap-2">
+              {t('Earlier day')}
+              <input
+                type="date"
+                min={DAILY[pic].from}
+                max={max}
+                value={before}
+                onChange={e => e.target.value && setBefore(e.target.value)}
+              />
+            </label>
+            <label className="flex grow items-center gap-2">
+              {t('Divide')}
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={cut}
+                onChange={e => setCut(+e.target.value)}
+                className="grow"
+                aria-label={t('Move the line between the two days')}
+              />
+            </label>
+          </>
+        )}
+        <label className="flex min-h-9 items-center gap-2">
+          <input type="checkbox" checked={fires} onChange={e => setFires(e.target.checked)} />
+          <Flame size={14} aria-hidden />
+          {t('Heat seen from space, last 7 days')}
+        </label>
+      </div>
       <Strength map={map} value={op / 100} deps={[on, od]} />
       {!off && (
         <div className="grid gap-x-6 gap-y-1 text-xs text-text-muted sm:grid-cols-2">

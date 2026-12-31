@@ -1246,7 +1246,7 @@ export default function LandingPage({ onOpen }: { onOpen: (to: string) => void }
                   'Citizen reports are read only by authorised staff and are never published without a check by a person.',
                 )}
               </li>
-              <li>{t('The source code is in a private repository. All rights reserved.')}</li>
+              <li>{t('The source code can be read on GitHub. All rights reserved.')}</li>
             </ul>
           </div>
         </div>

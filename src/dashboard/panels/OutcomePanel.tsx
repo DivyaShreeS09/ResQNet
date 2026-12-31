@@ -1,9 +1,69 @@
+import { CalendarDays, List, MapPin, Scale } from 'lucide-react';
 import { t, when } from '../../lib/i18n';
 import { useGet } from '../../lib/useApi';
 import { methodName, Record } from '../../components/Outlook';
 import { Waiting } from '../../components/OpenSource';
-import { ENOUGH_HEAVY, savedLate, score, seenRain, type ForecastRow } from '../../shared/outlook';
+import { Fold } from '../../components/ui';
+import {
+  ENOUGH_HEAVY,
+  savedLate,
+  score,
+  seenRain,
+  SKILL,
+  STATIONS,
+  type ForecastRow,
+} from '../../shared/outlook';
 
+const three = SKILL.three['1'],
+  heat = SKILL.heat['1'];
+/** What the tests on past days found, one day ahead, in one sentence each. The numbers come from the stored test results. */
+const TESTED: [string, () => string][] = [
+  [
+    'Heavy rain',
+    () =>
+      t('{0} of {1} heavy days got a chance of 5% or more, with {2} false alarms. Only {3} got 20%.', [
+        three.possible.tp,
+        three.events,
+        three.possible.fp,
+        three.likely.tp,
+      ]),
+  ],
+  [
+    'Highest temperature',
+    () =>
+      t('Wrong by {0}°C on average. Repeating the last reading: {1}°C. The season average: {2}°C.', [
+        heat.mae,
+        heat.persistence,
+        heat.climatology,
+      ]),
+  ],
+  [
+    'Thunder at an airport',
+    () =>
+      t('{0} thunder days caught, {1} missed, {2} false alarms.', [
+        SKILL.storm['1'].model.tp,
+        SKILL.storm['1'].model.fn,
+        SKILL.storm['1'].model.fp,
+      ]),
+  ],
+  [
+    'Forest fires, same day',
+    () =>
+      t('{0} fire days caught, {1} missed, {2} false alarms.', [
+        SKILL.fire.model.tp,
+        SKILL.fire.model.fn,
+        SKILL.fire.model.fp,
+      ]),
+  ],
+  [
+    'River floods',
+    () =>
+      t('Only {0} of {1} real floods were shown. No river forecast is given.', [
+        SKILL.river.events.tp,
+        SKILL.river.events.floods,
+      ]),
+  ],
+];
 /** Forecasts of this site against what was measured later, method by method. The figures are worked out again each time from the stored rows. */
 export default function OutcomePanel() {
   const s = useGet<{ data: ForecastRow[] }>('/open/forecast-record');
@@ -15,96 +75,151 @@ export default function OutcomePanel() {
       .sort()
       .at(-1),
     none = t('Not assessed'),
-    days = (x: ForecastRow[]) => new Set(x.filter(r => r.status === 'evaluated').map(r => r.validOn)).size;
+    days = (x: ForecastRow[]) => new Set(x.filter(r => r.status === 'evaluated').map(r => r.validOn)).size,
+    done = rows.filter(r => r.status === 'evaluated'),
+    wetDays = new Set(done.filter(r => (seenRain(r) ?? 0) >= 64.5).map(r => r.validOn)).size,
+    late = rows.filter(savedLate).length,
+    all = score(rows);
   return (
     <div className="space-y-5" data-testid="outcomes">
-      <p className="max-w-prose text-sm">
-        {t(
-          'Each day the forecasts for the next days are stored and compared by themselves when measurements are published. Nothing is removed, misses included. A rain forecast saved after its rain day had begun is not counted in the rain score.',
-        )}
-      </p>
-      {rows.length > 0 && !rows.some(r => r.status === 'evaluated') && (
-        <p role="status" className="border-l-4 border-brand bg-brand/5 p-3 text-sm">
-          {t(
-            'No forecast day has a published measurement yet. The first stored day is {0}; measurements usually follow within a few days. Until then nothing can be said about how good this record is.',
-            [first],
-          )}
-        </p>
-      )}
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {[...new Set(rows.map(r => r.method))].sort().map(m => {
-          const own = rows.filter(r => r.method === m),
-            r = score(own),
-            n = (k: ForecastRow['status']) => own.filter(x => x.status === k).length;
-          return (
-            <li key={m} className="panel p-4 text-sm">
-              <h3 className="font-semibold">{methodName(m)}</h3>
-              <p className="mb-2 text-xs text-text-muted">{m}</p>
-              <dl className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] break-words gap-x-4 gap-y-1 tabular-nums">
-                {(
-                  [
-                    [t('Forecasts stored'), own.length],
-                    [t('Compared'), n('evaluated')],
-                    [t('Waiting for the day or its measurement'), n('pending')],
-                    [t('No measurement was published'), n('missing')],
-                    [t('Different days measured'), days(own)],
-                    [
-                      t('Highest temperature, average error'),
-                      r.heat.n ? t('{0} °C on {1} forecasts', [r.heat.mae!.toFixed(1), r.heat.n]) : none,
-                    ],
-                    ...(r.heat.base.n
-                      ? [
-                          [
-                            t('The same if the last reading were repeated'),
-                            t('{0} °C, against {1} °C, on {2} forecasts', [
-                              r.heat.base.same!.toFixed(1),
-                              r.heat.base.mae!.toFixed(1),
-                              r.heat.base.n,
-                            ]),
-                          ],
-                        ]
-                      : []),
-                    [t('Rain forecasts that can be counted'), r.rain.n],
-                    [
-                      t('Of these, with 64.5 mm or more measured'),
-                      r.rain.n ? r.rain.hit + r.rain.miss : none,
-                    ],
-                    [
-                      t('Heavy rain: caught, missed, false'),
-                      r.rain.hit + r.rain.miss >= ENOUGH_HEAVY
-                        ? t('{0} caught, {1} missed, {2} false', [r.rain.hit, r.rain.miss, r.rain.false])
-                        : t('Cannot be judged yet'),
-                    ],
-                    ...(m === 'open-meteo-best' || !r.chance.n
-                      ? []
-                      : [
-                          [
-                            t('Error of the heavy rain chance (Brier score)'),
-                            r.chance.enough ? r.chance.brier!.toFixed(3) : t('Cannot be judged yet'),
-                          ],
-                        ]),
-                  ] as [string, string | number][]
-                ).map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="text-text-muted">{k}</dt>
-                    <dd className="text-right font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              {r.rain.n > 0 && r.rain.hit + r.rain.miss < ENOUGH_HEAVY && (
-                <p className="mt-2 border-l-4 border-warning bg-warning/10 p-2 text-xs">
-                  {t(
-                    'Heavy rain was measured in {0} of {1} compared forecasts; at least {2} are needed. Until then a small error only shows that it stayed dry. It does not show skill.',
-                    [r.rain.hit + r.rain.miss, r.rain.n, ENOUGH_HEAVY],
+      <section className="panel border-l-4! border-l-brand! space-y-3 p-5">
+        {!done.length ? (
+          <p role="status" className="text-lg font-semibold">
+            {rows.length
+              ? t(
+                  'No forecast day has a published measurement yet. The first stored day is {0}; measurements usually follow within a few days.',
+                  [first],
+                )
+              : t('No forecast has been stored yet. One is stored each day the server runs.')}
+          </p>
+        ) : (
+          <>
+            <p className="text-xl font-semibold">
+              {wetDays >= ENOUGH_HEAVY
+                ? t('Heavy rain fell on {0} of the {1} days compared.', [wetDays, days(rows)])
+                : t(
+                    'Too early to judge. Heavy rain fell on {0} of the {1} days compared; we need at least {2}.',
+                    [wetDays, days(rows), ENOUGH_HEAVY],
                   )}
-                </p>
-              )}
+            </p>
+            {all.heat.n > 0 && (
+              <p>
+                {t('The highest temperature was wrong by {0}°C on average.', [all.heat.mae!.toFixed(1)])}{' '}
+                {all.heat.base.n > 0 &&
+                  t('Repeating the last reading would have been wrong by {0}°C on the same {1} forecasts.', [
+                    all.heat.base.same!.toFixed(1),
+                    all.heat.base.n,
+                  ])}
+              </p>
+            )}
+          </>
+        )}
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-5">
+          {(
+            [
+              [t('Forecasts stored'), rows.length],
+              [t('Compared'), done.length],
+              [t('Waiting'), rows.filter(r => r.status === 'pending').length],
+              [t('Never measured'), rows.filter(r => r.status === 'missing').length],
+              [t('Saved too late, not counted'), late],
+            ] as const
+          ).map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-text-muted">{k}</dt>
+              <dd className="text-xl font-semibold tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-sm text-text-muted">
+          {t('Every forecast is stored before its day and never changed. Misses stay in the list.')}
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">{t('Tests on past days')}</h2>
+        <ul className="panel divide-y divide-op-border px-5 text-sm">
+          {TESTED.map(([name, text]) => (
+            <li key={name} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[14rem_1fr]">
+              <b>{t(name)}</b>
+              <span>{text()}</span>
             </li>
-          );
-        })}
-      </ul>
-      <section className="panel p-5 text-sm">
-        <h3 className="mb-2 font-semibold">{t('By days ahead')}</h3>
+          ))}
+        </ul>
+      </section>
+      <Fold icon={Scale} title={t('Method by method')}>
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {[...new Set(rows.map(r => r.method))].sort().map(m => {
+            const own = rows.filter(r => r.method === m),
+              r = score(own),
+              n = (k: ForecastRow['status']) => own.filter(x => x.status === k).length;
+            return (
+              <li key={m} className="panel p-4 text-sm">
+                <h3 className="font-semibold">{methodName(m)}</h3>
+                <p className="mb-2 text-xs text-text-muted">{m}</p>
+                <dl className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] break-words gap-x-4 gap-y-1 tabular-nums">
+                  {(
+                    [
+                      [t('Forecasts stored'), own.length],
+                      [t('Compared'), n('evaluated')],
+                      [t('Waiting for the day or its measurement'), n('pending')],
+                      [t('No measurement was published'), n('missing')],
+                      [t('Different days measured'), days(own)],
+                      [
+                        t('Highest temperature, average error'),
+                        r.heat.n ? t('{0} °C on {1} forecasts', [r.heat.mae!.toFixed(1), r.heat.n]) : none,
+                      ],
+                      ...(r.heat.base.n
+                        ? [
+                            [
+                              t('The same if the last reading were repeated'),
+                              t('{0} °C, against {1} °C, on {2} forecasts', [
+                                r.heat.base.same!.toFixed(1),
+                                r.heat.base.mae!.toFixed(1),
+                                r.heat.base.n,
+                              ]),
+                            ],
+                          ]
+                        : []),
+                      [t('Rain forecasts that can be counted'), r.rain.n],
+                      [
+                        t('Of these, with 64.5 mm or more measured'),
+                        r.rain.n ? r.rain.hit + r.rain.miss : none,
+                      ],
+                      [
+                        t('Heavy rain: caught, missed, false'),
+                        r.rain.hit + r.rain.miss >= ENOUGH_HEAVY
+                          ? t('{0} caught, {1} missed, {2} false', [r.rain.hit, r.rain.miss, r.rain.false])
+                          : t('Cannot be judged yet'),
+                      ],
+                      ...(m === 'open-meteo-best' || !r.chance.n
+                        ? []
+                        : [
+                            [
+                              t('Error of the heavy rain chance (Brier score)'),
+                              r.chance.enough ? r.chance.brier!.toFixed(3) : t('Cannot be judged yet'),
+                            ],
+                          ]),
+                    ] as [string, string | number][]
+                  ).map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt className="text-text-muted">{k}</dt>
+                      <dd className="text-right font-semibold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {r.rain.n > 0 && r.rain.hit + r.rain.miss < ENOUGH_HEAVY && (
+                  <p className="mt-2 border-l-4 border-warning bg-warning/10 p-2 text-xs">
+                    {t(
+                      'Heavy rain was measured in {0} of {1} compared forecasts; at least {2} are needed. Until then a small error only shows that it stayed dry. It does not show skill.',
+                      [r.rain.hit + r.rain.miss, r.rain.n, ENOUGH_HEAVY],
+                    )}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Fold>
+      <Fold icon={CalendarDays} title={t('By days ahead')}>
         <div
           className="overflow-x-auto"
           tabIndex={0}
@@ -156,13 +271,37 @@ export default function OutcomePanel() {
         <p className="mt-2 text-xs text-text-muted">
           {t('In brackets: how many forecasts the figure rests on. All forecast methods together.')}
         </p>
-      </section>
-      <section className="panel p-5 text-sm">
+      </Fold>
+      <Fold icon={MapPin} title={t('By place')}>
+        <ul className="grid gap-x-8 text-sm sm:grid-cols-2">
+          {STATIONS.map(x => ({ x, own: done.filter(r => r.station === x.id) }))
+            .filter(q => q.own.length)
+            .map(({ x, own }) => {
+              const r = score(own);
+              return (
+                <li
+                  key={x.id}
+                  className="flex flex-wrap justify-between gap-x-3 border-t border-op-border py-2"
+                >
+                  <b>{x.name}</b>
+                  <span className="tabular-nums">
+                    {r.heat.n
+                      ? t('{0} °C on {1} forecasts', [r.heat.mae!.toFixed(1), r.heat.n])
+                      : t('Not assessed')}
+                    {', '}
+                    {t('{0} days', [days(own)])}
+                  </span>
+                </li>
+              );
+            })}
+        </ul>
+      </Fold>
+      <Fold icon={List} title={t('Every stored forecast')}>
         <Record rows={rows} />
         {newest && (
           <p className="mt-2 text-xs text-text-muted">{t('Newest forecast stored: {0}.', [when(newest)])}</p>
         )}
-      </section>
+      </Fold>
     </div>
   );
 }

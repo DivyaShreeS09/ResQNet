@@ -8,7 +8,7 @@ import { Status, useGet, useListing } from '../../lib/useApi';
 import { PlaceBar, usePlace } from '../../components/Place';
 import { DataGate, StateBadge } from '../../components/Provenance';
 import { btn, field, Practice, primary, useAction } from '../../components/ui';
-import { emergencyLikely, MAPPED, metres, type PlaceHit } from '../../shared/places';
+import { emergencyLikely, metres, type PlaceHit } from '../../shared/places';
 
 type Supply = 'ok' | 'low' | 'out';
 interface Services {
@@ -420,6 +420,7 @@ function Mapped() {
   const [place] = usePlace(),
     lang = useLang(),
     [km, setKm] = useState(10),
+    [all, setAll] = useState<string[]>([]),
     s = useGet<{ data: PlaceHit[] }>(
       `/places/nearby?lat=${place.lat.toFixed(4)}&lng=${place.lng.toFixed(4)}&kind=hospital&km=${km}&limit=100`,
     ),
@@ -435,7 +436,7 @@ function Mapped() {
               {t('Hospitals on the volunteer map near this place')}
             </h2>
             <p className="text-text-muted">
-              {t(MAPPED)} {t('Beds and services are not known.')}
+              {t('Added by volunteers, nearest first. Free beds are not known: call before you travel.')}
             </p>
           </div>
           <label>
@@ -464,7 +465,7 @@ function Mapped() {
                   </summary>
                   <p className="mb-2 text-xs text-text-muted">{t(about)}</p>
                   <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
-                    {own.map(h => (
+                    {(all.includes(k) ? own : own.slice(0, 5)).map(h => (
                       <li key={h.id} className="flex items-baseline gap-2 border-t border-op-border py-2">
                         <button
                           className="min-w-0 grow text-left underline underline-offset-2 wrap-anywhere"
@@ -487,6 +488,11 @@ function Mapped() {
                       </li>
                     ))}
                   </ul>
+                  {own.length > 5 && !all.includes(k) && (
+                    <button className={`${btn} mt-1`} onClick={() => setAll([...all, k])}>
+                      {t('Show all {0}', [own.length])}
+                    </button>
+                  )}
                 </details>
               )
             );

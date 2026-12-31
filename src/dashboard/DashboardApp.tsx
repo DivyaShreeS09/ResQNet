@@ -47,6 +47,7 @@ import { usePrefs } from '../lib/prefs';
 import { NonOfficialNotice } from '../components/Provenance';
 import { LangButton, Logo, SpaceHead, ThemeSelect, type Art } from '../components/Chrome';
 import GlobalSearch from '../components/GlobalSearch';
+import Sos from '../components/Sos';
 import { btn, primary } from '../components/ui';
 import HomePanel, { type Summary } from './panels/HomePanel';
 import MapPanel from './panels/MapPanel';
@@ -661,7 +662,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
       key: 'health',
       group: 'data',
       label: t('Data sources'),
-      sub: t('Which sources work now, which hold past records and which are missing'),
+      sub: t('What works now, what is held and what is missing'),
       icon: DatabaseZap,
       art: 'pulse',
       show: true,
@@ -674,8 +675,8 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
     {
       key: 'coverage',
       group: 'data',
-      label: t('Datasets and evidence'),
-      sub: t('Every dataset found, how far it got and what limits it'),
+      label: t('Government data checks'),
+      sub: t('Every government dataset found, how far it got and what limits it'),
       icon: Database,
       art: 'sheet',
       show: true,
@@ -886,6 +887,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
             )}
             <span className="sr-only">{t('ResQNet, about this project')}</span>
           </button>
+          <Sos className="ml-auto lg:hidden" />
         </div>
         <nav
           aria-label={t('Sections')}
@@ -894,6 +896,7 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           {GROUPS.map(item)}
         </nav>
         <section aria-label={t('Account')} className="hidden border-t border-op-border p-3 lg:block">
+          {!slim && <Sos className="mb-3 w-full" />}
           {!slim && (
             <>
               <section aria-label={t('System status')}>
@@ -965,11 +968,13 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
               </b>
             </button>
           )}
-          <div className="ml-auto flex flex-wrap items-center gap-2 text-sm max-sm:ml-0 max-sm:w-full max-sm:flex-nowrap max-sm:*:min-w-0 max-sm:*:flex-1 max-sm:[&>select]:flex-[1.6] max-sm:[&>button]:justify-center max-sm:[&_svg]:mx-auto max-sm:[&>span>button]:w-full">
+          <div className="ml-auto flex items-center gap-2 text-sm">
             <LangButton />
-            <ThemeSelect />
+            <span className="max-sm:hidden">
+              <ThemeSelect />
+            </span>
             <button
-              className={btn}
+              className={`${btn} max-sm:hidden`}
               aria-label={t('Load the newest figures')}
               onClick={() => {
                 setTick(tick + 1);
@@ -1057,7 +1062,9 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
           aria-label={t('Access mode')}
           className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-op-border px-4 py-1.5 text-xs lg:px-6 ${staffView ? 'bg-surface-2/60' : 'bg-info/10'}`}
         >
-          <p className="flex min-w-0 grow basis-0 items-center gap-2 sm:basis-72">
+          <p
+            className={`flex min-w-0 grow basis-0 items-center gap-2 sm:basis-72 ${me ? '' : 'max-sm:hidden'}`}
+          >
             {staffView ? (
               <Landmark size={14} aria-hidden className="shrink-0 text-brand" />
             ) : (
@@ -1078,11 +1085,13 @@ export default function DashboardApp({ entered }: { entered: boolean }) {
               )}
             </span>
           </p>
-          <p className="max-sm:order-last max-sm:basis-full">
-            {t('Research build. Not an official emergency service.')}{' '}
-            <a className="font-bold underline" href="tel:112">
-              {t('Emergency: call 112')}
-            </a>
+          <p className="max-sm:grow max-sm:basis-0">
+            {t('Research build. Not an official emergency service.')}
+            {slim && (
+              <a className="ml-1 font-bold underline" href="tel:112">
+                {t('Emergency: call 112')}
+              </a>
+            )}
           </p>
           {isStaff ? (
             <button

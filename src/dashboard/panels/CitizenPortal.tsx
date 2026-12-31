@@ -1,4 +1,4 @@
-import { Navigation, Phone, Users } from 'lucide-react';
+import { Navigation, Users } from 'lucide-react';
 import { nice, t, when } from '../../lib/i18n';
 import { useListing } from '../../lib/useApi';
 import L from 'leaflet';
@@ -20,31 +20,8 @@ export default function CitizenPortal() {
       '/reports/public',
     );
   const [here] = usePlace();
-  const call = 'micro rounded-md inline-flex min-h-10 items-center gap-2 px-4 font-bold';
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center gap-4">
-        <div className="grow basis-72">
-          <p className="micro flex items-center gap-2 text-brand">
-            <Users size={13} aria-hidden />
-            {t('Citizen emergency and evacuation portal')}
-          </p>
-          <h2 className="text-lg font-semibold">{t('Evacuation routes and incident reporting')}</h2>
-          <p className="text-sm text-text-muted">
-            {t('Find a way to a relief centre or hospital, and report stranded people, flooding or damage.')}
-          </p>
-        </div>
-        <p className="flex flex-wrap gap-2">
-          <a href="tel:112" className={`${call} bg-critical text-ink`}>
-            <Phone size={14} aria-hidden />
-            {t('Emergency: 112')}
-          </a>
-          <a href="tel:1070" className={`${call} border border-op-border`}>
-            <Phone size={14} aria-hidden />
-            {t('State disaster helpline: 1070')}
-          </a>
-        </p>
-      </header>
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <section className="panel p-5 xl:order-last">
           <ReportForm />

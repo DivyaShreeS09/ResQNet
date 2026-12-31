@@ -83,6 +83,12 @@ export function PlaceBar() {
     { spot: place, chosen, recent } = usePlaceState(),
     where = addressText(useAddress(place), lang),
     town = TOWNS.find(x => x[1] === place.lat && x[2] === place.lng)?.[0],
+    [edit, setEdit] = useState(false),
+    pick = (x: Spot, keep = true) => {
+      setPlace(x, keep);
+      setEdit(false);
+    },
+    asks = edit || !chosen, // the form is open until a place is chosen, then only on request
     others = recent.filter(r => r.name !== place.name).slice(0, 4);
   return (
     <section aria-label={t('Place')} className="panel space-y-3 p-4">
@@ -95,40 +101,47 @@ export function PlaceBar() {
             {t('Example place. Choose yours below.')}
           </span>
         )}
+        {chosen && (
+          <button className={`${btn} ml-auto`} aria-expanded={edit} onClick={() => setEdit(!edit)}>
+            {t('Change place')}
+          </button>
+        )}
       </p>
-      <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_16rem_auto]">
-        <PlaceSearch
-          near={place}
-          label={t('Search a town, village, street or PIN code in Tamil Nadu')}
-          onPick={x => setPlace({ lat: x.lat, lng: x.lng, name: x.label })}
-        />
-        <label className="text-sm">
-          {t('Or a district')}
-          <select
-            className={field}
-            value={town ?? ''}
-            onChange={e => {
-              const x = TOWNS.find(q => q[0] === e.target.value);
-              if (x) setPlace({ lat: x[1], lng: x[2], name: x[0] });
-            }}
-          >
-            {!town && <option value="">{t('Choose…')}</option>}
-            {TOWNS.map(([n]) => (
-              <option key={n} value={n}>
-                {DISTRICT[n] ? `${t(DISTRICT[n])} (${t(n)})` : t(n)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <HereButton onHere={p => setPlace({ lat: p.lat, lng: p.lng, name: t('Your position') }, false)} />
+      {asks && (
+        <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_16rem_auto]">
+          <PlaceSearch
+            near={place}
+            label={t('Search a town, village, street or PIN code in Tamil Nadu')}
+            onPick={x => pick({ lat: x.lat, lng: x.lng, name: x.label })}
+          />
+          <label className="text-sm">
+            {t('Or a district')}
+            <select
+              className={field}
+              value={town ?? ''}
+              onChange={e => {
+                const x = TOWNS.find(q => q[0] === e.target.value);
+                if (x) pick({ lat: x[1], lng: x[2], name: x[0] });
+              }}
+            >
+              {!town && <option value="">{t('Choose…')}</option>}
+              {TOWNS.map(([n]) => (
+                <option key={n} value={n}>
+                  {DISTRICT[n] ? `${t(DISTRICT[n])} (${t(n)})` : t(n)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <HereButton onHere={p => pick({ lat: p.lat, lng: p.lng, name: t('Your position') }, false)} />
+          </div>
         </div>
-      </div>
-      {others.length > 0 && (
+      )}
+      {asks && others.length > 0 && (
         <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
           {t('Recent:')}
           {others.map(r => (
-            <button key={r.name} className={btn} onClick={() => setPlace(r)}>
+            <button key={r.name} className={btn} onClick={() => pick(r)}>
               {placeName(r)}
             </button>
           ))}

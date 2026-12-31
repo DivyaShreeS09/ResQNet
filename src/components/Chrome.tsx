@@ -107,7 +107,7 @@ export const SpaceHead = ({
       </span>
       <div className="min-w-0 grow basis-52">
         <h1 className="text-xl font-semibold leading-tight sm:text-2xl tracking-tight">{title}</h1>
-        {sub && <p className="mt-0.5 text-[13px] text-text-muted">{sub}</p>}
+        {sub && <p className="mt-0.5 text-[13px] text-text-muted max-sm:sr-only">{sub}</p>}
       </div>
       {children}
     </div>
