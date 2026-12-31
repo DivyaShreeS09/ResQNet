@@ -87,10 +87,10 @@ Before anything else, a check for a call for help runs in the browser and again 
 
 | Agent | Tools |
 |---|---|
-| Weather and water | Forecast model, 30-day rain rank since 1991, GDACS, gauge records (staff with access) |
+| Weather and water | Forecast model for the place, nearby airport, soil moisture, 30-day rain rank since 1991, GDACS, gauge records within 30 km (staff with access) |
 | Place | Address, nearest help, ground height, 2015 radar water |
 | Infrastructure | Mapped power, water, telephone and rail sites, road time to the nearest hospitals |
-| History | Written-up events, storm tracks near the place, stored evidence |
+| History | Written-up events that name an area within 60 km (others only when asked for by name or year), storm tracks near the place, stored evidence |
 | Resource | Checked relief centres, mapped halls, stock (staff) |
 | Citizen report | Counts and groups of nearby reports in the person's own area (staff) |
 | Checking | Source on every finding, age, more than one kind of source, sources that disagree, forbidden claims |
@@ -201,6 +201,9 @@ Switched on with `OPEN_DATA_ENABLED=true`. Only these hosts can be called. Answe
 | Daily pictures, rain rate, unusual water, soil, greenness | NASA GIBS | Satellite (soil: model with satellite) | Open, with credit | 3 hours |
 | 10 to 20 m pictures, water and plant maps, change maps | Copernicus Sentinel-2 through Earth Search | Satellite; indices worked out by this server | Free and open, with credit | 6 hours |
 | Heat seen in the last 7 days | NASA FIRMS, NOAA-20 and NOAA-21 VIIRS | Satellite | Open, with credit | 1 hour |
+| Forecast for the place itself when Open-Meteo does not answer; the site's own rain, heat and thunder forecasts | NOAA GFS, read from NOAA's server and corrected for the height of the place | Model, about 28 km | Public domain | Each new run of the model |
+| Temperature measured now | Airport weather reports through NOAA, six airports, shown only near them | Instrument | Public domain | 20 min |
+| Soil moisture against earlier years | NASA POWER | Model with satellite; whole settled months only | Open, with credit | 1 day |
 | Earthquakes since 1960 | USGS | Instrument | Public domain | 15 min |
 | International event list | GDACS | Automatic estimate, not an Indian warning | Free, with credit | 30 min |
 

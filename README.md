@@ -41,12 +41,12 @@ ResQNet is a research platform that puts reports, places, stock, weather and sat
     <td width="50%"><img src="docs/screenshots/emergency.jpg" alt="Emergency warning with call buttons for 112, 108 and 101"><br><sub><b>Calls for help.</b> Recognised on the device, without a server or AI model</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/incidents.png" alt="Incident list for a state officer"><br><sub><b>Incidents.</b> Every decision kept with its history</sub></td>
+    <td><img src="docs/screenshots/incidents.png" alt="Incident list for a district officer"><br><sub><b>Incidents.</b> Every decision kept with its history</sub></td>
     <td><img src="docs/screenshots/recovery.png" alt="Advice and tools for after a disaster"><br><sub><b>Recovery.</b> Going home, needs and repairs, forecast against outcome</sub></td>
   </tr>
 </table>
 
-<sub>Screenshots of the live demonstration, release 5adeeb4, 28 December 2026. The people, incidents and stock are made up.</sub>
+<sub>Screenshots of the practice copy, 31 December 2026. The people, incidents and stock are made up.</sub>
 
 ## Try it
 
@@ -93,13 +93,14 @@ Every request is checked for identity, role and area by the server, and once mor
 
 | Used for | Sources |
 |---|---|
-| Weather, sea and past weather | Open-Meteo (CC BY 4.0), NOAA forecasts, Copernicus ERA5 |
+| Weather, sea and past weather | Open-Meteo (CC BY 4.0), NOAA GFS forecasts, airport reports, Copernicus ERA5 |
+| Soil moisture | NASA POWER |
 | Maps, places and routes | OpenStreetMap contributors (ODbL), OpenMapTiles |
 | Satellite, terrain and fires | Copernicus, NASA |
 | Earthquakes, cyclones, boundaries | USGS, GDACS, NOAA IBTrACS, Natural Earth |
 | Flood history | INDOFLOODS 1.0 (CC BY 4.0), [cited in full](docs/EVALUATION.md#river-floods) |
 
-The source register lists 61 candidates and says which work, which refuse automated access and which need permission. Full terms are in [TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions). Data keeps its own terms.
+The page *Data sources* keeps three lists apart: 15 sources in use now, 14 stored datasets, and 44 that are not connected, each with the reason. Full terms are in [TECHNICAL.md](docs/TECHNICAL.md#data-sources-terms-and-permissions). Data keeps its own terms.
 
 ## Scientific evaluation
 
@@ -107,10 +108,10 @@ The source register lists 61 candidates and says which work, which refuse automa
 
 | Hazard | Result | Standing |
 |---|---|---|
-| Highest temperature | Usual error 1.25 °C one day ahead, 1.41 °C seven days ahead; better than repeating the last reading or using the season average | Tested on past days |
+| Highest temperature | Usual error 1.25 °C one day ahead, 1.41 °C seven days ahead; better than repeating the last reading or using the season average. At three hill stations 1.5 to 2.1 °C; one day ahead, repeating the last reading did slightly better | Tested on past days |
 | Heavy rain, one day ahead, 27 cases | Higher warning line: 8 caught, 19 missed, 7 false alarms. Lower line: 18, 9, 40 | Experimental |
-| Thunderstorms, one day ahead, four airports | 197 caught, 101 missed, 280 false alarms | Experimental |
-| Forest fires, same day | 183 caught, 114 missed, 169 false alarms | Experimental |
+| Thunderstorms, one day ahead, four airports | 198 caught, 100 missed, 285 false alarms | Experimental |
+| Forest fires, same day | 193 caught, 104 missed, 188 false alarms | Experimental |
 | River floods | 16 of 62 shown, 57 false alarms | No public forecast |
 | Landslides, earthquakes | Rain amount or past events only | Not predicted |
 
@@ -124,12 +125,11 @@ Every miss, table and script is in [EVALUATION.md](docs/EVALUATION.md).
 
 | Check, 31 December 2026 | Result |
 |---|---|
-| Unit | 237 passed |
-| Integration and database security, real PostgreSQL | 282 passed, 1 needs local government files |
-| Browser, on GitHub | Chromium and phone profiles passed; tests needing a local AI model are skipped |
-| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 110 passed, 6 skipped, **1 failed**, then passed when run again; the parts touched by later corrections were run once more and passed |
+| Unit | 245 passed |
+| Integration and database security, real PostgreSQL | 286 passed, 1 needs local government files |
+| Browser, on the developer's computer: Chromium, Firefox, WebKit, phone widths, river study | 107 passed, 6 skipped, **4 failed** |
 
-The failed test needs the local AI model, whose program was not running. It passed once that was started. In another test the model took longer than 2 minutes and the fixed rules answered instead, as intended.
+Two of the four need the local AI model, which was not running because the computer had too little free memory. **They have not passed on this version.** The other two walk through every page as every role in Firefox and WebKit. They failed while the computer had 130 to 230 MB of memory left, and passed when run alone on the same build. GitHub skips tests that need the AI model.
 
 ```bash
 npm run typecheck && npm run test:unit && npm run test:integration
@@ -143,7 +143,7 @@ npm run build && npm run test:e2e
 - **It is not an emergency service** and is not connected to official warnings, river gauges or dam levels. An empty map does not mean that there is no danger.
 - **It can miss a call for help**, and it also warns on some ordinary messages. Call 112 whether or not the warning appears.
 - **It runs no language model online.** The public agents follow fixed rules.
-- **Weather can be missing.** The free weather service sometimes refuses the shared server. The page then asks it from the browser, and the agents use a stored daily forecast of the US weather service, with its date. The refusals themselves are not resolved.
+- **Weather can be missing.** The free weather service sometimes refuses the shared server. The page then asks it from the browser, and the agents read the US weather service's own forecast for that place. A forecast for another town is never used instead. The refusals themselves are not resolved.
 - **It does not predict which street will flood**, never calls a route safe, and no simulation is validated for real use.
 - **It holds no verified list of relief centres or emergency hospitals**, no approved government dataset and no physical sensors.
 - **The Tamil text has not been reviewed** by an independent native speaker, and accessibility has only been checked automatically.

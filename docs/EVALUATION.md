@@ -57,6 +57,21 @@
 
 It reads about half a degree too warm, and its range is slightly too narrow. **Not proven:** the live site reads NOAA's regional files, corrected by nine December runs, while the test used the Open-Meteo archive of the same model.
 
+### Hill towns
+
+The usual forecast is made for a square of about 28 km, whose average height can be far from that of a hill town. When Open-Meteo does not answer, the site reads NOAA's model for the place itself and corrects it for height by 6.5 °C per kilometre. Usual error of the day's highest temperature, on past days:
+
+| Place | Days ahead | Madurai's forecast used instead | Model, not corrected | Corrected | Last reading repeated |
+|---|---|---|---|---|---|
+| Kodaikanal | 1 | 14.48 °C | 6.66 °C | 1.49 °C | 1.26 °C |
+| Kodaikanal | 3 | 14.84 °C | 7.08 °C | 1.71 °C | 1.78 °C |
+| Udhagamandalam (Ooty) | 1 | 13.30 °C | 3.32 °C | 2.05 °C | 1.35 °C |
+| Udhagamandalam (Ooty) | 3 | 13.65 °C | 3.59 °C | 2.00 °C | 1.89 °C |
+| Coonoor | 1 | 11.24 °C | 2.57 °C | 1.49 °C | 1.13 °C |
+| Coonoor | 3 | 11.57 °C | 2.84 °C | 1.62 °C | 1.44 °C |
+
+The correction removes most of the error. It does **not** beat the last reading, except at Kodaikanal three days ahead. Every day is in [hill-temperature.json](evaluation/hill-temperature.json), made by [9_hills.mjs](../scripts/science/forecast/9_hills.mjs).
+
 ## Thunderstorms at four airports
 
 | Days ahead | Days | With thunder | Caught | Missed | False alarms | Better than season average | Better than last report |
@@ -122,6 +137,8 @@ A check takes under 0.1 ms in the middle case and under 50 ms at worst on a lapt
 The numbers shown with a warning are 112 ([Press Information Bureau](https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=188727&reg=3&lang=2), [112.gov.in](https://112.gov.in/features)), 108 and 1077 and 1070 ([Government of Tamil Nadu](https://www.tn.gov.in/help_desk.php)), 101 ([Chennai district](https://chennai.nic.in/helpline/)) and, for trouble at sea, 1554 ([Press Information Bureau](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2118702&reg=48&lang=2)). They were not test-called.
 
 ## Every number, and how to repeat it
+
+The thunder and fire counts above use the warning line chosen in the published study (0.242 and 0.236). The live site and the README use the lines fitted with the running model (0.241 and 0.222): thunder one day ahead 198 caught, 100 missed, 285 false; fires 193, 104, 188. The chances are the same; only the line differs.
 
 - [results.json](evaluation/results.json): all measures, including precision-recall curves, calibration and results by station and season.
 - Each tested day, with the chance or value and what was measured: [rain](evaluation/rain-daily.json), [temperature](evaluation/temperature-daily.json), [thunder](evaluation/thunder-daily.json), [fires](evaluation/fire-daily.json).

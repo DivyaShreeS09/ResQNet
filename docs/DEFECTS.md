@@ -4,6 +4,23 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 
 **Fixed**: the fault is gone and a test or a live check shows it. **Improved**: better, but a limit remains and is named. **Open**: needs data, a permission or a person that this project does not have.
 
+## Third audit, 31 December 2026
+
+| Finding | Cause and change | Proof | State |
+|---|---|---|---|
+| Kodaikanal was given Madurai's weather | The stored fallback forecast covered ten stations and the nearest one was used, whatever its distance and height. The site now reads NOAA's model for the place itself, corrects it for height, and otherwise says that nothing is known | `local.test.ts`, `open.test.ts`, [hill test](EVALUATION.md#hill-towns) | Improved: the correction is usually wrong by 1.5 to 2 °C |
+| Chennai floods shown for Kodaikanal and Salem | Past events were chosen by hazard and month, not by place. An event now counts only when it names an area within 60 km, or is asked for by name or year | `engines.test.ts`, `open.test.ts` | Fixed |
+| Past disasters measured every storm from Chennai | Distances now start at the chosen place | Checked by hand | Fixed |
+| "How hot tomorrow?" and "Is a cyclone coming?" were not answered first | A sentence for today or tomorrow, and one saying whether the international list holds a cyclone | `open.test.ts` | Fixed |
+| The map opened on Chennai whatever place was chosen | It opens on the chosen place | Checked by hand | Fixed |
+| "61 providers" sounded like 61 connected sources | Three separate lists: in use, stored, not connected with the reason | `app.spec.ts` | Fixed |
+| Pages full of text | Answer first, details behind one tap. On a phone the overview fell from 726 to 251 words, weather from 1595 to 415, data sources from 1170 to 299 | Counted before and after on the same data | Improved: not tested with real users |
+| Volunteers saw the staff overview, researchers and administrators the citizen one | Each role has its own first screen | `operations.spec.ts` | Fixed |
+| Maps kept their old size when the menu was narrowed | Every map now follows the size of its box | Checked by hand | Fixed |
+| An overview map was once drawn half empty | Seen once in the practice copy, not in seven more tries | None | Open: cause not known |
+| "The source code is in a private repository" on the first page, old pictures below it | Text corrected, all 22 pictures taken again | Checked by hand | Fixed |
+| "Is a cylone comming?" also brings the emergency warning | The detector is frozen after its last test and prefers a false alarm to a missed call | None | Open |
+
 ## Second audit
 
 | Finding | Cause and change | Proof | State |
