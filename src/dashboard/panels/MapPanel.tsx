@@ -908,7 +908,7 @@ export default function MapPanel() {
             </button>
             {pic?.date && (
               <button aria-pressed={photo} className={seg(photo)} onClick={() => setPhoto(!photo)}>
-                {t('Satellite photo ({0})', [pic.date])}
+                {t('Satellite photo of Chennai ({0})', [pic.date])}
               </button>
             )}
             {intel && (

@@ -2262,7 +2262,7 @@ export default {
   'Incidents opened on each of the last 7 days': 'கடந்த 7 நாட்களில் ஒவ்வொரு நாளும் திறக்கப்பட்ட சம்பவங்கள்',
   'Verified reports sent on each of the last 7 days':
     'கடந்த 7 நாட்களில் ஒவ்வொரு நாளும் அனுப்பப்பட்ட சரிபார்க்கப்பட்ட புகார்கள்',
-  'Satellite photo ({0})': 'செயற்கைக்கோள் படம் ({0})',
+  'Satellite photo of Chennai ({0})': 'சென்னையின் செயற்கைக்கோள் படம் ({0})',
   'same as the last run': 'முந்தைய இயக்கத்தைப் போன்றதே',
   '{0} in the last run': 'முந்தைய இயக்கத்தில் {0}',
   'Layers and legend': 'அடுக்குகளும் குறியீடுகளும்',
@@ -5038,6 +5038,12 @@ export default {
   'Nearest: {0}, {1} km in a straight line.': 'அருகில்: {0}, நேர்கோட்டில் {1} கி.மீ.',
   'The map does not say whether it takes emergencies': 'அவசர சிகிச்சை உண்டா என்று வரைபடம் சொல்லவில்லை',
   'From a volunteer map; call first.': 'தன்னார்வலர் வரைபடத்திலிருந்து; முதலில் அழைத்துக் கேளுங்கள்.',
+  'Water level and gates of dams: not known. No dam report reaches ResQNet. Ask the district control room on 1077, and stay off the river bed below a dam.':
+    'அணைகளின் நீர்மட்டமும் மதகுகளின் நிலையும்: தெரியவில்லை. ResQNet-க்கு எந்த அணை அறிக்கையும் வருவதில்லை. மாவட்டக் கட்டுப்பாட்டு அறையை 1077-இல் கேளுங்கள்; அணைக்குக் கீழே ஆற்றுப்படுகையில் இறங்காதீர்கள்.',
+  'How far to trust it: a computer forecast, tested on past days only. One day ahead the highest temperature was wrong by {0}°C on average, and {1} of {2} days of heavy rain were caught, with {3} false alarms.':
+    'எவ்வளவு நம்பலாம்: இது கணினி முன்னறிவிப்பு; கடந்த நாட்களில் மட்டுமே சோதிக்கப்பட்டது. ஒரு நாள் முன்பு அதிகபட்ச வெப்பநிலை சராசரியாக {0}°C தவறியது; கனமழை பெய்த {2} நாட்களில் {1} கண்டறியப்பட்டன, {3} தவறான எச்சரிக்கைகளுடன்.',
+  'Before a disaster: store {0} litres of drinking water for each person, enough for {1} days, dry food, medicines, a torch, a charged phone and your papers in a dry bag. The page Be ready has the full checklist.':
+    'பேரிடருக்கு முன்: ஒவ்வொருவருக்கும் {1} நாட்களுக்குப் போதுமான {0} லிட்டர் குடிநீர், உலர் உணவு, மருந்துகள், டார்ச், மின்னேற்றிய தொலைபேசி, நீர் புகாத பையில் ஆவணங்கள் ஆகியவற்றை வைத்திருங்கள். முழுப் பட்டியல் “தயாராக இருங்கள்” பக்கத்தில் உள்ளது.',
   'Starting…': 'தொடங்குகிறது…',
   'The server cannot be reached. Try again in a minute.':
     'சேவையகத்தை அடைய முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கவும்.',

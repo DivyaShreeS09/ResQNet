@@ -91,7 +91,7 @@ const KNOWN =
   'hospital nearest cyclone weather forecast pharmacy shelter earthquake temperature tsunami landslide history tomorrow'.split(
     ' ',
   );
-export const tidy = (q: string) =>
+const spelt = (q: string) =>
   q
     .normalize('NFC')
     .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
@@ -102,7 +102,50 @@ export const tidy = (q: string) =>
       w === 'whether' ? w : (KNOWN.find(k => w !== k && w[0] === k[0] && near(w, k)) ?? w),
     )
     .replace(/\s+/g, ' ');
-const wants = (q: string) => (Object.keys(WANT) as Working[]).filter(a => WANT[a].test(q));
+/** Everyday wordings that name no weather, with the plain word the rules know. */
+const EVERYDAY: [RegExp, string][] = [
+  [
+    /\b(pour|pours|pouring)\b(?!.{0,12}\b(water|oil|milk|sand|concrete)\b)|\bdownpour|\braincoat|\bpuddles?\b|\bpicnic|cats and dogs|\b(dry|hang|put) (my |the |our )?(clothes|washing|laundry|grain|paddy)\b|குடை|\bkudai\b/iu,
+    'rain',
+  ],
+  [
+    /\b(jacket|sweater|woollens?|warm clothes|shawl|freez\w+|chilly|sweat\w*|sultry|scorching|boiling|sunstroke|degrees?)\b|ஸ்வெட்டர்/iu,
+    'temperature',
+  ],
+  [
+    /\bunder ?water\b|\bwater ?log|\bbecomes? (a |like a )?(pond|lake|river)\b|\binundat|\bsubmerg|\b(street|road|house|area|town|city) (\w+ )?sink/i,
+    'flood',
+  ],
+  [
+    /\bcheck ?-?ups?\b|\bunwell\b|\bfeel(ing)? (sick|ill)\b|\bfever\b|\b(physician|surgeon|dentist|nurse)\b/i,
+    'hospital',
+  ],
+];
+export const tidy = (q: string) => {
+  const s = spelt(q);
+  return [
+    s,
+    ...EVERYDAY.filter(
+      ([x, word]) =>
+        x.test(s) && !s.toLowerCase().includes(word) && !(word === 'temperature' && emergency(s, true)), // sweating with chest pain is no question about the weather
+    ).map(x => x[1]),
+  ].join(' ');
+};
+/** Opening of dams and their level now. */
+export const DAM = /\bdams?\b|\breservoirs?\b|\bsluice|அணை|\banai\b/iu;
+/** How far a forecast can be believed. */
+export const TRUST =
+  /\b(trust|rel(y|iable)|accura\w+|believe|how (sure|certain|good|right|correct)|confiden\w+)\b.{0,50}\b(forecast|prediction|weather|model|website|page|this|app)\b|\b(forecast|prediction|weather|model)\b.{0,40}\b(trust\w*|reliab\w+|accura\w+|right|correct|wrong|believe)\b|(முன்னறிவிப்ப|கணிப்ப).{0,30}(நம்ப|சரி|துல்லிய)/iu;
+/** What to do and pack beforehand. */
+export const PREPARE =
+  /\b(prepare|preparing|get ready|be ready|checklist|emergency (kit|bag)|go ?bag|stock up)\b|\b(pack|store|keep|buy)\b.{0,40}\b(before|kit|bag|emergency|cyclone|flood|storm|disaster)\b|தயாரா|தயார் ?(செய்|படுத்)|munnecharikkai|thayaar/iu;
+const wants = (q: string) =>
+  (Object.keys(WANT) as Working[]).filter(
+    a =>
+      WANT[a].test(q) ||
+      (a === 'weather' && (DAM.test(q) || TRUST.test(q))) ||
+      (a === 'supply' && PREPARE.test(q)),
+  );
 
 /** The notices a question needs, the most important first. At most three are shown. */
 export function notices(question: string): Notice[] {

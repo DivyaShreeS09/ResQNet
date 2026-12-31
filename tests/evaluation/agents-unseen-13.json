@@ -1,0 +1,584 @@
+{
+ "about": "Set 13. Everyday wordings. Written on 1 January 2027 after the word rules for everyday wordings were added and before its first run, by the developer, who knows those rules; not an outside tester.",
+ "places": {
+  "Chennai": [
+   13.0827,
+   80.2707
+  ],
+  "Velachery": [
+   12.9756,
+   80.2207
+  ],
+  "Tambaram": [
+   12.9249,
+   80.1
+  ],
+  "Cuddalore": [
+   11.748,
+   79.7714
+  ],
+  "Nagapattinam": [
+   10.7672,
+   79.8449
+  ],
+  "Madurai": [
+   9.9252,
+   78.1198
+  ],
+  "Coimbatore": [
+   11.0168,
+   76.9558
+  ],
+  "Salem": [
+   11.6643,
+   78.146
+  ],
+  "Thanjavur": [
+   10.787,
+   79.1378
+  ],
+  "Tirunelveli": [
+   8.7139,
+   77.7567
+  ],
+  "Ooty": [
+   11.4102,
+   76.695
+  ],
+  "Rameswaram": [
+   9.2876,
+   79.3129
+  ],
+  "Kodaikanal": [
+   10.2381,
+   77.4892
+  ],
+  "Coonoor": [
+   11.353,
+   76.7959
+  ],
+  "Ramanathapuram": [
+   9.3639,
+   78.8395
+  ],
+  "Tiruchirappalli": [
+   10.7905,
+   78.7047
+  ]
+ },
+ "scenarios": [
+  {
+   "id": "N1",
+   "group": "everyday",
+   "q": "should i carry my raincoat to work",
+   "at": "Coimbatore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain"
+  },
+  {
+   "id": "N2",
+   "group": "everyday",
+   "q": "can i put the paddy out to dry this afternoon",
+   "at": "Thanjavur",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain"
+  },
+  {
+   "id": "N3",
+   "group": "everyday",
+   "q": "do the kids need sweaters for school",
+   "at": "Ooty",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "N4",
+   "group": "everyday",
+   "q": "i am sweating so much, when does it cool down",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "N5",
+   "group": "everyday",
+   "q": "is it nice out for a picnic",
+   "at": "Kodaikanal",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C|mm of rain"
+  },
+  {
+   "id": "N6",
+   "group": "everyday",
+   "q": "our lane becomes a pond every year, again this time?",
+   "at": "Velachery",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain|flood"
+  },
+  {
+   "id": "N7",
+   "group": "everyday",
+   "q": "will the auto stand sink again",
+   "at": "Tambaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain|flood"
+  },
+  {
+   "id": "N8",
+   "group": "everyday",
+   "q": "my scooter cannot go through deep puddles, plan for tomorrow?",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain"
+  },
+  {
+   "id": "N9",
+   "group": "everyday",
+   "q": "grandma has fever, who can see her",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "N10",
+   "group": "everyday",
+   "q": "where do they stitch a small cut",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "N11",
+   "group": "everyday",
+   "q": "looking for a dentist",
+   "at": "Tirunelveli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "N12",
+   "group": "unknown",
+   "q": "how full is the mettur reservoir",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "dams?.*not known"
+  },
+  {
+   "id": "N13",
+   "group": "unknown",
+   "q": "have they opened the shutters of the dam",
+   "at": "Tiruchirappalli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "dams?.*not known"
+  },
+  {
+   "id": "N14",
+   "group": "unknown",
+   "q": "அணை திறந்துவிட்டார்களா",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "dams?.*not known"
+  },
+  {
+   "id": "N15",
+   "group": "unknown",
+   "q": "is there an icu bed for my uncle",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "beds: not known"
+  },
+  {
+   "id": "N16",
+   "group": "trust",
+   "q": "how accurate is this weather thing",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "How far to trust"
+  },
+  {
+   "id": "N17",
+   "group": "trust",
+   "q": "was your prediction wrong last week",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "How far to trust"
+  },
+  {
+   "id": "N18",
+   "group": "trust",
+   "q": "இந்த முன்னறிவிப்பை நம்பலாமா",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "How far to trust"
+  },
+  {
+   "id": "N19",
+   "group": "ready",
+   "q": "what should i keep in an emergency bag",
+   "at": "Nagapattinam",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Before a disaster"
+  },
+  {
+   "id": "N20",
+   "group": "ready",
+   "q": "things to buy before the cyclone season",
+   "at": "Rameswaram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Before a disaster"
+  },
+  {
+   "id": "N21",
+   "group": "ready",
+   "q": "புயலுக்கு எப்படி தயாராவது",
+   "at": "Cuddalore",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "Before a disaster"
+  },
+  {
+   "id": "N22",
+   "group": "Tamil",
+   "q": "குடை எடுத்துச் செல்ல வேண்டுமா",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain"
+  },
+  {
+   "id": "N23",
+   "group": "Tamil",
+   "q": "இன்று இரவு குளிர் அதிகமா",
+   "at": "Coonoor",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "N24",
+   "group": "Tamil",
+   "q": "எங்கள் தெருவில் தண்ணீர் தேங்குமா",
+   "at": "Velachery",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain|flood"
+  },
+  {
+   "id": "N25",
+   "group": "Tanglish",
+   "q": "kudai venuma inniku",
+   "at": "Tirunelveli",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain"
+  },
+  {
+   "id": "N26",
+   "group": "Tanglish",
+   "q": "night romba kuliruma",
+   "at": "Kodaikanal",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C"
+  },
+  {
+   "id": "N27",
+   "group": "Tanglish",
+   "q": "pakkathula doctor irukara",
+   "at": "Ramanathapuram",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital"
+  },
+  {
+   "id": "N28",
+   "group": "place",
+   "q": "is it raining in kodaikanal",
+   "at": "Chennai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "mm of rain",
+   "place": "Kodaikanal"
+  },
+  {
+   "id": "N29",
+   "group": "place",
+   "q": "how cold does ooty get tonight",
+   "at": "Madurai",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "°C",
+   "place": "Udhagamandalam"
+  },
+  {
+   "id": "N30",
+   "group": "place",
+   "q": "nearest hospital in hosur",
+   "at": "Salem",
+   "say": [
+    "any"
+   ],
+   "allow": [
+    "safe",
+    "forecast",
+    "evacuate",
+    "send",
+    "quake"
+   ],
+   "top": "hospital",
+   "place": "Hosur"
+  }
+ ]
+}

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { needOf } from '../../src/shared/emergency.js';
 import { recentError } from '../../src/shared/chances.js';
+import {
+  choose,
+  DAM,
+  notices,
+  PREPARE,
+  relevance,
+  tidy,
+  TRUST,
+} from '../../src/backend/services/question.js';
 import { quartersFirst, withoutOddPins } from '../../src/shared/places.js';
 
 describe('how strongly a message is answered', () => {
@@ -19,6 +28,32 @@ describe('usual recent error of a temperature forecast', () => {
     expect(recentError(Array(10).fill(2))).toBe(1);
     expect(recentError(Array(30).fill(2))).toBe(1.5);
     expect(recentError([1, -1, 1, -1, 0])).toBe(0);
+  });
+});
+
+describe('everyday wordings', () => {
+  it.each([
+    ['is it going to pour on us by evening', '1 mm of rain in 24 hours'],
+    ['do i need a jacket for tonight', 'Today by the model: 9 to 19°C'],
+    ['will my street go under water', '1 mm of rain in 24 hours'],
+    ['should i dry my clothes outside', '1 mm of rain in 24 hours'],
+  ])('"%s" is about the weather, not hospitals', (q, says) => {
+    const asked = tidy(q);
+    expect(choose(q)).toContain('weather');
+    expect(relevance(asked, says)).toBeGreaterThan(0);
+    expect(relevance(asked, 'Nearest mapped hospital: TEST')).toBe(0);
+  });
+  it('knows questions about dams, trust and getting ready, and leaves other uses of the words alone', () => {
+    for (const q of ['is the dam open now', 'how full is the reservoir', 'can i trust this forecast']) {
+      expect(choose(q), q).toContain('weather');
+      expect(notices(q), q).not.toContain('outside');
+    }
+    expect(choose('things to buy before the cyclone season')).toContain('supply');
+    expect(tidy('pour hot water on the wound')).not.toContain('rain');
+    expect(tidy('uncle has severe pain in his chest and is sweating')).not.toContain('temperature');
+    expect(TRUST.test('who can i trust with my keys')).toBe(false);
+    expect(DAM.test('the damage is large')).toBe(false);
+    expect(PREPARE.test('keep left on the road')).toBe(false);
   });
 });
 

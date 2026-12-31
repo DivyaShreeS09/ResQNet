@@ -17,6 +17,9 @@ Every finding of the platform audit of 26 December 2026, with the change, the pr
 | Own temperature forecast too warm | The usual recent error of each station is taken off | [Evaluation](EVALUATION.md#taking-off-the-usual-recent-error), `open.test.ts` | Improved on past days; not yet seen on the live record |
 | A place in Chennai was shown with a PIN code of another region | Wrong entries of the volunteer map. A PIN code that does not fit those around it is left out | `acceptance.test.ts` | Fixed on the pages; the volunteer map is unchanged |
 | A far village came before a quarter of a town with the same name | Quarters of towns come first | `acceptance.test.ts` | Fixed |
+| "Is it going to pour?" was answered with the nearest hospital | Everyday wordings were not known, and a question without a known word got hospitals first. The wordings were added, and such a question now gets the weather of the place first | `acceptance.test.ts`, [set 13](READINESS.md) | Improved: word rules, so new wordings can still be missed |
+| Nothing was said about dams when somebody asked | The answer now says that levels and gates are not known, and whom to ask | `acceptance.test.ts` | Fixed |
+| "Satellite photo" could be switched on where there is none | The button now says that it is a photo of Chennai | Looked at | Fixed |
 | Five pages explained in long text what a picture shows faster | What can be forecast is a table with bars for each day, past tests are bars, missing sources are counted by reason, the overview answers five questions in order, and the report form comes first | Looked at on desktop, phone, dark and Tamil | Improved: not tested with real users |
 
 ## Third audit, 31 December 2026

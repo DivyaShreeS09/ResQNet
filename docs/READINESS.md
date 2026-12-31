@@ -27,6 +27,8 @@ That is 907 unseen scenarios. The last 68 were new to the version of that day; t
 
 **Sets 11 and 12, 31 December 2026,** by word rules, as on the public site; written by the developer and fixed by a checksum before their first run. [Set 11](../tests/evaluation/agents-unseen-11.json): 31 of 43. The agents could not answer about waves, thunder, fires seen by satellite, the height of a hill town, river flow and blocked roads. They now can, or say that it is not known. [Set 12](../tests/evaluation/agents-unseen-12.json), written after that and run once: **25 of 28**. The three failures are a needless "call 112" beside a right answer.
 
+**Set 13, 1 January 2027,** 30 everyday wordings such as "do the kids need sweaters for school", written by the developer and fixed by a checksum before the first run. Twelve questions typed at the live site had shown that such wordings were not understood and were answered with a hospital. [Set 13](../tests/evaluation/agents-unseen-13.json) passed **17 of 30** at first. 29 of the 30 answers led with the right subject; the other failures were a needless "call 112" in 8 and "outside our subject" in 4. After repairs it passes 22 of 30, and all 30 lead with the right subject, but the set is then no longer unseen. The 8 left are the needless "call 112" of the server; the page shows a question with the numbers in its place. Questions about dams, about how far a forecast can be trusted and about getting ready now have an answer of their own. A first attempt used a database without the place table and was not counted. Of 1,194 older questions, 17 are now sorted differently, none worse on reading them.
+
 **Set 8, 26 December 2026.** Questions and labels were frozen with a checksum before the first run ([visitors](../tests/evaluation/agents-unseen-8.json), [staff](../tests/evaluation/agents-unseen-8-staff.json)). The developer wrote them.
 
 | Checked on the first run | Result |
@@ -364,7 +366,7 @@ The first run of the 40 agent questions used a database without places by mistak
 | Calls for help | Partly | Set K: 45 of 47 caught, no red alarm on 61 ordinary messages, but a question on 17. The numbers are on every page whatever the detector says |
 | Validated forecasts, relief centres, hospital beds, dispatch | Externally blocked | Official data and an authority that adopts the platform |
 
-Tests on this version, on the developer's computer: 269 unit; 289 integration, 1 skipped; browsers 127 passed, 6 skipped. Three browser tests failed first: two because the new test itself asked for map pieces that the test folder does not hold, and one because the local AI model had not been started. All three pass now.
+Tests on this version, on the developer's computer: 274 unit; 289 integration, 1 skipped; browsers 127 passed, 6 skipped. Three browser tests failed first: two because the new test itself asked for map pieces that the test folder does not hold, and one because the local AI model had not been started. All three pass now.
 
 ## 15. Citizen-first version, 31 December 2026
 

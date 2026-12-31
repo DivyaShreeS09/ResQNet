@@ -28,6 +28,9 @@ import {
   tidy,
   together,
   unanswered,
+  DAM,
+  PREPARE,
+  TRUST,
   WANT,
   BLOCKED,
   FIRES,
@@ -184,6 +187,22 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
       b.use('international alerts', () => o.alerts()),
       b.use('rain of three models', () => o.rain(a.lat, a.lng)),
     ]);
+    if (DAM.test(q))
+      b.say(
+        'Water level and gates of dams: not known. No dam report reaches ResQNet. Ask the district control room on 1077, and stay off the river bed below a dam.',
+        [],
+        'ResQNet source list',
+        'record',
+        { weight: 20 },
+      );
+    if (TRUST.test(q))
+      b.say(
+        'How far to trust it: a computer forecast, tested on past days only. One day ahead the highest temperature was wrong by {0}°C on average, and {1} of {2} days of heavy rain were caught, with {3} false alarms.',
+        [1.2, 18, 27, 40],
+        'ResQNet test on October 2025 to December 2026',
+        'computed',
+        { weight: 20 },
+      );
     const seenNow = b.use('airport measurement', () => o.observed(a.lat, a.lng)),
       wet = three?.data.reduce<RainDay | null>((x, y) => (!x || y.chance > x.chance ? y : x), null);
     if (wet && three) {
@@ -913,6 +932,14 @@ const WORK: Record<Exclude<Analyst, 'check'>, Work> = {
     }
   },
   async supply(b, a, d, m) {
+    if (PREPARE.test(tidy(a.question)))
+      b.say(
+        'Before a disaster: store {0} litres of drinking water for each person, enough for {1} days, dry food, medicines, a torch, a charged phone and your papers in a dry bag. The page Be ready has the full checklist.',
+        [12, 3],
+        'ResQNet household checklist',
+        'record',
+        { weight: 20 },
+      );
     const c = await b.use('relief centres', () =>
       d.service(
         async q =>
@@ -1208,11 +1235,11 @@ export async function analyse(
     v.limits.unshift(MISSED);
   emit({ type: 'check', ...v });
   emit({ type: 'meaning', ...interpret(memo, byRule[0] === 'urgent') });
-  const all = runs
-      .flatMap(r => r.findings)
-      .sort(
-        (x, y) => y.weight + relevance(asked, fill(y.k, y.v)) - x.weight - relevance(asked, fill(x.k, x.v)),
-      ),
+  // a question that names nothing gets the weather of the place first, not the nearest hospital
+  const general = agents.every(x => !WANT[x].test(asked)),
+    rank = (f: Finding) =>
+      f.weight + relevance(asked, fill(f.k, f.v)) + (general && f.agent === 'weather' ? 5 : 0);
+  const all = runs.flatMap(r => r.findings).sort((x, y) => rank(y) - rank(x)),
     // facts about another subject only hide the answer; with nothing on the subject, the notice above says so
     onTopic = all.filter((f, i) => i === 0 || relevance(asked, fill(f.k, f.v)) > 0),
     rules = (reason: string | null, removed: { reason: string }[] = []) =>
