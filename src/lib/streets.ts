@@ -20,7 +20,7 @@ export interface Picked {
 export interface Look {
   dark: boolean;
   lang: 'en' | 'ta';
-  photo: { wide: Photo; detail: Photo } | null;
+  photo: { wide: Photo; detail: Photo | null } | null;
 }
 export interface Streets {
   remove(): void;

@@ -25,7 +25,28 @@ export default function Wait({
         );
       });
     }, 10_000);
-    return () => clearTimeout(i);
+    // A browser short of memory can stop fetching files without an error. One reload for each tab, only when nothing has arrived lately.
+    const j = setTimeout(() => {
+      const last = Math.max(
+        0,
+        ...performance
+          .getEntriesByType('resource')
+          .map(x => (x.name.includes('/assets/') ? (x as PerformanceResourceTiming).responseEnd : 0)),
+      );
+      if (!/^(page file|application)$/.test(what) || !navigator.onLine || performance.now() - last < 15_000)
+        return;
+      try {
+        if (sessionStorage.getItem('resqnet-reloaded')) return;
+        sessionStorage.setItem('resqnet-reloaded', '1');
+      } catch {
+        return; // without this mark it could reload for ever
+      }
+      window.location.reload();
+    }, 40_000);
+    return () => {
+      clearTimeout(i);
+      clearTimeout(j);
+    };
   }, [what]);
   return (
     <div role="status" className={className}>

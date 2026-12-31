@@ -103,7 +103,7 @@ export function streetStyle(o: {
   dark: boolean;
   lang: 'en' | 'ta';
   origin: string;
-  photo: { wide: Photo; detail: Photo } | null;
+  photo: { wide: Photo; detail: Photo | null } | null; // the sharp one is 1.6 MB, so it is null until somebody zooms in
   plain?: boolean;
   solid?: boolean;
 }): StyleSpecification {
@@ -274,21 +274,20 @@ export function streetStyle(o: {
       'raster-contrast': o.dark ? 0.12 : 0,
       'raster-fade-duration': 0,
     };
-    layers.push(
-      {
-        id: 'photo',
-        type: 'raster',
-        source: 'wide',
-        paint: { ...look, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 1, 16.5, 0.35] },
-      },
-      {
+    layers.push({
+      id: 'photo',
+      type: 'raster',
+      source: 'wide',
+      paint: { ...look, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 1, 16.5, 0.35] },
+    });
+    if (o.photo.detail)
+      layers.push({
         id: 'photo-near',
         type: 'raster',
         source: 'detail',
         minzoom: 12.5,
         paint: { ...look, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 1, 16.5, 0.35] },
-      },
-    );
+      });
   }
   layers.push(
     {
@@ -475,7 +474,9 @@ export function streetStyle(o: {
       ...(o.photo
         ? {
             wide: { type: 'image', url: o.photo.wide.url, coordinates: corners(o.photo.wide.bounds) },
-            detail: { type: 'image', url: o.photo.detail.url, coordinates: corners(o.photo.detail.bounds) },
+            ...(o.photo.detail && {
+              detail: { type: 'image', url: o.photo.detail.url, coordinates: corners(o.photo.detail.bounds) },
+            }),
           }
         : {}),
     } as StyleSpecification['sources'],

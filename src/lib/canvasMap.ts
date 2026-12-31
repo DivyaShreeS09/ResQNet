@@ -123,7 +123,11 @@ export async function addStreets(m: L.Map, look: Look): Promise<Streets> {
     void (async () => {
       const raw = z < 0 || py < 0 || py >= n ? null : await piece(z - deeper, ((px % n) + n) % n, py, alive),
         under =
-          now.photo && (await Promise.all([picture(now.photo.wide.url), picture(now.photo.detail.url)]));
+          now.photo &&
+          (await Promise.all([
+            picture(now.photo.wide.url),
+            now.photo.detail && picture(now.photo.detail.url),
+          ]));
       const g = el.getContext('2d')!;
       g.scale(k, k);
       labels.set(
@@ -137,7 +141,10 @@ export async function addStreets(m: L.Map, look: Look): Promise<Streets> {
           row: c.y,
           photos:
             under && now.photo
-              ? { wide: [under[0], now.photo.wide], detail: [under[1], now.photo.detail] }
+              ? {
+                  wide: [under[0], now.photo.wide],
+                  ...(now.photo.detail && { detail: [under[1], now.photo.detail] }),
+                }
               : null,
         }),
       );

@@ -136,10 +136,14 @@ async function addStreetLayers(
       bounds: photo.detail.bounds as [[number, number], [number, number]],
     },
   };
+  let sharp = false; // the 1.6 MB photo is fetched when somebody zooms in to where it is drawn, and then stays
   const look = () => ({
     dark: isDark(),
     lang: document.documentElement.lang as Lang,
-    photo: shown && photo && m.getBounds().intersects(photo.wide.bounds) ? pic : null, // elsewhere the names would stand on a photo that is not there
+    photo:
+      shown && pic && m.getBounds().intersects(pic.wide.bounds)
+        ? { ...pic, detail: (sharp ||= m.getZoom() >= 13.5) ? pic.detail : null }
+        : null, // elsewhere the names would stand on a photo that is not there
   });
   let s: Streets | null = null,
     simple: LocalLayers | null = null,
@@ -300,7 +304,7 @@ async function addSimpleLayers(m: L.Map, chennai: boolean): Promise<LocalLayers 
   const wide = pic(photo.wide),
     fine = pic(photo.detail);
   const near = () => {
-    if (shown && m.getZoom() >= 13) fine.addTo(m);
+    if (shown && m.getZoom() >= 13.5) fine.addTo(m);
     else fine.remove();
   };
   m.on('zoomend', near);

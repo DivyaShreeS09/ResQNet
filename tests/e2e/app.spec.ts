@@ -203,6 +203,42 @@ test.describe('public experience', () => {
     await c.close();
   });
 
+  test('a page file that never arrives is fetched again by one reload, and never by a second', async ({
+    browser,
+  }, info) => {
+    test.setTimeout(150_000);
+    const c = await browser.newContext({ serviceWorkers: 'block', baseURL: info.project.use.baseURL }),
+      p = await c.newPage();
+    let asked = 0;
+    await p.route(/assets\/ReadyPanel/, r => void (++asked === 2 && r.continue()));
+    await p.goto('/app/report/ready');
+    await expect(p.locator('main h1')).toBeVisible();
+    await expect.poll(() => asked, { timeout: 50_000 }).toBe(2);
+    await expect(p.getByRole('main').getByText('Loading…')).toHaveCount(0);
+    await p.reload(); // held up again: the button stays, the page does not reload itself for ever
+    await expect(p.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await p.waitForTimeout(35_000);
+    expect(asked).toBe(3);
+    await c.close();
+  });
+
+  test('the sharp satellite photo is fetched only after zooming in', async ({ page }) => {
+    test.setTimeout(90_000);
+    const got: string[] = [];
+    page.on('request', r => void (/satellite-chennai/.test(r.url()) && got.push(r.url().split('/').pop()!)));
+    await page.goto('/app/map');
+    await expect.poll(() => got.length, { timeout: 30_000 }).toBeGreaterThan(0);
+    await page.waitForTimeout(1500);
+    expect(got.join()).not.toContain('detail');
+    const zoom = page.getByRole('button', { name: 'Zoom in' }).first();
+    await expect(async () => {
+      if (!got.join().includes('detail')) await zoom.click({ timeout: 1000 });
+      expect(got.join()).toContain('detail');
+    }).toPass({ timeout: 30_000, intervals: [700] });
+  });
+
   test('the chosen colour mode is kept, and public pages have no accessibility violations in either mode', async ({
     page,
   }) => {

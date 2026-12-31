@@ -104,8 +104,10 @@ export async function addStreets(m: L.Map, look: Look, lost: () => void): Promis
     redo(l) {
       const k = JSON.stringify(l);
       if (k === key) return;
+      const before = key;
       key = k;
-      g.setStyle(style(l), { diff: false });
+      const only = JSON.stringify({ ...l, photo: { ...l.photo, detail: null } }) === before; // the sharp photo is added without drawing the whole map again
+      g.setStyle(style(l), { diff: only });
     },
     /** The mapped thing under a click: a place first, then a street. */
     pick(at) {
