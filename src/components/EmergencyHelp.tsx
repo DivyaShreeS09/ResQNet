@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Phone } from 'lucide-react';
 import { t } from '../lib/i18n';
-import { mayNeedTalk, selfHarm } from '../shared/emergency';
+import { selfHarm, type Need } from '../shared/emergency';
 
 const other = 'inline-flex min-h-11 items-center rounded-lg border border-critical px-4 font-semibold';
 /** For someone who may end their life: a person to talk to first, then what to do in the next minutes. */
@@ -43,10 +43,40 @@ function CrisisHelp({ message }: { message: string }) {
   );
 }
 
-/** What a typed message calls for: the alarm, one quiet line with somebody to talk to, or nothing. */
-export function HelpFor({ message, danger }: { message: string; danger: boolean }) {
-  if (danger) return <EmergencyHelp message={message} />;
-  if (!mayNeedTalk(message)) return null;
+/** What a typed message calls for: the alarm, a question with the same numbers, one quiet line with somebody to talk to, or nothing. */
+export function HelpFor({ message, need }: { message: string; need: Need }) {
+  if (need === 'alarm') return <EmergencyHelp message={message} />;
+  if (need === 'ask')
+    return (
+      <div
+        role="status"
+        data-testid="ask-danger"
+        className="space-y-2 rounded-lg border-2 border-warning p-4"
+      >
+        <p className="text-base font-bold">{t('Is someone in danger right now? Call 112.')}</p>
+        {/[\u0b80-\u0bff]/.test(message) && (
+          <p lang="ta" className="text-base font-bold">
+            யாராவது ஆபத்தில் இருக்கிறார்களா? 112-ஐ அழைக்கவும்.
+          </p>
+        )}
+        <p className="flex flex-wrap gap-2">
+          <a
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-critical px-5 font-bold text-ink"
+            href="tel:112"
+          >
+            <Phone size={18} aria-hidden /> {t('Call 112')}
+          </a>
+          <a className={other} href="tel:108">
+            {t('Ambulance 108')}
+          </a>
+          <a className={other} href="tel:14416">
+            {t('Someone to talk to: 14416')}
+          </a>
+        </p>
+        <p className="text-sm">{t('ResQNet cannot send help and has not told anyone.')}</p>
+      </div>
+    );
+  if (need === 'none') return null;
   return (
     <p role="status" data-testid="talk" className="rounded-lg border border-op-border p-3 text-sm">
       {t('Having a hard time, or worried about someone? Tele MANAS listens, free, day and night:')}{' '}

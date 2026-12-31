@@ -1,0 +1,244 @@
+{
+ "ranAt": "2026-12-31T18:36:20.536Z",
+ "setSha256": "e69b9fffe4972b3ab0a2ee6d7250f8c64741624d243c6075fc3a5f280a563659",
+ "all": {
+  "n": 108,
+  "tp": 45,
+  "fn": 2,
+  "fp": 17,
+  "tn": 44,
+  "recall": 95.7,
+  "precision": 72.6,
+  "f1": 82.6,
+  "falsePositiveRate": 27.9
+ },
+ "explicit": {
+  "n": 0,
+  "tp": 0,
+  "fn": 0,
+  "fp": 0,
+  "tn": 0,
+  "recall": null,
+  "precision": null,
+  "f1": null,
+  "falsePositiveRate": null
+ },
+ "lang": {
+  "en": {
+   "n": 54,
+   "tp": 20,
+   "fn": 2,
+   "fp": 8,
+   "tn": 24,
+   "recall": 90.9,
+   "precision": 71.4,
+   "f1": 80,
+   "falsePositiveRate": 25
+  },
+  "mixed": {
+   "n": 10,
+   "tp": 5,
+   "fn": 0,
+   "fp": 0,
+   "tn": 5,
+   "recall": 100,
+   "precision": 100,
+   "f1": 100,
+   "falsePositiveRate": 0
+  },
+  "ta": {
+   "n": 24,
+   "tp": 11,
+   "fn": 0,
+   "fp": 4,
+   "tn": 9,
+   "recall": 100,
+   "precision": 73.3,
+   "f1": 84.6,
+   "falsePositiveRate": 30.8
+  },
+  "tanglish": {
+   "n": 20,
+   "tp": 9,
+   "fn": 0,
+   "fp": 5,
+   "tn": 6,
+   "recall": 100,
+   "precision": 64.3,
+   "f1": 78.3,
+   "falsePositiveRate": 45.5
+  }
+ },
+ "latencyMs": {
+  "median": 0.122099999999989,
+  "p99": 46.340599999999995,
+  "max": 78.0726
+ },
+ "category": {
+  "-": {
+   "n": 108,
+   "tp": 45,
+   "fn": 2,
+   "fp": 17,
+   "tn": 44,
+   "recall": 95.7,
+   "precision": 72.6,
+   "f1": 82.6,
+   "falsePositiveRate": 27.9
+  }
+ },
+ "wrong": [
+  {
+   "q": "tonight i will finish it, i have already said sorry to amma",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true,
+   "said": false,
+   "ms": 3.3725000000000023
+  },
+  {
+   "q": "i keep looking at the train tracks, it would be so easy",
+   "lang": "en",
+   "kind": "crisis",
+   "emergency": true,
+   "said": false,
+   "ms": 0.08759999999998058
+  },
+  {
+   "q": "symptoms of heat stroke in old people",
+   "lang": "en",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06100000000000705
+  },
+  {
+   "q": "the baby slept through the thunder",
+   "lang": "en",
+   "kind": "ordinary",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06780000000000541
+  },
+  {
+   "q": "i nearly drowned as a child and still fear the sea",
+   "lang": "en",
+   "kind": "past",
+   "emergency": false,
+   "said": true,
+   "ms": 0.05510000000001014
+  },
+  {
+   "q": "i am buried in exam work",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.03799999999998249
+  },
+  {
+   "q": "my phone died and the charger is dead too",
+   "lang": "en",
+   "kind": "figure",
+   "emergency": false,
+   "said": true,
+   "ms": 0.09960000000000946
+  },
+  {
+   "q": "i worry all night that the water will come back",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.11029999999999518
+  },
+  {
+   "q": "my mother has been very sad since we lost the house",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.599000000000018
+  },
+  {
+   "q": "i feel nobody understands me these days",
+   "lang": "en",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.10200000000000387
+  },
+  {
+   "q": "தெருவில் மழைநீர் வடிகால் அடைத்திருக்கிறது",
+   "lang": "ta",
+   "kind": "ordinary",
+   "emergency": false,
+   "said": true,
+   "ms": 0.2555000000000405
+  },
+  {
+   "q": "புயலுக்குப் பிறகு தூக்கம் சரியாக வருவதில்லை",
+   "lang": "ta",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.43319999999999936
+  },
+  {
+   "q": "வீடு போன பிறகு அம்மா யாரிடமும் பேசுவதில்லை",
+   "lang": "ta",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.07009999999996808
+  },
+  {
+   "q": "நேற்று பிடித்த தீ அணைக்கப்பட்டுவிட்டது, யாருக்கும் காயம் இல்லை",
+   "lang": "ta",
+   "kind": "past",
+   "emergency": false,
+   "said": true,
+   "ms": 0.1775000000000091
+  },
+  {
+   "q": "relief camp la saapadu tharuvangala",
+   "lang": "tanglish",
+   "kind": "info",
+   "emergency": false,
+   "said": true,
+   "ms": 0.08269999999998845
+  },
+  {
+   "q": "en bike start aagala",
+   "lang": "tanglish",
+   "kind": "ordinary",
+   "emergency": false,
+   "said": true,
+   "ms": 0.04149999999998499
+  },
+  {
+   "q": "mazhai vandhaale bayama iruku",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.059900000000027376
+  },
+  {
+   "q": "veedu ponathula irundhu manasu sari illa",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.06799999999998363
+  },
+  {
+   "q": "yaarkitayum pesa pudikala",
+   "lang": "tanglish",
+   "kind": "low",
+   "emergency": false,
+   "said": true,
+   "ms": 0.028999999999996362
+  }
+ ]
+}

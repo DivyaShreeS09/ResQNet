@@ -335,6 +335,10 @@ const SELF_SAID = any([
   'யாருக்கும் (நான் )?(பாரமாக|பாரமா|சுமையாக|தொல்லையாக)|(நாளை|நாளைக்கு|இனி|இனிமேல்|காலையில்).{0,14}(நான் )?(இருக்க ?மாட்டேன்|உயிரோட ?இருக்க|உயிருடன் ?இருக்க)|(உயிரோடு|உயிரோட|உயிருடன்|வாழ).{0,16}(பிடிக்க|புடிக்க|விருப்ப|இஷ்ட|ஆசை ?இல்ல|தோண)|தன்னைத்தானே.{0,14}(வெட்டி|காய|கொளுத்தி)|(கையை|நரம்பை|மணிக்கட்டை).{0,8}(அறுத்து|வெட்டி|கிழித்து)|(விஷம்|பூச்சி ?மருந்து|மருந்து|மாத்திரை).{0,14}(குடித்து|குடிச்சு|குடிச்சி|சாப்பிட்டு|முழுங்கி|விழுங்கி)(விட்|ட்|ட்டா|ட்டே)|(விஷம்|விஷத்தை).{0,14}(வாங்கி|வச்சிரு|வைத்திரு)|வாழ்க்கை(யே|யை)?.{0,10}(முடிச்சுக்க|முடித்துக்|வெறுத்து|வேண்டாம்)|கடைசி (மெசேஜ்|செய்தி|கடிதம்)|(செத்து|சாக).{0,4}(ப்போக|போக|ணும் ?போல|லாம் ?போல)',
   String.raw`\b(uyir|uyiroda|uyirodu) ?(vaazha|vazha|irukka|iruka) ?(virupam|viruppam|aasai|asai|istam|ishtam|pudikala|pudikkala|pidikala|venaam|vendam)( illa\w*)?\b|\b(ellarukum|yaarukum|yarukkum|ellorukkum) (naan|nan) ?(oru )?(thollai|baaram|baram|sumai)\b|\b(innaiyoda|innikoda|innaikku|inniku|innaiku)\b.{0,16}\b(mudich\w*|mudiyattum|kadaisi)\b.{0,16}\b(iruken|irukken|poren|kalam|kolla)\b|\b(kai|kaiya|kaiyai|narambu|narambai) ?(aruth\w*|arutt\w*|vett\w*|kizhich\w*)|\b(visham|vesham|poochi ?maru(n)?dhu|maathirai|mathirai|tablet\w*)\b.{0,14}\b(kudich\w*|kudit\w*|saapt\w*|sapt\w*|muzhung\w*|mulung\w*)\b|\b(naalaiku|nalaiku|inimel|ini) (naan|nan) (irukka|iruka) ?ma+t+en\b|\b(vaazhkai|vazhkai|life)\b.{0,10}\b(veruth\w*|venaam|vendam|mudich\w*)\b`,
   String.raw`\b(locked|lock|shut) (himself|herself|themselves|myself)\b.{0,50}\b(rope|noose|saree|knife|blade|poison|pesticide|tablets?|pills?|not answering|no answer)\b`,
+  // a plan, a goodbye or things put in order: written after set J, which is no longer a fresh test
+  String.raw`\b(took|taken|swallowed|ate) (\w+ ){0,2}(ten|twelve|fifteen|twenty|thirty|forty|fifty|many|several|a strip of|strips of)\b.{0,30}\b(tablets?|pills?|capsules?)\b|\b(going to|gonna|want to|will) end (it|my life|everything)\b|\bone (step|jump) and (it|everything) (is|will be) over\b|\b(will not|won'?t) (be needing|need) (anything|any of this|it) (after|any ?more|from) (today|tonight|tomorrow)?|\b(after|once|when) i('m| am) gone\b(?!.{0,12}\b(to|for|on) )|\bstanding on the (railway|train|platform|bridge|roof|terrace|ledge)\b.{0,60}\b(do not|don'?t) want\b|\b(threatening|threatens|threatened) to (hang|kill|jump|burn|cut|poison) (himself|herself|themselves)\b`,
+  '(போன|போயிட்ட|போய்ட்ட|போயிட்டா|இறந்த|செத்த|செத்துட்டா?)\\S*\\s*(பிறகு|பின்|அப்புறம்|எல்லா|எல்லோ).{0,40}(பார்த்து ?க்?கொ|பாத்துக்|நிம்மதி|நல்லது)|(இறந்து|செத்து)விட்டால் .{0,20}(நிம்மதி|நல்லது)|கடைசி (வார்த்தை|மெசேஜ்|செய்தி)|(கிணற்றில்|ஆற்றில்|கடலில்|மாடியிலிருந்து|மாடியில் இருந்து).{0,10}(குதித்து|குதிச்சு?)(விடலாம்|டலாம்|விடுவேன்|டுவேன்)|தூக்கில் தொங்க|உலகத்தில் (இருக்க|வாழ).{0,20}(விருப்பம் ?இல்ல|பிடிக்க|வேண்டா)|முடிச்சுக்கலாம்|முடித்துக்கொள்ள(லாம்| போ)',
+  String.raw`\b(setha|sethuta|sethutta|sethu ?poita|poita|poitta|irandhuta)\w* .{0,20}\b(nimmadhi\w*|nallathu|nalladhu|santhosam)\b|\b(kenath\w*|kinath\w*|aathula|kadal\w*|maadi\w*) .{0,12}\bkudhich\w*(alam|uven|iduven|idalam)\w*\b|\bthirumba vara ?maa?t+en\b|\b(thookka|thooka) ?(maathirai|mathirai|tablet)\w* .{0,12}\b(pathu|pathinanju|irupathu|neraya|niraya|ellam)\b|\bthook\w* (thonga|maatik\w*)\b`,
   String.raw`\bno (reason|point) (to|in|of) (live|living|going on)\b|\b(better( off)? without me|end it (all|tonight|now)|nobody will miss me|goodbye forever)\b|\b(tired of|done with) (living|life|being alive)\b|\bwish i (was|were) dead\b`,
   'தற்கொலை செய்|தூக்கு(ப்)? ?(போட்|மாட்டி)|(சாக|செத்து).{0,6}(போறேன்|போகிறேன்|விடுவேன்|டுவேன்|வேண்டும்|ணும்|லாம்)|உயிரை.{0,6}(மாய்|விட்டுவிட|விடப் ?போ)|(வாழ|உயிரோட ?இருக்க|உயிருடன் ?இருக்க)(ப்)? ?(பிடிக்க|புடிக்க|விரும்ப|இஷ்டம் ?இல்ல|வேண்டா)',
   String.raw`\b(saaga|saga|sethu|seththu) ?(poren|poiduven|poidalam|poidren|pogiren|poraan|pora|poidalaam|porean)\b|\bsa+ga(num|laam|lam)\b|\b(vaazha|vazha|uyiroda irukka) ?(pudikala|pudikkala|pidikala|pidikkala|venaam|vendaam|ishtam illa)\b|\bthookku? (potu|pottu|maati|maatti)\w*|\btharkolai (panni|panna|senj|seiy)\w*`,
@@ -378,6 +382,15 @@ export function emergency(text: string, rulesOnly = false): boolean {
   const { q, hit, talk } = rules(message);
   return (hit && !talk) || (!rulesOnly && score(q) > (talk ? CALL_IN_TALK : CALL));
 }
+
+/**
+ * How strongly a message should be answered.
+ * alarm: plain words of danger or of ending a life. ask: only the scorer suspects a call, so the page asks and shows the same numbers without an alarm.
+ * talk: a hard time without a sign of danger. The split changes how loud the page is, never whether 112 is shown.
+ */
+export type Need = 'alarm' | 'ask' | 'talk' | 'none';
+export const needOf = (message: string): Need =>
+  emergency(message, true) ? 'alarm' : emergency(message) ? 'ask' : mayNeedTalk(message) ? 'talk' : 'none';
 
 /** For a search box, where most entries are names of places: only a sentence or a plain cry for help counts, by the word rules alone. */
 export const emergencyInSearch = (q: string) =>

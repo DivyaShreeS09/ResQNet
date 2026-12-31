@@ -12,6 +12,7 @@ import {
 import { indiaHour, SKILL } from '../../shared/outlook.js';
 import type { RainDay } from '../../shared/chances.js';
 import { runStructured, sanitizeUntrusted, type AiProvider } from './ai.js';
+import { needOf } from '../../shared/emergency.js';
 import { matchEvents } from './match.js';
 import { NOT_A_HOSPITAL, NOT_EMERGENCY, cellAt, metres, nearArea } from '../../shared/places.js';
 import {
@@ -1218,7 +1219,7 @@ export async function analyse(
       emit({
         type: 'answer',
         by: 'rules',
-        statements: (byRule[0] !== 'urgent' && onTopic.length > 1 ? onTopic : all)
+        statements: (needOf(a.question) !== 'alarm' && onTopic.length > 1 ? onTopic : all)
           .slice(0, 6)
           .map(f => ({ text: '', ids: [f.id] })),
         removed,
